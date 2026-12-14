@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Bharat Bus Simulator regression runner (project.yaml commands.test / build / smoke).
+# Drives the OPEN Unity editor through the Unity Pipeline CLI. EDITOR results only — not Android device results.
+#   bash Tools/Tests/run_all.sh                 all Editor suites (visual, coach physics, navigation, mod loader, mod driving)
+#   bash Tools/Tests/run_all.sh --route         ... plus the full 18.15 km Kangra route autopilot (~30 min)
+#   bash Tools/Tests/run_all.sh --smoke         fast subset: visual + mod package tests, console errors
+#   bash Tools/Tests/run_all.sh --build-android AndroidBuilder build + APK permission and content checks
+# Exit 0 only when every suite that ran reported 0 failures (a suite that could not run counts as a failure).
+set -u
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || { echo "NOT RUN: cannot find the project root"; exit 2; }
+U=${UNITY_CLI:-$HOME/.unity/bin/unity}
+AAPT=/Applications/Unity/Hub/Editor/6000.0.85f2/PlaybackEngines/AndroidPlayer/SDK/build-tools/36.0.0/aapt
+EX=$PWD/Examples/VehicleMods/example_midi_coach
+mode=${1:-all}; fail=0; ran=0
+log() { echo "$*"; }
+suite() {   # name file entry [args]
+  local name=$1 file=$2 entry=$3 args=${4:-}
+  local out; ran=$((ran+1))
+  if [[ -n $args ]]; then out=$($U command script run --file $file --entry $entry --args "$args" --timeout ${SUITE_TIMEOUT:-3600} 2>&1)
+  else out=$($U command script run --file $file --entry $entry --timeout ${SUITE_TIMEOUT:-3600} 2>&1); fi
+  local res=$(printf "%s\n" "$out" | grep -m1 -E "^result:" | cut -c9-)
+  if [[ -z $res ]]; then log "NOT RUN  $name: $(printf "%s\n" "$out" | grep -m1 -i -E 'error|exception' | cut -c1-200)"; fail=$((fail+1)); return; fi
+  if printf "%s\n" "$res" | grep -q -E "(^| )0 (FAIL|failed)|^PASS"; then log "PASS     $name: $res"; else log "FAIL     $name: $res"; failure_details "$out"; fail=$((fail+1)); fi
+}
+# Each failing check with the detail lines that follow it (before/after diffs), until the next check line.
+failure_details() {
+  printf "%s\n" "$1" | awk '/(PASS|FAIL) /{show = ($0 ~ /FAIL /)} show && n < 60 {print "         " $0; n++}'
+}
+# Play-mode suites each start from a freshly entered Play Mode, so no suite inherits another's state.
+# Waits for the editor to REPORT the wanted state (fixed sleeps raced with slow play-mode exits: a suite then started in
+# Edit Mode and its objects were destroyed when the queued Play Mode began).
+editor_state() { $U command editor status 2>&1 | grep -m1 "^status:" | awk '{print $2}'; }
+wait_state() {   # wanted state, seconds
+  local want=$1 t=0
+  while (( t < $2 )); do [[ $(editor_state) == "$want" ]] && return 0; sleep 2; t=$((t+2)); done
+  return 1
+}
+fresh_play() {
+  $U command editor.playmode stop >/dev/null 2>&1
+  wait_state ready 90 || { log "NOT RUN: editor did not leave Play Mode"; return 1; }
+  $U command console clear >/dev/null 2>&1
+  $U command editor.playmode start >/dev/null 2>&1
+  wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
+  sleep 12   # scene start-up (terrain, navigation data, quality profile)
+  [[ $(editor_state) == playing ]]
+}
+$U command editor status >/dev/null 2>&1 || { echo "NOT RUN: Unity editor not reachable (open the project in Unity 6000.0.85f2)"; exit 2; }
+
+if [[ $mode == --build-android ]]; then
+  $U command script eval 'UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes(); BharatBus.EditorTools.AndroidBuilder.BuildMenu(); return "build done";' --timeout 3600 >/dev/null 2>&1
+  r=$(grep -a "\[Android\] BUILD" ~/Library/Logs/Unity/Editor.log | tail -1); log "$r"
+  apk=$HOME/Downloads/BharatBusSimulator.apk; log "APK $(stat -f '%z bytes %Sm' $apk)"
+  perms=$($AAPT dump permissions $apk); printf "%s\n" "$perms"
+  if printf "%s\n" "$perms" | grep -q -E "permission.INTERNET|_EXTERNAL_STORAGE|READ_MEDIA"; then log "FAIL permissions: network or storage permission present"; exit 1; fi
+  printf "%s\n" "$r" | grep -q SUCCEEDED || exit 1
+  log "PASS build: no INTERNET / storage permission"; exit 0
+fi
+
+$U command console clear >/dev/null 2>&1
+$U command script run --file Tools/Tests/ModLoaderTests.cs --entry ModLoaderTests.Run --args "[\"$EX\"]" --timeout 900 >/tmp/bbs_mod_run.txt 2>&1
+res=$(grep -m1 "^result:" /tmp/bbs_mod_run.txt | cut -c9-); ran=$((ran+1))
+if [[ $res == *" 0 failed"* ]]; then log "PASS     mod package tests (Edit Mode): $res"; else log "FAIL     mod package tests: ${res:-not run}"; grep "FAIL " /tmp/bbs_mod_run.txt | head; fail=$((fail+1)); fi
+
+errs_total=0
+console_errors() { $U command console status 2>&1 | grep -o '"consoleErrors":[0-9]*' | cut -d: -f2; }
+play_suite() {
+  if ! fresh_play; then ran=$((ran+1)); fail=$((fail+1)); log "NOT RUN  $1: could not start a fresh Play Mode"; return; fi
+  suite "$@"; local e=$(console_errors); errs_total=$((errs_total + ${e:-1}))
+}
+play_suite "bus visual tests" Tools/Tests/BusVisualTests.cs BusVisualTests.Run
+if [[ $mode != --smoke ]]; then
+  play_suite "coach physics tests" Tools/Tests/CoachPhysicsTests.cs CoachPhysicsTests.Run
+  play_suite "navigation tests" Tools/Tests/NavigationTests.cs NavigationTests.Run '[3]'
+  play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
+  [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
+fi
+errs=$errs_total
+$U command editor.playmode stop >/dev/null 2>&1; wait_state ready 90
+log "console errors: ${errs:-unknown}"; [[ ${errs:-1} == 0 ]] || fail=$((fail+1))
+log "== $ran suites run, $fail failing (Editor only)"
+exit $(( fail > 0 ))

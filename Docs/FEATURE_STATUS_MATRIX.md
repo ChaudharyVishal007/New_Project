@@ -130,7 +130,7 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Bus selection, preview, info, mod import, built-in restore | COMPLETE (Editor) | `GarageMenu`, `VehicleHost`, `ModRegistry` | ModLoaderTests 51/51; Drive **17/19 in this run** (see BROKEN below) | device test | P0 | — |
+| Bus selection, preview, info, mod import, built-in restore | COMPLETE (Editor) | `GarageMenu`, `VehicleHost`, `ModRegistry` | ModLoaderTests 51/51; Drive 19/19 in the combined run (2026-12-14, P0-01 fixed) | device test | P0 | — |
 | Livery selection, custom paint | PARTIAL | `LiveryLoader`, `GarageUI`: not in the build | — | integrate into `GarageMenu` | P5 | M |
 | Interior, wheel options, accessories | MISSING | — | — | — | P5 | L |
 
@@ -164,5 +164,6 @@ The only build scene is `HP_Kangra`.
 
 | Item | Status | Detail |
 |---|---|---|
-| Mod driving D11 / D16b "built-in bus restored exactly" | BROKEN in a combined run, under investigation | Passed 19/19 on 2026-12-06 (Drive suite alone). Failed in `run_all.sh`, where it runs after the physics and navigation suites in the same Play session. Hypothesis: earlier suites leave state that the restore snapshot doesn't match. To verify in isolation (`Docs/DEVELOPMENT_ROADMAP.md` P0-01) |
+| ~~Mod driving D11 / D16b "built-in bus restored exactly"~~ | **FIXED 2026-12-14 (P0-01)** | Cause: the reference fingerprint was taken wherever earlier suites left the bus; spring k differed ~0.005 % with world position (float precision) and D3 started off the road. The test now sets its own start state. Combined `run_all.sh`: 5/5 suites green, 0 console errors (`production/qa/evidence/p0-01_2026-12-14/run1.txt`) |
+| Hairpin at route 6.55 km (Gaggal–Dharamshala Road) | OPEN — world data to check | OSM centre-line radius ~8.5 m on a 6.4 m road: a 12 m bus needs ~35° lock, available only below ~5 km/h, so it must crawl at full lock. Real hairpins usually widen at the apex; compare with the real road before changing geometry (REAL_DATA vs APPROXIMATION). Evidence: `hairpin_s6559_rail_contact.png` |
 | `NavigationAudio` never instantiated | BROKEN | voice and chimes never play |

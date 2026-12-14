@@ -33,3 +33,4 @@ project.local.yaml
 .claude/agent-memory/
 .claude/settings.local.json
 production/session-logs/
+.run_all_frozen.sh

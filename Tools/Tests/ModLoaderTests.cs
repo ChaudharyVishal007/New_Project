@@ -233,6 +233,7 @@ public static class ModLoaderTests
     // ================= Play Mode: drive the imported vehicle, then prove the built-in bus is restored exactly
     public static async Task<string> Drive(string exampleDir)
     {
+        if (!Application.isPlaying) return "NOT RUN: needs Play Mode (the editor is in Edit Mode)";
         log.Clear(); pass = fail = 0;
         ex = Path.GetFullPath(exampleDir);
         tmp = Path.Combine(Path.GetTempPath(), "bbs_modtests_drive_" + DateTime.UtcNow.Ticks); Directory.CreateDirectory(tmp);
@@ -242,6 +243,13 @@ public static class ModLoaderTests
         string savedSel = SaveData.Current.selectedVehicleId; int savedSteer = SaveData.Current.steeringMode;
         try
         {
+            // Known starting state. Earlier suites in the same Play session may have moved the bus off the road or rebuilt
+            // its springs at another world position (float rounding gives ~0.005 % different stiffness), so the test
+            // restores the built-in bus and parks it on the real route before taking its reference fingerprint.
+            host.Select(ModSchema.BuiltInId, keepPosition: false);
+            RoutePath.Main.Sample(12400f, -1.5f, out var parkPos, out var parkFwd); parkFwd.y = 0f;
+            bus.ResetTo(parkPos + Vector3.up * 0.4f, Quaternion.LookRotation(parkFwd.normalized));
+            await Wait(3f);
             var before = Fingerprint(host, bus, rb);
             var r = ModRegistry.Import(Pack("drive", Files()));
             Check("D0 import", r.ok, r.ToString());

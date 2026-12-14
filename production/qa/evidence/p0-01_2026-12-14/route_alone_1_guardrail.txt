@@ -1,0 +1,8 @@
+17:34:13
+result: FAIL route 60->6568 m (target 18150): sim 569 s, avg 40 km/h, max 59 km/h, max roll 15.4° at s=529, impacts 1, launches 0, airborne frames 0, stuck 1, off-route 0 | first event: IMPACT at s=6566 lat -2.1
+diagnostics: []
+compileMs: 8345
+executeMs: 570799
+assemblyName: PipelineRunScript_RouteDrive_b9082c1d36254649bc53e32dcae0c93d
+17:43:54
+"consoleErrors":0

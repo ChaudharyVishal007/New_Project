@@ -47,3 +47,27 @@ After: `production/qa/evidence/p1-01_2026-12-14/after/baseline_editor.csv`.
 
 New assets: `Assets/BharatBus/Art/Weather` = 16 KB (procedural rain streak texture + material). APK delta: not built for
 this milestone (UNMEASURED).
+
+## Milestone 2 — Mesh memory (P1-03), 2026-12-14
+
+Branch `p1-03-mesh-memory`. Evidence: `production/qa/evidence/p1-03_2026-12-14/`.
+
+**Change:** Read/Write turned off on 5,539 of the 5,545 readable mesh assets (`Tools/Audit/MeshReadableAudit.cs`, one
+`m_IsReadable` line per asset). Kept readable: the 6 `ForestRenderer` tree meshes (referenced from a script field; kept
+by the conservative rule). No runtime script reads mesh vertex data (inventory: only the mod loader, which builds its
+own meshes, and a `.bounds` read). No MeshCollider has non-uniform, negative or skewed scale, no particle system uses
+a mesh, and `Prebake Collision Meshes` was already on, so the engine needs none of them readable.
+
+| Measure | Before | After | Change | How |
+|---|---|---|---|---|
+| Android APK (release, IL2CPP) | 472,042,651 B | 440,205,831 B | **−31.8 MB (−6.7 %)** | `AndroidBuilder`, measured |
+| macOS player build size | 1,226 MB | 1,150 MB | −76 MB | `Tools/Build/MacPlayer.cs`, measured |
+| macOS player: Unity allocated memory | 1,238 MB | **UNMEASURED** | — | the "after" run paused in the background; re-running it was not permitted in this session |
+| Android RAM (PSS) | — | — | **UNMEASURED** | no phone |
+
+The APK saving was isolated from shader stripping: one Android build also rewrote URP's variant-prefiltering settings
+(after the macOS target switch); with those restored exactly, the APK size was the same to 60 bytes, so the saving
+comes from the meshes. The URP asset is unchanged in this milestone.
+
+**Limit:** the Editor keeps mesh data even for non-readable meshes, so Play Mode tests cannot show a non-readable
+failure. The macOS player loaded the scene in 2.3 s with no exceptions in its log, but was not driven.

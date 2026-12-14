@@ -1,0 +1,9 @@
+20:42:55
+[Android] BUILD SUCCEEDED: /Users/vishal/Downloads/BharatBusSimulator.apk (1883 MB) in 1.6 min
+APK 440205771 bytes Dec 14 20:45:06 2026
+package: com.bharatbus.simulator
+permission: com.bharatbus.simulator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.bharatbus.simulator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+PASS build: no INTERNET / storage permission
+exit 0
+20:45:27

@@ -1,0 +1,11 @@
+PASS     mod package tests (Edit Mode): 51 passed, 0 failed
+PASS     bus visual tests: Bus visual tests: 32 PASS, 0 FAIL
+PASS     coach physics tests: Coach physics tests: 29 PASS, 0 FAIL
+PASS     navigation tests: Navigation tests: 30 PASS, 0 FAIL
+PASS     navigation audio tests: Nav audio tests: 4 PASS, 0 FAIL
+PASS     settings panel tests: Settings panel tests: 11 PASS, 0 FAIL
+PASS     mod driving tests: 19 passed, 0 failed
+PASS     full Kangra route: PASS route 60->18150 m (target 18150): sim 1511 s, avg 44 km/h, max 60 km/h, max roll 9.8° at s=2852, impacts 0, launches 0, airborne frames 0, stuck 0, off-route 0
+console errors: 0
+== 8 suites run, 0 failing (Editor only)
+exit 0

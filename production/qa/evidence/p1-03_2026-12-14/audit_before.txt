@@ -1,0 +1,16 @@
+mesh assets under Assets/BharatBus: 5572 in 5548 files
+readable: 5545 meshes, 1132.0 MB (Editor runtime size, CPU + GPU copies)
+engine needs readable at runtime (kept): 6 meshes
+can be made non-readable: 5539 meshes (5539 .asset meshes), 1131.8 MB
+PlayerSettings.bakeCollisionMeshes: True
+audit only (nothing changed)
+
+kept readable:
+  Assets/BharatBus/Generated/World/Trees/ChirPine_LOD0.asset: script field ForestRenderer.prototypes.Array.data[1].lod0
+  Assets/BharatBus/Generated/World/Trees/ChirPine_LOD1.asset: script field ForestRenderer.prototypes.Array.data[1].lod1
+  Assets/BharatBus/Generated/World/Trees/Deodar_LOD0.asset: script field ForestRenderer.prototypes.Array.data[0].lod0
+  Assets/BharatBus/Generated/World/Trees/Deodar_LOD1.asset: script field ForestRenderer.prototypes.Array.data[0].lod1
+  Assets/BharatBus/Generated/World/Trees/YoungFir_LOD0.asset: script field ForestRenderer.prototypes.Array.data[2].lod0
+  Assets/BharatBus/Generated/World/Trees/YoungFir_LOD1.asset: script field ForestRenderer.prototypes.Array.data[2].lod1
+
+changed files:

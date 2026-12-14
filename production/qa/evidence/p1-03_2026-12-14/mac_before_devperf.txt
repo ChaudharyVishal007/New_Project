@@ -1,0 +1,12 @@
+[DevPerf] scene 'HP_Kangra' ready 2.37 s after start
+[DevPerf] t 10 s (warm-up, includes loading) fps avg 17.2 1%low 0.4 worst 4234 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 20 s fps avg 47.9 1%low 20.0 worst 51 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 30 s fps avg 40.3 1%low 12.0 worst 101 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 40 s fps avg 29.9 1%low 10.0 worst 101 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 50 s fps avg 19.0 1%low 10.0 worst 101 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 60 s fps avg 19.5 1%low 10.0 worst 100 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 70 s fps avg 20.3 1%low 10.0 worst 101 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 80 s fps avg 19.5 1%low 10.0 worst 100 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 90 s fps avg 19.2 1%low 10.0 worst 100 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 100 s fps avg 19.7 1%low 10.0 worst 100 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h
+[DevPerf] t 110 s fps avg 19.0 1%low 10.0 worst 100 ms; mem unity 1238 MB reserved 1527 MB mono 21 MB gfx 0 MB; vehicle hrtc_himsuta 0 km/h

@@ -35,10 +35,13 @@ After: `production/qa/evidence/p1-01_2026-12-14/after/baseline_editor.csv`.
 - Batches vary by ≤ 8 % across conditions. Night is the cheapest (no sun shadows: 0 shadow casters, −6 to −11 % batches).
 - Rain on High: up to about +1.3 ms Editor frame time at one view, inside noise elsewhere. Rain particles: 1,800 max on
   High/Ultra, 70 % on Medium, 35 % on Low.
-- **GC allocation: ~11.6 KB per frame in every condition, including clear midday.** It is the same with and without
-  weather effects, so it is not caused by this milestone, but it breaks the 0 B/frame target in
-  `ANDROID_PERFORMANCE_STANDARDS.md` §2. Steady-state GC was never measured before this run, so its source is
-  unknown: open item for the performance-analyst (profile with the allocation call stacks).
+- **GC allocation: ~11.6 KB per frame in every condition.** Investigated 2026-12-14 with `Tools/Audit/GcHunt.cs`
+  (each project behaviour type disabled in turn, then all of them): **10.7 KB/frame remains with every BharatBus
+  behaviour disabled**, so ~92 % is the Unity Editor's own Play Mode overhead, which a player build does not have. The
+  only clear project contributor is `BusAudioManager` (~370 B/frame) through its `OnGUI` debug overlay; it and
+  `PerfOverlay` are compiled only for the Editor and development builds (`#if UNITY_EDITOR || DEVELOPMENT_BUILD`),
+  so release APKs do not have them. Remaining differences are within ±0.5 KB noise. **No release-build allocation
+  problem found in the Editor; the 0 B/frame target is UNMEASURED until a development build is profiled on a phone.**
 
 ### Size
 

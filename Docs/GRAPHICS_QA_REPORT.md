@@ -42,7 +42,7 @@ Not touched: bus physics, navigation, mods, world generators, terrain data.
 | Time × weather | 3 views × 7 conditions × Low/High: `conditions/` (42 captures) |
 | Night readable | yes, moonlit; headlight pools are ahead of the bus and not visible from the chase camera |
 | Ultra cost down 30–50 % | **not met**: batches −2…−5 %, triangles −4…−20 %, shadow casters −51 % (`GRAPHICS_PERFORMANCE_RESULTS.md`) |
-| GC 0 B/frame | **not met**, ~11.6 KB/frame in every condition including clear day: pre-existing, source unknown (open item) |
+| GC 0 B/frame | Editor shows ~11.6 KB/frame, but ~10.7 KB of it is Editor overhead (`GcHunt`, 2026-12-14); project share is debug overlays stripped from release builds. Device: UNMEASURED |
 | Android build / device | not run in this milestone (UNMEASURED) |
 
 ### Visual differences a reviewer should know about
@@ -56,6 +56,6 @@ Not touched: bus physics, navigation, mods, world generators, terrain data.
 ### Open items
 
 1. Ultra cost: SSAO, unlimited road-detail culling, far clip and forest density (Graphics M11 calibration).
-2. Steady-state GC ~11.6 KB/frame (performance-analyst).
+2. ~~Steady-state GC ~11.6 KB/frame~~: mostly Editor overhead (see `GRAPHICS_PERFORMANCE_RESULTS.md`); confirm 0 B/frame on a device development build.
 3. Art sign-off on the looks (the user).
 4. Android build + device run when a phone is available.

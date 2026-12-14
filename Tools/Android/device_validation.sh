@@ -10,7 +10,7 @@
 #   Tools/Android/device_validation.sh session <minutes>    sample FPS, memory, battery and thermal status every 30 s while you drive
 #   Tools/Android/device_validation.sh logs                 save the full Unity log of this run
 set -u
-ROOT=${0:A:h:h:h}
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SDK=/Applications/Unity/Hub/Editor/6000.0.85f2/PlaybackEngines/AndroidPlayer/SDK
 ADB=$SDK/platform-tools/adb
 AAPT=$SDK/build-tools/36.0.0/aapt

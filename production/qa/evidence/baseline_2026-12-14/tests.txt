@@ -1,0 +1,11 @@
+PASS     mod package tests (Edit Mode): 51 passed, 0 failed
+PASS     bus visual tests: Bus visual tests: 32 PASS, 0 FAIL
+PASS     coach physics tests: Coach physics tests: 29 PASS, 0 FAIL
+PASS     navigation tests: Navigation tests: 30 PASS, 0 FAIL
+FAIL     mod driving tests: 17 passed, 2 failed
+        FAIL D16b built-in bus intact after removal
+        FAIL D11 built-in bus restored exactly — 
+NOT RUN  full Kangra route: error: The entry point's Task did not complete within the 3600 s timeout (3597.906 s remained after the synchronous part). The task keeps running detached and its effects may still land; raise --timeo
+Tools/Tests/run_all.sh: line 50: syntax error near unexpected token `}'
+Tools/Tests/run_all.sh: line 50: `ole status 2>&1 | grep -o '"consoleErrors":[0-9]*' | cut -d: -f2; }'
+exit 2

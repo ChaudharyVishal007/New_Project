@@ -1,0 +1,94 @@
+# Graphics audit 2026-12-14 12:24  Unity 6000.0.85f2
+
+## Render pipeline
+default RP: URP_Kangra  colour space Linear
+quality[0] 'Very Low': RP URP_Kangra
+quality[1] 'Low': RP URP_Kangra
+quality[2] 'Medium': RP URP_Kangra
+quality[3] 'High': RP URP_Kangra
+quality[4] 'Very High': RP URP_Kangra
+quality[5] 'Ultra' (current): RP URP_Kangra
+
+### URP asset URP_Kangra (Assets/BharatBus/Generated/World/URP_Kangra.asset)
+renderScale 1  upscaling Auto  MSAA 4  HDR True  SRP Batcher True  dynamicBatching False
+depthTexture True  opaqueTexture False  colorGrading LowDynamicRange LUT 32
+main light shadows True res 4096  distance 350 m  cascades 4  soft True
+additional lights PerPixel max 4 shadows True
+renderer[0] URP_Kangra_Renderer: Forward depthPriming Disabled; features: SSAO
+
+Quality: lodBias 2  maxLOD 0  aniso ForceEnable  mipLimit 0  vSync 1  streamingMips False
+Volume 'PostProcessing' global True weight 1: Tonemapping, Bloom, ColorAdjustments, WhiteBalance, Vignette
+
+## Android player
+graphics APIs Vulkan, OpenGLES3  MT rendering True  GPU skinning False
+backend IL2CPP  arch ARM64  minSdk AndroidApiLevel26  targetSdk AndroidApiLevelAuto
+texture compression (build subtarget) Generic  stripping Low  splash True
+static batching / dynamic batching: see PlayerSettings (internal); SRP Batcher per URP asset above
+
+## Scene inventory (build scene, Edit Mode)
+| category | renderers | triangles (all LODs) | shadow casters | batching-static |
+|---|---|---|---|---|
+| OSM/Roads/Road | 342 | 32,60,537 | 0 | 342 |
+| OSM/Buildings | 4804 | 25,41,348 | 2539 | 4804 |
+| OSM/RoadDetails/RoadProps | 156 | 10,47,160 | 156 | 156 |
+| OSM/Roads | 77 | 2,48,436 | 0 | 77 |
+| Bus | 30 | 1,65,596 | 14 | 0 |
+| OSM/Stations | 42 | 3,942 | 40 | 9 |
+| OSM/RoadDetails | 8 | 884 | 0 | 8 |
+
+unique materials 24 (GPU instancing on 21); shaders: Universal Render Pipeline/Lit ×23, GUI/Text Shader ×1
+LODGroups 2266  MeshColliders 2750
+lights Directional/Realtime/shadows Soft: 1
+lights Spot/Realtime/shadows None: 2
+reflection probes 2: RP_Station_Kangra Custom res 128 size (160.00, 60.00, 160.00); RP_Station_Dharamshala_ISBT_Bus_Stand Custom res 128 size (160.00, 60.00, 160.00)
+lightmaps 0  GI realtime False  baked False  ambient Skybox  skybox M_Sky
+fog True Exponential density 0.00012 colour RGBA(0.700, 0.750, 0.800, 1.000)
+main camera far 15000 near 0.3 layerCull 
+
+Terrain 'Terrain_Kangra': size (11309.37, 4540.00, 16586.10)  heightmap 4097  alphamap 2048 ×1  basemap 2048  holes True
+  pixelError 3  basemapDistance 1500  drawInstanced True  shadows On  material M_Terrain_Kangra (Universal Render Pipeline/Terrain/Lit)
+  trees 0 protos 0  detail protos 0 res 0  drawTrees True
+  layer TL_Grass: diffuse T_Grass 1024px  normal leafy_grass_nor_gl_2k 1024px  mask leafy_grass_mask_2k 1024px  tile (5.00, 5.00)
+  layer TL_ForestFloor: diffuse T_ForestFloor 1024px  normal forest_ground_04_nor_gl_2k 1024px  mask forest_ground_04_mask_2k 1024px  tile (6.00, 6.00)
+  layer TL_Rock: diffuse aerial_rocks_02_diff_2k 1024px  normal aerial_rocks_02_nor_gl_2k 1024px  mask aerial_rocks_02_mask_2k 1024px  tile (24.00, 24.00)
+  layer TL_Gravel: diffuse T_Gravel 1024px  normal gravel_nor_gl_2k 1024px  mask gravel_mask_2k 1024px  tile (3.00, 3.00)
+
+Terrain 'Terrain_Scenery': size (41467.70, 4540.00, 46441.08)  heightmap 2049  alphamap 2048 ×1  basemap 2048  holes True
+  pixelError 6  basemapDistance 1500  drawInstanced True  shadows On  material M_Terrain_Scenery (Universal Render Pipeline/Terrain/Lit)
+  trees 0 protos 0  detail protos 0 res 0  drawTrees True
+  layer TL_Grass: diffuse T_Grass 1024px  normal leafy_grass_nor_gl_2k 1024px  mask leafy_grass_mask_2k 1024px  tile (5.00, 5.00)
+  layer TL_FarForest: diffuse T_FarForest 1024px  normal forest_ground_04_nor_gl_2k 1024px  mask forest_ground_04_mask_2k 1024px  tile (30.00, 30.00)
+  layer TL_Rock: diffuse aerial_rocks_02_diff_2k 1024px  normal aerial_rocks_02_nor_gl_2k 1024px  mask aerial_rocks_02_mask_2k 1024px  tile (24.00, 24.00)
+  layer TL_Snow: diffuse snow_field_aerial_col_2k 1024px  normal snow_field_aerial_nor_gl_2k 1024px  mask -  tile (30.00, 30.00)
+
+## Build assets (dependencies of enabled build scenes)
+textures 57, estimated Android GPU memory 41.3 MB (from imported size and Android format; estimate)
+  ASTC_6x6: 52 textures, 38.5 MB
+  AutomaticCompressed: 3 textures, 2.7 MB
+  auto(Uncompressed): 1 textures, 0.1 MB
+  auto(Compressed): 1 textures, 0.0 MB
+  without mipmaps 2, CPU-readable 4, non-power-of-two 2
+  largest:
+    2.7 MB  2048px  AutomaticCompressed  Assets/BharatBus/Art/Sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Road/road_props_atlas.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Bus/Textures/HRTC_Cabin_Albedo.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Bus/Textures/HRTC_Cockpit_Albedo.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Buildings/facade_atlas.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Buildings/facade_atlas_normal.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Bus/Textures/HRTC_Body_Mask.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Bus/Textures/HRTC_Body_Albedo.png
+    2.4 MB  2048px  ASTC_6x6  Assets/BharatBus/Art/Buildings/facade_atlas_mask.png
+    1.2 MB  2048px  ASTC_6x6  Assets/BharatBus/Generated/Navigation/NavRelief_Kangra.png
+    0.6 MB  1024px  ASTC_6x6  Assets/BharatBus/Generated/World/T_FarForest.png
+    0.6 MB  1024px  ASTC_6x6  Assets/BharatBus/Art/Textures/asphalt_02_diff_2k.jpg
+    0.6 MB  1024px  ASTC_6x6  Assets/BharatBus/Generated/World/T_Gravel.png
+    0.6 MB  1024px  ASTC_6x6  Assets/BharatBus/Art/Bus/Textures/HRTC_Cabin_Mask.png
+    0.6 MB  1024px  ASTC_6x6  Assets/BharatBus/Art/Bus/Textures/HRTC_Wheel_Albedo.png
+
+meshes 5572, 77,88,471 triangles, 1152.7 MB in Editor memory (CPU+GPU copy when readable); readable (Read/Write on) 5545
+  1027.9 MB  5396 meshes  Assets/BharatBus/Generated/Kangra
+  103.8 MB  143 meshes  Assets/BharatBus/Generated/Kangra (collision *_col)
+  20.7 MB  27 meshes  Assets/BharatBus/Art/Bus
+  0.2 MB  6 meshes  Assets/BharatBus/Generated/World/Trees
+
+materials 59; custom shaders/graphs: TerrainLit.shader, Lit.shader, TerrainLitBase.shader

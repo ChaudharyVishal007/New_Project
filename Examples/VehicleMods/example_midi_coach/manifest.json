@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "vehicleId": "example_midi_coach",
+  "displayName": "Example Midi Coach",
+  "author": "Bharat Bus Simulator",
+  "version": "1.0.0",
+  "description": "Original example vehicle for the .vehiclemod format (11 m, 2 axles).",
+  "licence": "CC0 1.0",
+  "model": "model.glb",
+  "vehicleConfig": "vehicle.json",
+  "preview": "preview.png"
+}

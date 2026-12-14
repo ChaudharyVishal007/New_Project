@@ -1,0 +1,8 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.bharatbus.modpicker"
+    compileSdk 34
+    defaultConfig { minSdkVersion 24 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+}

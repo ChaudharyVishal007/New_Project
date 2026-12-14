@@ -1,0 +1,406 @@
+using Unity.Profiling;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BharatBus
+{
+    /// <summary>
+    /// Bus navigation display (Android landscape, 1920×1080 reference, legible at 720p):
+    ///   top centre      – next-maneuver card (icon, distance, instruction, road)
+    ///   bottom centre   – destination, remaining distance, ETA, progress, current road, next stop
+    ///   bottom right    – heading-up mini-map with elevation/gradient and road-name pills (tap → full map)
+    ///   full map        – whole route, stops, junctions, names, zoom / recenter / north-up, elevation profile
+    ///   trip complete   – distance, duration, average speed, stops completed
+    /// Positions avoid the existing touch controls (steering wheel bottom-left, pedals bottom-right,
+    /// button grid top-right, dashboard top-left); all of them are configurable below.
+    /// Text is updated at 10 Hz and only when the displayed value changes. Themes follow DayNightWeather.
+    /// </summary>
+    [RequireComponent(typeof(Canvas))]
+    [DefaultExecutionOrder(110)]   // after NavigationManager (100) has built the route
+    public class NavigationHUD : MonoBehaviour
+    {
+        public NavigationManager nav;
+        public Font font;
+
+        [Header("Layout (reference 1920×1080)")]
+        public Vector2 cardPos = new Vector2(0, -18), cardSize = new Vector2(640, 132);
+        public Vector2 infoPos = new Vector2(-170, 44), infoSize = new Vector2(470, 134);
+        public Vector2 miniPos = new Vector2(265, 44); public float miniSize = 330;
+        public Vector2 fullPos = new Vector2(10, 44), fullSize = new Vector2(850, 856);
+
+        public enum Theme { Day, Sunset, Night }
+        [Tooltip("-1 = automatic (DayNightWeather hour; day when the scene has none), 0 Day, 1 Sunset, 2 Night.")]
+        public int themeOverride = -1;
+        public void SetTheme(int t) { themeOverride = t; ApplyTheme(true); }
+        public Theme CurrentTheme { get; private set; } = (Theme)(-1);
+        public bool FullOpen { get; private set; }
+        public NavigationMapView Map => map;
+
+        // palette
+        static readonly Color Panel = new Color(0.07f, 0.08f, 0.10f, 0.88f), PanelNight = new Color(0.035f, 0.04f, 0.055f, 0.9f);
+        static readonly Color Accent = new Color(0.30f, 0.66f, 1f), Secondary = new Color(0.72f, 0.76f, 0.82f), Warn = new Color(1f, 0.72f, 0.25f), Bad = new Color(1f, 0.42f, 0.38f), Good = new Color(0.45f, 0.9f, 0.55f);
+
+        RectTransform root, card, info, mini, full, complete, controls, profile;
+        Image cardBg, iconBg, infoBg, progressFill, elevPill, roadPill, profBg, completeBg;
+        NavShape icon, profMarker, limitRing;
+        RectTransform limitSign; Text limitText; int lastLimit = -1; bool lastOver;
+        Text distText, instrText, subText, destText, remainText, etaText, roadText, stopText, elevText, roadPillText, profText, profMin, profMax, completeText, completeTitle;
+        NavigationMapView map;
+        DayNightWeather dnw;
+        float uiT;
+        // change detection (no string garbage when nothing changes)
+        int lastDist = -1, lastRemain = -1, lastEta = -1, lastStopDist = -1, lastElev = int.MinValue, lastGrade = int.MinValue, lastMan = -2, lastState = -1;
+        string lastRoad, lastStop;
+
+        void Start()
+        {
+            if (!nav) nav = NavigationManager.I ? NavigationManager.I : FindFirstObjectByType<NavigationManager>();
+            if (!font) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (!nav || !nav.Ready) { gameObject.SetActive(false); return; }
+            dnw = FindFirstObjectByType<DayNightWeather>();
+            root = (RectTransform)transform;
+            BuildCard(); BuildInfo(); BuildMap(); BuildProfile(); BuildControls(); BuildComplete();
+            nav.OnTripComplete += ShowComplete;
+            SetFull(false);
+            ApplyTheme(true);
+            Refresh(true);
+        }
+
+        void OnDestroy() { if (nav) nav.OnTripComplete -= ShowComplete; }
+
+        // ------------------------------------------------------------------ UI helpers
+        RectTransform R(string n, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size)
+        {
+            var rt = new GameObject(n, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(parent, false); rt.anchorMin = rt.anchorMax = anchor; rt.pivot = pivot; rt.anchoredPosition = pos; rt.sizeDelta = size;
+            return rt;
+        }
+
+        Image Panel_(RectTransform rt, Color c)
+        {
+            var im = rt.gameObject.AddComponent<Image>(); im.sprite = NavSprites.Rounded; im.type = Image.Type.Sliced; im.color = c; im.raycastTarget = false;
+            return im;
+        }
+
+        Text T(Transform parent, string n, int size, Color c, TextAnchor a, Vector2 pos, Vector2 sz, FontStyle st = FontStyle.Normal)
+        {
+            var rt = R(n, parent, new Vector2(0, 1), new Vector2(0, 1), pos, sz);
+            var t = rt.gameObject.AddComponent<Text>();
+            t.font = font; t.fontSize = size; t.color = c; t.alignment = a; t.fontStyle = st; t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.resizeTextForBestFit = false;
+            return t;
+        }
+
+        Button Btn(Transform parent, string n, Vector2 pos, string label, System.Action onClick, NavShape.Kind? shape = null)
+        {
+            var rt = R(n, parent, new Vector2(1, 1), new Vector2(1, 1), pos, new Vector2(64, 64));
+            var im = Panel_(rt, new Color(0.07f, 0.08f, 0.10f, 0.9f)); im.raycastTarget = true;
+            var b = rt.gameObject.AddComponent<Button>(); b.targetGraphic = im;
+            b.onClick.AddListener(() => onClick());
+            if (shape.HasValue)
+            {
+                var srt = R("Icon", rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));
+                var sh = srt.gameObject.AddComponent<NavShape>(); sh.kind = shape.Value; sh.color = Color.white; sh.raycastTarget = false;
+                if (shape.Value == NavShape.Kind.Ring) sh.outlineWidth = 0.3f;
+            }
+            else { var t = T(rt, "Label", 32, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(64, 64), FontStyle.Bold); t.rectTransform.anchorMin = t.rectTransform.anchorMax = t.rectTransform.pivot = new Vector2(0.5f, 0.5f); t.text = label; }
+            return b;
+        }
+
+        // ------------------------------------------------------------------ build
+        void BuildCard()
+        {
+            card = R("ManeuverCard", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), cardPos, cardSize);
+            cardBg = Panel_(card, Panel);
+            var ib = R("IconBg", card, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(cardSize.y - 20, cardSize.y - 20));
+            iconBg = Panel_(ib, Accent);
+            var irt = R("Icon", ib, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cardSize.y - 40, cardSize.y - 40));
+            icon = irt.gameObject.AddComponent<NavShape>(); icon.kind = NavShape.Kind.Maneuver; icon.color = Color.white; icon.raycastTarget = false; icon.thickness = 0.2f;
+            float x = cardSize.y + 4, w = cardSize.x - x - 16;
+            distText = T(card, "Distance", 42, Color.white, TextAnchor.UpperLeft, new Vector2(x, -6), new Vector2(w, 52), FontStyle.Bold);
+            instrText = T(card, "Instruction", 25, Color.white, TextAnchor.UpperLeft, new Vector2(x, -58), new Vector2(w, 34), FontStyle.Bold);
+            instrText.resizeTextForBestFit = true; instrText.resizeTextMinSize = 17; instrText.resizeTextMaxSize = 25;
+            subText = T(card, "Sub", 19, Secondary, TextAnchor.UpperLeft, new Vector2(x, -94), new Vector2(w, 28));
+        }
+
+        void BuildInfo()
+        {
+            info = R("RouteInfo", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), infoPos, infoSize);
+            infoBg = Panel_(info, Panel);
+            destText = T(info, "Destination", 24, Color.white, TextAnchor.UpperLeft, new Vector2(16, -10), new Vector2(infoSize.x - 32, 32), FontStyle.Bold);
+            remainText = T(info, "Remaining", 30, Color.white, TextAnchor.UpperLeft, new Vector2(16, -42), new Vector2(200, 40), FontStyle.Bold);
+            etaText = T(info, "ETA", 30, Accent, TextAnchor.UpperRight, new Vector2(infoSize.x - 216, -42), new Vector2(200, 40), FontStyle.Bold);
+            var bar = R("Progress", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -84), new Vector2(infoSize.x - 32, 6));
+            Panel_(bar, new Color(1, 1, 1, 0.15f)).sprite = null;
+            var fill = R("Fill", bar, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, Vector2.zero);
+            fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(0, 1); fill.offsetMin = fill.offsetMax = Vector2.zero;
+            progressFill = fill.gameObject.AddComponent<Image>(); progressFill.color = Accent; progressFill.raycastTarget = false;
+            stopText = T(info, "NextStop", 20, Secondary, TextAnchor.UpperLeft, new Vector2(16, -98), new Vector2(infoSize.x - 32, 30));
+        }
+
+        void BuildMap()
+        {
+            var vp = R("NavMap", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), miniPos, new Vector2(miniSize, miniSize));
+            mini = vp;
+            map = vp.gameObject.AddComponent<NavigationMapView>();
+            map.nav = nav; map.font = font; map.headingUp = !SaveData.Current.navNorthUp;
+            map.Build(vp);
+            map.OnTapped += () => { if (!FullOpen) SetFull(true); };
+            // pills (siblings above the masked map)
+            var ep = R("ElevationPill", root, new Vector2(0.5f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(200, 36));
+            elevPill = Panel_(ep, Panel); elevText = T(ep, "Text", 19, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(200, 36), FontStyle.Bold);
+            var rp = R("RoadPill", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(miniSize - 30, 34));
+            roadPill = Panel_(rp, Panel); roadPillText = T(rp, "Text", 18, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(miniSize - 40, 34));
+            // speed-limit sign (OSM maxspeed only): white disc, red ring, black number
+            limitSign = R("SpeedLimit", root, new Vector2(0.5f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(66, 66));
+            var disc = limitSign.gameObject.AddComponent<NavShape>(); disc.kind = NavShape.Kind.Dot; disc.color = Color.white; disc.outline = new Color(0, 0, 0, 0.35f); disc.outlineWidth = 0.04f; disc.raycastTarget = false;
+            var ring = R("Ring", limitSign, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(62, 62));
+            limitRing = ring.gameObject.AddComponent<NavShape>(); limitRing.kind = NavShape.Kind.Ring; limitRing.outlineWidth = 0.2f; limitRing.color = new Color(0.86f, 0.1f, 0.1f); limitRing.raycastTarget = false;
+            limitText = T(limitSign, "Value", 26, Color.black, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(66, 66), FontStyle.Bold);
+            limitText.rectTransform.anchorMin = limitText.rectTransform.anchorMax = limitText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        }
+
+        void BuildProfile()
+        {
+            profile = R("ElevationProfile", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(fullSize.x - 110, 120));
+            profBg = Panel_(profile, Panel);
+            var R_ = nav.Route;
+            var graph = R("Graph", profile, new Vector2(0, 0), new Vector2(0, 0), new Vector2(60, 12), new Vector2(fullSize.x - 110 - 76, 70));
+            var g = graph.gameObject.AddComponent<NavLineGraphic>(); g.raycastTarget = false; g.width = 2.5f;
+            int n = Mathf.Min(600, R_.N); var pts = new Vector2[n]; var cols = new Color32[n];
+            float w = graph.sizeDelta.x, h = graph.sizeDelta.y, span = Mathf.Max(1f, R_.ElevMax - R_.ElevMin);
+            for (int i = 0; i < n; i++)
+            {
+                int k = Mathf.RoundToInt((float)i / (n - 1) * (R_.N - 1));
+                pts[i] = new Vector2((float)i / (n - 1) * w, (R_.elev[k] - R_.ElevMin) / span * h);
+                float gr = Mathf.Abs(R_.grade[k]);
+                cols[i] = gr >= 8f ? new Color32(255, 120, 90, 255) : gr >= 5f ? new Color32(255, 200, 90, 255) : new Color32(120, 190, 255, 255);
+            }
+            g.points = pts; g.pointColors = cols; g.runs.Add(new NavLineGraphic.Run { start = 0, count = n, color = Color.white });
+            var mrt = R("Marker", graph, new Vector2(0, 0), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16));
+            profMarker = mrt.gameObject.AddComponent<NavShape>(); profMarker.kind = NavShape.Kind.Dot; profMarker.color = Color.white; profMarker.outline = Accent; profMarker.outlineWidth = 0.3f; profMarker.raycastTarget = false;
+            profMax = T(profile, "Max", 15, Secondary, TextAnchor.UpperLeft, new Vector2(8, -30), new Vector2(60, 20)); profMax.text = R_.ElevMax.ToString("N0") + " m";
+            profMin = T(profile, "Min", 15, Secondary, TextAnchor.UpperLeft, new Vector2(8, -96), new Vector2(60, 20)); profMin.text = R_.ElevMin.ToString("N0") + " m";
+            profText = T(profile, "Title", 17, Color.white, TextAnchor.UpperLeft, new Vector2(60, -6), new Vector2(fullSize.x - 190, 24));
+        }
+
+        void BuildControls()
+        {
+            controls = R("MapControls", root, new Vector2(0.5f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(64, 360));
+            Btn(controls, "Close", new Vector2(0, 0), "×", () => SetFull(false));
+            Btn(controls, "ZoomIn", new Vector2(0, -76), "+", () => map.Zoom(1));
+            Btn(controls, "ZoomOut", new Vector2(0, -152), "-", () => map.Zoom(-1));
+            Btn(controls, "Recenter", new Vector2(0, -228), null, () => map.Recenter(), NavShape.Kind.Ring);
+            Btn(controls, "Orientation", new Vector2(0, -304), null, ToggleOrientation, NavShape.Kind.Chevron);
+        }
+
+        void BuildComplete()
+        {
+            complete = R("TripComplete", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(680, 380));
+            completeBg = Panel_(complete, new Color(0.06f, 0.07f, 0.09f, 0.95f));
+            completeTitle = T(complete, "Title", 40, Good, TextAnchor.UpperCenter, new Vector2(0, -26), new Vector2(680, 50), FontStyle.Bold);
+            completeTitle.text = "ARRIVED";
+            completeText = T(complete, "Body", 24, Color.white, TextAnchor.UpperCenter, new Vector2(0, -88), new Vector2(680, 210));
+            var b = Btn(complete, "OK", new Vector2(-260, -296), "OK", () => complete.gameObject.SetActive(false));
+            ((RectTransform)b.transform).sizeDelta = new Vector2(160, 64);
+            ((RectTransform)b.transform).GetComponentInChildren<Text>().rectTransform.sizeDelta = new Vector2(160, 64);
+            complete.gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ modes
+        public void SetFull(bool on)
+        {
+            FullOpen = on;
+            map.SetFull(on);
+            var vp = mini;
+            vp.anchoredPosition = on ? fullPos : miniPos;
+            vp.sizeDelta = on ? fullSize : new Vector2(miniSize, miniSize);
+            controls.gameObject.SetActive(on);
+            profile.gameObject.SetActive(on);
+            bool showMini = SaveData.Current.showMinimap || on;
+            vp.gameObject.SetActive(showMini);
+            elevPill.gameObject.SetActive(showMini); roadPill.gameObject.SetActive(showMini && !on);
+            // pills and controls follow the map rect
+            Vector2 tl = vp.anchoredPosition + new Vector2(-vp.sizeDelta.x * 0.5f, vp.sizeDelta.y);
+            ((RectTransform)elevPill.transform).anchoredPosition = tl + new Vector2(10, -10);
+            limitSign.anchoredPosition = vp.anchoredPosition + new Vector2(vp.sizeDelta.x * 0.5f, vp.sizeDelta.y + 8f);
+            limitSign.gameObject.SetActive(!on && nav.SpeedLimitKmh > 0);
+            ((RectTransform)roadPill.transform).anchoredPosition = vp.anchoredPosition + new Vector2(0, 10);
+            ((RectTransform)roadPill.transform).sizeDelta = new Vector2(Mathf.Min(vp.sizeDelta.x - 30, 520), 34);
+            roadPillText.rectTransform.sizeDelta = ((RectTransform)roadPill.transform).sizeDelta;
+            controls.anchoredPosition = vp.anchoredPosition + new Vector2(vp.sizeDelta.x * 0.5f - 12, vp.sizeDelta.y - 12);
+            profile.anchoredPosition = vp.anchoredPosition + new Vector2(-40, vp.sizeDelta.y - 56);
+            card.SetAsLastSibling(); info.SetAsLastSibling(); complete.SetAsLastSibling();
+        }
+
+        void ToggleOrientation()
+        {
+            map.ToggleOrientation();
+            if (!FullOpen) { SaveData.Current.navNorthUp = !map.headingUp; SaveData.Save(); }
+        }
+
+        void ShowComplete()
+        {
+            var t = nav.Trip;
+            int m = Mathf.FloorToInt(t.Duration / 60f), s = Mathf.FloorToInt(t.Duration % 60f);
+            completeText.text = $"{nav.DestinationName}\nTrip complete\n\n" +
+                                $"Distance  {t.odometerM / 1000f:0.0} km      Duration  {m}:{s:00}\n" +
+                                $"Average speed  {t.AvgKmh:0} km/h      Stops  {t.stopsCompleted} / {t.stopsTotal}";
+            complete.gameObject.SetActive(true);
+            complete.SetAsLastSibling();
+        }
+
+        // ------------------------------------------------------------------ theme
+        void ApplyTheme(bool force)
+        {
+            float h = dnw ? dnw.hour : 12f;
+            var th = themeOverride >= 0 ? (Theme)Mathf.Clamp(themeOverride, 0, 2) : h < 5.5f || h >= 19.2f ? Theme.Night : (h < 7f || h >= 17.4f) ? Theme.Sunset : Theme.Day;
+            if (th == CurrentTheme && !force) return;
+            CurrentTheme = th;
+            var p = th == Theme.Night ? PanelNight : Panel;
+            foreach (var im in new[] { cardBg, infoBg, elevPill, roadPill, profBg }) im.color = p;
+            iconBg.color = th == Theme.Night ? new Color(0.16f, 0.42f, 0.78f) : Accent;
+            if (th == Theme.Day)
+            {
+                map.background = new Color(0.80f, 0.83f, 0.78f); map.reliefTint = Color.white;
+                map.majorRoad = new Color(1f, 0.82f, 0.42f); map.minorRoad = Color.white; map.serviceRoad = new Color(0.93f, 0.93f, 0.93f); map.water = new Color(0.45f, 0.66f, 0.86f);
+                map.routeAhead = new Color(0.10f, 0.45f, 0.95f); map.routeCasing = new Color(0.03f, 0.20f, 0.55f); map.routeDone = new Color(0.55f, 0.58f, 0.62f);
+                map.label = new Color(0.12f, 0.14f, 0.17f); map.labelHalo = new Color(1, 1, 1, 0.85f); map.busOutline = new Color(0.05f, 0.25f, 0.7f);
+            }
+            else if (th == Theme.Sunset)
+            {
+                map.background = new Color(0.58f, 0.55f, 0.52f); map.reliefTint = new Color(0.72f, 0.66f, 0.60f);
+                map.majorRoad = new Color(0.98f, 0.76f, 0.40f); map.minorRoad = new Color(0.86f, 0.84f, 0.82f); map.serviceRoad = new Color(0.75f, 0.73f, 0.72f); map.water = new Color(0.35f, 0.52f, 0.70f);
+                map.routeAhead = new Color(0.20f, 0.55f, 1f); map.routeCasing = new Color(0.03f, 0.16f, 0.42f); map.routeDone = new Color(0.48f, 0.48f, 0.50f);
+                map.label = new Color(0.10f, 0.10f, 0.12f); map.labelHalo = new Color(1, 0.95f, 0.9f, 0.75f); map.busOutline = new Color(0.05f, 0.25f, 0.7f);
+            }
+            else
+            {
+                map.background = new Color(0.07f, 0.08f, 0.10f); map.reliefTint = new Color(0.24f, 0.26f, 0.30f);
+                map.majorRoad = new Color(0.80f, 0.60f, 0.30f); map.minorRoad = new Color(0.45f, 0.47f, 0.52f); map.serviceRoad = new Color(0.33f, 0.35f, 0.38f); map.water = new Color(0.16f, 0.27f, 0.40f);
+                map.routeAhead = new Color(0.35f, 0.72f, 1f); map.routeCasing = new Color(0.02f, 0.08f, 0.18f); map.routeDone = new Color(0.32f, 0.34f, 0.38f);
+                map.label = new Color(0.86f, 0.88f, 0.92f); map.labelHalo = new Color(0, 0, 0, 0.8f); map.busOutline = new Color(0.25f, 0.55f, 1f);
+            }
+            map.ApplyColors();
+        }
+
+        // ------------------------------------------------------------------ update
+        void Update()
+        {
+            if (!nav || !nav.Ready) return;
+            uiT -= Time.unscaledDeltaTime;
+            if (uiT > 0f) return;
+            uiT = 0.1f;
+            Refresh(false);
+            ApplyTheme(false);
+        }
+
+        public static readonly ProfilerMarker RefreshMarker = new ProfilerMarker("Navigation.HUD");
+        void Refresh(bool force)
+        {
+            using var prof = RefreshMarker.Auto();
+            if (!nav.Trip.complete && complete.gameObject.activeSelf) complete.gameObject.SetActive(false);   // new trip
+            // ----- card
+            int state = nav.Trip.complete ? 1 : nav.WrongWay ? 2 : nav.OffRoute ? 3 : nav.AtStop ? 4 : 0;
+            var m = nav.NextManeuver;
+            int dist = Mathf.RoundToInt(nav.DistanceToManeuver / 10f);
+            if (force || state != lastState || nav.NextManeuverIndex != lastMan || (state == 0 && dist != lastDist) || state == 3)
+            {
+                lastState = state; lastMan = nav.NextManeuverIndex; lastDist = dist;
+                switch (state)
+                {
+                    case 1: icon.Set(NavShape.Kind.Maneuver, ManeuverType.Arrive); iconBg.color = Good; distText.text = ""; instrText.text = "Arrived"; subText.text = nav.DestinationName; break;
+                    case 2: icon.Set(NavShape.Kind.Maneuver, ManeuverType.UTurnLeft); iconBg.color = Bad; distText.text = ""; instrText.text = "Wrong direction"; subText.text = "Turn around when it is safe"; break;
+                    case 3: icon.Set(NavShape.Kind.Maneuver, ManeuverType.Straight); iconBg.color = Warn; distText.text = ""; instrText.text = "Return to the route"; subText.text = NavigationManager.FormatDistance(nav.DistanceFromRoute) + " from the route"; break;
+                    case 4: icon.Set(NavShape.Kind.Maneuver, ManeuverType.Arrive); iconBg.color = Good; distText.text = ""; instrText.text = "At stop: " + StopName(nav.NextStop); subText.text = nav.NextStop && nav.NextStop.stopType == StopType.BusStop ? "Open the doors for passengers" : "Bus station"; break;
+                    default:
+                        iconBg.color = CurrentTheme == Theme.Night ? new Color(0.16f, 0.42f, 0.78f) : Accent;
+                        if (nav.DistanceToManeuver > 2000f && m.type != ManeuverType.Arrive)
+                        {
+                            icon.Set(NavShape.Kind.Maneuver, ManeuverType.Straight);
+                            distText.text = NavigationManager.FormatDistance(nav.DistanceToManeuver);
+                            instrText.text = string.IsNullOrEmpty(nav.CurrentRoad) ? "Follow the route" : "Continue on " + nav.CurrentRoad;
+                            subText.text = "then " + m.shortText.ToLowerInvariant();
+                        }
+                        else
+                        {
+                            icon.Set(NavShape.Kind.Maneuver, m.type);
+                            distText.text = NavigationManager.FormatDistance(nav.DistanceToManeuver);
+                            instrText.text = m.text;
+                            subText.text = m.IsBend ? "Mountain road – slow down" : m.type == ManeuverType.Arrive ? "Destination" : RefLine(m);
+                        }
+                        break;
+                }
+            }
+
+            // ----- info panel
+            int remain = Mathf.RoundToInt(nav.Remaining / 100f);
+            if (force || remain != lastRemain)
+            {
+                lastRemain = remain;
+                remainText.text = NavigationManager.FormatDistance(nav.Remaining);
+                destText.text = nav.DestinationName;
+                progressFill.rectTransform.anchorMax = new Vector2(nav.Progress01, 1f);
+            }
+            int eta = Mathf.CeilToInt(nav.EtaSeconds / 60f);
+            if (force || eta != lastEta)
+            {
+                lastEta = eta;
+                etaText.text = nav.Trip.complete ? "" : eta >= 60 ? $"{eta / 60} h {eta % 60} min" : $"{eta} min";
+            }
+            string stopName = nav.NextStop ? StopName(nav.NextStop) : "";
+            int sd = Mathf.RoundToInt(nav.DistanceToStop / 50f);
+            if (force || stopName != lastStop || sd != lastStopDist || state == 4)
+            {
+                lastStop = stopName; lastStopDist = sd;
+                stopText.text = !nav.NextStop ? "" : nav.AtStop ? "ARRIVED  " + stopName : "Next stop  " + stopName + "   " + NavigationManager.FormatDistance(nav.DistanceToStop);
+                stopText.color = nav.AtStop ? Good : Secondary;
+            }
+
+            // ----- speed limit (OSM maxspeed only)
+            bool over = nav.SpeedLimitKmh > 0 && nav.SpeedKmh > nav.SpeedLimitKmh + 5f;
+            if (force || nav.SpeedLimitKmh != lastLimit || over != lastOver)
+            {
+                lastLimit = nav.SpeedLimitKmh; lastOver = over;
+                limitSign.gameObject.SetActive(!FullOpen && nav.SpeedLimitKmh > 0);
+                limitText.text = nav.SpeedLimitKmh.ToString();
+                limitText.color = over ? new Color(0.85f, 0.05f, 0.05f) : Color.black;
+            }
+
+            // ----- mini-map pills
+            int el = Mathf.RoundToInt(nav.Elevation), gr = Mathf.RoundToInt(nav.Grade);
+            if (force || el != lastElev || gr != lastGrade)
+            {
+                lastElev = el; lastGrade = gr;
+                elevText.text = Mathf.Abs(gr) >= 2 ? $"{el:N0} m   {(gr > 0 ? "+" : "-")}{Mathf.Abs(gr)}%" : $"{el:N0} m";
+                elevText.color = Mathf.Abs(gr) >= 8 ? Warn : Color.white;
+            }
+            if (force || nav.CurrentRoad != lastRoad)
+            {
+                lastRoad = nav.CurrentRoad;
+                roadPillText.text = string.IsNullOrEmpty(nav.CurrentRef) ? nav.CurrentRoad : nav.CurrentRoad + "  ·  " + nav.CurrentRef;
+                roadPill.gameObject.SetActive(SaveData.Current.showMinimap && !FullOpen && !string.IsNullOrEmpty(nav.CurrentRoad));
+            }
+
+            // ----- full map: elevation profile
+            if (FullOpen)
+            {
+                var gr_ = (RectTransform)profMarker.transform.parent;
+                float x = nav.Progress01 * gr_.sizeDelta.x;
+                float y = (nav.Elevation - nav.Route.ElevMin) / Mathf.Max(1f, nav.Route.ElevMax - nav.Route.ElevMin) * gr_.sizeDelta.y;
+                profMarker.rectTransform.anchoredPosition = new Vector2(x, y);
+                profText.text = $"Elevation {el:N0} m   ·   gradient {(gr > 0 ? "+" : "")}{gr}%   ·   climb {nav.Route.TotalClimb:N0} m, descent {nav.Route.TotalDescent:N0} m";
+            }
+        }
+
+        static string StopName(BusStop st) => st ? (st.hasOsmName || st.stopType != StopType.BusStop ? st.stopName : "Bus stop") : "";
+
+        string RefLine(Maneuver m)
+        {
+            int i = nav.Route.Index(Mathf.Min(nav.Route.Length, m.s + 40f));
+            string r = nav.Route.RoadRef(i * NavigationRoute.Step);
+            return string.IsNullOrEmpty(r) ? "" : r;
+        }
+    }
+}

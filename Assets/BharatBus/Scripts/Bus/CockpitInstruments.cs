@@ -1,0 +1,128 @@
+using UnityEngine;
+
+namespace BharatBus
+{
+    /// <summary>
+    /// Drives the cockpit model from the EXISTING vehicle state only (no sensors are simulated here):
+    ///   speedometer and tachometer needles   ← BusController.SpeedKmh / Rpm
+    ///   gear display (D1..D6, N while shifting, R)        ← BusController.Gear / Reverse
+    ///   steering wheel                        ← front WheelCollider.steerAngle × visual steering ratio
+    ///   pedals                                 ← BusInput throttle / brake
+    ///   tell-tales: indicators + hazard (BusLights blink), headlights, retarder, parking brake (BusInput.Handbrake),
+    ///   doors open (BusDoor), engine not running (BusController.Engine)
+    ///   dial backlight and cabin lights at night (headlights on), cabin lights bright with the door open at night
+    /// Not shown because the simulation has no such value: fuel, engine temperature, air pressure, high beam, wipers.
+    /// Needle mapping: 240° sweep, clockwise as seen by the driver, 0 at the 8 o'clock position.
+    /// </summary>
+    [DefaultExecutionOrder(200)]
+    public class CockpitInstruments : MonoBehaviour
+    {
+        public BusController bus;
+        public BusLights lights;
+        public BusDoor door;
+
+        [Header("Moving parts (set by HRTCBusBuilder)")]
+        public Transform steeringWheel, steeringAxisTip;
+        public Transform speedNeedle, speedAxisTip, rpmNeedle, rpmAxisTip;
+        public Transform pedalAccel, pedalAccelAxisTip, pedalBrake, pedalBrakeAxisTip;
+        public TextMesh gearText;
+
+        [Header("Tell-tales and lighting (emissive renderers)")]
+        public Renderer tellIndL, tellIndR, tellHead, tellRetarder, tellPark, tellDoor, tellEngine;
+        public Renderer dialPrint, cabinLights;
+
+        [Header("Scales")]
+        public float speedMaxKmh = 120f, rpmMax = 3000f, sweepDeg = 240f;
+        [Tooltip("Steering-wheel turns per road-wheel degree (coach steering ratio ≈ 18:1). Visual only.")]
+        public float steeringRatio = 18f;
+        public float pedalTravelDeg = 16f;
+
+        // read-outs for tests / debug
+        public float SpeedNeedleDeg { get; private set; }
+        public float RpmNeedleDeg { get; private set; }
+        public float WheelDeg { get; private set; }
+        public string GearString { get; private set; } = "";
+
+        Quaternion wheel0, spd0, rpm0, acc0, brk0;
+        Vector3 wheelAxis, spdAxis, rpmAxis, accAxis, brkAxis;
+        WheelCollider[] steerWheels;
+        MaterialPropertyBlock mpb;
+        static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        float spdShown, rpmShown, blinkOn;
+        bool lastBlink;
+
+        static Vector3 AxisIn(Transform t, Transform tip) =>
+            t && tip && t.parent ? t.parent.InverseTransformDirection((tip.position - t.position).normalized) : Vector3.forward;
+
+        void Start()
+        {
+            if (!bus) bus = GetComponent<BusController>();
+            if (!lights) lights = GetComponent<BusLights>();
+            if (!door) door = GetComponent<BusDoor>();
+            mpb = new MaterialPropertyBlock();
+            if (steeringWheel) { wheel0 = steeringWheel.localRotation; wheelAxis = AxisIn(steeringWheel, steeringAxisTip); }
+            if (speedNeedle) { spd0 = speedNeedle.localRotation; spdAxis = AxisIn(speedNeedle, speedAxisTip); }
+            if (rpmNeedle) { rpm0 = rpmNeedle.localRotation; rpmAxis = AxisIn(rpmNeedle, rpmAxisTip); }
+            if (pedalAccel) { acc0 = pedalAccel.localRotation; accAxis = AxisIn(pedalAccel, pedalAccelAxisTip); }
+            if (pedalBrake) { brk0 = pedalBrake.localRotation; brkAxis = AxisIn(pedalBrake, pedalBrakeAxisTip); }
+            var list = new System.Collections.Generic.List<WheelCollider>();
+            if (bus && bus.axles != null) foreach (var a in bus.axles) if (a.steering) { if (a.left) list.Add(a.left); if (a.right) list.Add(a.right); }
+            steerWheels = list.ToArray();
+            if (lights) lights.OnBlink += on => { lastBlink = on; };
+        }
+
+        /// <summary>Clockwise needle angle (deg) from 12 o'clock for a 0..1 value; 0 → -sweep/2.</summary>
+        public float NeedleAngle(float v01) => -sweepDeg * 0.5f + sweepDeg * Mathf.Clamp01(v01);
+
+        void LateUpdate()
+        {
+            if (!bus) return;
+            float dt = Time.deltaTime;
+            // needles: light damping like a real gauge (no lag on the reading itself)
+            spdShown = Mathf.Lerp(spdShown, bus.SpeedKmh, 1f - Mathf.Exp(-dt * 12f));
+            float rpmTarget = bus.Engine == BusController.EngineState.Off ? 0f : bus.Rpm;
+            rpmShown = Mathf.Lerp(rpmShown, rpmTarget, 1f - Mathf.Exp(-dt * 10f));
+            SpeedNeedleDeg = NeedleAngle(spdShown / speedMaxKmh);
+            RpmNeedleDeg = NeedleAngle(rpmShown / rpmMax);
+            // clockwise as seen from the driver = negative rotation about the axis that points at the driver
+            if (speedNeedle) speedNeedle.localRotation = Quaternion.AngleAxis(-SpeedNeedleDeg, spdAxis) * spd0;
+            if (rpmNeedle) rpmNeedle.localRotation = Quaternion.AngleAxis(-RpmNeedleDeg, rpmAxis) * rpm0;
+
+            // steering wheel follows the real road-wheel angle (positive steerAngle = right turn = clockwise for the driver)
+            float road = 0f;
+            if (steerWheels != null && steerWheels.Length > 0) { foreach (var w in steerWheels) road += w.steerAngle; road /= steerWheels.Length; }
+            WheelDeg = road * steeringRatio;
+            if (steeringWheel) steeringWheel.localRotation = Quaternion.AngleAxis(-WheelDeg, wheelAxis) * wheel0;
+
+            var inp = BusInput.I;
+            float thr = inp ? inp.Throttle : 0f, brk = inp ? inp.Brake : 0f;
+            if (pedalAccel) pedalAccel.localRotation = Quaternion.AngleAxis(thr * pedalTravelDeg, accAxis) * acc0;
+            if (pedalBrake) pedalBrake.localRotation = Quaternion.AngleAxis(brk * pedalTravelDeg, brkAxis) * brk0;
+
+            string g = bus.Engine == BusController.EngineState.Off ? "" : bus.Reverse ? "R" : bus.Gear == 0 ? "N" : "D" + bus.Gear;
+            if (g != GearString) { GearString = g; if (gearText) gearText.text = g; }
+
+            // tell-tales (only states the simulation actually has)
+            bool head = lights && lights.HeadlightsOn;
+            int ind = lights ? lights.Indicator : 0; bool haz = lights && lights.Hazard;
+            Paint(tellIndL, (ind == -1 || haz) && lastBlink ? new Color(0.2f, 1f, 0.3f) * 3f : Color.black);
+            Paint(tellIndR, (ind == 1 || haz) && lastBlink ? new Color(0.2f, 1f, 0.3f) * 3f : Color.black);
+            Paint(tellHead, head ? new Color(0.2f, 0.45f, 1f) * 3f : Color.black);
+            Paint(tellRetarder, bus.RetarderOn ? new Color(1f, 0.6f, 0.1f) * 3f : Color.black);
+            Paint(tellPark, inp && inp.Handbrake ? new Color(1f, 0.1f, 0.08f) * 3f : Color.black);
+            Paint(tellDoor, door && (door.IsOpenCommanded || door.OpenAmount > 0.02f) ? new Color(1f, 0.6f, 0.1f) * 3f : Color.black);
+            Paint(tellEngine, bus.Engine != BusController.EngineState.Running ? new Color(1f, 0.1f, 0.08f) * 3f : Color.black);
+            Paint(dialPrint, head ? new Color(1f, 0.95f, 0.85f) * 0.6f : Color.black);
+            bool doorOpen = door && door.OpenAmount > 0.05f;
+            Paint(cabinLights, head ? (doorOpen ? new Color(1f, 0.97f, 0.9f) * 2.2f : new Color(0.25f, 0.4f, 1f) * 0.5f) : Color.black);
+        }
+
+        void Paint(Renderer r, Color c)
+        {
+            if (!r) return;
+            r.GetPropertyBlock(mpb);
+            mpb.SetColor(Emission, c);
+            r.SetPropertyBlock(mpb);
+        }
+    }
+}

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25b9a6c3e091b4852be2db0a5e64196f, type: 3}
+  m_Name: BusAudioConfig
+  m_EditorClassIdentifier: 
+  engineStart: {fileID: 8300000, guid: 037297c26ffa04a9792c7c6b379f6e28, type: 3}
+  engineIdle: {fileID: 8300000, guid: fe97d0302a91e4695b5c7b93d57e8f29, type: 3}
+  engineLow: {fileID: 8300000, guid: 64aeff9aece1d4ae98e74012b90a7568, type: 3}
+  engineMid: {fileID: 8300000, guid: ae88d7d3fe192408d9be28767c78b884, type: 3}
+  engineHigh: {fileID: 8300000, guid: e92178e7dff84469daed38ea4d1c417c, type: 3}
+  engineBrake: {fileID: 8300000, guid: d234ac51386954a5b80c51dc444f6049, type: 3}
+  retarder: {fileID: 8300000, guid: 93a7ec36315054ecabe83cebdecc1195, type: 3}
+  gearShift: {fileID: 8300000, guid: ec877311f53a24baba1f72cd06d32da0, type: 3}
+  horn: {fileID: 8300000, guid: a89f842637c11404198de3b3ce0c6b82, type: 3}
+  brakeAir: {fileID: 8300000, guid: 49878037e5f3c4943a0d45790f4dc407, type: 3}
+  doorOpen: {fileID: 8300000, guid: 86f3acc37030e461f80e8c01375ac965, type: 3}
+  doorClose: {fileID: 8300000, guid: 6f73a1c2960624d5387995b3e4023a40, type: 3}
+  indicatorTick: {fileID: 8300000, guid: 2f6510c5b11f2429f8f5589e4275bd20, type: 3}
+  switchClick: {fileID: 8300000, guid: dff55567eb2d44cdb9c3a4d153669b8d, type: 3}
+  reverseBeep: {fileID: 8300000, guid: 92d7284b2083243fa988f05328ba1b45, type: 3}
+  tyreRoll: {fileID: 8300000, guid: 0e6bb79ba5b7240348668fc03c27dd82, type: 3}
+  tyreGravel: {fileID: 8300000, guid: 51cb4a6273c9b4a97ad6ba61eca08304, type: 3}
+  wind: {fileID: 8300000, guid: 24769133b6e244106a67c2423492ed6c, type: 3}
+  cabinAmbience: {fileID: 8300000, guid: 74c33e8d805d345abacf33a16917fb5a, type: 3}
+  idleRef: 650
+  lowRef: 1000
+  midRef: 1500
+  highRef: 2050
+  pitchClamp: {x: 0.7, y: 1.35}
+  engineVolume: 0.9
+  loadVolume: {x: 0.55, y: 1}
+  loadResponse: 4
+  engineBrakeVolume: 0.7
+  shiftDuck: 0.78
+  retarderVolume: 0.45
+  gearShiftVolume: 0.35
+  tyreVolume: 0.55
+  windVolume: 0.35
+  brakeAirVolume: 0.55
+  reverseVolume: 0.5
+  cabinAmbienceVolume: 0.35
+  hornVolume: 1
+  hornMinDistance: 10
+  hornMaxDistance: 350
+  hornMinHold: 0.22
+  hornAttack: 0.025
+  hornRelease: 0.12
+  switchVolume: 0.35
+  indicatorVolume: 0.45
+  doorVolume: 0.8
+  cabinEngineCutoffHz: 1100
+  cabinEngineGain: 0.75
+  cabinWindGain: 0.35
+  cabinTyreGain: 0.6
+  navVoice: {fileID: 0}
+  navVolume: 0.8
+  debugOverlay: 0

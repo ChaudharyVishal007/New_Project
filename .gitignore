@@ -1,0 +1,35 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+.vs/
+.idea/
+
+# ---- added 2026-12-14 (git baseline before Claude Code Game Studios integration) ----
+# Unity / IDE generated
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+/.utmp/
+*.pidb.meta
+*.pdb.meta
+*.apk
+*.aab
+*.unitypackage
+mono_crash.*.json
+.DS_Store
+# Local backups (multi-GB APKs and snapshots) stay on disk, not in git
+/Backups/
+# Third-party reference photos/renders: private, never shipped or shared (Docs/CREDITS.md)
+/Reference/
+# Scratch
+/x/
+# Claude Code Game Studios per-developer files
+project.local.yaml
+.claude/agent-memory/
+.claude/settings.local.json
+production/session-logs/

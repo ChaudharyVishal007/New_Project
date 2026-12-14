@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Offline vehicle-mod file picker (Storage Access Framework). Declares NO permissions. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="com.bharatbus.modpicker.ModPickerActivity"
+                  android:exported="false"
+                  android:theme="@android:style/Theme.Translucent.NoTitleBar"
+                  android:configChanges="orientation|screenSize|keyboardHidden" />
+    </application>
+</manifest>

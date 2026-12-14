@@ -1,0 +1,115 @@
+{
+  "formatVersion": 1,
+  "dimensions": {
+    "length": 11.12,
+    "width": 2.56,
+    "height": 3.3
+  },
+  "modelTransform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotationEuler": [
+      0,
+      0,
+      0
+    ],
+    "scale": 1.0
+  },
+  "mass": 11500,
+  "centreOfMass": [
+    0,
+    0.95,
+    -0.3
+  ],
+  "axles": [
+    {
+      "z": 3.0,
+      "track": 2.05,
+      "wheelRadius": 0.52,
+      "steering": true,
+      "drive": false,
+      "dual": false,
+      "maxSteerDeg": 40
+    },
+    {
+      "z": -2.6,
+      "track": 2.05,
+      "wheelRadius": 0.52,
+      "steering": false,
+      "drive": true,
+      "dual": true
+    }
+  ],
+  "suspension": {
+    "travel": 0.28,
+    "rideFrequencyFront": 1.35,
+    "rideFrequencyRear": 1.45,
+    "dampingRatio": 0.35,
+    "antiRollFront": 9000,
+    "antiRollRear": 14000
+  },
+  "bodyCollider": {
+    "center": [
+      0,
+      1.86,
+      0
+    ],
+    "size": [
+      2.45,
+      2.86,
+      10.9
+    ]
+  },
+  "driverEye": [
+    0.7,
+    1.95,
+    4.55
+  ],
+  "wheels": {
+    "useBuiltInWheels": true,
+    "nodes": {}
+  },
+  "lights": {
+    "headlights": [
+      "Lamp_Head"
+    ],
+    "brake": [
+      "Lamp_Brake"
+    ],
+    "reverse": [
+      "Lamp_Reverse"
+    ],
+    "indicatorLeft": [
+      "Lamp_IndicatorL"
+    ],
+    "indicatorRight": [
+      "Lamp_IndicatorR"
+    ],
+    "headlightBeams": [
+      [
+        -0.85,
+        0.8,
+        5.55
+      ],
+      [
+        0.85,
+        0.8,
+        5.55
+      ]
+    ]
+  },
+  "doors": [
+    {
+      "node": "DoorLeaf",
+      "openOffset": [
+        -0.06,
+        0,
+        -0.85
+      ],
+      "openSeconds": 1.2
+    }
+  ]
+}

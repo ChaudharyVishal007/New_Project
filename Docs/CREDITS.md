@@ -1,0 +1,35 @@
+# Bharat Bus Simulator: Data Sources and Credits
+
+In code these live in `Assets/BharatBus/Scripts/Core/DataCredits.cs`:
+- `DataCredits.MapAttribution` is shown on the driving HUD at all times.
+- `DataCredits.FullText()` is for a future Credits screen.
+
+Keep this file and that class in sync.
+
+| Used for | Source | Licence | Required attribution |
+|---|---|---|---|
+| Roads, bus stations, bus stops, building outlines, names (incl. `name:hi`), amenities | OpenStreetMap (`MapData/kangra.osm`, Overpass extract) | ODbL 1.0 | "© OpenStreetMap contributors", https://www.openstreetmap.org/copyright |
+| Building footprints where OSM has none (52,790 buildings, incl. both terminal blocks' surroundings) | Microsoft Global ML Building Footprints, quadkey 123103322 | ODbL 1.0 | "Building footprints © Microsoft", https://github.com/microsoft/GlobalMLBuildingFootprints |
+| Terrain elevation | Copernicus DEM GLO-30 | Copernicus DEM licence | "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" |
+| Textures: asphalt_02, leafy_grass, forest_ground_04, aerial_rocks_02, gravel, painted_plaster_wall, worn_corrugated_iron, snow_field_aerial, stacked_stone_wall, fir_tree_01 (twigs and bark); HDRI kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 1.0 | None required. Credited as good practice. |
+| Fonts used to render sign, milestone and station-board textures | Noto Sans, Noto Sans Devanagari (`Tools/Fonts`, with `OFL.txt`) | SIL Open Font License 1.1 | Licence text kept with the fonts |
+| Bus model, buildings, road furniture, facade/roof/sign/road atlases | Original procedural content (`Tools/Blender`, `Tools/Art`, editor generators) | Project-owned | — |
+| PBR mask maps (`*_mask_2k.png`) | Derived from the Poly Haven CC0 ARM textures above by `Tools/Art/make_pbr_masks.py` (channel repacking only) | CC0 1.0 | None required. |
+| Facade normal and gloss maps (`facade_atlas_normal.png`, `facade_atlas_mask.png`) | Derived from the project's own facade atlas by `Tools/Art/make_pbr_masks.py` | Project-owned | — |
+| In-game navigation map: road/river centre-lines, junctions, place names (`Generated/Navigation/NavMapData_Kangra.asset`) | OpenStreetMap, same `MapData/kangra.osm` extract | ODbL 1.0 | Covered by the on-screen "© OpenStreetMap contributors" line |
+| Navigation relief map (`Generated/Navigation/NavRelief_Kangra.png`) | Rendered from the game terrain (Copernicus DEM GLO-30): hillshade and elevation tint | Copernicus DEM licence (DERIVED) | Covered by the Copernicus line above |
+| Navigation UI font (`Assets/BharatBus/Fonts/NotoSans.ttf`, bundled in the game) | Noto Sans (copied from `Tools/Fonts`, `OFL.txt` alongside) | SIL Open Font License 1.1 | Licence text shipped next to the font |
+| Navigation chimes | Synthesised at runtime (`NavChimes`), no recordings | Project-owned | — |
+| Bus model, wheels and their baked atlases (`Art/Bus/HRTC_*.fbx`, `Art/Bus/Textures/HRTC_*`) | Original procedural content (`Tools/Blender/build_hrtc_volvo.py`; colours, AO and grime baked in Blender). No manufacturer model, logo or livery copied; the livery is an original HRTC-style scheme and the plate number is fictional | Project-owned | — |
+| B4 livery artwork (`Tools/Blender/livery/*.png`, from `Tools/Blender/hrtc_livery_9600.py`) | Original artwork drawn from simple geometry. The colour scheme follows the current HRTC Himsuta coaches as seen in photos; shapes are not traced, the roundel is an original placeholder (not the corporation's seal), and there is no Volvo badge. The body is inspired by the Volvo 9600's visible design; it is not Volvo's model, and the coach is not an official or licensed vehicle | Project-owned | — |
+| Reference photos used for B4 research (`Reference/B4_Volvo9600_Himsuta/`) | Wikimedia Commons (CC0 and CC BY-SA 4.0, Jazze7), YouTube thumbnails and press photos; sources listed in `SOURCES.md` there | Research only: **not shipped**, not in `Assets/` | — |
+
+## Not part of the game (reference only)
+
+These are kept in `Reference/`, outside `Assets/`, and are never shipped:
+- Esri World Imagery tiles used to study station layouts (© Esri and its data providers)
+
+## Notes
+
+- **Fonts:** sign textures used to be drawn with macOS system fonts (Helvetica, Arial, Kohinoor). They are now all re-rendered with Noto (OFL), because the macOS fonts' licences don't clearly allow redistribution in a game.
+- **Station appearance:** Kangra Bus Stand and Dharamshala ISBT are approximations based on OSM, Microsoft footprints and satellite imagery. They are not official reproductions.

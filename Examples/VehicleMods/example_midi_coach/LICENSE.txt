@@ -1,0 +1,2 @@
+Example Midi Coach - original example for Bharat Bus Simulator.
+CC0 1.0 Universal: no rights reserved. https://creativecommons.org/publicdomain/zero/1.0/

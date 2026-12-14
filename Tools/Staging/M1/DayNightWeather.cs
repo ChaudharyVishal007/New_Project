@@ -230,8 +230,14 @@ namespace BharatBus
             }
 
             // ---- ambient, reflections, fog
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = L.ambientSky; RenderSettings.ambientEquatorColor = L.ambientEquator; RenderSettings.ambientGroundColor = L.ambientGround;
+            // Daylight: ambient from the (exposed, tinted) HDRI sky, as the scene was lit before Milestone 1, so dawn, golden
+            // hour and sunset tint it naturally. Night (sky exposure < 0.3): the flat moonlit trilight from the look.
+            if (L.skyExposure >= 0.3f && skyInstance) { RenderSettings.ambientMode = AmbientMode.Skybox; }
+            else
+            {
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = L.ambientSky; RenderSettings.ambientEquatorColor = L.ambientEquator; RenderSettings.ambientGroundColor = L.ambientGround;
+            }
             RenderSettings.ambientIntensity = 1f;
             RenderSettings.reflectionIntensity = L.reflection;
             RenderSettings.fogColor = L.fog; RenderSettings.fogDensity = L.fogDensity;
@@ -289,19 +295,20 @@ namespace BharatBus
             if (full && daySkybox && nightSkybox) { RenderSettings.skybox = night ? nightSkybox : daySkybox; DynamicGI.UpdateEnvironment(); }
         }
 
-        /// <summary>Art-directed keyframes (Docs/GRAPHICS_ART_BIBLE.md §2). Tuned on the fixed QA views; values are art, not measurements.</summary>
+        /// <summary>Art-directed keyframes (Docs/GRAPHICS_ART_BIBLE.md §2). Sun intensities calibrated to the scene's pre-M1 sun (2.2 at midday);
+        /// values are art, not measurements.</summary>
         public static Look[] DefaultLooks() => new[]
         {
-            K("Night",        0.0f, C(0.55f,0.65f,0.95f), 0.10f, C(0.05f,0.07f,0.12f), C(0.04f,0.05f,0.08f), C(0.02f,0.02f,0.03f), C(0.035f,0.045f,0.07f), 0.00055f, 0.05f, C(0.30f,0.36f,0.55f), 0.12f, 0.0f,  -8f),
-            K("Pre-dawn",     5.3f, C(0.60f,0.62f,0.85f), 0.12f, C(0.09f,0.11f,0.17f), C(0.08f,0.08f,0.11f), C(0.03f,0.03f,0.04f), C(0.10f,0.11f,0.16f), 0.00050f, 0.10f, C(0.38f,0.40f,0.55f), 0.18f, 0.0f,  -5f),
-            K("Dawn",         6.3f, C(1.00f,0.62f,0.40f), 0.55f, C(0.40f,0.40f,0.50f), C(0.42f,0.33f,0.30f), C(0.12f,0.10f,0.09f), C(0.62f,0.56f,0.58f), 0.00042f, 0.45f, C(0.58f,0.48f,0.45f), 0.55f, 0.0f,   8f),
-            K("Morning",      8.0f, C(1.00f,0.90f,0.78f), 1.15f, C(0.55f,0.64f,0.80f), C(0.50f,0.50f,0.48f), C(0.20f,0.18f,0.15f), C(0.70f,0.76f,0.84f), 0.00030f, 0.95f, C(0.50f,0.50f,0.50f), 0.90f, 0.0f,   2f),
-            K("Midday",      12.5f, C(1.00f,0.97f,0.92f), 1.40f, C(0.58f,0.68f,0.84f), C(0.52f,0.54f,0.54f), C(0.22f,0.20f,0.17f), C(0.72f,0.79f,0.88f), 0.00024f, 1.05f, C(0.50f,0.50f,0.50f), 1.00f, 0.0f,   0f),
-            K("Afternoon",   15.5f, C(1.00f,0.93f,0.84f), 1.30f, C(0.57f,0.65f,0.80f), C(0.53f,0.52f,0.50f), C(0.22f,0.19f,0.15f), C(0.72f,0.77f,0.84f), 0.00027f, 1.00f, C(0.51f,0.50f,0.49f), 0.95f, 0.0f,   3f),
-            K("Golden hour", 17.4f, C(1.00f,0.74f,0.46f), 1.05f, C(0.50f,0.52f,0.62f), C(0.58f,0.46f,0.36f), C(0.20f,0.15f,0.11f), C(0.78f,0.68f,0.58f), 0.00034f, 0.80f, C(0.58f,0.50f,0.42f), 0.80f, 0.05f, 14f),
-            K("Sunset",      18.3f, C(1.00f,0.50f,0.28f), 0.55f, C(0.38f,0.36f,0.48f), C(0.52f,0.34f,0.27f), C(0.14f,0.10f,0.08f), C(0.66f,0.48f,0.42f), 0.00040f, 0.50f, C(0.62f,0.44f,0.38f), 0.55f, 0.0f,  18f),
-            K("Dusk",        19.1f, C(0.60f,0.55f,0.80f), 0.18f, C(0.16f,0.17f,0.26f), C(0.18f,0.14f,0.16f), C(0.05f,0.04f,0.05f), C(0.20f,0.19f,0.27f), 0.00048f, 0.16f, C(0.40f,0.38f,0.52f), 0.25f, 0.0f,   0f),
-            K("Night",       21.0f, C(0.55f,0.65f,0.95f), 0.10f, C(0.05f,0.07f,0.12f), C(0.04f,0.05f,0.08f), C(0.02f,0.02f,0.03f), C(0.035f,0.045f,0.07f), 0.00055f, 0.05f, C(0.30f,0.36f,0.55f), 0.12f, 0.0f,  -8f),
+            K("Night",        0.0f, C(0.55f,0.65f,0.95f), 0.30f, C(0.13f,0.17f,0.28f), C(0.10f,0.12f,0.19f), C(0.04f,0.04f,0.06f), C(0.06f,0.075f,0.11f), 0.00050f, 0.08f, C(0.30f,0.36f,0.55f), 0.18f, 0.45f, -8f),
+            K("Pre-dawn",     5.3f, C(0.60f,0.62f,0.85f), 0.30f, C(0.16f,0.19f,0.29f), C(0.13f,0.13f,0.18f), C(0.05f,0.05f,0.06f), C(0.13f,0.14f,0.20f), 0.00050f, 0.12f, C(0.38f,0.40f,0.55f), 0.22f, 0.3f,  -5f),
+            K("Dawn",         6.3f, C(1.00f,0.62f,0.40f), 0.85f, C(0.40f,0.40f,0.50f), C(0.42f,0.33f,0.30f), C(0.12f,0.10f,0.09f), C(0.62f,0.56f,0.58f), 0.00042f, 0.45f, C(0.58f,0.48f,0.45f), 0.55f, 0.0f,   8f),
+            K("Morning",      8.0f, C(1.00f,0.90f,0.78f), 1.80f, C(0.55f,0.64f,0.80f), C(0.50f,0.50f,0.48f), C(0.20f,0.18f,0.15f), C(0.70f,0.76f,0.84f), 0.00030f, 0.95f, C(0.50f,0.50f,0.50f), 0.90f, 0.0f,   2f),
+            K("Midday",      12.5f, C(1.00f,0.97f,0.92f), 2.20f, C(0.58f,0.68f,0.84f), C(0.52f,0.54f,0.54f), C(0.22f,0.20f,0.17f), C(0.72f,0.79f,0.88f), 0.00024f, 1.05f, C(0.50f,0.50f,0.50f), 1.00f, 0.0f,   0f),
+            K("Afternoon",   15.5f, C(1.00f,0.93f,0.84f), 2.05f, C(0.57f,0.65f,0.80f), C(0.53f,0.52f,0.50f), C(0.22f,0.19f,0.15f), C(0.72f,0.77f,0.84f), 0.00027f, 1.00f, C(0.51f,0.50f,0.49f), 0.95f, 0.0f,   3f),
+            K("Golden hour", 17.4f, C(1.00f,0.74f,0.46f), 1.65f, C(0.50f,0.52f,0.62f), C(0.58f,0.46f,0.36f), C(0.20f,0.15f,0.11f), C(0.78f,0.68f,0.58f), 0.00034f, 0.80f, C(0.58f,0.50f,0.42f), 0.80f, 0.05f, 14f),
+            K("Sunset",      18.3f, C(1.00f,0.50f,0.28f), 0.85f, C(0.38f,0.36f,0.48f), C(0.52f,0.34f,0.27f), C(0.14f,0.10f,0.08f), C(0.66f,0.48f,0.42f), 0.00040f, 0.50f, C(0.62f,0.44f,0.38f), 0.55f, 0.0f,  18f),
+            K("Dusk",        19.1f, C(0.60f,0.55f,0.80f), 0.35f, C(0.20f,0.21f,0.32f), C(0.20f,0.16f,0.18f), C(0.06f,0.05f,0.06f), C(0.20f,0.19f,0.27f), 0.00048f, 0.16f, C(0.40f,0.38f,0.52f), 0.25f, 0.2f,   0f),
+            K("Night",       21.0f, C(0.55f,0.65f,0.95f), 0.30f, C(0.13f,0.17f,0.28f), C(0.10f,0.12f,0.19f), C(0.04f,0.04f,0.06f), C(0.06f,0.075f,0.11f), 0.00050f, 0.08f, C(0.30f,0.36f,0.55f), 0.18f, 0.45f, -8f),
         };
 
         static Color C(float r, float g, float b) => new Color(r, g, b, 1f);

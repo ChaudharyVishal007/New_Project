@@ -27,7 +27,7 @@ Complexity: S (≤ 1 day), M (2–5 days), L (1–3 weeks), XL (more). Priority 
 
 Several systems the blueprint lists as existing **have code but are not in the shipping scene**, so the game players get
 has none of them:
-- `DayNightWeather` (day/night, rain, mist, wet roads)
+- ~~`DayNightWeather` (day/night, rain, mist, wet roads)~~: integrated 2026-12-14 (P1-01)
 - `TrafficSpawner` / `TrafficVehicle` (traffic). There are also **no traffic vehicle models** in the project.
 - `PassengerManager` / `Passenger` (boarding, fares). The 15 `BusStop`s *are* in the scene.
 - `AnimalAI`
@@ -65,8 +65,8 @@ The only build scene is `HP_Kangra`.
 | Signs, speed limits | PARTIAL | speed limit in the nav HUD; physical signs in `RoadDressing` | nav tests | sign coverage QA | P1 | M |
 | Guardrails | PARTIAL | `RoadDressing` barriers | — | valley-side coverage | P1 | M |
 | Hairpins, gradients | COMPLETE (Editor) | real geometry, conformity | full route passes | device feel | — | — |
-| Wet roads | PARTIAL | `DayNightWeather.wetSurfaces`: **not in the scene** | — | wire in, wet shader | P1 | S |
-| Road fog, night visibility | PARTIAL | fog fixed at 0.00012; no time of day in the build | audit F5 | weather integration | P1 | S |
+| Wet roads | PARTIAL | `DayNightWeather.wetSurfaces` on 4 road materials (smoothness up, albedo darker; restored on exit) | `p1-01_2026-12-14/conditions` | wet shader v2, puddles (Graphics M4) | P1 | S |
+| Road fog, night visibility | COMPLETE (Editor) | exponential haze per time of day; moonlit night + auto headlights | `p1-01_2026-12-14/conditions_sheet.png` | device check | P1 | — |
 
 ## System 3 — Vehicle simulation
 
@@ -107,8 +107,8 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Day/night, sunrise, sunset | PARTIAL | `DayNightWeather` code: **not in the scene** | — | integrate, time-of-day looks (staged as Graphics M1) | P1 | M |
-| Rain, mist, fog, wet roads | PARTIAL | same; no rain particles or audio assets | — | same + rain FX | P1 | M |
+| Day/night, sunrise, sunset | COMPLETE (Editor) | `DayNightWeather` in the scene: 10 time-of-day looks, sun path E→W; look approved 2026-12-14 | `GRAPHICS_QA_REPORT.md` M1; navigation night theme test | player time selection (P1-02 settings); device check | P1 | — |
+| Rain, mist, fog, wet roads | PARTIAL | rain particles (per-profile density), mist, wet roads; **no rain audio clip** | `p1-01_2026-12-14/conditions` | rain audio (licensed/CC0), device cost | P1 | S |
 | Windshield effects | MISSING | — | — | screen-space drops (cheap) | P1 | M |
 | Thunder, seasons, snow | MISSING | — | — | V2 | P7 | — |
 

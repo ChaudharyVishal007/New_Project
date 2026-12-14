@@ -37,8 +37,9 @@ namespace BharatBus
                                           forestScale = 0.6f, lodBias = 0.7f, terrainPixelError = 8f, basemapDistance = 400f, farClip = 6000f, roadDetailCull = 350f, roadMinorCull = 1200f },
             Profile.High => new Settings { renderScale = 0.9f, shadowDistance = 180f, cascades = 2, msaa = 2, postProcessing = true, bloom = true, ssao = false, terrainMaskMaps = true,
                                           forestScale = 0.8f, lodBias = 1f, terrainPixelError = 5f, basemapDistance = 800f, farClip = 9000f, roadDetailCull = 500f, roadMinorCull = 1800f },
-            _ => new Settings { renderScale = 1f, shadowDistance = 350f, cascades = 4, msaa = 4, postProcessing = true, bloom = true, ssao = true, terrainMaskMaps = true,
-                                          forestScale = 1f, lodBias = 2f, terrainPixelError = 3f, basemapDistance = 1500f, farClip = 15000f, roadDetailCull = 0f, roadMinorCull = 0f },
+            // Ultra (Graphics M1): 2 cascades / 220 m and LOD bias 1.5 (was 4 / 350 m / 2.0: 3-9x the cost of Low for a small visual gain)
+            _ => new Settings { renderScale = 1f, shadowDistance = 220f, cascades = 2, msaa = 4, postProcessing = true, bloom = true, ssao = true, terrainMaskMaps = true,
+                                          forestScale = 1f, lodBias = 1.5f, terrainPixelError = 3f, basemapDistance = 1500f, farClip = 15000f, roadDetailCull = 0f, roadMinorCull = 0f },
         };
 
         [Tooltip("Apply the phone profile in the Editor too (for testing). Otherwise the Editor uses Ultra unless a profile is saved.")]

@@ -33,7 +33,7 @@ namespace BharatBus
         void Start()
         {
             bus = GetComponent<BusController>();
-            mpb = new MaterialPropertyBlock();
+            mpb ??= new MaterialPropertyBlock();
             if (BusInput.I)
             {
                 BusInput.I.OnLights += ToggleHeadlights;
@@ -41,7 +41,7 @@ namespace BharatBus
                 BusInput.I.OnIndicatorRight += () => indicator = indicator == 1 ? 0 : 1;
                 BusInput.I.OnHazard += () => Hazard = !Hazard;
             }
-            SetHeadlights(false);
+            SetHeadlights(HeadlightsOn);   // keep a state set earlier (DayNightWeather may start first and turn them on at night)
         }
 
         public void ToggleHeadlights() => SetHeadlights(!HeadlightsOn);
@@ -81,6 +81,7 @@ namespace BharatBus
         void Paint(Renderer[] rs, Color c)
         {
             if (rs == null) return;
+            mpb ??= new MaterialPropertyBlock();   // callable before Start (other components' Start may run first)
             foreach (var r in rs)
             {
                 if (!r) continue;

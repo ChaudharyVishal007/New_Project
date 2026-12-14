@@ -39,7 +39,7 @@ the hill road and forest, so it exercises every system.
 
 | ID | Objective | Status | Depends | Files / systems | Approach | Acceptance | Cx | Risk |
 |---|---|---|---|---|---|---|---|---|
-| P1-01 | **Lighting and atmosphere:** time of day, sunset, night, rain, mist, haze; Ultra shadow rebalance | PARTIAL (code not in scene); **staged** in `Tools/Staging/M1`, `Tools/Graphics/M1Wire.cs` | P0-01 | `DayNightWeather`, `MobileQuality`, scene, rain FX | Graphics M1 (`GRAPHICS_UPGRADE_ROADMAP.md`) | before/after at 8 views; Ultra cost down; all suites green; navigation night theme | M | Low/Med |
+| P1-01 | **Lighting and atmosphere:** time of day, sunset, night, rain, mist, haze; Ultra shadow rebalance | **DONE 2026-12-14 (Editor)**, look approved by the user. Ultra cost target not met (batches −2…−5 %); GC ~11.6 KB/frame open (`GRAPHICS_QA_REPORT.md`) | P0-01 | `DayNightWeather`, `MobileQuality`, scene, rain FX | Graphics M1 (`GRAPHICS_UPGRADE_ROADMAP.md`) | before/after at 8 views; Ultra cost down; all suites green; navigation night theme | M | Low/Med |
 | P1-02 | In-game graphics settings (profile select, persisted) | MISSING in build | — | `MobileDash` or a small in-game settings panel (like `GarageMenu`) | Runtime uGUI panel; `MobileQuality.Apply` | player can switch profiles live; saved | S | Low |
 | P1-03 | Mesh memory: Read/Write off where unused | MISSING | P0-01 | generated meshes, PlayerSettings | Graphics M2 | Read/Write count down; RAM and APK measured; all suites + route | M | Med |
 | P1-04 | Terrain shading + gravel shoulders | PARTIAL | P1-01 | terrain materials and layers, `KangraWorldBuilder` splats | Graphics M3 | validator ledges 0; route; before/after | L | Med |

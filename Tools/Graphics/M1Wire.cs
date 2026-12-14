@@ -112,7 +112,7 @@ public static class M1Wire
 
     static void SetupRain(ParticleSystem ps, Material mat)
     {
-        ps.transform.localPosition = new Vector3(0f, 6f, 8f);
+        ps.transform.localPosition = new Vector3(0f, 6f, 16f);   // box spans ~4..28 m ahead: no drop spawns at the lens
         ps.transform.localRotation = Quaternion.identity;
         var main = ps.main;
         main.playOnAwake = false; main.loop = true; main.duration = 5f;
@@ -120,7 +120,7 @@ public static class M1Wire
         main.maxParticles = 1800; main.simulationSpace = ParticleSystemSimulationSpace.World; main.gravityModifier = 0f;
         main.startColor = Color.white;
         var em = ps.emission; em.rateOverTime = 1600f;
-        var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(26f, 1f, 30f);
+        var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(26f, 1f, 24f);
         var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
         vel.x = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f); vel.y = new ParticleSystem.MinMaxCurve(-14f, -11f); vel.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
         var r = ps.GetComponent<ParticleSystemRenderer>();

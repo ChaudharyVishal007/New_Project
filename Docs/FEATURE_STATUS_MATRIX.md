@@ -34,7 +34,7 @@ has none of them:
 - the menu scripts: `MainMenu`, `SettingsMenu`, `PauseMenu`, `GarageUI`, `HUD`, `LocationSelectUI`. **There is no
   menu scene in the build.**
 - `LiveryLoader`
-- `NavigationAudio` (navigation voice and chimes; referenced nowhere)
+- ~~`NavigationAudio` (navigation voice and chimes; referenced nowhere)~~: wrong finding, corrected 2026-12-14. The cues were wired through `BusAudioManager`; they were silent because its one-shot source had volume 0 (fixed, P0-03)
 
 The only build scene is `HP_Kangra`.
 
@@ -117,7 +117,7 @@ The only build scene is `HP_Kangra`.
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
 | Offline routing, minimap, full map, next stop, distance, ETA, turn instructions, off-route | COMPLETE (Editor) | M8 `Navigation*` | NavigationTests 30/30 | device check | P0 | — |
-| Voice and chime cues | BROKEN | `NavigationAudio` exists but is never instantiated; `SaveData.navVoice` has no effect | code inspection | instantiate + test | P0 | S |
+| Voice and chime cues | COMPLETE (Editor): chimes | `BusAudioManager` plays `NavChimes` (or a `NavVoicePack` clip); one-shot volume fixed 2026-12-14; `navVoice` setting honoured | `NavAudioTests` (listener RMS) | recorded voice clips (licensed), device check | P0 | S |
 | Route selection, multiple routes, schedules | MISSING | single route `RoutePath.Main` | — | route data model | P4 | L |
 
 ## System 8 — Career and progression
@@ -146,7 +146,7 @@ The only build scene is `HP_Kangra`.
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
 | Main menu, career, free drive, route select, settings (graphics, audio, controls), pause, trip results, achievements | MISSING in build | `MainMenu`, `SettingsMenu`, `PauseMenu`, `LocationSelectUI`, `SceneLoader`: no menu scene | — | menu scene + flow | P6 | L |
-| **Graphics profile selection** | MISSING in build | only `SettingsMenu` (not in build) calls `MobileQuality.Apply`; players cannot change quality | code | in-game settings panel | P1 | S |
+| **Graphics profile selection** | COMPLETE (Editor) | `GameSettingsPanel` (SETTINGS button, top right): Auto/Low/Medium/High/Ultra saved; also time, weather, nav voice, volume, steering | `SettingsPanelTests` 11/11; `p1-02_2026-12-14/settings_panel_open.png` | localization, gamepad navigation, device check | P1 | — |
 | In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD` | nav and visual tests | fuel / passengers when those exist | — | — |
 | Trip results | PARTIAL | `RouteArrival` | — | results screen | P4 | M |
 
@@ -166,4 +166,4 @@ The only build scene is `HP_Kangra`.
 |---|---|---|
 | ~~Mod driving D11 / D16b "built-in bus restored exactly"~~ | **FIXED 2026-12-14 (P0-01)** | Cause: the reference fingerprint was taken wherever earlier suites left the bus; spring k differed ~0.005 % with world position (float precision) and D3 started off the road. The test now sets its own start state. Combined `run_all.sh`: 5/5 suites green, 0 console errors (`production/qa/evidence/p0-01_2026-12-14/run1.txt`) |
 | Hairpin at route 6.55 km (Gaggal–Dharamshala Road) | OPEN — world data to check | OSM centre-line radius ~8.5 m on a 6.4 m road: a 12 m bus needs ~35° lock, available only below ~5 km/h, so it must crawl at full lock. Real hairpins usually widen at the apex; compare with the real road before changing geometry (REAL_DATA vs APPROXIMATION). Evidence: `hairpin_s6559_rail_contact.png` |
-| `NavigationAudio` never instantiated | BROKEN | voice and chimes never play |
+| ~~`NavigationAudio` never instantiated~~ | **FIXED 2026-12-14 (P0-03)** | real cause: `BusAudioManager` one-shot source at volume 0 silenced every one-shot sound |

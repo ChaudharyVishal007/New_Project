@@ -60,6 +60,7 @@ namespace BharatBus
             cabin = Source(driver, config.cabinAmbience, true, 0f, 1f, 20f);
             reverse = Source(Emitter("ReverseBuzzer", new Vector3(0f, 2.5f, -5.8f)), config.reverseBeep, true, 0.5f, 5f, 60f);
             sfx = Source(driver, null, false, 0.4f, 3f, 60f);
+            sfx.volume = 1f;   // one-shots only: PlayOneShot is scaled by the source volume, and Source() starts at 0 (P0-03: every one-shot was silent)
             others = new[] { start, retarder, horn, tyre, wind, cabin, reverse, sfx };
         }
         AudioSource[] others;

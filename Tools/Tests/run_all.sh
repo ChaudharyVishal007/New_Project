@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Bharat Bus Simulator regression runner (project.yaml commands.test / build / smoke).
 # Drives the OPEN Unity editor through the Unity Pipeline CLI. EDITOR results only — not Android device results.
-#   bash Tools/Tests/run_all.sh                 all Editor suites (visual, coach physics, navigation, mod loader, mod driving)
+#   bash Tools/Tests/run_all.sh                 all Editor suites (visual, coach physics, navigation, nav audio, settings, mod loader, mod driving)
 #   bash Tools/Tests/run_all.sh --route         ... plus the full 18.15 km Kangra route autopilot (~30 min)
 #   bash Tools/Tests/run_all.sh --smoke         fast subset: visual + mod package tests, console errors
-#   bash Tools/Tests/run_all.sh --graphics      rendering-change subset: mod package, visual, coach physics, navigation (no driving suites)
+#   bash Tools/Tests/run_all.sh --graphics      subset without the driving suites: mod package, visual, coach physics, navigation, nav audio, settings
 #   bash Tools/Tests/run_all.sh --build-android AndroidBuilder build + APK permission and content checks
 # Exit 0 only when every suite that ran reported 0 failures (a suite that could not run counts as a failure).
 set -u
@@ -72,6 +72,8 @@ play_suite "bus visual tests" Tools/Tests/BusVisualTests.cs BusVisualTests.Run
 if [[ $mode != --smoke ]]; then
   play_suite "coach physics tests" Tools/Tests/CoachPhysicsTests.cs CoachPhysicsTests.Run
   play_suite "navigation tests" Tools/Tests/NavigationTests.cs NavigationTests.Run '[3]'
+  play_suite "navigation audio tests" Tools/Tests/NavAudioTests.cs NavAudioTests.Run
+  play_suite "settings panel tests" Tools/Tests/SettingsPanelTests.cs SettingsPanelTests.Run '[""]'
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi

@@ -1,0 +1,168 @@
+# Feature Status Matrix
+
+**Audited:** 2026-12-14, against `Docs/GAME_FEATURE_SPECIFICATION.md` (the product blueprint).
+
+**Method**
+- Read the code.
+- Checked whether each component is **actually in the build scene** (`Assets/Scenes/HP_Kangra.unity`, GUID references)
+  or created at runtime.
+- Checked the test suites in `Tools/Tests/`.
+- Ran `Tools/Tests/run_all.sh` (Editor).
+
+**Statuses**
+
+| Status | Meaning |
+|---|---|
+| **COMPLETE** | implemented and verified by tests or evidence (Editor unless stated) |
+| **PARTIAL** | implemented but incomplete, or the code exists but is not in the build |
+| **MISSING** | not implemented |
+| **BROKEN** | exists but fails validation |
+| **UNVERIFIED** | code exists, not adequately tested |
+
+**No feature is COMPLETE on Android hardware:** no physical device has been tested yet.
+
+Complexity: S (≤ 1 day), M (2–5 days), L (1–3 weeks), XL (more). Priority follows `Docs/DEVELOPMENT_ROADMAP.md` (P0–P7).
+
+## Key finding
+
+Several systems the blueprint lists as existing **have code but are not in the shipping scene**, so the game players get
+has none of them:
+- `DayNightWeather` (day/night, rain, mist, wet roads)
+- `TrafficSpawner` / `TrafficVehicle` (traffic). There are also **no traffic vehicle models** in the project.
+- `PassengerManager` / `Passenger` (boarding, fares). The 15 `BusStop`s *are* in the scene.
+- `AnimalAI`
+- the menu scripts: `MainMenu`, `SettingsMenu`, `PauseMenu`, `GarageUI`, `HUD`, `LocationSelectUI`. **There is no
+  menu scene in the build.**
+- `LiveryLoader`
+- `NavigationAudio` (navigation voice and chimes; referenced nowhere)
+
+The only build scene is `HP_Kangra`.
+
+## System 1 — World and geography
+
+| Requirement | Status | Implementation / files | Evidence | Missing work | Dep. | Pri | Cx |
+|---|---|---|---|---|---|---|---|
+| Real road network | COMPLETE (Editor) | `OSMImporter`, `KangraWorldBuilder`, `RoadTerrainConformity` | world validator (ledges 0), full-route autopilot | device check | — | P0 | — |
+| Terrain elevation | COMPLETE (Editor) | Copernicus GLO-30 → `Terrain_Kangra` 4097², `Terrain_Scenery` | validator; `Docs/KANGRA_WORLD_VALIDATION.md` | — | — | — | — |
+| Bridges, junctions | PARTIAL | bridge handling in importer, conformity and dressing | validator | bridge decks and parapet visuals | P1 | P1 | M |
+| Tunnels | PARTIAL | importer and validator know `tunnel`; none on the showcase route | — | none needed for V1 route | — | P5 | — |
+| Villages, towns, buildings | PARTIAL | `KangraBuildingGenerator`: 4,804 extruded footprints, facade atlas, LODs | captures | variety: chajjas, roofs, shops, tanks (audit F3) | — | P1 | L |
+| Bus stands and stops | PARTIAL | `StationDressing` (ISBT, Kangra) + 15 `BusStop`s | nav tests use stops | stand dressing, shelters, activity | — | P1/P2 | M |
+| Petrol pumps, roadside facilities | MISSING | no generator handles `amenity=fuel` | — | importer + generator + kit | — | P1 | M |
+| Forests, trees | PARTIAL | `ForestRenderer` (GPU-instanced, chunked) | captures | species variety; LOD1 artifacts on Low | — | P1 | M |
+| Grass, ground cover, rocks | MISSING | terrain has no detail layers | — | instanced near-road cover | P1 terrain | P1 | M |
+| Barriers, signs | PARTIAL | `RoadDressing` (props, signs, barriers in code) | captures | variety, reflective signs, alignment QA | — | P1 | M |
+| Landmarks | UNVERIFIED | stations only | — | data-driven list (OSM tourism/historic) | — | P5 | M |
+| Terrain LOD / culling | COMPLETE (Editor) | terrain pixel error per profile, cull distances, LODGroups (2,266) | baseline | occlusion culling not baked | — | P1 | S |
+
+## System 2 — Roads and driving environment
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Asphalt surface | PARTIAL | URP Lit + asphalt texture | captures | wear, patches, edge break-up | P1 | M |
+| Lane markings | PARTIAL | road mesh markings | captures | by OSM class; zebra where mapped | P1 | S |
+| Shoulders, drainage | MISSING | dark-brown terrain bands | audit F4/F7 | shoulders, drains, retaining walls | P1 | L |
+| Signs, speed limits | PARTIAL | speed limit in the nav HUD; physical signs in `RoadDressing` | nav tests | sign coverage QA | P1 | M |
+| Guardrails | PARTIAL | `RoadDressing` barriers | — | valley-side coverage | P1 | M |
+| Hairpins, gradients | COMPLETE (Editor) | real geometry, conformity | full route passes | device feel | — | — |
+| Wet roads | PARTIAL | `DayNightWeather.wetSurfaces`: **not in the scene** | — | wire in, wet shader | P1 | S |
+| Road fog, night visibility | PARTIAL | fog fixed at 0.00012; no time of day in the build | audit F5 | weather integration | P1 | S |
+
+## System 3 — Vehicle simulation
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Physics, wheel colliders, suspension | COMPLETE (Editor) | `BusController` (B3 coach model) | CoachPhysicsTests 29/29, full route | device feel | — | — |
+| Steering | COMPLETE (Editor) | 3 steering modes, speed-sensitive | tests, route | — | — | — |
+| Engine and gearbox | COMPLETE (Editor) | engine states, automatic gearbox | CoachPhysicsTests | multiple engine and gearbox profiles | P5 | M |
+| Braking, retarder | COMPLETE (Editor) | service brake, retarder, engine braking | CoachPhysicsTests (retarder checks) | — | — | — |
+| Air brakes (simulation) | PARTIAL | sound only; no air-pressure model | cockpit notes "air pressure not simulated" | pressure model, gauge | P3 | M |
+| Parking brake | COMPLETE (Editor) | handbrake + tell-tale | BusVisualTests | — | — | — |
+| Headlights, indicators | COMPLETE (Editor) | `BusLights` | BusVisualTests 32/32 | — | — | — |
+| Wipers | MISSING | none (cockpit: "not simulated") | — | wiper anim + rain link | P1 | S |
+| Doors | COMPLETE (Editor) | `BusDoor` | tests | — | — | — |
+| Mirrors | PARTIAL | mirror geometry; no rendered mirror view | — | mirror view (cheap RT or camera inset) | P2 | M |
+| Camera views | COMPLETE (Editor) | `BusCamera`: Chase, Cabin, Orbit, Door | tests | — | — | — |
+| Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales | BusVisualTests | fuel, temperature, air-pressure gauges | P3 | S |
+| Passenger interior | COMPLETE (Editor) | B2/B4 cabin | captures | detail polish (P1) | P1 | M |
+| Damage, fuel, maintenance, wear | MISSING | — | — | systems design first | P4/P5 | L |
+| Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod` | ModLoaderTests | built-in buses as profiles too | P5 | M |
+
+## System 4 — Passengers
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Waiting, boarding, exiting, capacity, fares, comfort | PARTIAL | `PassengerManager` (capacity 42, distance fares, comfort, tips), `Passenger`, 15 `BusStop`s. **Manager not in the scene** | none | integrate, passenger visuals (none in project), tests | P3 | L |
+| Destination passengers, journey tracking | UNVERIFIED | code mentions next-stop logic | none | tests | P3 | M |
+| Satisfaction, types, luggage, accessibility | MISSING | comfort only | — | design | P3+ | L |
+
+## System 5 — Traffic AI
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Cars, trucks, buses, motorcycles | PARTIAL | `TrafficSpawner` (prefab-based, ±1.5 km), `TrafficVehicle` (route following, gaps, honking). **Not in the scene; no vehicle models** | none | models (CC0 or project-made), integration, pooling, LOD | P2 | XL |
+| Junctions, overtaking, collision avoidance | MISSING/UNVERIFIED | gap keeping only | none | AI design | P2 | L |
+
+## System 6 — Weather and atmosphere
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Day/night, sunrise, sunset | PARTIAL | `DayNightWeather` code: **not in the scene** | — | integrate, time-of-day looks (staged as Graphics M1) | P1 | M |
+| Rain, mist, fog, wet roads | PARTIAL | same; no rain particles or audio assets | — | same + rain FX | P1 | M |
+| Windshield effects | MISSING | — | — | screen-space drops (cheap) | P1 | M |
+| Thunder, seasons, snow | MISSING | — | — | V2 | P7 | — |
+
+## System 7 — Navigation
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Offline routing, minimap, full map, next stop, distance, ETA, turn instructions, off-route | COMPLETE (Editor) | M8 `Navigation*` | NavigationTests 30/30 | device check | P0 | — |
+| Voice and chime cues | BROKEN | `NavigationAudio` exists but is never instantiated; `SaveData.navVoice` has no effect | code inspection | instantiate + test | P0 | S |
+| Route selection, multiple routes, schedules | MISSING | single route `RoutePath.Main` | — | route data model | P4 | L |
+
+## System 8 — Career and progression
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Career levels, missions, rewards, XP, reputation, unlocks, achievements | MISSING | `SaveData.money`, `unlockedLocations` and `TollLane` money only | — | design + build | P4 | XL |
+
+## System 9 — Garage and customization
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Bus selection, preview, info, mod import, built-in restore | COMPLETE (Editor) | `GarageMenu`, `VehicleHost`, `ModRegistry` | ModLoaderTests 51/51; Drive **17/19 in this run** (see BROKEN below) | device test | P0 | — |
+| Livery selection, custom paint | PARTIAL | `LiveryLoader`, `GarageUI`: not in the build | — | integrate into `GarageMenu` | P5 | M |
+| Interior, wheel options, accessories | MISSING | — | — | — | P5 | L |
+
+## System 10 — Audio
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Engine (RPM and load layered), start, gears, retarder, air, doors, indicators, horn, reverse, tyres, wind, cabin | PARTIAL | `BusAudioManager`: a sound architecture with 5 RPM layers | `Docs/AUDIO.md` | **every clip is GENERATED / PLACEHOLDER**; licensed recordings needed | P1/P6 | M |
+| Rain, birds, traffic, passengers, announcements | MISSING | — | — | assets + events | P2/P3 | M |
+
+## System 11 — UI and UX
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Main menu, career, free drive, route select, settings (graphics, audio, controls), pause, trip results, achievements | MISSING in build | `MainMenu`, `SettingsMenu`, `PauseMenu`, `LocationSelectUI`, `SceneLoader`: no menu scene | — | menu scene + flow | P6 | L |
+| **Graphics profile selection** | MISSING in build | only `SettingsMenu` (not in build) calls `MobileQuality.Apply`; players cannot change quality | code | in-game settings panel | P1 | S |
+| In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD` | nav and visual tests | fuel / passengers when those exist | — | — |
+| Trip results | PARTIAL | `RouteArrival` | — | results screen | P4 | M |
+
+## System 12 — Save, offline, release
+
+| Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
+|---|---|---|---|---|---|---|
+| Local save | PARTIAL | `SaveData` = one JSON string in PlayerPrefs | — | **versioning, validation, backup and recovery** | P0/P4 | M |
+| Mod registry save | COMPLETE (Editor) | atomic `registry.json`, recovery | ModLoaderTests 13–20 | — | — | — |
+| No INTERNET permission | COMPLETE (APK inspection) | `AndroidBuilder` | `aapt dump permissions` | **airplane-mode device run** | P0 | S |
+| Android build reproducible | COMPLETE | `AndroidBuilder` | builds 2026-12-06 | device install | P0 | — |
+| Device performance | UNVERIFIED | `DeviceDiagnostics`, device script | — | **physical-device run** | P0 | M |
+
+## BROKEN or under investigation (from this audit's test run)
+
+| Item | Status | Detail |
+|---|---|---|
+| Mod driving D11 / D16b "built-in bus restored exactly" | BROKEN in a combined run, under investigation | Passed 19/19 on 2026-12-06 (Drive suite alone). Failed in `run_all.sh`, where it runs after the physics and navigation suites in the same Play session. Hypothesis: earlier suites leave state that the restore snapshot doesn't match. To verify in isolation (`Docs/DEVELOPMENT_ROADMAP.md` P0-01) |
+| `NavigationAudio` never instantiated | BROKEN | voice and chimes never play |

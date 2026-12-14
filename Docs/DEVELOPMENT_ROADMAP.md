@@ -1,0 +1,118 @@
+# Development Roadmap and Backlog
+
+**Product requirements:** `Docs/PRODUCT_VISION.md` and `Docs/GAME_FEATURE_SPECIFICATION.md`.
+**Current state:** `Docs/FEATURE_STATUS_MATRIX.md` (2026-12-14).
+**Graphics detail:** `Docs/GRAPHICS_UPGRADE_ROADMAP.md`. **Performance gates:** `Docs/ANDROID_PERFORMANCE_STANDARDS.md`.
+
+The phases are a **priority order**, not dates. A phase is complete only when its exit gate passes, including on a
+physical Android device where the gate says so.
+
+**Every task:**
+- is one branch;
+- ends with `bash Tools/Tests/run_all.sh` green and console errors 0;
+- leaves a rollback point (a git commit);
+- writes evidence to `production/qa/evidence/<task>/`.
+
+Visual tasks also need before/after captures (`Docs/GRAPHICS_QA_STRATEGY.md`).
+
+**Columns:** Cx = complexity (S ≤ 1 day, M 2–5 days, L 1–3 weeks, XL more). Risk = risk to existing systems.
+
+## P0 — Stabilisation and technical foundation
+
+**Exit gate:** reproducible build, all suites green in one run, known state, device baseline.
+
+| ID | Objective | Status | Depends | Files / systems | Approach | Acceptance | Tests | Cx | Risk |
+|---|---|---|---|---|---|---|---|---|---|
+| P0-01 | **All suites green in one combined run** (D11/D16b fail after other suites) | BROKEN | — | `Tools/Tests/ModLoaderTests.cs`, `VehicleHost` | Reproduce in isolation. If it is test isolation, the test restores the built-in bus before taking its fingerprint. If `VehicleHost` misses a state, fix it | `run_all.sh` 6/6 green twice in a row | ModLoaderTests.Drive | S | Low |
+| P0-02 | Runner reports failure details; suites isolated | PARTIAL | — | `Tools/Tests/run_all.sh` | Print the detail lines after each FAIL; restart Play Mode between Play suites | the failure diff is visible in output | run_all | S | Low |
+| P0-03 | Navigation voice and chimes actually play | BROKEN | — | `NavigationAudio`, `NavigationManager`, scene | Instantiate it (scene or manager); honour `SaveData.navVoice` | cue fires before a turn; navigation tests + a new audio test | NavigationTests + new | S | Low |
+| P0-04 | Save data v2: version, validation, backup and recovery | PARTIAL | — | `SaveData.cs` | Versioned JSON in `persistentDataPath` (atomic write + `.bak`); migrate PlayerPrefs v1; validate ranges | a corrupt save recovers from backup; v1 migrates; tests | new SaveDataTests | M | Medium (all systems read it) |
+| P0-05 | Physical-device baseline | UNVERIFIED | a phone | `DeviceDiagnostics`, `Tools/Android/device_validation.sh` | Run the B5M5 plan: Vulkan and GLES3, 3 route points, 15-min session | numbers recorded, budgets set in `project.yaml` | device script | M | None |
+| P0-06 | Foundation ADRs | MISSING | — | `Docs/architecture/` | `/architecture-decision` for: offline; URP Forward + MobileQuality; generated world; ForestRenderer; mesh memory; data-only mods | 6 ADRs accepted | — | S | None |
+
+## P1 — Premium graphics and environment (showcase first)
+
+**Exit gate:** the visually improved showcase section, stable profiles, device performance evidence.
+
+**Showcase section:** route metres 0–5,000 (Dharamshala ISBT → town → first hill descent). It has the densest town,
+the hill road and forest, so it exercises every system.
+
+| ID | Objective | Status | Depends | Files / systems | Approach | Acceptance | Cx | Risk |
+|---|---|---|---|---|---|---|---|---|
+| P1-01 | **Lighting and atmosphere:** time of day, sunset, night, rain, mist, haze; Ultra shadow rebalance | PARTIAL (code not in scene); **staged** in `Tools/Staging/M1`, `Tools/Graphics/M1Wire.cs` | P0-01 | `DayNightWeather`, `MobileQuality`, scene, rain FX | Graphics M1 (`GRAPHICS_UPGRADE_ROADMAP.md`) | before/after at 8 views; Ultra cost down; all suites green; navigation night theme | M | Low/Med |
+| P1-02 | In-game graphics settings (profile select, persisted) | MISSING in build | — | `MobileDash` or a small in-game settings panel (like `GarageMenu`) | Runtime uGUI panel; `MobileQuality.Apply` | player can switch profiles live; saved | S | Low |
+| P1-03 | Mesh memory: Read/Write off where unused | MISSING | P0-01 | generated meshes, PlayerSettings | Graphics M2 | Read/Write count down; RAM and APK measured; all suites + route | M | Med |
+| P1-04 | Terrain shading + gravel shoulders | PARTIAL | P1-01 | terrain materials and layers, `KangraWorldBuilder` splats | Graphics M3 | validator ledges 0; route; before/after | L | Med |
+| P1-05 | Wet roads v2, wipers, windscreen rain | MISSING | P1-01 | road materials, `CockpitInstruments`/bus model, camera overlay | smoothness/darkening (in M1) → ripple normal; wiper animation tied to rain | rain looks wet; wipers work | M | Low |
+| P1-06 | Road dressing v2: asphalt wear, drains, retaining walls, barriers, signs | PARTIAL | P1-04 | `RoadDressing`, road materials | generated from road geometry and OSM tags | aligned to roads; route passes | L | Med |
+| P1-07 | Vegetation: species mix, impostors, ground cover | PARTIAL | P1-01 | `ForestRenderer`, tree assets | instanced; profile-scaled; overdraw check | Low artifacts gone; budget kept | L | Low |
+| P1-08 | Buildings v2, petrol pumps, bus-stand dressing | PARTIAL/MISSING | P1-01 | `KangraBuildingGenerator`, `StationDressing`, importer (`amenity=fuel`) | facade kit v2, parallax windows (High+), pump kit at OSM locations only | variety visible; data-honest | XL | Med |
+| P1-09 | Bus and cockpit materials, zone reflection probes, night cockpit | PARTIAL | P1-01 | bus materials, probes | M4/M5 | before/after bus set | M | Low |
+
+## P2 — Living world
+
+**Exit gate:** the route feels alive without exceeding CPU or memory budgets.
+
+| ID | Objective | Status | Depends | Approach | Cx |
+|---|---|---|---|---|---|
+| P2-01 | Traffic vehicle models (cars, trucks, buses, two-wheelers): CC0 or project-made, LOD'd, atlased | MISSING | P1-01 | asset specs (`/asset-spec`), Blender pipeline like the bus | XL |
+| P2-02 | Integrate `TrafficSpawner` with pooling, LOD, budget caps; junction and overtaking behaviour | PARTIAL | P2-01 | extend the existing AI; tests for blocking and collisions | L |
+| P2-03 | Pedestrians, bus-stand activity (simple models, animation LOD) | MISSING | P2-01 | instanced crowds near stops only | L |
+| P2-04 | Ambience audio (traffic, birds, bazaar, rain) | MISSING | — | distance-based pooled sources | M |
+
+## P3 — Passengers and transport simulation
+
+**Exit gate:** a complete passenger journey from departure to arrival.
+
+| ID | Objective | Status | Depends | Approach | Cx |
+|---|---|---|---|---|---|
+| P3-01 | Integrate `PassengerManager` (boarding, alighting, fares, comfort) with tests | PARTIAL | P0-04 | add to the bus; door and stop logic; tests | M |
+| P3-02 | Passenger visuals (waiting, boarding), simplified and LOD'd | MISSING | P2-03 | shared with pedestrians | L |
+| P3-03 | Ticketing UI, occupancy HUD, stop completion, journey record | PARTIAL | P3-01 | HUD + results | M |
+| P3-04 | Air-pressure, fuel, temperature simulation + gauges | MISSING | — | simple physical models; cockpit gauges exist as geometry | M |
+
+## P4 — Career and progression
+
+**Exit gate:** start a career, progress, save, resume.
+
+| ID | Objective | Status | Depends | Cx |
+|---|---|---|---|---|
+| P4-01 | Career design (GDD: levels 1–5, rewards, no grinding) | MISSING | — | M |
+| P4-02 | Mission system, route selection, multiple routes and schedules | MISSING | P4-01, P0-04 | XL |
+| P4-03 | Money, XP, reputation, unlocks, achievements (offline) | MISSING | P4-02 | L |
+| P4-04 | Trip results screen | PARTIAL (`RouteArrival`) | P3-03 | M |
+
+## P5 — Content and customisation
+
+| ID | Objective | Status | Cx |
+|---|---|---|---|
+| P5-01 | Livery selection and custom paint in `GarageMenu` (`LiveryLoader` integration) | PARTIAL | M |
+| P5-02 | Additional built-in buses as vehicle profiles | MISSING | XL |
+| P5-03 | Maintenance, wear, damage | MISSING | L |
+| P5-04 | Engine and gearbox variants per bus | MISSING | M |
+| P5-05 | Additional validated routes in Kangra | MISSING | L |
+
+## P6 — Complete Android release
+
+| ID | Objective | Status | Cx |
+|---|---|---|---|
+| P6-01 | Menu scene: main menu, free drive, career, garage, settings (graphics, audio, controls), pause, onboarding | MISSING in build (scripts exist) | L |
+| P6-02 | Device compatibility matrix (≥ 3 phones, Vulkan and GLES3), calibrated auto-profile and governor | UNVERIFIED | L |
+| P6-03 | Long-session thermal, memory and save-integrity tests; airplane-mode playthrough | UNVERIFIED | M |
+| P6-04 | Licensed audio recordings replacing placeholders | PARTIAL | M |
+| P6-05 | Accessibility (text size, colour-safe HUD, control remapping) | MISSING | M |
+| P6-06 | Release build, signing, store assets, full playthrough | MISSING | M |
+
+## P7 — Expansion
+
+More Himachal regions and routes, other states, operators. Only after the V1 release gate.
+
+## First three tasks (recommendation)
+
+| Order | Task | Why |
+|---|---|---|
+| **1** | **P0-01 + P0-02:** all suites green in one run, with readable failures | Every later task is judged by `run_all.sh`. While two checks fail in the combined run, a regression from new work can't be told apart from the existing failure. Small, low-risk, and it unblocks everything |
+| 2 | **P1-01 Lighting and atmosphere** (already staged) | The largest visible improvement for the lowest cost: mostly data on existing systems. Brings day/night, rain and mist into the build. Shadow rebalance *saves* GPU on High and Ultra. Every later art task (terrain, buildings, bus paint) must be judged under the final lighting, so it comes before them |
+| 3 | **P1-02 graphics settings panel + P0-03 navigation voice** | Both are small. Players (and the device test) need to switch profiles, and the voice cues complete a system the blueprint relies on |
+
+**P0-05 (device baseline) runs as soon as a phone is connected**, in parallel with any of these.

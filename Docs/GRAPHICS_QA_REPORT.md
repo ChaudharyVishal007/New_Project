@@ -202,3 +202,55 @@ split into **P1-06b** (needs a full world rebuild, the world validator and a ful
 1. Kerbs at town sections, barrier variety (W-beam on more drop-offs, crash-barrier end terminals), retaining-wall variety
    (concrete, gabion), sign coverage QA: needs the full world rebuild + validator + full route run.
 2. One tiling wear texture for every road: per-road variation (offset per road) would hide repetition.
+
+## P1-07 (part 1) — Species mix and far-tree impostors, 2026-12-15
+
+Branch `p1-07-vegetation`. Evidence: `production/qa/evidence/p1-07_2026-12-15/`. All checks in the **Unity Editor**.
+
+### Findings
+
+- 1,217,799 procedural trees, all conifers (deodar 19 % even on the 500–1,000 m valley floor).
+- Far trees (beyond 140 m) were the LOD0 branch cards in fewer whorls: seen edge-on they read as dark sticks with flat
+  plates, worst on Low (audit F6). They cost 56–64 triangles and 2 materials (2 draw calls per species per chunk).
+
+### What changed
+
+| File | Change |
+|---|---|
+| `Assets/BharatBus/Editor/ForestSpecies.cs` (new) | broadleaf species (trunk, 5 limbs, 64 leaf-cluster cards; 322 tris); impostor atlas (each species rendered once under flat white light, black/white backgrounds for exact alpha, colour bleed for mips); far trees = 3 crossed quads (6 tris, one material for all species); species re-assigned by altitude with 300 m stands |
+| `Tools/Art/make_broadleaf_texture.py` → `Art/Trees/broadleaf_cluster.png` | procedural leaf-cluster card |
+| `Generated/World/forest.bytes` | only the species nibble of each record changed; positions, rotations, scales untouched (old file in `Backups/p1-07/`) |
+| `Generated/World/Trees/` | `Broadleaf_LOD0`, `*_Impostor` meshes, `T_TreeImpostors.png` (1024×512; Android 1024 ASTC), `M_TreeImpostor`, `M_BroadLeaves` |
+| `ForestRenderer.cs` | rebuilds a cached chunk when the prototype count changes; `ResetCache()` (an Editor-only stale-cache error found while applying) |
+| `KangraWorldBuilder.cs` | a full rebuild applies the same species and impostors |
+
+Species mix (APPROXIMATION; the forest is procedural, not surveyed): ≤ 600 m chir 45 % / broadleaf 55 %;
+1,000 m chir 55 / broadleaf 40 / deodar 5; 1,500 m chir 65 / deodar 15 / broadleaf 15 / fir 5; 2,000 m deodar 45 / chir 35 /
+fir 15 / broadleaf 5; 2,600 m deodar 60 / fir 35 / chir 5. Result: chir pine 52.5 %, broadleaf 40.1 %, deodar 6.2 %, fir 1.2 %.
+
+### Iterations
+
+1. v1 (`after/`): broadleaf crown perched on a long bare trunk (umbrella); foliage too light against the conifers.
+2. v2 (`after_v2/`, `compare_v2_*.png`): lower, fuller crown (64 clusters); leaf tint 0.74/0.78/0.70 (deep green).
+
+### Results (Editor, 8 views averaged; before = P1-06 final captures)
+
+| Profile | frame ms | render thread ms | batches | triangles | texture MB |
+|---|---|---|---|---|---|
+| Low | 7.76 → 7.19 (-7 %) | 1.93 → 1.78 (-8 %) | 497 → 441 (-11 %) | 1273346 → 1117937 (-12 %) | 578 → 584 |
+| Medium | 7.74 → 7.13 (-8 %) | 2.72 → 2.40 (-11 %) | 706 → 602 (-15 %) | 1809050 → 1519986 (-16 %) | 569 → 575 |
+| High | 9.20 → 8.03 (-13 %) | 3.37 → 2.79 (-17 %) | 909 → 739 (-19 %) | 2375901 → 1856708 (-22 %) | 585 → 591 |
+| Ultra | 16.05 → 14.03 (-13 %) | 7.74 → 6.23 (-19 %) | 2543 → 2039 (-20 %) | 8165543 → 6455329 (-21 %) | 655 → 661 |
+
+| Check | Result |
+|---|---|
+| Visual | Low: the distant "sticks with plates" are gone (`compare_v2_Low.png`); valleys and towns show broadleaf trees among chir pine |
+| Console errors | 0 (after the cache fix) |
+| Tests `run_all.sh --graphics` | 7/7 suites, console errors 0 (`tests_graphics.txt`) |
+| Device | UNMEASURED (the Editor frame-time gain is not a phone number) |
+
+### Open items (P1-07 part 2)
+
+1. Ground cover near the road (instanced grass tufts, shrubs, stones; Medium+ only).
+2. Impostors are single-view (side): seen from high above, far trees look thinner; an octahedral or top view would help.
+3. Bamboo clumps and roadside eucalyptus (art bible) are not modelled yet.

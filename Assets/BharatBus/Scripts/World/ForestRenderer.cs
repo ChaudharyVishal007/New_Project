@@ -65,6 +65,9 @@ namespace BharatBus
             RenderPipelineManager.beginCameraRendering += Draw;
         }
 
+        /// <summary>Drops decoded chunks and re-reads <see cref="data"/> on the next draw (after editor tools rewrite it).</summary>
+        public void ResetCache() { cache.Clear(); ready = false; }
+
         void OnDisable()
         {
             RenderPipelineManager.beginCameraRendering -= Draw;
@@ -157,7 +160,7 @@ namespace BharatBus
                     var bounds = new Bounds(); bounds.SetMinMax(min, new Vector3(min.x + chunkSize, chunkMaxY[ci], min.z + chunkSize));
                     float d = Mathf.Sqrt(bounds.SqrDistance(cp));
                     if (d > dMax || !GeometryUtility.TestPlanesAABB(planes, bounds)) continue;
-                    if (!cache.TryGetValue(ci, out var b)) cache[ci] = b = Build(ci);
+                    if (!cache.TryGetValue(ci, out var b) || b.n.Length != prototypes.Length) cache[ci] = b = Build(ci);   // prototypes changed (editor tools)
                     b.lastFrame = frame;
                     chunks++;
                     bool near = d < d0;

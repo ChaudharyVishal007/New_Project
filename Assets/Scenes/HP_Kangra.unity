@@ -566344,31 +566344,36 @@ MonoBehaviour:
   prototypes:
   - name: Deodar
     lod0: {fileID: 4300000, guid: 1fff1d28d6a9342619b8c3296a5e32f5, type: 2}
-    lod1: {fileID: 4300000, guid: 0b6b769aceba04068b4c5c551a4f8631, type: 2}
+    lod1: {fileID: 4300000, guid: 89bf3a5ce361e4740b331756774bfe49, type: 2}
     mats0:
     - {fileID: 2100000, guid: 0930f887c731d4bf3acff7b67e17f68e, type: 2}
     - {fileID: 2100000, guid: a1cb852ba47fa4e41a56d8a53e9395ef, type: 2}
     mats1:
-    - {fileID: 2100000, guid: 0930f887c731d4bf3acff7b67e17f68e, type: 2}
-    - {fileID: 2100000, guid: ec270a1bfe1fc4c2a83b97990988623b, type: 2}
+    - {fileID: 2100000, guid: 5bf049909d81449a6a09814aeedac363, type: 2}
   - name: ChirPine
     lod0: {fileID: 4300000, guid: 21d5e4871cd8e4138a7b419bbe9904ba, type: 2}
-    lod1: {fileID: 4300000, guid: 6a503cefe1c8b48ddabcf50798753fde, type: 2}
+    lod1: {fileID: 4300000, guid: acc542fecb7a34d78b481504e9411bc2, type: 2}
     mats0:
     - {fileID: 2100000, guid: 0930f887c731d4bf3acff7b67e17f68e, type: 2}
     - {fileID: 2100000, guid: a1cb852ba47fa4e41a56d8a53e9395ef, type: 2}
     mats1:
-    - {fileID: 2100000, guid: 0930f887c731d4bf3acff7b67e17f68e, type: 2}
-    - {fileID: 2100000, guid: ec270a1bfe1fc4c2a83b97990988623b, type: 2}
+    - {fileID: 2100000, guid: 5bf049909d81449a6a09814aeedac363, type: 2}
   - name: YoungFir
     lod0: {fileID: 4300000, guid: 6f9af64047f2b4083aa86e43f43475b3, type: 2}
-    lod1: {fileID: 4300000, guid: e5d1683a9854340198c1ecd87124d5f6, type: 2}
+    lod1: {fileID: 4300000, guid: b7702c64254e046fbbd4df6a2f9040f8, type: 2}
     mats0:
     - {fileID: 2100000, guid: 0930f887c731d4bf3acff7b67e17f68e, type: 2}
     - {fileID: 2100000, guid: a1cb852ba47fa4e41a56d8a53e9395ef, type: 2}
     mats1:
+    - {fileID: 2100000, guid: 5bf049909d81449a6a09814aeedac363, type: 2}
+  - name: Broadleaf
+    lod0: {fileID: 4300000, guid: 96e0e385b53de4736b35a942243670ed, type: 2}
+    lod1: {fileID: 4300000, guid: e36d060fe75f94150936d53cec3da817, type: 2}
+    mats0:
     - {fileID: 2100000, guid: 0930f887c731d4bf3acff7b67e17f68e, type: 2}
-    - {fileID: 2100000, guid: ec270a1bfe1fc4c2a83b97990988623b, type: 2}
+    - {fileID: 2100000, guid: ace41c1e21b6d4e07b3acdf58e00afe6, type: 2}
+    mats1:
+    - {fileID: 2100000, guid: 5bf049909d81449a6a09814aeedac363, type: 2}
   terrains:
   - {fileID: 802638275}
   - {fileID: 223834138}

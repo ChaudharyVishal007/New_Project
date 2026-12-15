@@ -88,6 +88,7 @@ namespace BharatBus.EditorTools
                 // main terrain splats follow the planted trees and the road meshes (P1-04, TerrainSplatPainter)
                 main.terrainData.terrainLayers = new[] { mats.grass, mats.forest, mats.rock, mats.gravel };
                 TerrainSplatPainter.PaintMain(main, minE);
+                ForestSpecies.Apply(minE);   // P1-07: broadleaf + species by altitude, far-tree impostors
 
                 Step("Sky, sun, haze, post-processing", 0.85f);
                 SetupLighting(mats);

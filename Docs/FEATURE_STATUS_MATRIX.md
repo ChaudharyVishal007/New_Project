@@ -50,7 +50,7 @@ The only build scene is `HP_Kangra`.
 | Villages, towns, buildings | PARTIAL | `KangraBuildingGenerator`: 4,804 extruded footprints, facade atlas, LODs | captures | variety: chajjas, roofs, shops, tanks (audit F3) | — | P1 | L |
 | Bus stands and stops | PARTIAL | `StationDressing` (ISBT, Kangra) + 15 `BusStop`s | nav tests use stops | stand dressing, shelters, activity | — | P1/P2 | M |
 | Petrol pumps, roadside facilities | MISSING | no generator handles `amenity=fuel` | — | importer + generator + kit | — | P1 | M |
-| Forests, trees | PARTIAL | `ForestRenderer` (GPU-instanced, chunked) | captures | species variety; LOD1 artifacts on Low | — | P1 | M |
+| Forests, trees | PARTIAL (Editor, 2026-12-15) | `ForestRenderer` (GPU-instanced, chunked); P1-07: 4 species by altitude (chir 52 %, broadleaf 40 %, deodar 6 %, fir 1 %; APPROXIMATION), far-tree impostors (6 tris, 1 material) | `p1-07_2026-12-15/compare_v2_*.png`; Editor batches −11…−20 %, triangles −12…−22 % | ground cover; bamboo, eucalyptus; top-view impostors | — | P1 | M |
 | Grass, ground cover, rocks | MISSING | terrain has no detail layers | — | instanced near-road cover | P1 terrain | P1 | M |
 | Barriers, signs | PARTIAL | `RoadDressing` (props, signs, barriers in code) | captures | variety, reflective signs, alignment QA | — | P1 | M |
 | Landmarks | UNVERIFIED | stations only | — | data-driven list (OSM tourism/historic) | — | P5 | M |

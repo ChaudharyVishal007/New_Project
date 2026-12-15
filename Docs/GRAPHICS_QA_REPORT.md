@@ -366,3 +366,31 @@ mottling, split AC units beside some upper windows; removes the base atlas's scr
 1. P1-08b (world rebuild): chajja and stair-room geometry, exposed brick on unfinished upper floors, shop signboards.
 2. Bus-stand dressing v2 (`StationDressing`): not started.
 3. The two skipped fuel sites need a hand-checked layout against imagery.
+
+## P1-08 (part 2) — Bus-stand retaining walls and parapets, 2026-12-15
+
+Evidence: `production/qa/evidence/p1-08_2026-12-15/stations_*`, `route_station_exits.txt`. All checks in the **Unity Editor**.
+
+**Finding.** `StationDressing` levels each yard (REAL_DATA OSM outline) at its access-road height. On the Dharamshala
+hillside the ISBT yard therefore overhung the slope as a floating concrete slab with a dark skirt, the first thing a
+player sees.
+
+**Change.** `Assets/BharatBus/Editor/StationRetaining.cs` (new; separate "StationRetaining" objects, yard and stations
+unchanged), wired by `P108Wire.Retaining`:
+- stone retaining-wall faces wherever the yard edge stands > 0.4 m above the DEM ground just outside (DERIVED), and on
+  the hill side where the ground stands above the yard;
+- 0.9 m concrete parapets with colliders where the drop exceeds 1.2 m, except within 12 m of the route (the way in and
+  out) and where a collider already stands on the edge.
+
+| Station | Wall (yard above ground) | Wall (cut into hill) | Parapet | Parapet held back near the route |
+|---|---|---|---|---|
+| Dharamshala ISBT Bus Stand | 182 m | 94 m | 108 m | 70 m |
+| Kangra | 278 m | 61 m | 46 m | 0 m |
+
+| Check | Result |
+|---|---|
+| Before/after | `stations_compare.png` (ISBT: retaining wall and parapet replace the floating slab edge) |
+| World validator | PASS: route points blocked 0, ledges 0, arrival zone Kangra (`world_validation_stations.md`) |
+| Autopilot out of the ISBT (60 → 800 m) and into Kangra (17,300 → 18,150 m) | both PASS: impacts 0, stuck 0, off-route 0, console 0 (`route_station_exits.txt`) |
+| Tests `run_all.sh --graphics` | 8/8, console 0 (`tests_graphics_stations.txt`) |
+| Device | UNMEASURED |

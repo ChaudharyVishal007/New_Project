@@ -1,0 +1,3 @@
+result: PASS route 60->800 m (target 800): sim 95 s, avg 29 km/h, max 39 km/h, max roll 9.0° at s=250, impacts 0, launches 0, airborne frames 0, stuck 0, off-route 0
+result: PASS route 17300->18150 m (target 18150): sim 91 s, avg 34 km/h, max 39 km/h, max roll 4.6° at s=17785, impacts 0, launches 0, airborne frames 0, stuck 0, off-route 0
+"consoleErrors":0

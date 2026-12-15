@@ -463,3 +463,17 @@ The +0.9 ms night Low reading of the first version did not repeat (3.90 ms final
 1. Clear-coat paint (URP Complex Lit) not done: heavier per pixel on phones; decide with a device measurement.
 2. Probes are baked at the Editor's daytime light; a night bake or a tinted night set would be more accurate.
 3. Saloon interior lights stay as before (dim blue at night, bright with the door open).
+
+## P2-01 — Traffic vehicle models, 2026-12-15
+
+Branch `p2-01-traffic-models`. Evidence: `production/qa/evidence/p2-01_2026-12-15/lineup_sheet.png`. Editor only.
+
+| Item | Detail |
+|---|---|
+| Generator | `Tools/Blender/build_traffic_vehicles.py` (Blender 5.2, headless): original procedural geometry of generic Indian-road vehicle **types**, no copied models, brand shapes, logos or badges |
+| Vehicles | Hatchback 3.7 m, Sedan/taxi 4.4 m, Utility 4.2 m, Tempo 3.8 m (open bed, yellow plate), Truck 7.8 m (wooden body, tarp), Bus 10 m, Motorbike 2.0 m with rider |
+| Cost | LOD0 body 1.5–1.9 k tris + wheels (104 tris each); LOD1 0.5–0.7 k; culled below 1.2 % of screen height |
+| Materials | `M_TrafficDetail` (64 px palette atlas, point filter) + 9 shared paint materials; `TrafficPaint` picks a weighted paint per vehicle type at spawn (no per-instance materials) |
+| Prefabs | `TrafficPrefabBuilder` (`Tools/Graphics/P201Wire.cs`): oriented by the Front marker, BoxCollider from the Size marker, kinematic Rigidbody, `TrafficVehicle` (kind, length, cruise 30–45 km/h, curve caution, wheels), LODGroup, layer `Vehicles`, tag `TrafficVehicle`; meshes non-readable |
+| Iterations | v1: sharp boxes, wheels buried in the bodies → 2-segment angle bevel, tyres flush with the body side |
+| Not yet | Traffic is not in the Kangra scene (P2-02: spawner, budget caps, settings, autopilot/tests interplay). Rider is a simple blocky figure |

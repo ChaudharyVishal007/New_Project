@@ -101,7 +101,7 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Cars, trucks, buses, motorcycles | PARTIAL | `TrafficSpawner` (prefab-based, ±1.5 km), `TrafficVehicle` (route following, gaps, honking). **Not in the scene; no vehicle models** | none | models (CC0 or project-made), integration, pooling, LOD | P2 | XL |
+| Cars, trucks, buses, motorcycles | PARTIAL | `TrafficSpawner` (prefab-based, ±1.5 km), `TrafficVehicle` (route following, gaps, honking); P2-01: 7 procedural vehicle prefabs with LODs. **Not in the scene yet** | `p2-01_2026-12-15/lineup_sheet.png` | integration, budget caps, settings, autopilot interplay (P2-02) | P2 | L |
 | Junctions, overtaking, collision avoidance | MISSING/UNVERIFIED | gap keeping only | none | AI design | P2 | L |
 
 ## System 6 — Weather and atmosphere

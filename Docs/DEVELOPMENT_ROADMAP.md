@@ -55,7 +55,7 @@ the hill road and forest, so it exercises every system.
 
 | ID | Objective | Status | Depends | Approach | Cx |
 |---|---|---|---|---|---|
-| P2-01 | Traffic vehicle models (cars, trucks, buses, two-wheelers): CC0 or project-made, LOD'd, atlased | MISSING | P1-01 | asset specs (`/asset-spec`), Blender pipeline like the bus | XL |
+| P2-01 | Traffic vehicle models (cars, trucks, buses, two-wheelers): CC0 or project-made, LOD'd, atlased | **DONE 2026-12-15 (Editor), look sign-off pending:** 7 procedural vehicle types, 2 LODs, palette atlas + 9 shared paints, prefabs | P1-01 | asset specs (`/asset-spec`), Blender pipeline like the bus | XL |
 | P2-02 | Integrate `TrafficSpawner` with pooling, LOD, budget caps; junction and overtaking behaviour | PARTIAL | P2-01 | extend the existing AI; tests for blocking and collisions | L |
 | P2-03 | Pedestrians, bus-stand activity (simple models, animation LOD) | MISSING | P2-01 | instanced crowds near stops only | L |
 | P2-04 | Ambience audio (traffic, birds, bazaar, rain) | MISSING | — | distance-based pooled sources | M |

@@ -139,7 +139,9 @@ namespace BharatBus
             w.fig.Tick(w.speed, dt);
         }
 
-        static bool ClearOfRoute(Vector3 p, float margin)
+        /// <summary>True when <paramref name="p"/> is more than half the road width + <paramref name="margin"/> from the
+        /// route centre line (people never stand on or next to the driving line). Shared with BusStop (P3-01).</summary>
+        public static bool ClearOfRoute(Vector3 p, float margin)
         {
             var r = RoutePath.Main; if (!r) return true;
             int hint = -1; float s = r.Project(p, ref hint, out _, out float dist);

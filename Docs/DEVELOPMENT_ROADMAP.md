@@ -66,7 +66,7 @@ the hill road and forest, so it exercises every system.
 
 | ID | Objective | Status | Depends | Approach | Cx |
 |---|---|---|---|---|---|
-| P3-01 | Integrate `PassengerManager` (boarding, alighting, fares, comfort) with tests | PARTIAL | P0-04 | add to the bus; door and stop logic; tests | M |
+| P3-01 | Integrate `PassengerManager` (boarding, alighting, fares, comfort) with tests | **DONE 2026-12-15 (Editor):** on the bus with a door point; procedural passengers at all 15 stops, clear of the road; PassengerTests 7/7 (fares APPROXIMATION) | P0-04 | add to the bus; door and stop logic; tests | M |
 | P3-02 | Passenger visuals (waiting, boarding), simplified and LOD'd | MISSING | P2-03 | shared with pedestrians | L |
 | P3-03 | Ticketing UI, occupancy HUD, stop completion, journey record | PARTIAL | P3-01 | HUD + results | M |
 | P3-04 | Air-pressure, fuel, temperature simulation + gauges | MISSING | — | simple physical models; cockpit gauges exist as geometry | M |

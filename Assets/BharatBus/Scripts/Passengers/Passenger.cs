@@ -4,13 +4,14 @@ using UnityEngine;
 namespace BharatBus
 {
     /// <summary>
-    /// A passenger character. If it has an Animator, a float parameter "Speed" is set
-    /// (0 idle, 1.4 walking) — Mixamo idle/walk clips work well.
+    /// A passenger character. P3-01: the procedural figures (PersonFigure, no clips) are driven while walking and
+    /// standing; an Animator, if present, still gets a float "Speed" (0 idle, 1.4 walking).
     /// </summary>
     public class Passenger : MonoBehaviour
     {
         public float walkSpeed = 1.4f;
         public Animator animator;
+        public PersonFigure figure;
         static readonly int SpeedId = Animator.StringToHash("Speed");
 
         Transform followTarget;
@@ -18,7 +19,7 @@ namespace BharatBus
         Action onArrive;
         bool walking;
 
-        void Awake() { if (!animator) animator = GetComponentInChildren<Animator>(); }
+        void Awake() { if (!animator) animator = GetComponentInChildren<Animator>(); if (!figure) figure = GetComponent<PersonFigure>(); }
 
         public void WalkTo(Vector3 worldTarget, Action arrived)
         {
@@ -34,7 +35,7 @@ namespace BharatBus
 
         void Update()
         {
-            if (!walking) { if (animator) animator.SetFloat(SpeedId, 0f); return; }
+            if (!walking) { if (animator) animator.SetFloat(SpeedId, 0f); if (figure) figure.Tick(0f, Time.deltaTime); return; }
             Vector3 goal = followTarget ? followTarget.position : target;
             Vector3 to = goal - transform.position; to.y = 0;
             if (to.magnitude < 0.25f)
@@ -49,6 +50,7 @@ namespace BharatBus
                 transform.position = new Vector3(transform.position.x, hit.point.y, transform.position.z);
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), Time.deltaTime * 8f);
             if (animator) animator.SetFloat(SpeedId, walkSpeed);
+            if (figure) figure.Tick(walkSpeed, Time.deltaTime);
         }
     }
 }

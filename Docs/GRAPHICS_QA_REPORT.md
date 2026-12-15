@@ -556,3 +556,19 @@ measures and restores it (4/4 again, floor 0); the manager resumes its loops whe
 traffic-off command got a 120 s timeout (it once exceeded 30 s right after entering Play Mode).
 
 Open: real recordings (licensed audio, the user's item); temple bells/river sound at mapped places (data-driven, later); reverb in the cabin.
+
+## P3-01 — Passengers: waiting, boarding, alighting, fares, 2026-12-15
+
+Branch `p3-01-passengers`. Evidence: `production/qa/evidence/p3-01_2026-12-15/boarding_sheet.png`. Editor only.
+
+| Item | Detail |
+|---|---|
+| Integration | `PassengerManager` (existing: comfort from acceleration, alight-then-board exchange with the door open and the bus stopped inside a stop, fares, tips) added to the bus with a `DoorPoint` outside the front door (left side); the P2-03 figures became `Passenger_*` prefabs (Passenger drives PersonFigure: no Animator); every stop spawns them |
+| Safety | `BusStop.SpawnWaiting` now picks spots clear of the driving line (shared `StandCrowd.ClearOfRoute`), on the ground, facing the road; skips a spawn when no spot is clear. Decorative crowds at plain stops are off (real waiting passengers replace them); stations keep theirs |
+| Fares | ₹10 minimum + ₹2.2 per km, rounded to ₹5 — **APPROXIMATION**, not an official HRTC fare table (ISBT → Kangra, 18.1 km: ₹50) |
+| Tests | `PassengerTests` 7/7: system wired (15 stops); waiting passengers clear of the road; nobody boards with the door shut; 3 board through the open door and pay (₹100–120); they reach the door in ~4.6 s and despawn; all 3 alight at their destination (tips ₹144–174 at full comfort); fare formula |
+| Tests `run_all.sh --graphics` | first run: bus visual suite threw a NullReferenceException at entry and the run left 190 console errors (`tests_graphics.txt`); the suite alone: 32/32, 0 errors; full rerun: **12/12, console 0** (`tests_graphics_rerun.txt`). Not reproduced (the first run started right after a recompile); the runner now names the suite that leaves console errors, with the first message |
+| Device | UNMEASURED |
+
+Test notes: two first-run failures were test timing (the alighting wait returned before the exchange began; boarders
+need up to ~8 s to walk to the door at 1.0 m/s), not product faults.

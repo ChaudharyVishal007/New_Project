@@ -69,6 +69,9 @@ console_errors() { $U command console status 2>&1 | grep -o '"consoleErrors":[0-
 play_suite() {
   if ! fresh_play; then ran=$((ran+1)); fail=$((fail+1)); log "NOT RUN  $1: could not start a fresh Play Mode"; return; fi
   suite "$@"; local e=$(console_errors); errs_total=$((errs_total + ${e:-1}))
+  if [[ ${e:-1} != 0 ]]; then   # name the suite that left errors, with the first message
+    log "         console errors after $1: ${e:-unknown}: $($U command console get --level error 2>/dev/null | grep -o '"message":"[^"]*' | head -1 | cut -c12-200)"
+  fi
 }
 play_suite "bus visual tests" Tools/Tests/BusVisualTests.cs BusVisualTests.Run
 if [[ $mode != --smoke ]]; then
@@ -81,6 +84,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
   play_suite "people tests" Tools/Tests/PeopleTests.cs PeopleTests.Run '[""]'
   play_suite "ambience tests" Tools/Tests/AmbienceTests.cs AmbienceTests.Run
+  play_suite "passenger tests" Tools/Tests/PassengerTests.cs PassengerTests.Run
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi

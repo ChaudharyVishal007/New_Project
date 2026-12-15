@@ -93,8 +93,8 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Waiting, boarding, exiting, capacity, fares, comfort | PARTIAL | `PassengerManager` (capacity 42, distance fares, comfort, tips), `Passenger`, 15 `BusStop`s. **Manager not in the scene** | none | integrate, passenger visuals (none in project), tests | P3 | L |
-| Destination passengers, journey tracking | UNVERIFIED | code mentions next-stop logic | none | tests | P3 | M |
+| Waiting, boarding, exiting, capacity, fares, comfort | COMPLETE (Editor, 2026-12-15) | `PassengerManager` on the bus (capacity 42, distance fares APPROXIMATION, comfort, tips); procedural `Passenger_*` figures at all 15 stops, clear of the road (P3-01) | PassengerTests 7/7; `p3-01_2026-12-15/boarding_sheet.png` | ticket/occupancy HUD (P3-03); device check | P3 | — |
+| Destination passengers, journey tracking | PARTIAL | each passenger has a destination stop 1–4 stops ahead; alighting there tested (PassengerTests 06) | PassengerTests | journey record (P3-03) | P3 | M |
 | Satisfaction, types, luggage, accessibility | MISSING | comfort only | — | design | P3+ | L |
 
 ## System 5 — Traffic AI

@@ -86,10 +86,25 @@ namespace BharatBus
         public void SpawnWaiting()
         {
             if (passengerPrefabs == null || passengerPrefabs.Length == 0) return;
-            Vector3 p = waitingArea ? waitingArea.TransformPoint(new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f))) : transform.position;
-            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
+            // P3-01: a spot in the waiting area clear of the driving line (stations put some waiting areas next to the
+            // route), on the ground, facing the road; skip this spawn if none is found
+            float margin = stopType == StopType.BusStation || stopType == StopType.BusTerminal ? 2f : 1f;
+            Vector3 p = transform.position; bool ok = false;
+            for (int i = 0; i < 10 && !ok; i++)
+            {
+                p = waitingArea ? waitingArea.TransformPoint(new Vector3(Random.Range(-0.45f, 0.45f), 0, Random.Range(-0.45f, 0.45f))) : transform.position;
+                if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f, 1, QueryTriggerInteraction.Ignore)) p = hit.point;
+                ok = StandCrowd.ClearOfRoute(p, margin);
+            }
+            if (!ok) return;
+            Vector3 face = Random.insideUnitSphere; face.y = 0;
+            if (RoutePath.Main)
+            {
+                int h = -1; float s = RoutePath.Main.Project(p, ref h, out _, out _); RoutePath.Main.Sample(s, 0f, out var rp, out _);
+                var d = rp - p; d.y = 0; if (d.sqrMagnitude > 0.01f) face = Quaternion.Euler(0, Random.Range(-35f, 35f), 0) * d.normalized;
+            }
             var prefab = passengerPrefabs[Random.Range(0, passengerPrefabs.Length)];
-            var pas = Instantiate(prefab, p, Quaternion.Euler(0, Random.Range(0, 360f), 0), transform);
+            var pas = Instantiate(prefab, p, Quaternion.LookRotation(face.sqrMagnitude > 0.01f ? face : Vector3.forward), transform);
             waiting.Add(pas);
         }
 

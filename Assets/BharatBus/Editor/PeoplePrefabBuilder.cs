@@ -43,7 +43,8 @@ namespace BharatBus.EditorTools
             }
             var go = GameObject.Find("Crowds") ?? new GameObject("Crowds");
             var sc = go.GetComponent<StandCrowd>() ?? go.AddComponent<StandCrowd>();
-            sc.prefabs = prefabs; sc.perStop = 5; sc.perStation = 16; sc.walkersPerStation = 4; EditorUtility.SetDirty(sc);   // Low profile: half
+            // P3-01: plain stops show real waiting passengers (BusStop), not decorative ones; Low profile: half
+            sc.prefabs = prefabs; sc.perStop = 0; sc.perStation = 16; sc.walkersPerStation = 4; EditorUtility.SetDirty(sc);
             EditorSceneManager.MarkSceneDirty(go.scene); EditorSceneManager.SaveScene(go.scene);
             AssetDatabase.SaveAssets();
             return log + $"StandCrowd: {prefabs.Length} prefabs, {sc.perStop}/stop, {sc.perStation}+{sc.walkersPerStation} walkers/station, radius {sc.activeRadius} m";

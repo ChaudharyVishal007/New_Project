@@ -45673,7 +45673,7 @@ MonoBehaviour:
   - {fileID: 2903731161870197179, guid: 0728f027d9c974977a32ff69bdfcf7fc, type: 3}
   - {fileID: 6531881102090019099, guid: a3be20ed414e54d19980d00f4ba9c237, type: 3}
   - {fileID: 3993529233643284392, guid: f3e487d8c63614e9c9c23e54512c30a0, type: 3}
-  perStop: 5
+  perStop: 0
   perStation: 16
   walkersPerStation: 4
   activeRadius: 220
@@ -80437,6 +80437,37 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 9489de519a19742b08d3ab53a74727d0, type: 2}
+--- !u!1 &224101726
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 224101727}
+  m_Layer: 0
+  m_Name: DoorPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &224101727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 224101726}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.95, y: 0.1, z: 4.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 243967807}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &224107070
 GameObject:
   m_ObjectHideFlags: 0
@@ -87428,6 +87459,7 @@ GameObject:
   - component: {fileID: 243967814}
   - component: {fileID: 243967815}
   - component: {fileID: 243967816}
+  - component: {fileID: 243967817}
   m_Layer: 0
   m_Name: Bus
   m_TagString: Player
@@ -87457,6 +87489,7 @@ Transform:
   - {fileID: 1553376362}
   - {fileID: 1745398051}
   - {fileID: 479826766}
+  - {fileID: 224101727}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &243967808
@@ -87790,6 +87823,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f3349a3b29e4446ca1373f06574887d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &243967817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243967806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99dec28c4ba7242409b98ad629db58bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  capacity: 42
+  doorPoint: {fileID: 224101727}
+  secondsPerPassenger: 0.6
+  baseFare: 10
+  farePerKm: 2.2
+  maxTipPerPassenger: 8
+  comfortLongAccel: 2.8
+  comfortLatAccel: 2.6
 --- !u!1 &244060931
 GameObject:
   m_ObjectHideFlags: 0
@@ -92257,7 +92310,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 2055814583}
   walkAwayPoint: {fileID: 695275052}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -97378,7 +97435,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 395049870}
   walkAwayPoint: {fileID: 1760037144}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -223983,7 +224044,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 612409156}
   walkAwayPoint: {fileID: 1774083868}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -263113,7 +263178,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1727674086}
   walkAwayPoint: {fileID: 1324494494}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -289708,7 +289777,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 144831999}
   walkAwayPoint: {fileID: 1166496629}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -316440,7 +316513,11 @@ MonoBehaviour:
   isTerminus: 1
   waitingArea: {fileID: 2023251300}
   walkAwayPoint: {fileID: 80381039}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 14
   respawnSeconds: {x: 6, y: 14}
   stopType: 1
@@ -366657,7 +366734,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1483504500}
   walkAwayPoint: {fileID: 1820605952}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -372071,7 +372152,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1982722753}
   walkAwayPoint: {fileID: 695510966}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -477578,7 +477663,11 @@ MonoBehaviour:
   isTerminus: 1
   waitingArea: {fileID: 1315960483}
   walkAwayPoint: {fileID: 2041222527}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 14
   respawnSeconds: {x: 6, y: 14}
   stopType: 1
@@ -481506,7 +481595,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1275540365}
   walkAwayPoint: {fileID: 1078099263}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -555696,7 +555789,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 454059754}
   walkAwayPoint: {fileID: 371478284}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -556115,7 +556212,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1342442545}
   walkAwayPoint: {fileID: 1898267754}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -656933,7 +657034,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1475734078}
   walkAwayPoint: {fileID: 1277698597}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -660260,7 +660365,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 143196013}
   walkAwayPoint: {fileID: 1398140772}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0
@@ -662748,7 +662857,11 @@ MonoBehaviour:
   isTerminus: 0
   waitingArea: {fileID: 1231642195}
   walkAwayPoint: {fileID: 1690646226}
-  passengerPrefabs: []
+  passengerPrefabs:
+  - {fileID: 3527603495353503196, guid: 0fe0219a5148c46c9971cb8f9b80122c, type: 3}
+  - {fileID: 6521763566792844340, guid: e881bd4476cc14c0bb785a6b36c246e7, type: 3}
+  - {fileID: 896871946747824716, guid: f7ffa5666c93348e1896839da7105ca2, type: 3}
+  - {fileID: 4815901766171284518, guid: 0660b271de7c644e5be9d6dcd5ff2452, type: 3}
   maxWaiting: 8
   respawnSeconds: {x: 6, y: 14}
   stopType: 0

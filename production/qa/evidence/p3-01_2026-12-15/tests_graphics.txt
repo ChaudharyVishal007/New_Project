@@ -1,0 +1,14 @@
+PASS     mod package tests (Edit Mode): 51 passed, 0 failed
+NOT RUN  bus visual tests: error: The entry point threw NullReferenceException: Object reference not set to an instance of an object
+PASS     coach physics tests: Coach physics tests: 29 PASS, 0 FAIL
+PASS     navigation tests: Navigation tests: 30 PASS, 0 FAIL
+PASS     navigation audio tests: Nav audio tests: 4 PASS, 0 FAIL
+PASS     settings panel tests: Settings panel tests: 11 PASS, 0 FAIL
+PASS     weather cabin tests: Weather cabin tests: 15 PASS, 0 FAIL
+PASS     vegetation tests: Vegetation tests: 5 PASS, 0 FAIL
+PASS     traffic tests: Traffic tests: 8 PASS, 0 FAIL
+PASS     people tests: People tests: 6 PASS, 0 FAIL
+PASS     ambience tests: Ambience tests: 8 PASS, 0 FAIL
+PASS     passenger tests: Passenger tests: 7 PASS, 0 FAIL
+console errors: 190
+== 12 suites run, 2 failing (Editor only)

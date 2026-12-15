@@ -59,3 +59,52 @@ Not touched: bus physics, navigation, mods, world generators, terrain data.
 2. ~~Steady-state GC ~11.6 KB/frame~~: mostly Editor overhead (see `GRAPHICS_PERFORMANCE_RESULTS.md`); confirm 0 B/frame on a device development build.
 3. Art sign-off on the looks (the user).
 4. Android build + device run when a phone is available.
+
+## Milestone 3 — Terrain shading and gravel shoulders (P1-04), 2026-12-15
+
+Branch `p1-04-terrain`. Evidence: `production/qa/evidence/p1-04_2026-12-15/`. All checks in the **Unity Editor**; nothing on a phone.
+
+### Cause
+
+The main terrain's "forest floor" layer covered 54 % of the ground wherever a tree *could* grow (the old noise mask), not where
+trees stand, and a dark red-brown gravel layer was splatted ±1 texel (≈ ±8 m) around every road vertex. The road's own
+shoulder mesh (`M_RoadShoulder`) used the same red-brown gravel. Together they made the flat brown ground in every view.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `Assets/BharatBus/Editor/TerrainSplatPainter.cs` (new) | Main-terrain splats: forest floor only under the 1,008,385 planted trees (decoded from `forest.bytes`); earth on mid slopes (18–30°), dry south faces and higher ground, with patch noise; rock on cuts (30–40°); grey gravel shoulders from road-mesh coverage (3×3 subsamples per texel) and distance (fades over ~7 m) |
+| `Assets/BharatBus/Generated/World/T_GravelGrey.png`, `T_GrassGreen.png` (new) | derived from the Poly Haven CC0 gravel and leafy-grass textures (Android: 1024 px, ASTC 6×6) |
+| `TL_Grass`, `TL_Gravel`, `M_RoadShoulder` | point at the new textures (grass layer is shared by both terrains, so their seam stays invisible) |
+| `Terrain_Kangra.asset` | alphamap repainted (heights, trees, roads, colliders untouched) |
+| `KangraWorldBuilder.cs`, `RoadDressing.cs` | a full rebuild now paints the same way (painter runs after the forest is planted) |
+| `Tools/Graphics/M3Terrain.cs`, `compare_sheet.py` | repaint/restore tool (old alphamap kept in `Backups/p1-04/`), before/after sheet |
+
+Coverage (main terrain): grass 38.3 → 48.6 %, forest floor/earth 54.1 → 46.0 % (now under trees and on slopes), rock 2.5 → 2.9 %, gravel 5.1 → 2.5 %.
+
+### Iterations
+
+1. **v1** (`compare_v1_Ultra.png`): splats fixed, but the road's own shoulder mesh still drew a red-brown strip and the grass
+   read as one dry yellow-olive.
+2. **v2** (`compare_v2_Ultra.png`, `compare_v2_Low.png`): grey shoulder material, greener valley grass, stronger earth patches.
+
+### Results
+
+| Check | Result |
+|---|---|
+| Before/after, 8 route views × 4 profiles | `before/`, `after_v2/`, sheets for Ultra and Low |
+| Time × weather (3 views × 7 conditions × Low/High) | `conditions/`, `conditions_sheet_High.png`: ground reads correctly in all |
+| World validator | **PASS**, ledges ≥ 0.15 m in the carriageway: **0** (`world_validation.md`) |
+| Tests `run_all.sh --graphics` | 6/6 suites pass, console errors 0 (`tests_graphics.txt`) |
+| Batches, SetPass, triangles | unchanged (same shader, same 4 layers, same geometry) |
+| Editor frame time | no measurable cost. The first comparison showed +0.3–0.6 ms, but re-measuring the **old** splat in the same session gave the same numbers (Low 7.64 vs 7.65–7.67 ms; Ultra 16.04 vs 16.20–16.35 ms): Editor drift, not the change |
+| Texture memory | +2–3 MB in the Editor (two new 2048² textures); Android 1024² ASTC ≈ +1.4 MB (estimate, not measured) |
+| Mod driving, full route | not run (heights and colliders not touched; validator covers the carriageway) |
+| Device | UNMEASURED |
+
+### Open items
+
+1. Art sign-off (the user).
+2. Macro variation to hide tiling at distance needs a terrain shader variant (not in URP Terrain/Lit): later milestone.
+3. The 2048² alphamap is ~5.5 × 8 m per texel, so shoulder bands are soft; crisp edges come from the shoulder mesh. Drains and retaining walls are P1-06.

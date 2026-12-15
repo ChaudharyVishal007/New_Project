@@ -44,6 +44,7 @@ The only build scene is `HP_Kangra`.
 |---|---|---|---|---|---|---|---|
 | Real road network | COMPLETE (Editor) | `OSMImporter`, `KangraWorldBuilder`, `RoadTerrainConformity` | world validator (ledges 0), full-route autopilot | device check | — | P0 | — |
 | Terrain elevation | COMPLETE (Editor) | Copernicus GLO-30 → `Terrain_Kangra` 4097², `Terrain_Scenery` | validator; `Docs/KANGRA_WORLD_VALIDATION.md` | — | — | — | — |
+| Terrain shading | PARTIAL (Editor, 2026-12-15) | `TerrainSplatPainter` (P1-04): forest floor under planted trees, earth on mid/south slopes and ridges, rock on cuts, greener valley grass | `production/qa/evidence/p1-04_2026-12-15/` | macro variation (needs a terrain shader variant), art sign-off, device check | P1-04 | P1 | M |
 | Bridges, junctions | PARTIAL | bridge handling in importer, conformity and dressing | validator | bridge decks and parapet visuals | P1 | P1 | M |
 | Tunnels | PARTIAL | importer and validator know `tunnel`; none on the showcase route | — | none needed for V1 route | — | P5 | — |
 | Villages, towns, buildings | PARTIAL | `KangraBuildingGenerator`: 4,804 extruded footprints, facade atlas, LODs | captures | variety: chajjas, roofs, shops, tanks (audit F3) | — | P1 | L |
@@ -61,7 +62,7 @@ The only build scene is `HP_Kangra`.
 |---|---|---|---|---|---|---|
 | Asphalt surface | PARTIAL | URP Lit + asphalt texture | captures | wear, patches, edge break-up | P1 | M |
 | Lane markings | PARTIAL | road mesh markings | captures | by OSM class; zebra where mapped | P1 | S |
-| Shoulders, drainage | MISSING | dark-brown terrain bands | audit F4/F7 | shoulders, drains, retaining walls | P1 | L |
+| Shoulders, drainage | PARTIAL (Editor, 2026-12-15) | grey gravel shoulder mesh + terrain shoulder band from road coverage (P1-04); the dark-brown bands are gone | `p1-04_2026-12-15/compare_v2_*.png` | drains, retaining walls (P1-06) | P1 | L |
 | Signs, speed limits | PARTIAL | speed limit in the nav HUD; physical signs in `RoadDressing` | nav tests | sign coverage QA | P1 | M |
 | Guardrails | PARTIAL | `RoadDressing` barriers | — | valley-side coverage | P1 | M |
 | Hairpins, gradients | COMPLETE (Editor) | real geometry, conformity | full route passes | device feel | — | — |
@@ -157,7 +158,8 @@ The only build scene is `HP_Kangra`.
 | Local save | PARTIAL | `SaveData` = one JSON string in PlayerPrefs | — | **versioning, validation, backup and recovery** | P0/P4 | M |
 | Mod registry save | COMPLETE (Editor) | atomic `registry.json`, recovery | ModLoaderTests 13–20 | — | — | — |
 | No INTERNET permission | COMPLETE (APK inspection) | `AndroidBuilder` | `aapt dump permissions` | **airplane-mode device run** | P0 | S |
-| Android build reproducible | COMPLETE | `AndroidBuilder` | builds 2026-12-06 | device install | P0 | — |
+| Android build reproducible | COMPLETE | `AndroidBuilder` | builds 2026-12-06, 2026-12-14 | device install | P0 | — |
+| Mesh memory / APK size | PARTIAL (2026-12-14, P1-03) | Read/Write off on 5,539 world meshes, collision meshes prebaked | APK 472.0 → 440.2 MB (measured); `p1-03_2026-12-14/` | RAM saving UNMEASURED; device drive to confirm non-readable colliders | P1 | S |
 | Device performance | UNVERIFIED | `DeviceDiagnostics`, device script | — | **physical-device run** | P0 | M |
 
 ## BROKEN or under investigation (from this audit's test run)

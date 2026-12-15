@@ -76,8 +76,7 @@ namespace BharatBus.EditorTools
                 RunOsmImport(main, minE, maxE, mats);
 
                 Step("Painting terrain", 0.6f);
-                var keepOut = BuildKeepOutGrid(main, 4f, out var roadNear);
-                PaintMain(main, mats, roadNear);
+                var keepOut = BuildKeepOutGrid(main, 4f, out _);
                 PaintBackdrop(back, mats);
 
                 Step("Forests", 0.75f);
@@ -86,6 +85,9 @@ namespace BharatBus.EditorTools
                 PlantTrees(main, trees, keepOut, 9f, 1, forest);
                 PlantTrees(back, trees, null, 22f, 2, forest, main);
                 SetupForest(forest, trees, main, back);
+                // main terrain splats follow the planted trees and the road meshes (P1-04, TerrainSplatPainter)
+                main.terrainData.terrainLayers = new[] { mats.grass, mats.forest, mats.rock, mats.gravel };
+                TerrainSplatPainter.PaintMain(main, minE);
 
                 Step("Sky, sun, haze, post-processing", 0.85f);
                 SetupLighting(mats);
@@ -248,6 +250,7 @@ namespace BharatBus.EditorTools
             m.rock = Layer("Rock", "Textures/aerial_rocks_02_diff_2k.jpg", "Textures/aerial_rocks_02_nor_gl_2k.jpg", 24f, new Vector4(1, 1, 1, 1));
             m.gravel = Layer("Gravel", "Textures/gravel_diff_2k.jpg", "Textures/gravel_nor_gl_2k.jpg", 3f, new Vector4(0.9f, 0.85f, 0.78f, 1));
             m.snow = Layer("Snow", "Textures/snow_field_aerial_col_2k.jpg", "Textures/snow_field_aerial_nor_gl_2k.jpg", 30f, new Vector4(1, 1, 1, 1));
+            m.grass.diffuseTexture = TerrainSplatPainter.GreenGrass();   // P1-04: greener valley grass (both terrains)
             m.farForest = Layer("FarForest", "Textures/forest_ground_04_diff_2k.jpg", "Textures/forest_ground_04_nor_gl_2k.jpg", 30f, new Vector4(0.28f, 0.42f, 0.25f, 1));
             return m;
         }
@@ -473,31 +476,6 @@ namespace BharatBus.EditorTools
             float elevBias = Smooth(650f, 1300f, elev) * 0.35f - Smooth(3000f, 3600f, elev) * 0.9f;
             float slopeBias = Smooth(8f, 25f, slope) * 0.15f;
             return Smooth(0.5f, 0.62f, n + elevBias + slopeBias);
-        }
-
-        static void PaintMain(Terrain t, Mats m, float[,] roadNear)
-        {
-            var td = t.terrainData;
-            td.terrainLayers = new[] { m.grass, m.forest, m.rock, m.gravel };
-            int ar = td.alphamapResolution;
-            var a = new float[ar, ar, 4];
-            Vector3 tp = t.transform.position, size = td.size;
-            float minE = MinElevation();
-            for (int z = 0; z < ar; z++)
-                for (int x = 0; x < ar; x++)
-                {
-                    float nx = (float)x / (ar - 1), nz = (float)z / (ar - 1);
-                    float slope = td.GetSteepness(nx, nz);
-                    float elev = td.GetInterpolatedHeight(nx, nz) + minE;
-                    float wx = tp.x + nx * size.x, wz = tp.z + nz * size.z;
-                    float rock = Smooth(30f, 42f, slope);
-                    float forest = ForestMask(wx, wz, elev, slope) * (1 - rock);
-                    float gravel = roadNear[z, x] * (1 - rock) * 0.9f;
-                    forest *= 1 - gravel;
-                    float grass = Mathf.Max(0f, 1f - rock - forest - gravel);
-                    a[z, x, 0] = grass; a[z, x, 1] = forest; a[z, x, 2] = rock; a[z, x, 3] = gravel;
-                }
-            td.SetAlphamaps(0, 0, a);
         }
 
         static void PaintBackdrop(Terrain t, Mats m)

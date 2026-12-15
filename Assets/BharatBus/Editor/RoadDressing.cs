@@ -110,7 +110,8 @@ namespace BharatBus.EditorTools
                 m.asphalt.SetFloat("_Smoothness", 0.14f);
                 EditorUtility.SetDirty(m.asphalt);
             }
-            var gravel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BharatBus/Generated/World/T_Gravel.png")
+            var gravel = TerrainSplatPainter.GreyGravel()   // grey shoulders (art bible; P1-04)
+                      ?? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BharatBus/Generated/World/T_Gravel.png")
                       ?? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BharatBus/Art/Textures/gravel_diff_2k.jpg");
             m.shoulder = Lit("M_RoadShoulder", gravel, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BharatBus/Art/Textures/gravel_nor_gl_2k.jpg"), new Color(0.86f, 0.82f, 0.76f), 0.08f);
             m.concrete = Lit("M_RoadConcrete", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BharatBus/Art/Textures/asphalt_02_diff_2k.jpg"),

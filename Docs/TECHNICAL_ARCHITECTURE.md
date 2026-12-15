@@ -82,7 +82,7 @@ Static services: SaveData (PlayerPrefs JSON), RoutePath.Main, ModRegistry (Mods/
 
 ## 5. Known technical risks
 
-1. **Mesh memory and APK size:** meshes are 72 % of the APK; 5,545 meshes are readable (P1-03, G13).
+1. **Mesh memory and APK size:** meshes are 72 % of the APK; 5,545 meshes were readable. **P1-03 (2026-12-14):** 5,539 made non-readable, APK −31.8 MB (measured); RAM saving UNMEASURED; a device drive must confirm the non-readable colliders.
 2. **One static scene:** fine for Kangra V1. A second region needs streaming or additive scenes; decide by ADR before
    P7.
 3. **Integration debt:** five gameplay systems are coded but never integrated or tested. Their code may need repair

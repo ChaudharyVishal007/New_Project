@@ -71,3 +71,16 @@ comes from the meshes. The URP asset is unchanged in this milestone.
 
 **Limit:** the Editor keeps mesh data even for non-readable meshes, so Play Mode tests cannot show a non-readable
 failure. The macOS player loaded the scene in 2.3 s with no exceptions in its log, but was not driven.
+
+## M3 — Terrain shading (P1-04), 2026-12-15 (Editor, Mac M1, Metal)
+
+Route views × profiles averaged, `production/qa/evidence/p1-04_2026-12-15/*/baseline_editor.csv`.
+
+| Profile | frame ms: before / before (re-measured) / after / after (repeat) | render-thread ms | batches | triangles |
+|---|---|---|---|---|
+| Low | 7.15 / 7.64 / 7.67 / 7.65 | 1.82 / 1.92 / 1.90 / 1.91 | 494.5 → 495.0 | unchanged |
+| Medium | 7.38 / 7.85 / 7.69 / 7.71 | 2.56 / 2.72 / 2.69 / 2.69 | 706.1 → 706.6 | unchanged |
+| High | 8.76 / 8.99 / 8.89 / 9.07 | 3.19 / 3.31 / 3.30 / 3.36 | 908.5 → 907.6 | unchanged |
+| Ultra | 15.72 / 16.04 / 16.35 / 16.20 | 7.50 / 7.70 / 7.83 / 7.77 | 2541.8 → 2538.8 | unchanged |
+
+Conclusion: no Editor cost distinguishable from session drift. Device cost UNMEASURED.

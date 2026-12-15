@@ -14,6 +14,7 @@ Keep this file and that class in sync.
 | Textures: asphalt_02, leafy_grass, forest_ground_04, aerial_rocks_02, gravel, painted_plaster_wall, worn_corrugated_iron, snow_field_aerial, stacked_stone_wall, fir_tree_01 (twigs and bark); HDRI kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 1.0 | None required. Credited as good practice. |
 | Fonts used to render sign, milestone and station-board textures | Noto Sans, Noto Sans Devanagari (`Tools/Fonts`, with `OFL.txt`) | SIL Open Font License 1.1 | Licence text kept with the fonts |
 | Bus model, buildings, road furniture, facade/roof/sign/road atlases | Original procedural content (`Tools/Blender`, `Tools/Art`, editor generators) | Project-owned | — |
+| `T_GravelGrey.png`, `T_GrassGreen.png` (P1-04) | Derived from the Poly Haven CC0 `gravel` and `leafy_grass` diffuse textures by `TerrainSplatPainter` (desaturate/lift, colour scale) | CC0 1.0 | None required. |
 | PBR mask maps (`*_mask_2k.png`) | Derived from the Poly Haven CC0 ARM textures above by `Tools/Art/make_pbr_masks.py` (channel repacking only) | CC0 1.0 | None required. |
 | Facade normal and gloss maps (`facade_atlas_normal.png`, `facade_atlas_mask.png`) | Derived from the project's own facade atlas by `Tools/Art/make_pbr_masks.py` | Project-owned | — |
 | In-game navigation map: road/river centre-lines, junctions, place names (`Generated/Navigation/NavMapData_Kangra.asset`) | OpenStreetMap, same `MapData/kangra.osm` extract | ODbL 1.0 | Covered by the on-screen "© OpenStreetMap contributors" line |

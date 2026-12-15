@@ -1,6 +1,6 @@
 # Kangra World Validation
 
-Generated 2026-12-04 17:35. Result: **PASS**
+Generated 2026-12-15 08:59. Result: **PASS**
 
 | Check | Value | Result |
 |---|---|---|
@@ -46,15 +46,15 @@ Generated 2026-12-04 17:35. Result: **PASS**
 | Baked reflection probes at bus stations | 2 | PASS |
 | Terrain tree instances (should be 0: forest is GPU-instanced) | 0 | PASS |
 | ForestRenderer trees | 12,17,799 | PASS |
-| Main camera render, quality 1 | 11.5 ms | PASS |
-| Main camera render, quality 0.6 | 6.4 ms | PASS |
+| Main camera render, quality 1 | 7.2 ms | PASS |
+| Main camera render, quality 0.6 | 3.4 ms | PASS |
 
 ## Details
 - Road surface scan: tolerance 0.05 m (PASS ≤, WARNING up to 0.15 m, FAIL ≥ 0.15 m); samples without a road surface under them: 0.
 - Route roads without an OSM name: 13 ways, 6760 m (station service roads etc.) — reported, not an error.
 - Road widths from OSM width=*: 0/26 route ways; surfaces from OSM: 1; speed limits from OSM: 24.
-- Forest at quality 1 (desktop): 18,106 visible tree instances in 92 chunks, 552 instanced draw calls; main camera render 11.5 ms (editor CPU submit).
-- Forest at quality 0.6 (mobile): 8,159 visible tree instances in 39 chunks, 234 instanced draw calls; main camera render 6.4 ms (editor CPU submit).
+- Forest at quality 1 (desktop): 17,349 visible tree instances in 89 chunks, 534 instanced draw calls; main camera render 7.2 ms (editor CPU submit).
+- Forest at quality 0.6 (mobile): 8,004 visible tree instances in 38 chunks, 228 instanced draw calls; main camera render 3.4 ms (editor CPU submit).
 
 ## Stops (in driving order)
 | # | Name | Type | OSM id | Lat | Lon | Distance | Road (OSM way) |

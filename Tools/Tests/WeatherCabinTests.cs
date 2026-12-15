@@ -97,6 +97,25 @@ public static class WeatherCabinTests
         Check("12 settings row cycles the wiper mode", row >= 0 && BusWipers.CurrentMode == BusWipers.Mode.On, $"row {row}, mode {BusWipers.CurrentMode}");
         BusWipers.CurrentMode = BusWipers.Mode.Auto;
 
+        // P1-09: night cockpit, headlights, probes
+        var ci = bus.GetComponent<CockpitInstruments>(); var eyeT = bus.transform.Find("CabinCamAnchor");
+        if (ci && ci.gearText && eyeT)
+        {
+            var gt = ci.gearText.transform;
+            float away = Vector3.Dot(gt.forward, (gt.position - eyeT.position).normalized), upright = Vector3.Dot(gt.up, bus.transform.up);
+            Check("13 gear display readable from the driver's seat", away > 0.8f && upright > 0.3f, $"forward·away {away:0.00}, up·bus up {upright:0.00}");
+        }
+        else Check("13 gear display readable from the driver's seat", false, "gear text or eye missing");
+        float hour0 = dnw.hour; var bl = bus.GetComponent<BusLights>();
+        dnw.SetHour(12.5f); await Frames(3);
+        var probes = dnw.reflectionProbes; float dayI = probes != null && probes.Length > 0 && probes[0] ? probes[0].intensity : -1f;
+        dnw.SetHour(21.5f); await Frames(3);
+        float nightI = probes != null && probes.Length > 0 && probes[0] ? probes[0].intensity : -1f;
+        bool lightsOn = bl && bl.HeadlightsOn && bl.headlights.All(l => l && l.enabled && l.intensity >= 100f);
+        Check("14 headlights on at night and bright enough to light the road", lightsOn, bl ? $"on {bl.HeadlightsOn}, intensity {string.Join("/", bl.headlights.Select(l => l ? l.intensity.ToString("0") : "-"))}" : "no BusLights");
+        Check("15 reflection probes dim at night (baked by day)", probes != null && probes.Length >= 9 && nightI >= 0f && nightI < dayI * 0.6f, $"{probes?.Length} probes; intensity day {dayI:0.00} -> night {nightI:0.00}");
+        dnw.SetHour(hour0); await Frames(2);
+
         if (!string.IsNullOrEmpty(captureDir) && cam)
         {
             Directory.CreateDirectory(captureDir);

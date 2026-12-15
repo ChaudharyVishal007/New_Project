@@ -49,6 +49,11 @@ namespace BharatBus
         public string smoothnessProperty = "_Smoothness";
         public float drySmoothness = 0.15f, wetSmoothness = 0.75f;
         [Range(0, 1)] public float wetDarkening = 0.35f;
+        [Tooltip("Baked reflection probes (stations, route zones). Baked by day, so their intensity follows the look's " +
+                 "reflection value (RenderSettings.reflectionIntensity only scales the sky). P1-09.")]
+        public ReflectionProbe[] reflectionProbes;
+        [Tooltip("The look's reflection value at which the probes show their baked brightness (the daytime looks).")]
+        public float probeReferenceReflection = 1f;
         [Header("Night lights")]
         public GameObject[] enableAtNight;          // street lamps, lit windows, shop lights
         public BusLights busLights;
@@ -165,6 +170,20 @@ namespace BharatBus
                 wet = Mathf.MoveTowards(wet, wantWet, Time.deltaTime / (wantWet > wet ? 20f : 90f));
                 ApplyWet();
             }
+        }
+
+        float[] probeBase;
+        /// <summary>Probe intensity = baked intensity x (look reflection / reference), so night reflections are not daylight.</summary>
+        void ScaleProbes(float reflection)
+        {
+            if (reflectionProbes == null) return;
+            if (probeBase == null || probeBase.Length != reflectionProbes.Length)
+            {
+                probeBase = new float[reflectionProbes.Length];
+                for (int i = 0; i < reflectionProbes.Length; i++) probeBase[i] = reflectionProbes[i] ? reflectionProbes[i].intensity : 1f;
+            }
+            float k = Mathf.Clamp(reflection / Mathf.Max(0.01f, probeReferenceReflection), 0f, 1.5f);
+            for (int i = 0; i < reflectionProbes.Length; i++) if (reflectionProbes[i]) reflectionProbes[i].intensity = probeBase[i] * k;
         }
 
         Texture2D WetGloss(int i) => wetGlossMaps != null && i < wetGlossMaps.Length ? wetGlossMaps[i] : null;
@@ -294,6 +313,7 @@ namespace BharatBus
             }
             RenderSettings.ambientIntensity = 1f;
             RenderSettings.reflectionIntensity = L.reflection;
+            ScaleProbes(L.reflection);
             RenderSettings.fogColor = L.fog; RenderSettings.fogDensity = L.fogDensity;
 
             // ---- sky (runtime copy of the HDRI material)

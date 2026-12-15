@@ -258,7 +258,7 @@ namespace BharatBus.EditorTools
             if (lights)
             {
                 // headlight beams: 4 was too weak to see on the road at night; low beam ≈ 10, 60 m, 50°
-                foreach (var h in lights.headlights) if (h) { h.intensity = 10f; h.range = 60f; h.spotAngle = 50f; EditorUtility.SetDirty(h); }
+                foreach (var h in lights.headlights) if (h) { h.intensity = 150f; h.range = 85f; h.spotAngle = 60f; h.innerSpotAngle = 32f; EditorUtility.SetDirty(h); }   // P1-09: a visible low-beam pool (10 was invisible)
                 lights.headlampGlass = Arr("Lamp_Head");
                 lights.brakeLamps = Arr("Lamp_Brake");
                 lights.reverseLamps = Arr("Lamp_Reverse");
@@ -341,9 +341,11 @@ namespace BharatBus.EditorTools
                     if (font) { tm.font = font; tm.GetComponent<MeshRenderer>().sharedMaterial = font.material; }
                     tm.fontSize = 64; tm.characterSize = 0.0045f; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
                     tm.color = new Color(0.55f, 0.85f, 1f); tm.text = "D1";
-                    // face the driver: the display normal points from the panel to the eye
+                    // face the driver: a TextMesh reads correctly when its +Z points away from the viewer.
+                    // up = the bus's up (world up at build time): the FBX root is rotated ~90° about X, so model.up is
+                    // not up, and the old LookRotation(panel - eye, model.up) left the gear text mirrored (P1-09 fix)
                     var eyeT = T("CabinEye");
-                    if (eyeT) tm.transform.rotation = Quaternion.LookRotation(gd.position - eyeT.position, model.up);
+                    if (eyeT) tm.transform.rotation = Quaternion.LookRotation(gd.position - eyeT.position, Vector3.up);
                     // the model may be mirrored (door on the left) — un-mirror the text so it reads correctly
                     tm.transform.localScale = Vector3.one;
                     if (tm.transform.lossyScale.x < 0f) tm.transform.localScale = new Vector3(-1f, 1f, 1f);

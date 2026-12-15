@@ -66,7 +66,7 @@ The only build scene is `HP_Kangra`.
 | Signs, speed limits | PARTIAL | speed limit in the nav HUD; physical signs in `RoadDressing` | nav tests | sign coverage QA | P1 | M |
 | Guardrails | PARTIAL | `RoadDressing` barriers | — | valley-side coverage | P1 | M |
 | Hairpins, gradients | COMPLETE (Editor) | real geometry, conformity | full route passes | device feel | — | — |
-| Wet roads | PARTIAL (Editor, 2026-12-15) | `DayNightWeather`: wet gloss masks (water fills the low parts of the asphalt) swapped in while wet; effective smoothness 0.21 → 0.75 (before P1-05 rain *lowered* it); darkening; exact restore | `p1-05_2026-12-15/wet_road_compare.png`, WeatherCabinTests 09–10 | rain ripples, puddles, zone reflection probes (Graphics M4) | P1 | S |
+| Wet roads | PARTIAL (Editor, 2026-12-15) | `DayNightWeather`: wet gloss masks (water fills the low parts of the asphalt) swapped in while wet; effective smoothness 0.21 → 0.75 (before P1-05 rain *lowered* it); darkening; exact restore | `p1-05_2026-12-15/wet_road_compare.png`, WeatherCabinTests 09–10 | rain ripples, puddles (zone reflection probes done in P1-09) | P1 | S |
 | Road fog, night visibility | COMPLETE (Editor) | exponential haze per time of day; moonlit night + auto headlights | `p1-01_2026-12-14/conditions_sheet.png` | device check | P1 | — |
 
 ## System 3 — Vehicle simulation
@@ -79,12 +79,12 @@ The only build scene is `HP_Kangra`.
 | Braking, retarder | COMPLETE (Editor) | service brake, retarder, engine braking | CoachPhysicsTests (retarder checks) | — | — | — |
 | Air brakes (simulation) | PARTIAL | sound only; no air-pressure model | cockpit notes "air pressure not simulated" | pressure model, gauge | P3 | M |
 | Parking brake | COMPLETE (Editor) | handbrake + tell-tale | BusVisualTests | — | — | — |
-| Headlights, indicators | COMPLETE (Editor) | `BusLights` | BusVisualTests 32/32 | — | — | — |
+| Headlights, indicators | COMPLETE (Editor) | `BusLights`; P1-09: headlights 150 / 85 m light the road at night (10 lit nothing) | BusVisualTests 32/32; WeatherCabinTests 14 | device cost of two per-pixel spots | — | — |
 | Wipers | COMPLETE (Editor, 2026-12-15) | `BusWipers`: two wipers sweep in the windscreen plane; Auto (rain) / On / Off, key V and settings row (session only); baked static wipers stripped at import (`HRTCWiperStrip`); windscreen rain film in the cabin view, cleared where the blades pass | `p1-05_2026-12-15/wipers_sheet.png`, WeatherCabinTests 01–08, 11–12 | device check; cockpit switch animation | P1 | S |
 | Doors | COMPLETE (Editor) | `BusDoor` | tests | — | — | — |
 | Mirrors | PARTIAL | mirror geometry; no rendered mirror view | — | mirror view (cheap RT or camera inset) | P2 | M |
 | Camera views | COMPLETE (Editor) | `BusCamera`: Chase, Cabin, Orbit, Door | tests | — | — | — |
-| Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales | BusVisualTests | fuel, temperature, air-pressure gauges | P3 | S |
+| Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales; P1-09: readable at night (dial 1.5, glowing needles, dash fill), gear display no longer mirrored | BusVisualTests; WeatherCabinTests 13 | fuel, temperature, air-pressure gauges | P3 | S |
 | Passenger interior | COMPLETE (Editor) | B2/B4 cabin | captures | detail polish (P1) | P1 | M |
 | Damage, fuel, maintenance, wear | MISSING | — | — | systems design first | P4/P5 | L |
 | Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod` | ModLoaderTests | built-in buses as profiles too | P5 | M |

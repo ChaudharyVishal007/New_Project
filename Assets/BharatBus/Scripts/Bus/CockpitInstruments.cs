@@ -30,6 +30,8 @@ namespace BharatBus
         [Header("Tell-tales and lighting (emissive renderers)")]
         public Renderer tellIndL, tellIndR, tellHead, tellRetarder, tellPark, tellDoor, tellEngine;
         public Renderer dialPrint, cabinLights;
+        [Tooltip("Small cool fill light over the dash, on with the headlights (P1-09 night cockpit). Optional.")]
+        public Light dashFill;
 
         [Header("Scales")]
         public float speedMaxKmh = 120f, rpmMax = 3000f, sweepDeg = 240f;
@@ -43,6 +45,7 @@ namespace BharatBus
         public float WheelDeg { get; private set; }
         public string GearString { get; private set; } = "";
 
+        Renderer speedNeedleR, rpmNeedleR;
         Quaternion wheel0, spd0, rpm0, acc0, brk0;
         Vector3 wheelAxis, spdAxis, rpmAxis, accAxis, brkAxis;
         WheelCollider[] steerWheels;
@@ -56,6 +59,8 @@ namespace BharatBus
 
         void Start()
         {
+            speedNeedleR = speedNeedle ? speedNeedle.GetComponent<Renderer>() : null;
+            rpmNeedleR = rpmNeedle ? rpmNeedle.GetComponent<Renderer>() : null;
             if (!bus) bus = GetComponent<BusController>();
             if (!lights) lights = GetComponent<BusLights>();
             if (!door) door = GetComponent<BusDoor>();
@@ -112,7 +117,10 @@ namespace BharatBus
             Paint(tellPark, inp && inp.Handbrake ? new Color(1f, 0.1f, 0.08f) * 3f : Color.black);
             Paint(tellDoor, door && (door.IsOpenCommanded || door.OpenAmount > 0.02f) ? new Color(1f, 0.6f, 0.1f) * 3f : Color.black);
             Paint(tellEngine, bus.Engine != BusController.EngineState.Running ? new Color(1f, 0.1f, 0.08f) * 3f : Color.black);
-            Paint(dialPrint, head ? new Color(1f, 0.95f, 0.85f) * 0.6f : Color.black);
+            Paint(dialPrint, head ? new Color(1f, 0.95f, 0.85f) * 1.5f : Color.black);   // P1-09: readable at night (was 0.6)
+            Paint(speedNeedleR, head ? new Color(1f, 0.45f, 0.1f) * 1.4f : Color.black);  // backlit needles
+            Paint(rpmNeedleR, head ? new Color(1f, 0.45f, 0.1f) * 1.4f : Color.black);
+            if (dashFill && dashFill.enabled != head) dashFill.enabled = head;
             bool doorOpen = door && door.OpenAmount > 0.05f;
             Paint(cabinLights, head ? (doorOpen ? new Color(1f, 0.97f, 0.9f) * 2.2f : new Color(0.25f, 0.4f, 1f) * 0.5f) : Color.black);
         }

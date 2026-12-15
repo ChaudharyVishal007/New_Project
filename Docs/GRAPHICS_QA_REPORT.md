@@ -394,3 +394,72 @@ unchanged), wired by `P108Wire.Retaining`:
 | Autopilot out of the ISBT (60 → 800 m) and into Kangra (17,300 → 18,150 m) | both PASS: impacts 0, stuck 0, off-route 0, console 0 (`route_station_exits.txt`) |
 | Tests `run_all.sh --graphics` | 8/8, console 0 (`tests_graphics_stations.txt`) |
 | Device | UNMEASURED |
+
+## P1-09 — Night driving: headlights, cockpit, zone reflection probes, 2026-12-15
+
+Branch `p1-09-bus-cockpit` (stacked on `p1-08-buildings`). Evidence: `production/qa/evidence/p1-09_2026-12-15/`. Editor only.
+
+### Findings
+
+- **Headlights lit nothing:** two real spot lights at intensity 10 (URP inverse-square: ≈ 0.04 at 15 m). An intensity
+  sweep (10 / 40 / 120 / 300, cabin view at night) chose 150: a visible low-beam pool without over-exposing the road.
+- **Night dashboard unreadable:** dial print at 0.6 emission, needles not emissive (shared cockpit material).
+- **Gear display mirrored** (pre-existing since B2): the driver read "1D". `HRTCBusBuilder` aimed the TextMesh with
+  `model.up`, but the FBX root is rotated ~90° about X. Found while capturing; checked with zoomed captures.
+- Baked probes (2 stations) kept daylight brightness at night: `RenderSettings.reflectionIntensity` only scales the sky.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `HRTCBusBuilder.cs`, scene (via `Tools/Graphics/P109Wire.cs`) | headlights 150 / 85 m / 60° (inner 32°); gear text aimed with the bus's real up, +Z away from the eye |
+| `CockpitInstruments.cs` | dial print 1.5; speed and rpm needles glow orange at night; optional `dashFill` light follows the headlights |
+| `HRTC_Cockpit.mat` | emission keyword on with black emission (no change by day; the needles' property blocks light them) |
+| Scene | `DashFill`: point light 0.15 / 1.0 m above the dash, cool white, on with the headlights |
+| `ZoneProbes.cs` (new) | 9 baked 64 px HDR probes every 2 km of route (464 KB), box 700 × 200 × 700 m, 60 m blend; used only by bus and road renderers (449), the other 5,030 keep the sky reflection |
+| `DayNightWeather.cs` | `reflectionProbes` (all 11): intensity = baked × look reflection (day 1.00 → night 0.18) |
+| `WeatherCabinTests.cs` | checks 13–15: gear text readable, headlights on and ≥ 100 at night, probes dim at night |
+
+### Iterations
+
+1. Dash fill 0.35 / 1.4 m washed the door pillar and curtain: reduced to 0.15 / 1.0 m.
+2. Gear text: a 180° turn about its own axis gave an upside-down "1"; facing the eye gave a mirror; the fix was the up
+   vector (three zoomed captures, `gear_display_fixed.png`).
+3. **Probes on every renderer broke static batching:** worst-point batches +14 % Low, +15 % Medium, +25 % High
+   (budget rule + 5 %; all three over their limits). Restricting probe use to bus and road renderers brought them back.
+
+### Results (Editor)
+
+| Profile | Worst-point batches: before P1-09 / first version / final | Average frame ms before → final |
+|---|---|---|
+| Low | 506 / 578 / **499** | 7.47 → 7.16 |
+| Medium | 691 / 798 / **696** | 7.35 → 7.18 |
+| High | 857 / 1,070 / **866** | 8.26 → 8.07 |
+| Ultra | 2,792 / 3,249 / **2,870** | 14.15 → 13.71 |
+
+Time × weather (3 views; before = P1-05):
+
+| Condition | Profile | frame ms before (P1-05) | P1-09 v1 | P1-09 final | batches before → final |
+|---|---|---|---|---|---|
+| midday | Low | 4.63 | 4.37 | 4.20 | 516 → 470 |
+| midday | High | 7.67 | 6.23 | 6.17 | 962 → 836 |
+| night | Low | 4.23 | 5.13 | 3.90 | 484 → 441 |
+| night | High | 7.77 | 6.20 | 6.00 | 900 → 780 |
+| rain | Low | 5.03 | 4.30 | 4.27 | 523 → 477 |
+| rain | High | 7.60 | 6.47 | 6.47 | 969 → 844 |
+
+The +0.9 ms night Low reading of the first version did not repeat (3.90 ms final): Editor noise.
+
+| Check | Result |
+|---|---|
+| Before/after | `compare_final.png` (day exterior, day cabin, night cabin, night exterior) |
+| Weather cabin tests | 15/15 incl. the three new checks |
+| Tests `run_all.sh --graphics` | 8/8, console 0 (`tests_graphics.txt`) |
+| Console errors | 0 |
+| Device | UNMEASURED (two per-pixel spot lights at night: check on a phone) |
+
+### Open items
+
+1. Clear-coat paint (URP Complex Lit) not done: heavier per pixel on phones; decide with a device measurement.
+2. Probes are baked at the Editor's daytime light; a night bake or a tinted night set would be more accurate.
+3. Saloon interior lights stay as before (dim blue at night, bright with the door open).

@@ -38,7 +38,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
-        m_Texture: {fileID: 2800000, guid: 87b79ebd0a9fd4f7eba563bfa6ca160e, type: 3}
+        m_Texture: {fileID: 2800000, guid: 06916838095e140a996618d65401a089, type: 3}
         m_Scale: {x: 1, y: 0.05}
         m_Offset: {x: 0, y: 0}
     - _DetailMask:

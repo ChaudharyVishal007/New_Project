@@ -60,7 +60,7 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Asphalt surface | PARTIAL | URP Lit + asphalt texture | captures | wear, patches, edge break-up | P1 | M |
+| Asphalt surface | PARTIAL (Editor, 2026-12-15) | URP Lit + asphalt texture + wear v2 detail (`road_wear_v2.png`: wheel tracks, oil band, edge break-up, patches, sealed cracks; P1-06) | `p1-06_2026-12-15/closeup_v2_*.png` | per-road variation (one tiling texture), fresh-repair decals | P1 | M |
 | Lane markings | PARTIAL | road mesh markings | captures | by OSM class; zebra where mapped | P1 | S |
 | Shoulders, drainage | PARTIAL (Editor, 2026-12-15) | grey gravel shoulder mesh + terrain shoulder band from road coverage (P1-04); the dark-brown bands are gone | `p1-04_2026-12-15/compare_v2_*.png` | drains, retaining walls (P1-06) | P1 | L |
 | Signs, speed limits | PARTIAL | speed limit in the nav HUD; physical signs in `RoadDressing` | nav tests | sign coverage QA | P1 | M |

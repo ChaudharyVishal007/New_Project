@@ -159,3 +159,46 @@ Vehicle mods: wipers and the film are children of the built-in body, which `Vehi
 2. Rain ripples and puddles need an animated normal (a road shader variant) and zone reflection probes: Graphics M4.
 3. The windscreen curves back ~6 cm at the sides; the wipers sweep a plane, so the outer blade ends stand off slightly.
 4. Drops are not refractive (no opaque-texture copy on mobile); the dashboard wiper switch does not animate.
+
+## P1-06 (part 1) — Asphalt wear v2 and weathered parapets, 2026-12-15
+
+Branch `p1-06-road-dressing`. Evidence: `production/qa/evidence/p1-06_2026-12-15/`. All checks in the **Unity Editor**.
+
+### Scope decision
+
+`RoadDressing` already generates parapets, W-beam barriers on sharp drop-off bends, drains and dry-stone walls on cuts,
+rocks, chevrons, curve/hairpin signs, delineators, speed limits, poles and wires, milestones and stop furniture. Its
+geometry is only rebuilt by the full OSM world import (terrain carve, conformity, colliders), so new prop geometry is
+split into **P1-06b** (needs a full world rebuild, the world validator and a full route run). This part is texture-only.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `Tools/Art/make_road_wear.py` → `Art/Road/road_wear_v2.png` (256×2048, linear) | wear v2: lighter polished wheel tracks, darker oil band at each lane centre, dusty broken edge toward the shoulder, 7 irregular repair patches with sealed seams, wandering sealed cracks (longitudinal, transverse, two alligator zones), low-frequency mottling. Mean 119 (old 120): same overall brightness under `_DETAIL_MULX2` |
+| `M_Road.mat`, `RoadDressing.EnsureMaterials` | detail albedo → `road_wear_v2.png` (old `road_detail.png` kept as fallback) |
+| `Tools/Art/patch_parapet_cells.py` → `road_props_atlas.png` cells (4,1), (5,1) only | weathered parapets: road splash grime at the base, rain streaks from the top, occasional chipped paint; striped cell keeps four black bands. Pixel diff confirms only x 1024–1535, y 256–511 changed |
+| `Tools/Graphics/P106Wire.cs` | import settings (linear, repeat, aniso 4, Android 1024 ASTC 6×6) and the material assignment |
+
+### Iterations
+
+1. v1 (`after/`, `closeup_08000m.png`): a straight dark band down one edge (patch polygons wrapped per point across the
+   tile seam, and cracks that kept their start heading); fixed. Wear too faint against the base asphalt.
+2. v2 (`after_v2/`, `closeup_v2_*.png`, `compare_v2_Ultra.png`): wear contrast raised (tracks +6.5 %, oil −7.5 %, edge +17 %).
+   Parapet chipping reduced from camouflage-like to occasional.
+
+### Results
+
+| Check | Result |
+|---|---|
+| Before/after, 8 views × 4 profiles | before = P1-05 final captures (same world state); `compare_v2_Ultra.png`, close-ups at 8.0 and 12.4 km |
+| Tests `run_all.sh --graphics` | 7/7 suites, console errors 0 (`tests_graphics.txt`) |
+| Editor cost | none measurable: batches, triangles and texture memory unchanged; frame time ±0.04 ms |
+| Route / validator | not re-run: no geometry, collider or height changed |
+| Device | UNMEASURED |
+
+### Open items (P1-06b)
+
+1. Kerbs at town sections, barrier variety (W-beam on more drop-offs, crash-barrier end terminals), retaining-wall variety
+   (concrete, gabion), sign coverage QA: needs the full world rebuild + validator + full route run.
+2. One tiling wear texture for every road: per-road variation (offset per road) would hide repetition.

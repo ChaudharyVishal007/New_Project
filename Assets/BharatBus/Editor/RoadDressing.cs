@@ -94,13 +94,15 @@ namespace BharatBus.EditorTools
             ImportTex(ArtDir + "/road_props_atlas.png", true, TextureWrapMode.Clamp, 2048);
             ImportTex(ArtDir + "/road_markings.png", true, TextureWrapMode.Repeat, 128);
             ImportTex(ArtDir + "/road_detail.png", false, TextureWrapMode.Repeat, 2048);
+            if (System.IO.File.Exists(ArtDir + "/road_wear_v2.png")) ImportTex(ArtDir + "/road_wear_v2.png", false, TextureWrapMode.Repeat, 2048);
             ImportTex(ArtDir + "/stacked_stone_wall_diff_1k.jpg", true, TextureWrapMode.Repeat, 1024);
             ImportTex(ArtDir + "/stacked_stone_wall_nor_gl_1k.jpg", false, TextureWrapMode.Repeat, 1024, true);
 
             var m = new Mats();
             m.asphalt = asphalt ? asphalt : Lit("M_Asphalt", null, null, new Color(0.3f, 0.3f, 0.3f), 0.18f);
             // wear: darker wheel paths, dirty edges, patches and cracks across the road width
-            var detail = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtDir + "/road_detail.png");
+            // P1-06: wear v2 (Tools/Art/make_road_wear.py): wheel tracks, oil band, edge break-up, patches, sealed cracks
+            var detail = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtDir + "/road_wear_v2.png") ?? AssetDatabase.LoadAssetAtPath<Texture2D>(ArtDir + "/road_detail.png");
             if (detail && m.asphalt.HasProperty("_DetailAlbedoMap"))
             {
                 m.asphalt.SetTexture("_DetailAlbedoMap", detail);

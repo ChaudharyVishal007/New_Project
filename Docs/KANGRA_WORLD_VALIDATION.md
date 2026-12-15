@@ -1,6 +1,6 @@
 # Kangra World Validation
 
-Generated 2026-12-15 08:59. Result: **PASS**
+Generated 2026-12-15 12:39. Result: **PASS**
 
 | Check | Value | Result |
 |---|---|---|
@@ -34,7 +34,7 @@ Generated 2026-12-15 08:59. Result: **PASS**
 | Real OSM bus stops on route | 13 (7 named, 6 unnamed) | PASS |
 | Stops ordered by route distance | yes | PASS |
 | Stops not on the route road | 0 | PASS |
-| Mesh colliders registered | 2750/2750 | PASS |
+| Mesh colliders registered | 2758/2758 | PASS |
 | Renderers with missing/unsupported shaders (pink) | 0 | PASS |
 | Render pipeline assigned | URP_Kangra | PASS |
 | Bus with body collider + 4 wheel colliders | yes | PASS |
@@ -45,16 +45,16 @@ Generated 2026-12-15 08:59. Result: **PASS**
 | Bus glass single-sided outside + inner cabin glass | yes | PASS |
 | Baked reflection probes at bus stations | 2 | PASS |
 | Terrain tree instances (should be 0: forest is GPU-instanced) | 0 | PASS |
-| ForestRenderer trees | 12,17,799 | PASS |
-| Main camera render, quality 1 | 7.2 ms | PASS |
-| Main camera render, quality 0.6 | 3.4 ms | PASS |
+| ForestRenderer trees | 92,427 | PASS |
+| Main camera render, quality 1 | 5.0 ms | PASS |
+| Main camera render, quality 0.6 | 3.0 ms | PASS |
 
 ## Details
 - Road surface scan: tolerance 0.05 m (PASS ≤, WARNING up to 0.15 m, FAIL ≥ 0.15 m); samples without a road surface under them: 0.
 - Route roads without an OSM name: 13 ways, 6760 m (station service roads etc.) — reported, not an error.
 - Road widths from OSM width=*: 0/26 route ways; surfaces from OSM: 1; speed limits from OSM: 24.
-- Forest at quality 1 (desktop): 17,349 visible tree instances in 89 chunks, 534 instanced draw calls; main camera render 7.2 ms (editor CPU submit).
-- Forest at quality 0.6 (mobile): 8,004 visible tree instances in 38 chunks, 228 instanced draw calls; main camera render 3.4 ms (editor CPU submit).
+- Forest at quality 1 (desktop): 13 visible tree instances in 1 chunks, 3 instanced draw calls; main camera render 5.0 ms (editor CPU submit).
+- Forest at quality 0.6 (mobile): 13 visible tree instances in 1 chunks, 3 instanced draw calls; main camera render 3.0 ms (editor CPU submit).
 
 ## Stops (in driving order)
 | # | Name | Type | OSM id | Lat | Lon | Distance | Road (OSM way) |

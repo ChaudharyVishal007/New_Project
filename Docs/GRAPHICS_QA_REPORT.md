@@ -303,3 +303,66 @@ P1-04 (±0.3 ms).
   `FloatingOrigin` shifts. No `FloatingOrigin` exists in the scene today, so nothing shifts; if one is added, both the
   forest and the ground cover need shift support.
 - Ground cover follows the driven route only (not every road); other roads stay bare.
+
+## P1-08 (part 1) — Petrol pumps at OSM locations, facade weathering v2, 2026-12-15
+
+Branch `p1-08-buildings`. Evidence: `production/qa/evidence/p1-08_2026-12-15/`. All checks in the **Unity Editor**.
+
+### Scope decision
+
+Building geometry (chajja slabs, roof stair rooms, exposed brick) is generated inside the full OSM world import, like the
+road props: it moves to the world-rebuild pass with P1-06b (**P1-08b**). This part adds new, separate objects (fuel
+stations) and a texture-only facade upgrade.
+
+### Petrol pumps (`Assets/BharatBus/Editor/FuelStations.cs`)
+
+- **REAL_DATA** position: the 10 `amenity=fuel` nodes/ways in `MapData/kangra.osm`. **DERIVED** orientation: faces the
+  nearest road. **APPROXIMATION** layout: 12 × 11 m forecourt, 10 × 6 m canopy, two dispenser islands, 3.6 × 2.4 m kiosk,
+  a ground-following concrete apron to the road edge.
+- **Brand-neutral** (project rule 4): white canopy with a plain blue-teal band, no logo or brand name, although OSM
+  tags Indian Oil / Bharat Petroleum / Hindustan Petroleum at several sites.
+- Placement is physics-checked: forecourt points on terrain (≥ 80 %; service lanes allowed, never a through road,
+  building, wall or prop), ground fall ≤ 2.8 m (3 m slab skirt), canopy and kiosk volumes free of any collider, the apron
+  starting only where the ground is terrain all the way across (it never lips over a road).
+- **8 of 10 built** (2–15 m from the OSM point); node 4767902194 and node 11363346388 skipped (no clear forecourt within
+  35 m), reported in `fuel_build_log.txt`, never forced. Colliders: forecourt, apron, pillars, islands, kiosk, canopy.
+- World validator after placement: **PASS**, route points blocked by solid objects 0, ledges 0 (`world_validation.md`).
+- Captures `fuel_sheet_v7.png` (+ `fuel_v7/`). Way 625726613 sits on a sloping site: its forecourt stands as a
+  cut-and-fill platform, accepted.
+
+Bugs found and fixed on the way (in this tool): candidate distance compared a road-height point with a y = 0 anchor
+(nothing was ever placed); `along` was the mirror of the station's local +x (apron winding flipped); and rewriting an
+existing mesh asset with `EditorUtility.CopySerialized` left the Editor drawing the old GPU copy, so edit-mode captures
+v1–v5 all showed stale geometry. Meshes are now rewritten in place (Clear + set + upload). `ForestSpecies` and `GroundCoverBuilder` use the same
+CopySerialized pattern: their saved assets are correct and Play Mode reloads them (their evidence is Play-Mode captures),
+but an edit-mode view right after re-running them can be stale; switch them to the in-place rewrite when next touched.
+
+### Facade weathering v2 (`Tools/Art/weather_facade_v2.py`)
+
+Post-pass on `facade_atlas.png` (run after `make_building_atlas.py`, before `make_pbr_masks.py`); only plaster pixels
+change, so the glass/frame/metal classification of the mask and normal maps is unchanged (glass 6.8 %, metal 14.6 %).
+Adds soft cast shadows under chajjas and sills, grey-green monsoon stains, damp plinths on ground-floor bays, plaster
+mottling, split AC units beside some upper windows; removes the base atlas's scratch-like streak lines on plaster
+(not on grills). `facade_atlas_before_after.png`, `buildings_*.png`.
+
+### Results (Editor, 8 views averaged; before = P1-07 part 2 final captures)
+
+| Profile | frame ms | batches | triangles | texture MB |
+|---|---|---|---|---|
+| Low | 7.46 → 7.47 | 441 → 444 | 1117934 → 1118217 | 584 → 579 |
+| Medium | 7.31 → 7.35 | 609 → 612 | 1525607 → 1526096 | 575 → 570 |
+| High | 8.22 → 8.26 | 748 → 751 | 1862826 → 1863466 | 591 → 587 |
+| Ultra | 14.33 → 14.15 | 2056 → 2064 | 6468162 → 6469846 | 660 → 656 |
+
+| Check | Result |
+|---|---|
+| Tests `run_all.sh --graphics` | 8/8 with the fuel stations (`tests_graphics.txt`); final run with the facade: 8/8, console 0 (`tests_graphics_final.txt`) |
+| Console errors | 0 |
+| World validator | PASS (blocked 0, ledges 0) |
+| Device | UNMEASURED |
+
+### Open items
+
+1. P1-08b (world rebuild): chajja and stair-room geometry, exposed brick on unfinished upper floors, shop signboards.
+2. Bus-stand dressing v2 (`StationDressing`): not started.
+3. The two skipped fuel sites need a hand-checked layout against imagery.

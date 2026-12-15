@@ -1,0 +1,15 @@
+result: fuel stations: 10 in OSM, 8 built
+        BUILT OSM node 560446714: 13.3 m from the OSM point, 20.6 m from the road
+        SKIP OSM node 4767902194: no clear forecourt within 35 m (buildings / roads / slope)
+        BUILT OSM node 5682207191: 7.0 m from the OSM point, 6.0 m from the road
+        BUILT OSM node 6506173906: 12.0 m from the OSM point, 19.7 m from the road
+        BUILT OSM node 10954606804: 15.0 m from the OSM point, 15.2 m from the road
+        BUILT OSM node 11348411579: 14.5 m from the OSM point, 17.0 m from the road
+        SKIP OSM node 11363346388: no clear forecourt within 35 m (buildings / roads / slope)
+        BUILT OSM way 555263891: 9.8 m from the OSM point, 3.6 m from the road
+        BUILT OSM way 625726613: 10.4 m from the OSM point, 10.4 m from the road
+        BUILT OSM way 1222919539: 12.4 m from the OSM point, 16.8 m from the road
+diagnostics: []
+compileMs: 22191
+executeMs: 27198
+assemblyName: PipelineRunScript_P108Wire_7ec53ec67c7f47c5a5b05ada350151b8

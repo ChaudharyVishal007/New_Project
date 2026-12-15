@@ -93,8 +93,8 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Waiting, boarding, exiting, capacity, fares, comfort | COMPLETE (Editor, 2026-12-15) | `PassengerManager` on the bus (capacity 42, distance fares APPROXIMATION, comfort, tips); procedural `Passenger_*` figures at all 15 stops, clear of the road (P3-01) | PassengerTests 7/7; `p3-01_2026-12-15/boarding_sheet.png` | ticket/occupancy HUD (P3-03); device check | P3 | — |
-| Destination passengers, journey tracking | PARTIAL | each passenger has a destination stop 1–4 stops ahead; alighting there tested (PassengerTests 06) | PassengerTests | journey record (P3-03) | P3 | M |
+| Waiting, boarding, exiting, capacity, fares, comfort | COMPLETE (Editor, 2026-12-15) | `PassengerManager` on the bus (capacity 42, distance fares APPROXIMATION, comfort, tips); procedural `Passenger_*` figures at all 15 stops, clear of the road (P3-01) | PassengerTests 7/7, PassengerPanelTests 6/6; `p3-01_2026-12-15/boarding_sheet.png`, `p3-03_2026-12-15/panel_sheet.png` | device check | P3 | — |
+| Destination passengers, journey tracking | PARTIAL | each passenger has a destination stop 1–4 stops ahead; alighting there tested (PassengerTests 06) | PassengerTests, PassengerPanelTests | trip summary on arrival (P3-03) is per session; saved trip history not built | P3 | M |
 | Satisfaction, types, luggage, accessibility | MISSING | comfort only | — | design | P3+ | L |
 
 ## System 5 — Traffic AI
@@ -149,7 +149,7 @@ The only build scene is `HP_Kangra`.
 |---|---|---|---|---|---|---|
 | Main menu, career, free drive, route select, settings (graphics, audio, controls), pause, trip results, achievements | MISSING in build | `MainMenu`, `SettingsMenu`, `PauseMenu`, `LocationSelectUI`, `SceneLoader`: no menu scene | — | menu scene + flow | P6 | L |
 | **Graphics profile selection** | COMPLETE (Editor) | `GameSettingsPanel` (SETTINGS button, top right): Auto/Low/Medium/High/Ultra saved; also time, weather, nav voice, volume, steering | `SettingsPanelTests` 11/11; `p1-02_2026-12-14/settings_panel_open.png` | localization, gamepad navigation, device check | P1 | — |
-| In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD` | nav and visual tests | fuel / passengers when those exist | — | — |
+| In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD`, `PassengerPanel` (P3-03) | nav, visual and passenger panel tests | fuel (P3-04) | — | — |
 | Trip results | PARTIAL | `RouteArrival` | — | results screen | P4 | M |
 
 ## System 12 — Save, offline, release

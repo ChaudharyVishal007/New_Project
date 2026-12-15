@@ -572,3 +572,23 @@ Branch `p3-01-passengers`. Evidence: `production/qa/evidence/p3-01_2026-12-15/bo
 
 Test notes: two first-run failures were test timing (the alighting wait returned before the exchange began; boarders
 need up to ~8 s to walk to the door at 1.0 m/s), not product faults.
+
+## P3-03 — Passenger card, driver hint, trip summary, 2026-12-15
+
+Branch `p3-03-passenger-hud` (on P3-01). Evidence: `production/qa/evidence/p3-03_2026-12-15/panel_sheet.png`,
+`panel_trip_summary.png` (game-view capture), `before_screen.png`. Editor only.
+
+| Item | Detail |
+|---|---|
+| Card (top-right, under SETTINGS) | passengers aboard / 42, money (red when negative) with floating "+₹N ticket / tip" popups, comfort % and bar, next stop's waiting and getting-off counts |
+| Driver hint (centre) | only what the navigation card and toasts do not already say: key/tap to open the doors, stop the bus, doors left open while leaving, Keep LEFT, boarding in progress |
+| Trip summary | on the real `RouteArrival` trigger at Kangra: route, distance, time, stops served, passengers carried and delivered, fares, tips, comfort average/lowest; CONTINUE closes it and driving goes on. Trip counters live in `PassengerManager` (session only, **not saved**: no SaveData schema change) |
+| Display only | the panel reads PassengerManager / GameManager / BusDoor and changes no game state |
+| Tests | `run_all.sh --graphics` 13/13, console 0 (`tests_graphics.txt`); `PassengerPanelTests` 6/6 (card, hint at a stop, boarding count and fare popups, real arrival shows the summary, summary values, CONTINUE) |
+| Cost (traffic off, 8 route points, with vs without the panel, same session) | worst-point batches Low 499 → 501, Medium 691 → 693, High 866 → 868, Ultra 2,992 → 2,934 (noise); mean main-thread CPU within ±0.03 ms. Within budget |
+| Device | UNMEASURED |
+
+Fixes during review: the hint first repeated the navigation card's stop messages (trimmed); a 0.96-alpha summary
+looked see-through under linear-space blending (now opaque, lowered below the arrival toast).
+Known gaps: UI strings are English-only and hard-coded like the rest of the project's UI (no localization system
+exists yet); the summary's "Time" reads 0:00 when the bus is teleported (the timer starts when the bus first moves).

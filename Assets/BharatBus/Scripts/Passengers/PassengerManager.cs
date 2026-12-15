@@ -33,6 +33,17 @@ namespace BharatBus
         public float DistanceFromRoute { get; private set; }
         public bool Exchanging { get; private set; }
 
+        // ---- this trip (P3-03: passenger card and arrival summary; session only, not saved)
+        public int TripBoarded { get; private set; }
+        public int TripAlighted { get; private set; }
+        public int TripFares { get; private set; }
+        public int TripTips { get; private set; }
+        public int TripStopsServed { get; private set; }
+        /// <summary>Lowest and time-averaged comfort while passengers were aboard (100 when nobody has travelled yet).</summary>
+        public float TripComfortMin { get; private set; } = 100f;
+        public float TripComfortAvg => comfortTime > 0f ? comfortSum / comfortTime : 100f;
+        float comfortSum, comfortTime;
+
         BusController bus;
         BusDoor door;
         int routeHint = -1;
@@ -85,6 +96,7 @@ namespace BharatBus
                 if (excess > 4 && complainT <= 0) { gm.Message("Passengers: \"Bhaiya, aaram se chalao!\"", MsgKind.Warn); complainT = 6f; }
             }
             else gm.comfort = Mathf.Min(100, gm.comfort + (onboardDest.Count > 0 ? 1.2f : 4f) * Time.deltaTime);
+            if (onboardDest.Count > 0) { comfortSum += gm.comfort * Time.deltaTime; comfortTime += Time.deltaTime; TripComfortMin = Mathf.Min(TripComfortMin, gm.comfort); }
 
             // --- stop logic ---
             if (Exchanging || door == null) return;
@@ -100,6 +112,7 @@ namespace BharatBus
         {
             Exchanging = true;
             st.served = true;
+            TripStopsServed++;
             var gm = GameManager.I;
             int offs = AlightingAt(st);
             int ons = Mathf.Min(st.waiting.Count, capacity - (onboardDest.Count - offs));
@@ -113,6 +126,7 @@ namespace BharatBus
                 onboardDest.Remove(st.Index);
                 int tip = Mathf.RoundToInt(gm.comfort / 100f * maxTipPerPassenger);
                 if (tip > 0) gm.AddMoney(tip, "tip");
+                TripAlighted++; TripTips += Mathf.Max(0, tip);
                 if (st.passengerPrefabs != null && st.passengerPrefabs.Length > 0 && doorPoint)
                 {
                     var p = Instantiate(st.passengerPrefabs[Random.Range(0, st.passengerPrefabs.Length)], doorPoint.position, doorPoint.rotation);
@@ -132,6 +146,7 @@ namespace BharatBus
                 onboardDest.Add(dest);
                 int fare = Fare(st, BusStop.All[dest]);
                 gm.AddMoney(fare, "ticket");
+                TripBoarded++; TripFares += fare;
                 SaveData.Current.ticketsSold++;
                 if (p && doorPoint) p.WalkTo(doorPoint, () => Destroy(p.gameObject));
                 yield return new WaitForSeconds(secondsPerPassenger);

@@ -67,8 +67,8 @@ the hill road and forest, so it exercises every system.
 | ID | Objective | Status | Depends | Approach | Cx |
 |---|---|---|---|---|---|
 | P3-01 | Integrate `PassengerManager` (boarding, alighting, fares, comfort) with tests | **DONE 2026-12-15 (Editor):** on the bus with a door point; procedural passengers at all 15 stops, clear of the road; PassengerTests 7/7 (fares APPROXIMATION) | P0-04 | add to the bus; door and stop logic; tests | M |
-| P3-02 | Passenger visuals (waiting, boarding), simplified and LOD'd | MISSING | P2-03 | shared with pedestrians | L |
-| P3-03 | Ticketing UI, occupancy HUD, stop completion, journey record | PARTIAL | P3-01 | HUD + results | M |
+| P3-02 | Passenger visuals (waiting, boarding), simplified and LOD'd | **DONE 2026-12-15 (Editor), with P3-01:** passengers use the P2-03 procedural figures (walk cycle, no Animator) | P2-03 | shared with pedestrians | L |
+| P3-03 | Ticketing UI, occupancy HUD, stop completion, journey record | **DONE 2026-12-15 (Editor):** `PassengerPanel` (passengers/capacity, money with fare and tip popups, comfort bar, next stop's waiting and getting-off counts, driver hint) and a trip summary on arrival; PassengerPanelTests 6/6. Journey record is per session (not saved) | P3-01 | HUD + results | M |
 | P3-04 | Air-pressure, fuel, temperature simulation + gauges | MISSING | — | simple physical models; cockpit gauges exist as geometry | M |
 
 ## P4 — Career and progression
@@ -80,7 +80,7 @@ the hill road and forest, so it exercises every system.
 | P4-01 | Career design (GDD: levels 1–5, rewards, no grinding) | MISSING | — | M |
 | P4-02 | Mission system, route selection, multiple routes and schedules | MISSING | P4-01, P0-04 | XL |
 | P4-03 | Money, XP, reputation, unlocks, achievements (offline) | MISSING | P4-02 | L |
-| P4-04 | Trip results screen | PARTIAL (`RouteArrival`) | P3-03 | M |
+| P4-04 | Trip results screen | PARTIAL (`RouteArrival` + P3-03 trip summary; no score/rating, not saved) | P3-03 | M |
 
 ## P5 — Content and customisation
 

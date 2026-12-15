@@ -141,7 +141,7 @@ The only build scene is `HP_Kangra`.
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
 | Engine (RPM and load layered), start, gears, retarder, air, doors, indicators, horn, reverse, tyres, wind, cabin | PARTIAL | `BusAudioManager`: a sound architecture with 5 RPM layers | `Docs/AUDIO.md` | **every clip is GENERATED / PLACEHOLDER**; licensed recordings needed | P1/P6 | M |
-| Rain, birds, traffic, passengers, announcements | MISSING | — | — | assets + events | P2/P3 | M |
+| Rain, birds, traffic, passengers, announcements | PARTIAL (Editor, 2026-12-15) | `AmbienceManager` (P2-04): rain, birds/insects by hour, wind, bazaar at stops, distant traffic, traffic engines and horns, cabin muffling; **GENERATED / PLACEHOLDER clips** (`synth_ambience.py`) | AmbienceTests 8/8 | licensed recordings; passenger voices and announcements (P3) | P2/P3 | M |
 
 ## System 11 — UI and UX
 

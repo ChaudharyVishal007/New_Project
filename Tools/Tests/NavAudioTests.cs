@@ -40,6 +40,9 @@ public static class NavAudioTests
 
         // quiet scene: engine off so only the cue is measured
         if (bus.Engine == BusController.EngineState.Running) bus.StopEngine();
+        // world ambience (P2-04) would raise and modulate the floor: silence it for the measurement, restore at the end
+        var ambience = Object.FindFirstObjectByType<AmbienceManager>(); bool ambienceWas = ambience && ambience.gameObject.activeSelf;
+        if (ambience) ambience.gameObject.SetActive(false);
         bool savedVoice = SaveData.Current.navVoice; float savedVol = AudioListener.volume; bool savedPause = AudioListener.pause;
         // Measure at 2 % listener volume (a faint blip at most) with the Editor's master mute lifted for the test only.
         AudioListener.volume = TestVolume; AudioListener.pause = false;
@@ -58,6 +61,7 @@ public static class NavAudioTests
 #if UNITY_EDITOR
             UnityEditor.EditorUtility.audioMasterMute = savedMute;
 #endif
+            if (ambience) ambience.gameObject.SetActive(ambienceWas);
             return $"NOT RUN: the Editor's audio output is silent (control tone RMS {control:0.000000}); unmute the Game view"; }
         Check("00 control tone measurable", true, $"output RMS {control:0.000000}");
         await Task.Delay(800);
@@ -80,6 +84,7 @@ public static class NavAudioTests
 #if UNITY_EDITOR
         UnityEditor.EditorUtility.audioMasterMute = savedMute;
 #endif
+        if (ambience) ambience.gameObject.SetActive(ambienceWas);
         return Summary();
     }
 

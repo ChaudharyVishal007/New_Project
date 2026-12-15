@@ -536,3 +536,23 @@ Branch `p2-03-people`. Evidence: `production/qa/evidence/p2-03_2026-12-15/people
 | Device | UNMEASURED |
 
 Open: people do not board or alight yet (P3 passengers); no crowd at night variation; figures are blocky up close.
+
+## P2-04 — World ambience, 2026-12-15
+
+Branch `p2-04-ambience`. Evidence: `production/qa/evidence/p2-04_2026-12-15/`. Editor only.
+
+| Item | Detail |
+|---|---|
+| Clips | `Tools/Audio/synth_ambience.py`: **generated placeholders** (no recordings, no third-party audio), seamless mono 22.05 kHz loops: birds (day), night insects, monsoon rain, bus-stand murmur (wordless babble), distant traffic, wind in pines; traffic horns (car, truck, bike) and an engine loop. Replace any file with a licensed recording of the same name |
+| Imports | loops: forced mono, Vorbis 0.45, compressed in memory; one-shots: ADPCM, decompress on load. Estimated ~0.5 MB of audio memory (UNMEASURED on a device) |
+| `AmbienceManager` | 2D beds cross-faded by the hour (birds ↔ insects), damped in rain, wind stronger higher up, distant traffic following the traffic density; rain bed driven by DayNightWeather; one 3D bazaar source at the nearest stop/station (stations louder); 4 pooled 3D engine voices on the nearest traffic, pitched by speed; a horn of the right type on every traffic vehicle; cabin view lowers outside ambience to 45 % with a 1.8 kHz low-pass. Allocation-free after start |
+| Tests | `AmbienceTests` 8/8: all clips; birds 0.35 by day / 0 at night, insects the reverse; rain on in rain and off after, birds damped; bazaar 0.70 at the ISBT; distant traffic 0 when off; 22/22 vehicles with horns (attached lazily: the spawner starts after the manager); cabin muffles (0.35 → 0.16, 1.8 kHz); output reaches the AudioListener (peak RMS 0.0026 at 2 % volume, Editor mute lifted and restored) |
+| Tests `run_all.sh --graphics` | 11/11 incl. AmbienceTests 8/8, console 0 (`tests_graphics.txt`) |
+| Device | UNMEASURED |
+
+Test isolation found by the gate: with ambience playing, `NavAudioTests` could no longer separate a navigation cue
+from the background (floor 0.0007, cue 0.0020, cue-off 0.0024). The nav test now silences the AmbienceManager while it
+measures and restores it (4/4 again, floor 0); the manager resumes its loops when re-enabled. The runner's
+traffic-off command got a 120 s timeout (it once exceeded 30 s right after entering Play Mode).
+
+Open: real recordings (licensed audio, the user's item); temple bells/river sound at mapped places (data-driven, later); reverb in the cabin.

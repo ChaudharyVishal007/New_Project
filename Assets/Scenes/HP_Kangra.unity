@@ -468724,6 +468724,66 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: acbdaed4d1bf64e04b6333e2a12da231, type: 2}
+--- !u!1 &1392282626
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1392282628}
+  - component: {fileID: 1392282627}
+  m_Layer: 0
+  m_Name: Ambience
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1392282627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1392282626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06ddc77aef17b43898a399750a8c72ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  birds: {fileID: 8300000, guid: ab8d9a86218c34650b61da0bbada8655, type: 3}
+  insects: {fileID: 8300000, guid: 7b15a0809ebab42c39f2987190b10e14, type: 3}
+  wind: {fileID: 8300000, guid: c4f84835020d74da38404691b292ae4b, type: 3}
+  trafficFar: {fileID: 8300000, guid: f24e71fbf48d047dc9a635c4d36a6e5f, type: 3}
+  rain: {fileID: 8300000, guid: cc96af69e204646a6987b2b78e97fa27, type: 3}
+  bazaar: {fileID: 8300000, guid: 8d61f6a9ea0da45f99010365c8e747d5, type: 3}
+  engine: {fileID: 8300000, guid: 64fa05cb5d86445ba98064b8858247b3, type: 3}
+  hornCar: {fileID: 8300000, guid: cc80c0d1122f541f5b4e24b63ac2d809, type: 3}
+  hornTruck: {fileID: 8300000, guid: 702e7d27e211547ed91292f2963b557e, type: 3}
+  hornBike: {fileID: 8300000, guid: a238cdb3d383042db9014f2296fbbfbe, type: 3}
+  bedVolume: 0.35
+  bazaarVolume: 0.7
+  engineVolume: 0.5
+  engineVoices: 4
+  bazaarRange: 140
+  cabinLevel: 0.45
+--- !u!4 &1392282628
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1392282626}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1392637094
 GameObject:
   m_ObjectHideFlags: 0
@@ -701529,3 +701589,4 @@ SceneRoots:
   - {fileID: 1130838561}
   - {fileID: 962671491}
   - {fileID: 142067045}
+  - {fileID: 1392282628}

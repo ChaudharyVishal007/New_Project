@@ -45639,6 +45639,62 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 141913294}
   m_Mesh: {fileID: 4300000, guid: e1d5e6f80608944958e55d7840050ef8, type: 2}
+--- !u!1 &142067043
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 142067045}
+  - component: {fileID: 142067044}
+  m_Layer: 0
+  m_Name: Crowds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &142067044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142067043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c15844e5fa0d4139b40d1d7608860ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabs:
+  - {fileID: 6876728288111822507, guid: cc846225c531848e2b873db97de29aea, type: 3}
+  - {fileID: 2903731161870197179, guid: 0728f027d9c974977a32ff69bdfcf7fc, type: 3}
+  - {fileID: 6531881102090019099, guid: a3be20ed414e54d19980d00f4ba9c237, type: 3}
+  - {fileID: 3993529233643284392, guid: f3e487d8c63614e9c9c23e54512c30a0, type: 3}
+  perStop: 5
+  perStation: 16
+  walkersPerStation: 4
+  activeRadius: 220
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 1
+--- !u!4 &142067045
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142067043}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &142268989
 GameObject:
   m_ObjectHideFlags: 0
@@ -326358,6 +326414,7 @@ MonoBehaviour:
   window: 1500
   minSpawnDistance: 400
   minLaneGap: 35
+  endMargin: 250
 --- !u!4 &962671491
 Transform:
   m_ObjectHideFlags: 0
@@ -701471,3 +701528,4 @@ SceneRoots:
   - {fileID: 1295290453}
   - {fileID: 1130838561}
   - {fileID: 962671491}
+  - {fileID: 142067045}

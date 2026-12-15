@@ -14,6 +14,7 @@ Keep this file and that class in sync.
 | Textures: asphalt_02, leafy_grass, forest_ground_04, aerial_rocks_02, gravel, painted_plaster_wall, worn_corrugated_iron, snow_field_aerial, stacked_stone_wall, fir_tree_01 (twigs and bark); HDRI kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 1.0 | None required. Credited as good practice. |
 | Fonts used to render sign, milestone and station-board textures | Noto Sans, Noto Sans Devanagari (`Tools/Fonts`, with `OFL.txt`) | SIL Open Font License 1.1 | Licence text kept with the fonts |
 | Bus model, buildings, road furniture, facade/roof/sign/road atlases | Original procedural content (`Tools/Blender`, `Tools/Art`, editor generators) | Project-owned | — |
+| People figures (4 types) and their palette colours (P2-03) | Procedural, project-owned (`Tools/Blender/build_people.py`) | Project | — |
 | Traffic vehicles (7 types), `traffic_palette.png` (P2-01) | Procedural, project-owned (`Tools/Blender/build_traffic_vehicles.py`); generic types, no brand shapes or marks | Project | — |
 | Fuel-station kit, facade weathering v2 (P1-08) | Procedural, project-owned (`FuelStations.cs`, `Tools/Art/weather_facade_v2.py`); no brand marks | Project | — |
 | `grass_tuft.png`, ground-cover meshes (P1-07 part 2) | Procedural, project-owned (`Tools/Art/make_grass_tuft.py`, `GroundCoverBuilder.cs`) | Project | — |

@@ -79,6 +79,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "weather cabin tests" Tools/Tests/WeatherCabinTests.cs WeatherCabinTests.Run '[""]'
   play_suite "vegetation tests" Tools/Tests/VegetationTests.cs VegetationTests.Run
   play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
+  play_suite "people tests" Tools/Tests/PeopleTests.cs PeopleTests.Run '[""]'
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi

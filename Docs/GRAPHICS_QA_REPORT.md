@@ -518,3 +518,21 @@ Branch `p2-02-traffic`. Evidence: `production/qa/evidence/p2-02_2026-12-15/`. Al
    reaction belong to the career/fines work.
 2. Overtaking and junction behaviour (roadmap P2-02 approach) are not implemented: traffic follows the route lanes.
 3. The full-route autopilot runs with traffic Off; a mixed-traffic route drive is a later test.
+
+## P2-03 — People at bus stands and stops, 2026-12-15
+
+Branch `p2-03-people`. Evidence: `production/qa/evidence/p2-03_2026-12-15/people_sheet.png`. All checks in the **Unity Editor**.
+
+| Item | Detail |
+|---|---|
+| Figures | `Tools/Blender/build_people.py`: four original low-poly figure types (shirt and trousers; salwar-kameez with dupatta; elder in shawl and Himachali cap; school uniform with bag), 570–660 tris, separate limbs; shared traffic palette (9 people colours added) |
+| Animation | `PersonFigure`: procedural limb swing when walking, weight shift and arm sway when standing; no Animator or clips; allocation-free |
+| Crowd | `StandCrowd`: 5 people per stop inside its waiting area, 16 per station (4 pacing) on the open part of the real OSM yard within 30 m of the stand; never within the road half-width + 1 m (stops) / + 2 m (stations) of the route; no colliders; populated only within 220 m of the bus and pooled; Low profile shows half |
+| Prefabs / scene | `PeoplePrefabBuilder` (`Tools/Graphics/P203Wire.cs`); "Crowds" object in the scene |
+| Tests | `PeopleTests` 6/6: crowd present, 20 people at the starting stand, no colliders, nobody within 1 m of the carriageway (incl. station yards), walkers move, far stands emptied |
+| Iterations | v1: 6 people stood ~3 m from the ISBT driving line (test 04 failed) → route clearance; v2: station people only from the yard outline, but the yard rays started at y = 0 under the 965 m yard (0 people) → yard height; v3: walkers' pacing line could cross the route → pace ±3 m around their own spot with both ends checked; v4: Kangra crowd thin across a large yard → gather within 30 m of the stand, 16 per station |
+| Cost (traffic off, 8 views) | worst-point batches Low 498 → 498, Medium 694 → 693, High 866 → 867, Ultra 2,874 → 2,930 (+2 %, the ISBT view); frame time within drift |
+| Tests `run_all.sh --graphics` | 10/10 incl. PeopleTests 6/6, console 0 (`tests_graphics.txt`) |
+| Device | UNMEASURED |
+
+Open: people do not board or alight yet (P3 passengers); no crowd at night variation; figures are blocky up close.

@@ -57,7 +57,7 @@ the hill road and forest, so it exercises every system.
 |---|---|---|---|---|---|
 | P2-01 | Traffic vehicle models (cars, trucks, buses, two-wheelers): CC0 or project-made, LOD'd, atlased | **DONE 2026-12-15 (Editor), look sign-off pending:** 7 procedural vehicle types, 2 LODs, palette atlas + 9 shared paints, prefabs | P1-01 | asset specs (`/asset-spec`), Blender pipeline like the bus | XL |
 | P2-02 | Integrate `TrafficSpawner` with pooling, LOD, budget caps; junction and overtaking behaviour | **PARTIAL 2026-12-15 (Editor):** traffic in the scene (22 vehicles, density setting, Light on Low), spawn-stacking bug fixed, TrafficTests 8/8; overtaking and junctions open | P2-01 | extend the existing AI; tests for blocking and collisions | L |
-| P2-03 | Pedestrians, bus-stand activity (simple models, animation LOD) | MISSING | P2-01 | instanced crowds near stops only | L |
+| P2-03 | Pedestrians, bus-stand activity (simple models, animation LOD) | **DONE 2026-12-15 (Editor), look sign-off pending:** 4 procedural figure types, procedural walk/idle, people at every stop and station near the bus, clear of the road; PeopleTests 6/6 | P2-01 | instanced crowds near stops only | L |
 | P2-04 | Ambience audio (traffic, birds, bazaar, rain) | MISSING | — | distance-based pooled sources | M |
 
 ## P3 — Passengers and transport simulation

@@ -85,6 +85,8 @@ namespace BharatBus
                 w.SetWeather((DayNightWeather.Weather)Wrap((int)w.weather + d, 3));
             });
             Add("Wipers", () => BusWipers.ModeNames[(int)BusWipers.CurrentMode], d => BusWipers.CycleMode(d));   // session only (not saved)
+            Add("Traffic", () => TrafficSpawner.DensityNames[(int)TrafficSpawner.Current],
+                d => TrafficSpawner.SetDensity((TrafficSpawner.Density)Wrap((int)TrafficSpawner.Current + d, 3)));      // session only (not saved)
             Add("Navigation voice", () => s.navVoice ? "On" : "Off", d => s.navVoice = !s.navVoice);
             Add("Master volume", () => Mathf.RoundToInt(s.masterVolume * 100f) + " %", d =>
             {
@@ -148,7 +150,7 @@ namespace BharatBus
                 Stretch(next.GetComponent<RectTransform>(), 0.86f, y0, 0.96f, y1, 0, 0, 0, 0);
             }
 
-            var note = MakeText(panel.transform, "Time of day, weather and wipers apply to this drive only.", 22, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
+            var note = MakeText(panel.transform, "Time of day, weather, wipers and traffic apply to this drive only.", 22, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
             Stretch(note.rectTransform, 0, 0.02f, 0.7f, 0.12f, 32, 0, 0, 0);
             var close = MakeButton(panel.transform, "Close", Close, Btn);
             Stretch(close.GetComponent<RectTransform>(), 0.74f, 0.02f, 0.96f, 0.12f, 0, 0, 0, 0);

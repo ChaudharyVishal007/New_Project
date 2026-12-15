@@ -401,7 +401,314 @@ The world validator's overall result is **PASS**. Route ledges are **0**. The fu
   - `Backups/PreSmoothRoads_2026-12-04/`
   - `Backups/RawSmooth_2026-12-04/` (smooth world before conformity; the base the tool runs on)
   - **`Backups/M0bPass_2026-12-04/`** (this passing generation)
+# B3 — Bharat Bus Simulator: Heavy Intercity Coach Physics & Suspension Upgrade
 
+You are working on my existing **Bharat Bus Simulator** project in Unity 6.
+
+The goal is to improve the driving physics so the existing bus behaves more like a heavy Indian intercity highway coach travelling through the roads of Kangra, Dharamshala and Himachal Pradesh.
+
+This is an incremental upgrade to the existing project. Do not rebuild the vehicle controller or replace working systems.
+
+## 1. Current project baseline
+
+- Unity: 6000.0.85f2
+- Render pipeline: URP 17.0.4
+- Platform: Android-first, offline-first
+- Existing vehicle controller: `BusController`
+- Existing wheel physics: WheelColliders
+- Existing gearbox, retarder, braking and steering systems
+- Existing camera: `BusCamera`
+- Existing audio: `BusAudioManager`
+- Exterior upgrade: B1 completed
+- Cockpit and passenger cabin: B2 completed
+- Offline navigation: M8 completed
+
+Latest known-good APK:
+
+`~/Downloads/BharatBusSimulator.apk`
+
+Latest APK size: approximately 470.68 MB.
+
+B1 and B2 have passed Unity Editor tests. No physical Android validation has been performed yet.
+
+## 2. First step: inspect before changing anything
+
+Before implementing anything, inspect:
+
+- `BusController`
+- WheelCollider configuration and suspension settings
+- Rigidbody mass, center of mass and inertia
+- Existing steering and gearbox calculations
+- Acceleration and braking logic
+- Retarder behaviour
+- Existing vehicle constraints and ground-contact logic
+- `BusCamera`
+- Existing vehicle tests
+- Kangra driving scene and road geometry
+- Existing save/configuration systems
+
+Identify what already exists and what is missing.
+
+Create a short audit report:
+
+`Docs/B3_PHYSICS_AUDIT.md`
+
+Document the current physics architecture, existing parameters, problems observed and proposed changes.
+
+Do not make assumptions about the existing implementation. Read the actual code.
+
+## 3. Heavy-coach suspension behaviour
+
+Improve suspension behaviour while preserving the existing WheelCollider-based vehicle physics unless the audit proves a specific limitation that requires a targeted change.
+
+Implement or improve:
+
+### A. Body roll
+
+- The coach should lean naturally when turning.
+- Body roll should depend on speed, steering input and lateral acceleration.
+- Slow turns should produce limited body movement.
+- Faster turns should produce more noticeable but controlled body roll.
+- Avoid exaggerated leaning that makes the bus look unstable.
+- The body must return smoothly to its normal position after a turn.
+
+### B. Braking dive
+
+- During hard braking, the front of the coach should dip slightly.
+- The rear should respond with believable weight transfer.
+- Normal braking should produce subtle movement.
+- Emergency braking should produce a more noticeable response.
+- The body should recover smoothly after braking.
+
+### C. Acceleration squat
+
+- Under acceleration, the rear should compress slightly.
+- The front should respond naturally.
+- Do not make the bus bounce excessively when accelerating.
+
+### D. Suspension travel
+
+- Improve suspension response over uneven road surfaces.
+- Support controlled compression and rebound.
+- Avoid excessive bouncing after bumps.
+- Prevent visible wheel/body clipping.
+- Preserve correct tyre contact with the road.
+- Avoid introducing instability at higher speeds.
+
+### E. Vehicle weight and inertia
+
+Review the existing Rigidbody configuration.
+
+If changes are needed, calibrate:
+
+- Vehicle mass
+- Center of mass
+- Inertia tensor
+- Suspension spring and damper values
+- Suspension distance
+- Wheel friction curves
+
+Do not blindly increase vehicle mass or stiffness.
+
+The objective is believable heavy-coach behaviour, not simply making the bus harder to turn.
+
+## 4. Himachal road driving behaviour
+
+Test the bus on existing roads in the Kangra scene.
+
+Pay particular attention to:
+
+- Tight mountain turns
+- Hairpin bends
+- Uphill climbs
+- Downhill sections
+- Uneven road surfaces
+- Normal highway driving
+- Hard braking before turns
+- Low-speed manoeuvring
+
+The bus should feel heavy and stable without becoming unresponsive.
+
+Avoid unrealistic behaviour such as:
+
+- Sudden body rotation
+- Wheel lifting during ordinary turns
+- Excessive sideways sliding
+- Sudden suspension bouncing
+- Uncontrolled movement on downhill sections
+- Vehicle launching or flipping over minor road imperfections
+
+Do not modify road geometry or navigation data as part of this milestone unless a specific physics issue requires it.
+
+## 5. Steering and stability
+
+Improve steering behaviour only where the audit identifies a genuine issue.
+
+Check:
+
+- Steering response at low speed
+- Steering response at highway speed
+- Steering return-to-center behaviour
+- Stability during lane changes
+- Steering response on hairpin bends
+- Body roll relationship with steering input
+
+Preserve the existing B1 steering-wheel animation.
+
+The steering wheel must continue to reflect actual front-wheel steering angle using the existing visual ratio.
+
+Do not change the visual steering ratio simply to make the vehicle appear more realistic.
+
+## 6. Passenger and cabin movement
+
+The B2 interior is already implemented.
+
+If appropriate, introduce subtle body movement that is visible from the existing cabin camera:
+
+- Small body movement during acceleration
+- Slight forward movement during braking
+- Controlled lateral movement during turns
+- Suspension response over road irregularities
+
+Do not individually animate 45 passenger seats.
+
+Do not introduce passenger models or new passenger simulation in B3.
+
+Preserve the dashboard, steering wheel, instruments, camera positioning and existing cabin geometry.
+
+## 7. Camera behaviour
+
+Inspect `BusCamera`.
+
+If necessary, introduce subtle camera response to vehicle movement.
+
+Requirements:
+
+- Avoid excessive camera shaking.
+- Avoid camera clipping through the dashboard.
+- Preserve all existing camera modes.
+- Preserve the B2 driver eye position and cockpit visibility.
+- Keep navigation HUD elements readable.
+- Do not introduce unnecessary camera lag.
+
+Camera movement must be configurable and must not change the underlying vehicle physics.
+
+## 8. Mobile performance
+
+This is an Android-first simulator.
+
+Requirements:
+
+- Avoid unnecessary per-frame allocations.
+- Avoid expensive physics calculations.
+- Avoid adding unnecessary Rigidbody components.
+- Avoid excessive FixedUpdate processing.
+- Avoid expensive raycasts unless genuinely required.
+- Keep physics calculations deterministic and stable.
+- Do not introduce internet dependencies or INTERNET permission.
+- Preserve existing mobile quality profiles.
+
+Prefer simple, efficient calculations using existing physics data.
+
+## 9. Testing requirements
+
+Create or extend tests in the existing test architecture.
+
+Test the following:
+
+1. Vehicle remains stable during straight-line driving.
+2. Body roll increases appropriately during turns.
+3. Body roll returns smoothly after steering is released.
+4. Braking produces controlled front suspension compression.
+5. Acceleration produces controlled rear squat.
+6. Suspension responds to uneven roads.
+7. Suspension does not produce excessive bouncing.
+8. Wheels maintain appropriate road contact.
+9. No wheel/body clipping.
+10. No vehicle launching on ordinary road surfaces.
+11. No unexpected vehicle flipping.
+12. Low-speed steering remains controllable.
+13. Highway-speed steering remains stable.
+14. Existing braking behaviour is preserved.
+15. Existing gearbox and retarder functionality is preserved.
+16. Existing navigation remains functional.
+17. Existing cockpit and exterior remain intact.
+
+Run all existing relevant tests:
+
+- BusVisualTests
+- NavigationTests
+- Any existing vehicle physics tests
+
+Do not weaken existing assertions merely to make tests pass.
+
+## 10. Before-and-after evidence
+
+Capture comparable screenshots or recordings showing:
+
+- Straight driving
+- A left turn
+- A right turn
+- Hard braking
+- Acceleration
+- Suspension response on uneven roads
+
+Save evidence under:
+
+`Docs/Screenshots/B3/`
+
+Create:
+
+`Docs/B3_HEAVY_COACH_PHYSICS.md`
+
+Include:
+
+- Initial physics audit
+- Files changed
+- Parameters before and after
+- Explanation of each physics improvement
+- Test results
+- Performance observations
+- Remaining limitations
+
+## 11. Strict preservation requirements
+
+Do not:
+
+- Rebuild `BusController` from scratch.
+- Replace the existing WheelCollider system without strong technical justification.
+- Change the B1 exterior model.
+- Change the B2 cockpit or passenger cabin.
+- Break the steering-wheel animation.
+- Break dashboard instrument readings.
+- Break the navigation system.
+- Change route geometry.
+- Remove existing tests.
+- Introduce fake vehicle telemetry.
+- Claim that the vehicle is physically accurate to a real Volvo coach without validated reference specifications.
+- Claim Android testing has passed without testing an actual Android device.
+
+Use existing architecture and make the smallest necessary changes.
+
+## 12. Final completion report
+
+At completion, provide:
+
+1. Initial audit findings.
+2. Physics improvements implemented.
+3. Exact files modified.
+4. Important physics parameters before and after.
+5. Test results with pass/fail counts.
+6. Driving scenarios tested.
+7. Performance impact in Unity Editor.
+8. APK size and build status, if a new APK is built.
+9. Confirmation that the release APK has no INTERNET permission.
+10. Remaining limitations.
+11. Whether physical Android testing is still pending.
+
+**Success criteria:** The bus should feel like a heavy intercity coach driving through Himachal roads, with believable suspension, weight transfer, body roll and braking response, while all B1, B2 and M8 systems continue working.
+
+Start with the audit. Do not begin implementation until you understand the existing physics architecture.
 ## 9. M8 result: offline real-time navigation: **PASS** (Editor) (2026-12-04)
 
 The full write-up is in `Docs/NAVIGATION.md`. The Google SDK assessment is in `Docs/GOOGLE_NAVIGATION_SDK_ASSESSMENT.md`: not suitable (no offline mode, billing per trip, large-vehicle routing only in the US and Japan, commercial turn-by-turn use only).

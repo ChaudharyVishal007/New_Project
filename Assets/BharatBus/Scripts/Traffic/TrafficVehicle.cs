@@ -28,6 +28,8 @@ namespace BharatBus
         [System.NonSerialized] public float s;
         [System.NonSerialized] public int dir = 1;
         [System.NonSerialized] public float lane;
+        /// <summary>Drivable span on a point-to-point route (set by TrafficSpawner): the vehicle turns round at its ends.</summary>
+        [System.NonSerialized] public float sMin = 0f, sMax = float.MaxValue;
         public float Speed { get; private set; }
 
         Rigidbody rb;
@@ -85,7 +87,7 @@ namespace BharatBus
                 float d = Ahead(route, o.s);
                 if (d < gap) { gap = d; lead = o.Speed; leadLen = o.length; }
             }
-            var pm = PassengerManager.Player;
+            var pm = RouteTracker.Player;   // P2-02 (PassengerManager is P3 and not in the scene)
             if (pm && pm.DistanceFromRoute < 15f && Mathf.Abs(pm.RouteLateral - lane) < 2.8f)
             {
                 float d = Ahead(route, pm.RouteS);
@@ -112,7 +114,7 @@ namespace BharatBus
             s += Speed * dt * dir;
 
             // end of a point-to-point route: turn around (out of the player's sight)
-            if (!route.loop && ((dir > 0 && s >= route.Length - 2f) || (dir < 0 && s <= 2f)))
+            if (!route.loop && ((dir > 0 && s >= Mathf.Min(route.Length - 2f, sMax)) || (dir < 0 && s <= Mathf.Max(2f, sMin))))
             {
                 dir = -dir; lane = -lane;
             }

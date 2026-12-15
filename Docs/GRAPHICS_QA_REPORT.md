@@ -477,3 +477,44 @@ Branch `p2-01-traffic-models`. Evidence: `production/qa/evidence/p2-01_2026-12-1
 | Prefabs | `TrafficPrefabBuilder` (`Tools/Graphics/P201Wire.cs`): oriented by the Front marker, BoxCollider from the Size marker, kinematic Rigidbody, `TrafficVehicle` (kind, length, cruise 30–45 km/h, curve caution, wheels), LODGroup, layer `Vehicles`, tag `TrafficVehicle`; meshes non-readable |
 | Iterations | v1: sharp boxes, wheels buried in the bodies → 2-segment angle bevel, tyres flush with the body side |
 | Not yet | Traffic is not in the Kangra scene (P2-02: spawner, budget caps, settings, autopilot/tests interplay). Rider is a simple blocky figure |
+
+## P2-02 — Traffic on the Kangra route, 2026-12-15
+
+Branch `p2-02-traffic`. Evidence: `production/qa/evidence/p2-02_2026-12-15/`. All checks in the **Unity Editor**.
+
+### Findings
+
+- `TrafficSpawner` / `TrafficVehicle` existed but were not in the scene, and read the player from `PassengerManager`
+  (P3, not in the scene): no recycling around the player and no braking for the bus.
+- **Spawn stacking bug** (regression test watched failing first): on a point-to-point route `Wrap` clamps, so every
+  vehicle spawned behind the start landed on s = 0. Measured with the old spawner: bus and truck overlapping by 7.8 m at
+  s = 3–4 m, inside the ISBT yard.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `Scripts/Navigation/RouteTracker.cs` (new) | the player's route position (s, lateral, distance), split out of PassengerManager; on the bus |
+| `TrafficSpawner.cs` | follows RouteTracker; traffic kept 250 m inside both route ends (out of the stations), turning round there; spawn spacing from vehicle lengths; density Off / Light / Normal (`SetDensity`), default Light on the Low profile, Normal otherwise, until the player chooses |
+| `TrafficVehicle.cs` | RouteTracker for the bus ahead; turns round at the spawner's bounds |
+| `GameSettingsPanel.cs` | "Traffic" row (session only, not saved) |
+| Scene (`Tools/Graphics/P202Wire.cs`) | RouteTracker on the bus; "Traffic" object: 22 vehicles (per direction: 2 hatchbacks, 2 taxis, utility, tempo, 2 trucks, bus, 2 motorbikes) |
+| `run_all.sh` | traffic set Off in every fresh Play Mode (deterministic suites); new `TrafficTests` suite |
+| `TrafficTests.cs` (new, 8 checks) | no overlap at spawn; density levels; out of the stations; on the road; moves and keeps gaps; stops behind a stopped bus without moving it; Low default |
+
+### Results (Editor)
+
+| Check | Result |
+|---|---|
+| Traffic tests | 8/8: smallest spawn gap 6.1 m (was −7.8 m); Off 0 / Light 14 / Normal 22; s 282…1,162 m at start; 22/22 on the road; 28 km/h average, gaps kept; stops 3.7 m behind the bus, bus moved 0.19 m |
+| Captures | `traffic_sheet.png` (trucks and motorbikes on the hairpin climb) |
+| Cost, traffic Normal vs Off (8 views, same session) | main thread +0.20…+0.32 ms; worst-point batches Low +5.2 %, Medium +1.6 %, High +4.0 %, Ultra +3.9 %; triangles unchanged. Low is over the +5 % rule, so **Low defaults to Light** traffic |
+| Tests `run_all.sh --graphics` | 9/9 incl. TrafficTests 8/8, console 0 (`tests_graphics.txt`) |
+| Device | UNMEASURED |
+
+### Open items
+
+1. The bus hitting traffic: traffic is kinematic, so a collision stops the bus like a wall; damage/penalties and traffic
+   reaction belong to the career/fines work.
+2. Overtaking and junction behaviour (roadmap P2-02 approach) are not implemented: traffic follows the route lanes.
+3. The full-route autopilot runs with traffic Off; a mixed-traffic route drive is a later test.

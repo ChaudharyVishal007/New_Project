@@ -87371,6 +87371,7 @@ GameObject:
   - component: {fileID: 243967813}
   - component: {fileID: 243967814}
   - component: {fileID: 243967815}
+  - component: {fileID: 243967816}
   m_Layer: 0
   m_Name: Bus
   m_TagString: Player
@@ -87721,6 +87722,18 @@ MonoBehaviour:
   period: 1.25
   sweepDegrees: 82
   regrowSeconds: 1.6
+--- !u!114 &243967816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243967806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f3349a3b29e4446ca1373f06574887d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &244060931
 GameObject:
   m_ObjectHideFlags: 0
@@ -326298,6 +326311,68 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: fc91684f72518471c888bc85d0d7e544, type: 2}
+--- !u!1 &962671489
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 962671491}
+  - component: {fileID: 962671490}
+  m_Layer: 0
+  m_Name: Traffic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &962671490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962671489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cce6059d4f94b4858b4312a0b778f5a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vehicles:
+  - prefab: {fileID: 2835283525446784635, guid: 34853b0c942e24db9b8fb2835a66d2b5, type: 3}
+    perDirection: 2
+  - prefab: {fileID: 7872284547636676430, guid: 1a8d9cbba49ff417196c06f120dbf262, type: 3}
+    perDirection: 2
+  - prefab: {fileID: 9197823469082207997, guid: 78f27b777658d4a438aff30063de8750, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 2764113381076129809, guid: 406b9a87f042041cc833ccf07c3564a1, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 4825868873289861120, guid: 524e961386c994de7a3d73a19fb5eda0, type: 3}
+    perDirection: 2
+  - prefab: {fileID: 377080483641982281, guid: 7ec10126bca6349bda8e28358714f5d0, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 1962821793442653759, guid: abdf30792f2eb4aedad59bb8561af610, type: 3}
+    perDirection: 2
+  window: 1500
+  minSpawnDistance: 400
+  minLaneGap: 35
+--- !u!4 &962671491
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962671489}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &962839447
 GameObject:
   m_ObjectHideFlags: 0
@@ -701395,3 +701470,4 @@ SceneRoots:
   - {fileID: 203508936}
   - {fileID: 1295290453}
   - {fileID: 1130838561}
+  - {fileID: 962671491}

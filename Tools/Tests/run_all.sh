@@ -43,6 +43,8 @@ fresh_play() {
   $U command editor.playmode start >/dev/null 2>&1
   wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
   sleep 12   # scene start-up (terrain, navigation data, quality profile)
+  # suites stay deterministic: traffic off (TrafficTests turns it on itself)
+  $U command script eval 'BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); return 1;' >/dev/null 2>&1
   [[ $(editor_state) == playing ]]
 }
 $U command editor status >/dev/null 2>&1 || { echo "NOT RUN: Unity editor not reachable (open the project in Unity 6000.0.85f2)"; exit 2; }
@@ -76,6 +78,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "settings panel tests" Tools/Tests/SettingsPanelTests.cs SettingsPanelTests.Run '[""]'
   play_suite "weather cabin tests" Tools/Tests/WeatherCabinTests.cs WeatherCabinTests.Run '[""]'
   play_suite "vegetation tests" Tools/Tests/VegetationTests.cs VegetationTests.Run
+  play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi

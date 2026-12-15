@@ -108,3 +108,54 @@ Coverage (main terrain): grass 38.3 → 48.6 %, forest floor/earth 54.1 → 46.0
 1. Art sign-off (the user).
 2. Macro variation to hide tiling at distance needs a terrain shader variant (not in URP Terrain/Lit): later milestone.
 3. The 2048² alphamap is ~5.5 × 8 m per texel, so shoulder bands are soft; crisp edges come from the shoulder mesh. Drains and retaining walls are P1-06.
+
+## P1-05 — Wet roads v2, wipers, windscreen rain, 2026-12-15
+
+Branch `p1-05-wet-roads`. Evidence: `production/qa/evidence/p1-05_2026-12-15/`. All checks in the **Unity Editor**; nothing on a phone.
+
+### Findings
+
+- **Rain made roads less glossy.** URP Lit shades smoothness as `_Smoothness × mask alpha`; the asphalt mask alpha averages
+  0.23, so the wet multiplier 0.75 (below the dry 0.9) *lowered* the effective gloss from 0.21 to 0.17. No multiplier
+  could exceed 0.23.
+- **The wipers were static:** modelled parked and joined into the body mesh by the Blender script.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `DayNightWeather.cs` | `wetGlossMaps`: a wet mask per wet surface, swapped in while wet; multiplier blends from the dry-equivalent to 1; exact restore of map, smoothness and colour on exit; `EffectiveSmoothness()` for tests |
+| `Tools/Art/make_wet_masks.py` → `asphalt_02_mask_wet_2k.png`, `gravel_mask_wet_2k.png` | water fills the low parts of the surface first (height channel); asphalt alpha 0.23 → 0.75 |
+| `BusWipers.cs` (new) | two wipers (72 triangles each) sweeping 82° in the windscreen plane (22° rake) about the model's spindles, tandem, 1.25 s per wipe; Auto (rain) / On / Off, key V and a settings row (session only, not saved); off mid-stroke finishes and parks |
+| `HRTCWiperStrip.cs` (new, import step) | removes the baked wipers from `HRTC_Volvo.fbx` at import: only triangles with all three vertices inside the two wiper volumes; removed 760 / 142 / 28 (LOD0/1/2), stable for volumes from 6 to 20 cm |
+| `WindscreenRain.shader` (new) + `windscreen_drops.png` | rain film outside the windscreen, cabin view only, 1 texture sample, branch-free, no keywords; time since the blade last passed each pixel is computed analytically, drops regrow in 1.6 s |
+| `GameSettingsPanel.cs` | "Wipers" row (7 rows; row height adapts) |
+| `Tools/Graphics/P105Wire.cs`, `Tools/Tests/WeatherCabinTests.cs` (12 checks), `run_all.sh` | wiring, tests |
+
+Vehicle mods: wipers and the film are children of the built-in body, which `VehicleHost` hides for a mod.
+
+### Iterations
+
+1. Film v1 (`cabin/`): blades left no clear arc (an `acos(saturate())` clamp broke the pass-time maths) and the drops read
+   as white beads. Fixed with `clamp(-1, 1)`, checked with a temporary debug view (removed), then opacity 0.55 → 0.40
+   and a darker tint (`cabin_v2/`, `wipers_sheet.png`).
+
+### Results
+
+| Check | Result |
+|---|---|
+| Weather cabin tests | **12/12** (`weather_cabin_tests.txt`): baked wipers removed (30,878 → 30,118 body triangles), parked in clear Auto, sweep 82° in rain, blade tips 1.8 cm in front of the glass through the sweep, Off parks in 0.48 s, wet asphalt effective smoothness 0.21 → 0.75 and exact restore, film only in cabin + rain, settings row |
+| `run_all.sh --graphics` | 7/7 suites, console errors 0 (`tests_graphics.txt`) |
+| Mod driving (wipers live under the swappable body) | 19/19, console 0 (`tests_mod_driving.txt`) |
+| Wet road before/after | `wet_road_compare.png` (rain, 150 m and 12.4 km, High and Low): sky and light now reflect on the wet asphalt |
+| Editor cost, clear weather (8 views × 4 profiles vs P1-04) | batches +2…+3 (the wipers), triangles −1.4…−2.1 k, texture +3 MB; frame time within session drift (±0.3 ms) |
+| Editor cost, rain (3 views) | batches +3…+4, frame time +0.2…+0.3 ms (within drift), GC unchanged (Editor floor) |
+| Import warnings | 46 on reimport of `HRTC_Volvo.fbx`: self-intersecting polygons in `Interior_Cabin`, `DoorLeaf`, body; LOD naming. Pre-existing in the model, not from the strip |
+| Device | UNMEASURED |
+
+### Open items
+
+1. Art sign-off (the user).
+2. Rain ripples and puddles need an animated normal (a road shader variant) and zone reflection probes: Graphics M4.
+3. The windscreen curves back ~6 cm at the sides; the wipers sweep a plane, so the outer blade ends stand off slightly.
+4. Drops are not refractive (no opaque-texture copy on mobile); the dashboard wiper switch does not animate.

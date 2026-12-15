@@ -86830,6 +86830,7 @@ GameObject:
   - component: {fileID: 243967808}
   - component: {fileID: 243967813}
   - component: {fileID: 243967814}
+  - component: {fileID: 243967815}
   m_Layer: 0
   m_Name: Bus
   m_TagString: Player
@@ -87159,6 +87160,25 @@ MonoBehaviour:
   - {fileID: 2100000, guid: a2dde169cd99f49a4873d2d0f3cf5136, type: 2}
   - {fileID: 2100000, guid: c6dd9235087284cdf9b5d25ca00bd186, type: 2}
   - {fileID: 2100000, guid: 5ced441a4176e4054872b343b3594c5c, type: 2}
+--- !u!114 &243967815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243967806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12b6e7b4e412f450e816f37206bb4e4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bodyMesh: {fileID: 1525971186}
+  wiperMaterial: {fileID: 2100000, guid: 4e82f4aecbf754ae78dcb56bc0f29c1b, type: 2}
+  rainFilmMaterial: {fileID: 2100000, guid: bff050eccb1494d21973d47c84526575, type: 2}
+  busCamera: {fileID: 321335510}
+  period: 1.25
+  sweepDegrees: 82
+  regrowSeconds: 1.6
 --- !u!1 &244060931
 GameObject:
   m_ObjectHideFlags: 0
@@ -316229,6 +316249,11 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 49463a15b74b7442882bbec50d091d07, type: 2}
   - {fileID: 2100000, guid: d084ef8a465b44ad1b4c6711faa18ff3, type: 2}
   - {fileID: 2100000, guid: 558837e3f71454aca97bf9b9bdac07d1, type: 2}
+  wetGlossMaps:
+  - {fileID: 2800000, guid: c9a920524acc34ee282df5e55bf7bd39, type: 3}
+  - {fileID: 2800000, guid: 230c6f0ecaf664d3597f3ae2771e8596, type: 3}
+  - {fileID: 2800000, guid: c9a920524acc34ee282df5e55bf7bd39, type: 3}
+  - {fileID: 0}
   smoothnessProperty: _Smoothness
   drySmoothness: 0.15
   wetSmoothness: 0.75
@@ -450285,7 +450310,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 84
     m_Alignment: 5
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -506139,6 +506164,11 @@ MeshCollider:
 --- !u!23 &1525971185 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -3269149214610743603, guid: 10dbccd2eb0444a15a98d5637b7fb3f5, type: 3}
+  m_PrefabInstance: {fileID: 1509796576}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1525971186 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -897400456264078201, guid: 10dbccd2eb0444a15a98d5637b7fb3f5, type: 3}
   m_PrefabInstance: {fileID: 1509796576}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1526042968
@@ -662812,7 +662842,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 60
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1

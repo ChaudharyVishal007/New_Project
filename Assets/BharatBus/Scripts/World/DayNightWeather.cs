@@ -42,6 +42,10 @@ namespace BharatBus
         public ParticleSystem rainParticles;        // child of the camera
         public AudioSource rainAudio;
         public Material[] wetSurfaces;              // road materials: smoothness goes up and albedo darkens when wet
+        [Tooltip("Per wet surface (same index): a 'wet' metallic/gloss mask whose alpha holds the water film. URP Lit reads " +
+                 "smoothness as _Smoothness x mask alpha, so a dry mask (asphalt alpha ~0.23) caps the gloss; the wet mask is " +
+                 "swapped in while the surface is wet (P1-05). Empty = smoothness only.")]
+        public Texture2D[] wetGlossMaps;
         public string smoothnessProperty = "_Smoothness";
         public float drySmoothness = 0.15f, wetSmoothness = 0.75f;
         [Range(0, 1)] public float wetDarkening = 0.35f;
@@ -70,7 +74,7 @@ namespace BharatBus
         public float Wetness => wet;
         float wet = 0f, lastFullHour = -99f;
         Material skyInstance; Volume volume; ColorAdjustments colorAdj; WhiteBalance whiteBal;
-        float[] origSmooth; Color[] origBase; int baseColorId;
+        float[] origSmooth; Color[] origBase; Texture[] origGloss; float[] dryGlossMean, wetGlossMean; int baseColorId, glossMapId;
 
         void Awake() { I = this; }
         void OnEnable() { MobileQuality.OnProfileChanged += ScaleRain; }
@@ -97,11 +101,21 @@ namespace BharatBus
             foreach (var v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
                 if (v.isGlobal && v.sharedProfile) { volume = v; v.profile.TryGet(out colorAdj); v.profile.TryGet(out whiteBal); break; }   // v.profile = runtime copy
             baseColorId = Shader.PropertyToID("_BaseColor");
+            glossMapId = Shader.PropertyToID("_MetallicGlossMap");
             if (wetSurfaces != null)
             {
-                origSmooth = new float[wetSurfaces.Length]; origBase = new Color[wetSurfaces.Length];
-                for (int i = 0; i < wetSurfaces.Length; i++)
-                    if (wetSurfaces[i]) { origSmooth[i] = wetSurfaces[i].GetFloat(smoothnessProperty); origBase[i] = wetSurfaces[i].GetColor(baseColorId); }
+                int n = wetSurfaces.Length;
+                origSmooth = new float[n]; origBase = new Color[n]; origGloss = new Texture[n]; dryGlossMean = new float[n]; wetGlossMean = new float[n];
+                for (int i = 0; i < n; i++)
+                {
+                    var m = wetSurfaces[i]; if (!m) continue;
+                    origSmooth[i] = m.GetFloat(smoothnessProperty); origBase[i] = m.GetColor(baseColorId);
+                    origGloss[i] = m.HasProperty(glossMapId) ? m.GetTexture(glossMapId) : null;
+                    var w = WetGloss(i);
+                    // average alpha of each mask: keeps the dry look identical when the wet mask is swapped in at wet ~ 0
+                    dryGlossMean[i] = w ? MeanAlpha(origGloss[i] as Texture2D, 0.23f) : 1f;
+                    wetGlossMean[i] = w ? MeanAlpha(w, 0.75f) : 1f;
+                }
             }
             wet = weather == Weather.Rain ? 1f : 0f;
             ApplyWet();
@@ -114,8 +128,7 @@ namespace BharatBus
             if (I == this) I = null;
             if (BusInput.I) BusInput.I.OnWeather -= CycleWeather;
             // shared road materials are project assets in the Editor: put them back exactly
-            for (int i = 0; wetSurfaces != null && origSmooth != null && i < wetSurfaces.Length; i++)
-                if (wetSurfaces[i]) { wetSurfaces[i].SetFloat(smoothnessProperty, origSmooth[i]); wetSurfaces[i].SetColor(baseColorId, origBase[i]); }
+            RestoreWetSurfaces();
             if (skyInstance) Destroy(skyInstance);
         }
 
@@ -154,13 +167,54 @@ namespace BharatBus
             }
         }
 
+        Texture2D WetGloss(int i) => wetGlossMaps != null && i < wetGlossMaps.Length ? wetGlossMaps[i] : null;
+
+        /// <summary>Mean alpha of a readable texture, else the given fallback (mask textures are not CPU-readable in a player;
+        /// the fallbacks are the measured means of the shipped masks, see Tools/Art/make_wet_masks.py).</summary>
+        static float MeanAlpha(Texture2D t, float fallback)
+        {
+            if (!t || !t.isReadable) return fallback;
+            var px = t.GetPixels32(Mathf.Min(t.mipmapCount - 1, 4)); double s = 0;
+            foreach (var p in px) s += p.a; return Mathf.Max(0.01f, (float)(s / (px.Length * 255.0)));
+        }
+
+        /// <summary>Effective smoothness this frame: what URP Lit actually shades (multiplier x mean mask alpha).</summary>
+        public float EffectiveSmoothness(int i)
+        {
+            if (wetSurfaces == null || i >= wetSurfaces.Length || !wetSurfaces[i]) return 0f;
+            var m = wetSurfaces[i]; var g = m.HasProperty(glossMapId) ? m.GetTexture(glossMapId) : null;
+            float mean = !g ? 1f : g == WetGloss(i) ? wetGlossMean[i] : dryGlossMean != null && i < dryGlossMean.Length ? dryGlossMean[i] : 1f;
+            return m.GetFloat(smoothnessProperty) * mean;
+        }
+
         void ApplyWet()
         {
             for (int i = 0; wetSurfaces != null && origSmooth != null && i < wetSurfaces.Length; i++)
             {
                 var m = wetSurfaces[i]; if (!m) continue;
-                m.SetFloat(smoothnessProperty, Mathf.Lerp(Mathf.Max(origSmooth[i], drySmoothness), wetSmoothness, wet));
+                var w = WetGloss(i);
+                if (w && origGloss[i])
+                {
+                    // dry: original mask. Wet: water-film mask, multiplier blended from "same look as dry" up to 1.
+                    bool useWet = wet > 0.001f;
+                    m.SetTexture(glossMapId, useWet ? w : origGloss[i]);
+                    float dryEquivalent = origSmooth[i] * dryGlossMean[i] / wetGlossMean[i];
+                    m.SetFloat(smoothnessProperty, useWet ? Mathf.Lerp(dryEquivalent, 1f, wet) : origSmooth[i]);
+                }
+                else
+                    m.SetFloat(smoothnessProperty, Mathf.Lerp(Mathf.Max(origSmooth[i], drySmoothness), Mathf.Max(origSmooth[i], wetSmoothness), wet));
                 m.SetColor(baseColorId, Color.Lerp(origBase[i], origBase[i] * (1f - wetDarkening), wet));
+            }
+        }
+
+        void RestoreWetSurfaces()
+        {
+            // shared road materials are project assets in the Editor: put them back exactly
+            for (int i = 0; wetSurfaces != null && origSmooth != null && i < wetSurfaces.Length; i++)
+            {
+                var m = wetSurfaces[i]; if (!m) continue;
+                m.SetFloat(smoothnessProperty, origSmooth[i]); m.SetColor(baseColorId, origBase[i]);
+                if (origGloss[i]) m.SetTexture(glossMapId, origGloss[i]);
             }
         }
 

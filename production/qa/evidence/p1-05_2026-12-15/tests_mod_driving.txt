@@ -1,0 +1,24 @@
+result: 19 passed, 0 failed
+        PASS D0 import — OK example_midi_coach
+        PASS D1 select imported vehicle
+        PASS D1b saved selection
+        PASS D2 physics from vehicle.json — mass 11500, FL z 3.00, RR x 1.025, col (2.45, 2.86, 10.90)
+        PASS D3 settles on all wheels, upright — tilt 1.6°
+        PASS D4 follows the Kangra route for 1 km — s 12400->13400 m in 97 s, top 39 km/h, max roll 4.6°, airborne frames 0
+        PASS D5 brakes to a stop — 1.1 km/h
+        PASS D6 no NaN / still upright
+        PASS D7 door leaf opens — moved 0.85
+        PASS D8 lamp groups wired
+        PASS D9 cabin camera anchor at driverEye
+        PASS D10 size mismatch refused at spawn, built-in restored — The model measures 11.12 × 2.55 m (L×W) and 3.30 m to the roof, but vehicle.json says 14.50 × 2.56 × 3.30 m. Check scale and rotation.
+        PASS D15 invalid saved selectedVehicleId -> built-in bus, save repaired
+        PASS D15b valid saved selection restored at start-up
+        PASS D16 removing the vehicle being driven returns to the built-in bus
+        PASS D16b built-in bus intact after removal
+        PASS D11 built-in bus restored exactly
+        PASS D12 no imported objects left
+        PASS D13 B3 suspension block intact
+diagnostics: []
+compileMs: 16684
+executeMs: 112736
+assemblyName: PipelineRunScript_ModLoaderTests_f01621cc448f40d7b101da5d9b209a10

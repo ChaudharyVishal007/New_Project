@@ -26,7 +26,7 @@ public static class SettingsPanelTests
         bool paused0 = GameManager.I && GameManager.I.Paused;
         p.Open(); await Frames(2);
         Check("02 open shows the panel and pauses", p.IsOpen && GameManager.I.Paused, $"open {p.IsOpen}, paused {GameManager.I.Paused}");
-        Check("03 six rows", p.Rows.Count == 6, string.Join(", ", System.Linq.Enumerable.Select(p.Rows, r => r.label + "=" + r.value())));
+        Check("03 seven rows (P1-05 adds Wipers)", p.Rows.Count == 7, string.Join(", ", System.Linq.Enumerable.Select(p.Rows, r => r.label + "=" + r.value())));
 
         int gq = RowIndex(p, "Graphics quality");
         s.graphicsQuality = 0; MobileQuality.I.Apply(MobileQuality.Profile.Low);

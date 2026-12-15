@@ -1,0 +1,14 @@
+result: Weather cabin tests: 12 PASS, 0 FAIL
+        PASS 01 BusWipers on the bus: ok
+        PASS 02 baked wipers removed from the body mesh: body submesh 30118 tris (import 30878, wipers 760)
+        PASS 03 two wipers built: 2
+        PASS 04 Auto + clear: parked: angle 0.0°
+        PASS 05 Auto + rain: wipers sweep: max angle 82.0° of 82°
+        PASS 06 blade tips stay on the glass (centre-line plane): gap 1.8…1.8 cm in front
+        PASS 07 Off mid-rain: finishes the stroke and parks: parked after 0.49 s (period 1.25 s)
+        PASS 08 On in clear weather: sweeps: angle 63.6°
+        PASS 09 wet asphalt gloss rises (was lowered before P1-05): effective smoothness dry 0.21 -> wet 0.75, map asphalt_02_mask_wet_2k
+        PASS 10 dry again: original map and smoothness: asphalt_02_mask_2k, 0.900
+        PASS 11 rain film: cabin + rain only: chase False, cabin rain True, cabin dry False
+        PASS 12 settings row cycles the wiper mode: row 3, mode On
+diagnostics: []

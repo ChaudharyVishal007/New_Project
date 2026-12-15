@@ -73203,6 +73203,83 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 203474919}
   m_Mesh: {fileID: 4300000, guid: 64713886ee527489f94bb35c5925eb38, type: 2}
+--- !u!1 &203508934
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 203508936}
+  - component: {fileID: 203508935}
+  m_Layer: 0
+  m_Name: GroundCover
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &203508935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 203508934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edab1fb0b225a4f7693612294e87b0df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  data: {fileID: 4900000, guid: 353c7bad565a44e48b062475f3bf1c78, type: 3}
+  prototypes:
+  - name: GrassTuft
+    lod0: {fileID: 4300000, guid: cd589d7d638094cd2994cf2a38b97c9f, type: 2}
+    lod1: {fileID: 4300000, guid: cd589d7d638094cd2994cf2a38b97c9f, type: 2}
+    mats0:
+    - {fileID: 2100000, guid: 29c88c523f81d45deaca2ab9fa516432, type: 2}
+    mats1:
+    - {fileID: 2100000, guid: 29c88c523f81d45deaca2ab9fa516432, type: 2}
+  - name: Shrub
+    lod0: {fileID: 4300000, guid: 07d46430913f441b5aba080e10cb4c51, type: 2}
+    lod1: {fileID: 4300000, guid: 07d46430913f441b5aba080e10cb4c51, type: 2}
+    mats0:
+    - {fileID: 2100000, guid: 2bc9292be60c14a1ba49ed56018eb8dc, type: 2}
+    mats1:
+    - {fileID: 2100000, guid: 2bc9292be60c14a1ba49ed56018eb8dc, type: 2}
+  - name: Stone
+    lod0: {fileID: 4300000, guid: 082fec90e810349b3bc10b30a261ea5d, type: 2}
+    lod1: {fileID: 4300000, guid: 082fec90e810349b3bc10b30a261ea5d, type: 2}
+    mats0:
+    - {fileID: 2100000, guid: 88014dd6392844ae69a05b607e2d4b12, type: 2}
+    mats1:
+    - {fileID: 2100000, guid: 88014dd6392844ae69a05b607e2d4b12, type: 2}
+  terrains:
+  - {fileID: 802638275}
+  - {fileID: 223834138}
+  lod0Distance: 60
+  lod1Distance: 42
+  maxDistance: 60
+  shadowDistance: 0
+  farDensity: 0.35
+  minQualityScale: 0.55
+  instanceHeight: 2
+--- !u!4 &203508936
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 203508934}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &203740235
 GameObject:
   m_ObjectHideFlags: 0
@@ -566382,6 +566459,8 @@ MonoBehaviour:
   maxDistance: 2200
   shadowDistance: 90
   farDensity: 0.3
+  minQualityScale: 0
+  instanceHeight: 40
 --- !u!4 &1727174620
 Transform:
   m_ObjectHideFlags: 0
@@ -696861,3 +696940,4 @@ SceneRoots:
   - {fileID: 941584619}
   - {fileID: 258345618}
   - {fileID: 1169558726}
+  - {fileID: 203508936}

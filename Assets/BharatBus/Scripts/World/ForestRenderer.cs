@@ -36,6 +36,10 @@ namespace BharatBus
         public float maxDistance = 2200f;
         public float shadowDistance = 90f;
         [Range(0.05f, 1f)] public float farDensity = 0.3f;
+        [Tooltip("Skip drawing when the profile's QualityScale is below this (P1-07 ground cover: off on Low).")]
+        public float minQualityScale = 0f;
+        [Tooltip("Added to each chunk's max height for culling bounds (tallest instance).")]
+        public float instanceHeight = 40f;
 
         /// <summary>Set by MobileQuality: scales all distances (and far density) for phones.</summary>
         public static float QualityScale = 1f;
@@ -93,7 +97,7 @@ namespace BharatBus
             {
                 chunkCount[i] = BitConverter.ToUInt16(raw, o); o += 2;
                 chunkMinY[i] = BitConverter.ToInt16(raw, o); o += 2;
-                chunkMaxY[i] = BitConverter.ToInt16(raw, o) + 40f; o += 2;   // + tallest tree
+                chunkMaxY[i] = BitConverter.ToInt16(raw, o) + instanceHeight; o += 2;   // + tallest instance
                 chunkStart[i] = acc; acc += chunkCount[i];
             }
             recordOffset = o;
@@ -142,6 +146,11 @@ namespace BharatBus
         {
             if (!ready && data) ready = Decode();   // data assigned after OnEnable (editor build step)
             if (!ready || cam.cameraType == CameraType.Preview || cam.cameraType == CameraType.Reflection) return;
+            if (QualityScale < minQualityScale)
+            {
+                if (cam.cameraType == CameraType.Game) { LastVisibleInstances = 0; LastDrawCalls = 0; LastVisibleChunks = 0; }
+                return;
+            }
             float q = Mathf.Clamp(QualityScale, 0.2f, 2f);
             float d0 = lod0Distance * q, d1 = lod1Distance * q, dMax = Mathf.Min(maxDistance * q, cam.farClipPlane), dSh = shadowDistance * q;
             float far = Mathf.Clamp01(farDensity * Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(q)));

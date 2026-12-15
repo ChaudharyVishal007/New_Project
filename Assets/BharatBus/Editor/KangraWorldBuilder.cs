@@ -89,6 +89,7 @@ namespace BharatBus.EditorTools
                 main.terrainData.terrainLayers = new[] { mats.grass, mats.forest, mats.rock, mats.gravel };
                 TerrainSplatPainter.PaintMain(main, minE);
                 ForestSpecies.Apply(minE);   // P1-07: broadleaf + species by altitude, far-tree impostors
+                GroundCoverBuilder.Build();  // P1-07 part 2: grass, shrubs, stones beside the route (needs road colliders)
 
                 Step("Sky, sun, haze, post-processing", 0.85f);
                 SetupLighting(mats);

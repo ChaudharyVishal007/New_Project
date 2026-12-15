@@ -254,3 +254,52 @@ fir 15 / broadleaf 5; 2,600 m deodar 60 / fir 35 / chir 5. Result: chir pine 52.
 1. Ground cover near the road (instanced grass tufts, shrubs, stones; Medium+ only).
 2. Impostors are single-view (side): seen from high above, far trees look thinner; an octahedral or top view would help.
 3. Bamboo clumps and roadside eucalyptus (art bible) are not modelled yet.
+
+## P1-07 (part 2) — Ground cover beside the route, 2026-12-15
+
+Branch `p1-07b-ground-cover`. Evidence: `production/qa/evidence/p1-07b_2026-12-15/`. All checks in the **Unity Editor**.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `Assets/BharatBus/Editor/GroundCoverBuilder.cs` (new) | candidates on a jittered 0.8 m grid, 0.5–8 m beyond each route shoulder, in noise clumps; each raycast from above and kept only when the first hit is the terrain (not road, shoulder, building, prop, wall) and the slope is ≤ 40°; stones favoured on 15–35° slopes, shrubs only > 2 m from the shoulder. 92,427 pieces (grass 73,101, shrubs 8,691, stones 10,635), 718 KB |
+| `Generated/World/GroundCover/` | `groundcover.bytes` (ForestRenderer format, 64 m chunks), GrassTuft (3 cards, 6 tris), Shrub (6 tris), Stone (32 tris), `M_GrassTuft`, `M_Shrub` (stones reuse `M_StoneWall`) |
+| `Tools/Art/make_grass_tuft.py` → `Art/Vegetation/grass_tuft.png` | procedural tuft, colours from the terrain's valley grass |
+| `ForestRenderer.cs` | `minQualityScale` (skip below a profile; counters zeroed), `instanceHeight` (culling bounds per renderer) |
+| Scene | `GroundCover` object: second ForestRenderer, no shadows, off on Low, 36 / 48 / 60 m on Medium / High / Ultra |
+| `KangraWorldBuilder.cs` | a full rebuild builds the ground cover after the forest |
+| `Tools/Tests/VegetationTests.cs` (5 checks), `run_all.sh` | species, impostors, ground cover on terrain only, off on Low |
+
+No colliders: ground cover is visual only and cannot affect driving.
+
+### Iterations
+
+1. v1: grass tufts read as bright yellow specks; a shrub stood in the drain beside the carriageway.
+2. v2: tuft tint 0.66/0.74/0.55, denser grid with stronger clumping.
+3. v3 (`after_v3/`, `closeup_v3_*.png`, `compare_v3_Ultra.png`): no shrubs within 2 m of the shoulder.
+
+### Results (Editor, 8 views averaged; before = P1-07 part 1 final captures)
+
+| Profile | frame ms | render thread ms | batches | triangles |
+|---|---|---|---|---|
+| Low | 7.19 → 7.46 | 1.78 → 1.81 | 441 → 441 | 1117937 → 1117934 |
+| Medium | 7.13 → 7.31 | 2.40 → 2.42 | 602 → 609 | 1519986 → 1525607 |
+| High | 8.03 → 8.22 | 2.79 → 2.84 | 739 → 748 | 1856708 → 1862826 |
+| Ultra | 14.03 → 14.33 | 6.23 → 6.32 | 2039 → 2056 | 6455329 → 6468162 |
+
+Low: identical batches and triangles (ground cover off). Frame-time differences are within the session drift measured in
+P1-04 (±0.3 ms).
+
+| Check | Result |
+|---|---|
+| Vegetation tests | 5/5: 4 species, 6-tri impostors on one material, 2,311/2,311 sampled pieces on terrain, Low 0 draw calls / Medium drawn |
+| Tests `run_all.sh --graphics` | 8/8 suites (incl. the new vegetation suite), console errors 0 (`tests_graphics.txt`) |
+| Device | UNMEASURED |
+
+### Notes
+
+- Latent risk found: `ForestRenderer` positions instances in absolute world coordinates and does not follow
+  `FloatingOrigin` shifts. No `FloatingOrigin` exists in the scene today, so nothing shifts; if one is added, both the
+  forest and the ground cover need shift support.
+- Ground cover follows the driven route only (not every road); other roads stay bare.

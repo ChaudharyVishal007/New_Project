@@ -51,7 +51,7 @@ The only build scene is `HP_Kangra`.
 | Bus stands and stops | PARTIAL | `StationDressing` (ISBT, Kangra) + 15 `BusStop`s | nav tests use stops | stand dressing, shelters, activity | — | P1/P2 | M |
 | Petrol pumps, roadside facilities | MISSING | no generator handles `amenity=fuel` | — | importer + generator + kit | — | P1 | M |
 | Forests, trees | PARTIAL (Editor, 2026-12-15) | `ForestRenderer` (GPU-instanced, chunked); P1-07: 4 species by altitude (chir 52 %, broadleaf 40 %, deodar 6 %, fir 1 %; APPROXIMATION), far-tree impostors (6 tris, 1 material) | `p1-07_2026-12-15/compare_v2_*.png`; Editor batches −11…−20 %, triangles −12…−22 % | ground cover; bamboo, eucalyptus; top-view impostors | — | P1 | M |
-| Grass, ground cover, rocks | MISSING | terrain has no detail layers | — | instanced near-road cover | P1 terrain | P1 | M |
+| Grass, ground cover, rocks | PARTIAL (Editor, 2026-12-15) | `GroundCoverBuilder` + second `ForestRenderer`: 92k grass tufts, shrubs, stones beside the route (raycast-checked onto terrain only), off on Low (P1-07 part 2) | `p1-07b_2026-12-15/closeup_v3_*.png`, VegetationTests | other roads; device check | P1 terrain | P1 | M |
 | Barriers, signs | PARTIAL | `RoadDressing` (props, signs, barriers in code) | captures | variety, reflective signs, alignment QA | — | P1 | M |
 | Landmarks | UNVERIFIED | stations only | — | data-driven list (OSM tourism/historic) | — | P5 | M |
 | Terrain LOD / culling | COMPLETE (Editor) | terrain pixel error per profile, cull distances, LODGroups (2,266) | baseline | occlusion culling not baked | — | P1 | S |

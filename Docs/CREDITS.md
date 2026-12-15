@@ -14,6 +14,7 @@ Keep this file and that class in sync.
 | Textures: asphalt_02, leafy_grass, forest_ground_04, aerial_rocks_02, gravel, painted_plaster_wall, worn_corrugated_iron, snow_field_aerial, stacked_stone_wall, fir_tree_01 (twigs and bark); HDRI kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 1.0 | None required. Credited as good practice. |
 | Fonts used to render sign, milestone and station-board textures | Noto Sans, Noto Sans Devanagari (`Tools/Fonts`, with `OFL.txt`) | SIL Open Font License 1.1 | Licence text kept with the fonts |
 | Bus model, buildings, road furniture, facade/roof/sign/road atlases | Original procedural content (`Tools/Blender`, `Tools/Art`, editor generators) | Project-owned | — |
+| `grass_tuft.png`, ground-cover meshes (P1-07 part 2) | Procedural, project-owned (`Tools/Art/make_grass_tuft.py`, `GroundCoverBuilder.cs`) | Project | — |
 | `broadleaf_cluster.png`, broadleaf tree mesh, tree impostor atlas (P1-07) | Procedural, project-owned (`Tools/Art/make_broadleaf_texture.py`, `ForestSpecies.cs`); the impostor atlas is rendered from the project's own tree meshes | Project | — |
 | `road_wear_v2.png`, parapet cells of `road_props_atlas.png` (P1-06) | Procedural, project-owned (`Tools/Art/make_road_wear.py`, `Tools/Art/patch_parapet_cells.py`) | Project | — |
 | `asphalt_02_mask_wet_2k.png`, `gravel_mask_wet_2k.png` (P1-05) | Derived from the PBR masks above by `Tools/Art/make_wet_masks.py` (alpha raised where the height channel is low) | CC0 1.0 | None required. |

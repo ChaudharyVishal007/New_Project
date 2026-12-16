@@ -592,3 +592,29 @@ Fixes during review: the hint first repeated the navigation card's stop messages
 looked see-through under linear-space blending (now opaque, lowered below the arrival toast).
 Known gaps: UI strings are English-only and hard-coded like the rest of the project's UI (no localization system
 exists yet); the summary's "Time" reads 0:00 when the bus is teleported (the timer starts when the bus first moves).
+
+## P3-04 — Air brakes, fuel and coolant: simulation and gauges, 2026-12-16
+
+Branch `p3-04-gauges`. Evidence: `production/qa/evidence/p3-04_2026-12-16/gauges_sheet.png` (cockpit before / after /
+warning state; screen strip normal / warning), `warning_cluster_zoom.png`. Editor only.
+
+| Item | Detail |
+|---|---|
+| Model | `VehicleSystemsModel` (plain class, unit-tested) driven by `BusSystems` on the bus. **All values APPROXIMATION** for a 12 m diesel coach, no manufacturer data |
+| Air | compressor governed 7.2 → 8.1 bar (fill 6 → 8.1 bar in ~49 s at idle, faster with rpm); a full brake application uses 0.35 bar (release none), a door movement 0.08, parking-brake release 0.25, leak 0.002 bar/s; LOW AIR below 5.5 bar. **Low air does not weaken the brakes** (B3 physics untouched) |
+| Fuel | 250 L tank, starts at 70 %; 2 L/h idle + up to 55 L/h at full load and rated rpm (50 km/h cruise ≈ 25 L/100 km); LOW FUEL below 10 %; an empty tank stops the engine and blocks restarting until fuel is added |
+| Coolant | starts 60 °C; warms to 80 °C in ~3 min idling; thermostat 82–92 °C; idle settles ~84 °C, a 30-min full-load climb ~92 °C; OVERHEAT above 105 °C |
+| Display | screen strip under the speed card (AIR / FUEL / TEMP bars, red at warnings, blue while cold); digital readout on the cockpit gear display with a second warning line; one toast per warning episode |
+| Not done | levels are session only (saving them is a SaveData schema change: ask first); no refuelling at the P1-08 fuel stations yet; no needle gauges (no gauge geometry in the cockpit model) |
+| Tests | `SystemsTests` 10/10 (6 model checks with fixed inputs, 4 live) |
+| Cost (traffic off, 8 route points, with vs without, same session) | worst-point batches Low 500 → 503, Medium 696 → 699, High 868 → 871, Ultra 2,994 → 2,975; mean main-thread CPU −0.05 to +0.14 ms (mixed sign: within drift). Within budget |
+| Device | UNMEASURED |
+
+### P3-04 gate: traffic fix found on the way (P2-02 bug)
+
+The first P3-04 gate failed TrafficTests 06 once (smallest same-lane gap 0.9 m at s≈265; three solo reruns passed with
+4.0 m; `tests_graphics_run1_traffic_flake.txt`). Cause: at the end of its range a vehicle turned round into the other lane
+at the same spot, even when another vehicle was already there. New regression check **TrafficTests 09** stages that turn
+next to a vehicle; it was **watched failing** on the unfixed code (−0.2 m, the two overlapped), then `TrafficVehicle`
+was changed to turn round only when the other lane is clear within following distance + 6 m and otherwise wait at the
+end (out of the player's sight): 09 then measured 10.1 m, TrafficTests 9/9. Gate rerun: `tests_graphics.txt`.

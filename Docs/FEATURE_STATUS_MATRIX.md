@@ -77,16 +77,16 @@ The only build scene is `HP_Kangra`.
 | Steering | COMPLETE (Editor) | 3 steering modes, speed-sensitive | tests, route | — | — | — |
 | Engine and gearbox | COMPLETE (Editor) | engine states, automatic gearbox | CoachPhysicsTests | multiple engine and gearbox profiles | P5 | M |
 | Braking, retarder | COMPLETE (Editor) | service brake, retarder, engine braking | CoachPhysicsTests (retarder checks) | — | — | — |
-| Air brakes (simulation) | PARTIAL | sound only; no air-pressure model | cockpit notes "air pressure not simulated" | pressure model, gauge | P3 | M |
+| Air brakes (simulation) | PARTIAL (Editor, 2026-12-16) | `VehicleSystemsModel`: compressor 7.2/8.1 bar governor, brake applications, door cycles and parking release use air, low-air warning < 5.5 bar (P3-04; APPROXIMATION values) | SystemsTests 01-03, 09 | low air does not weaken the brakes (B3 untouched); device check | P3 | — |
 | Parking brake | COMPLETE (Editor) | handbrake + tell-tale | BusVisualTests | — | — | — |
 | Headlights, indicators | COMPLETE (Editor) | `BusLights`; P1-09: headlights 150 / 85 m light the road at night (10 lit nothing) | BusVisualTests 32/32; WeatherCabinTests 14 | device cost of two per-pixel spots | — | — |
 | Wipers | COMPLETE (Editor, 2026-12-15) | `BusWipers`: two wipers sweep in the windscreen plane; Auto (rain) / On / Off, key V and settings row (session only); baked static wipers stripped at import (`HRTCWiperStrip`); windscreen rain film in the cabin view, cleared where the blades pass | `p1-05_2026-12-15/wipers_sheet.png`, WeatherCabinTests 01–08, 11–12 | device check; cockpit switch animation | P1 | S |
 | Doors | COMPLETE (Editor) | `BusDoor` | tests | — | — | — |
 | Mirrors | PARTIAL | mirror geometry; no rendered mirror view | — | mirror view (cheap RT or camera inset) | P2 | M |
 | Camera views | COMPLETE (Editor) | `BusCamera`: Chase, Cabin, Orbit, Door | tests | — | — | — |
-| Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales; P1-09: readable at night (dial 1.5, glowing needles, dash fill), gear display no longer mirrored | BusVisualTests; WeatherCabinTests 13 | fuel, temperature, air-pressure gauges | P3 | S |
+| Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales; P1-09: readable at night (dial 1.5, glowing needles, dash fill), gear display no longer mirrored | BusVisualTests; WeatherCabinTests 13; SystemsTests 07, 09 | air/fuel/coolant shown as a digital readout on the gear display (P3-04), not as needle gauges | P3 | S |
 | Passenger interior | COMPLETE (Editor) | B2/B4 cabin | captures | detail polish (P1) | P1 | M |
-| Damage, fuel, maintenance, wear | MISSING | — | — | systems design first | P4/P5 | L |
+| Damage, fuel, maintenance, wear | PARTIAL | fuel burn and coolant temperature (P3-04, session only; empty tank stops the engine); no damage, maintenance or wear | SystemsTests 04-06, 10 | refuelling at the fuel stations, saving levels (SaveData change), damage/wear design | P4/P5 | L |
 | Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod` | ModLoaderTests | built-in buses as profiles too | P5 | M |
 
 ## System 4 — Passengers
@@ -149,7 +149,7 @@ The only build scene is `HP_Kangra`.
 |---|---|---|---|---|---|---|
 | Main menu, career, free drive, route select, settings (graphics, audio, controls), pause, trip results, achievements | MISSING in build | `MainMenu`, `SettingsMenu`, `PauseMenu`, `LocationSelectUI`, `SceneLoader`: no menu scene | — | menu scene + flow | P6 | L |
 | **Graphics profile selection** | COMPLETE (Editor) | `GameSettingsPanel` (SETTINGS button, top right): Auto/Low/Medium/High/Ultra saved; also time, weather, nav voice, volume, steering | `SettingsPanelTests` 11/11; `p1-02_2026-12-14/settings_panel_open.png` | localization, gamepad navigation, device check | P1 | — |
-| In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD`, `PassengerPanel` (P3-03) | nav, visual and passenger panel tests | fuel (P3-04) | — | — |
+| In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD`, `PassengerPanel` (P3-03), `SystemsGauges` (P3-04) | nav, visual, passenger panel and systems tests | — | — | — |
 | Trip results | PARTIAL | `RouteArrival` | — | results screen | P4 | M |
 
 ## System 12 — Save, offline, release

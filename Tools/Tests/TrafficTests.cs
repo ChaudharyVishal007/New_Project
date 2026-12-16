@@ -114,6 +114,25 @@ public static class TrafficTests
                   worst == float.MaxValue ? $"A waited (dir {A.dir}, s {A.s:0.0}); B at s {B.s:0.0}" : $"smallest gap after the turn {worst:0.0} m (A s {A.s:0.0}, B s {B.s:0.0})");
         }
 
+        // 10 regression: a fast vehicle closing on a stopped one in its lane must stop short of it
+        //    (the P4-04 gate measured a 0.8 m gap: a motorbike at s≈250 behind a sedan; braking is limited to 7 m/s²)
+        {
+            var B = all.First(v => v.isActiveAndEnabled && (v.kind == TrafficVehicle.Kind.Car || v.kind == TrafficVehicle.Kind.Taxi));
+            var A = all.FirstOrDefault(v => v != B && v.isActiveAndEnabled && v.kind == TrafficVehicle.Kind.Bike) ?? all.First(v => v != B && v.isActiveAndEnabled);
+            float laneFwd = route.laneOffsets[0];
+            route.Sample(3000f, laneFwd, out var p10, out var f10); f10.y = 0;   // the player here so the spawner keeps A and B
+            bus.ResetTo(p10 + Vector3.up * 0.3f, Quaternion.LookRotation(f10.normalized)); await Frames(10);
+            rb.linearVelocity = Vector3.zero; tr.Refresh();
+            float s10 = 3200f;
+            foreach (var v in all) if (v != A && v != B && Mathf.Abs(v.s - s10) < 200f) v.Place(route.Length * 0.6f, v.dir, v.lane);
+            B.Place(s10, 1, laneFwd, 0f); B.Stun(6f);                  // stopped ahead
+            A.Place(s10 - 20f, 1, laneFwd, 20f);                         // 72 km/h, 20 m behind (centre to centre)
+            float worst10 = float.MaxValue, t10 = Time.time;
+            while (Time.time < t10 + 4f) { await Frames(1); worst10 = Mathf.Min(worst10, (B.s - A.s) - (A.length + B.length) * 0.5f); }
+            Check("10 closing fast on a stopped vehicle stops short of it (regression)", worst10 > 1f,
+                  $"smallest bumper gap {worst10:0.0} m ({A.kind} {A.length:0.0} m behind {B.kind} {B.length:0.0} m; A at {A.Speed * 3.6f:0} km/h after 4 s)");
+        }
+
         TrafficSpawner.SetDensity(d0);
         return Summary();
     }

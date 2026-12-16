@@ -33,6 +33,15 @@ public static class ShiftTests
         if (!Application.isPlaying) return "NOT RUN: needs Play Mode";
         lines.Clear(); pass = fail = 0; Application.runInBackground = true;
         int money0 = SaveData.Current.money;
+        // check 08 completes a scored career trip (P4-03) and exiting Play saves: keep the Editor's real save
+        SaveData.Save(); string saveMain = PlayerPrefs.GetString("bharatbus_save_v1", ""), saveBackup = PlayerPrefs.GetString("bharatbus_save_v1_backup", "");
+
+        void RestoreSave()
+        {
+            PlayerPrefs.SetString("bharatbus_save_v1", saveMain);
+            if (string.IsNullOrEmpty(saveBackup)) PlayerPrefs.DeleteKey("bharatbus_save_v1_backup"); else PlayerPrefs.SetString("bharatbus_save_v1_backup", saveBackup);
+            PlayerPrefs.Save(); SaveData.Load(); SaveData.Current.money = money0;
+        }
 
         // forward reference points from the scene as loaded now
         var r0 = RoutePath.Main; r0.Build();
@@ -91,7 +100,7 @@ public static class ShiftTests
         // ---- P4-02b: the SHIFTS panel
         var panel = Object.FindFirstObjectByType<ShiftSelectPanel>();
         int gaggalMax = BusStop.All.First(x => x.stopName == "Gaggal").maxWaiting;
-        if (!panel) { Check("11 shift panel in the scene", false, "missing"); SaveData.Current.money = money0; return Summary(); }
+        if (!panel) { Check("11 shift panel in the scene", false, "missing"); RestoreSave(); return Summary(); }
         var levelSrc0 = ShiftSelectPanel.LevelSource; ShiftSelectPanel.LevelSource = () => 1;   // a new driver, whatever the Editor save holds
         panel.Open(); panel.SetTab(true); await Frames(2);
         var rs = panel.RowStates;
@@ -115,7 +124,7 @@ public static class ShiftTests
               $"plan {ShiftPlan.Current.id}, career {ShiftPlan.CareerMode}, Gaggal max waiting {gaggalMax} → {gg?.maxWaiting}, paused {GameManager.I?.Paused}, timeScale {Time.timeScale}");
 
         ShiftPlan.CareerMode = true; await Reload(new ShiftPlan());
-        SaveData.Current.money = money0;
+        RestoreSave();
         return Summary();
     }
 

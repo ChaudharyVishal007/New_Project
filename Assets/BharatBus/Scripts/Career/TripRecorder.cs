@@ -94,6 +94,7 @@ namespace BharatBus
             save.reputation = r.repAfter = CareerModel.Reputation(save.reputation, r.score);
             save.tripsCompleted++;
             var best = save.bestScores.Find(b => b.shiftId == plan.id);
+            r.bestBefore = best?.score ?? -1;
             if (best == null) save.bestScores.Add(new SaveData.BestScore { shiftId = plan.id, score = r.score });
             else best.score = Mathf.Max(best.score, r.score);
             foreach (var id in CareerModel.Earned(f, plan, r.score, save.kmDriven, r.levelAfter))

@@ -31,6 +31,7 @@ namespace BharatBus
         /// <summary>Drivable span on a point-to-point route (set by TrafficSpawner): the vehicle turns round at its ends.</summary>
         [System.NonSerialized] public float sMin = 0f, sMax = float.MaxValue;
         public float Speed { get; private set; }
+        const float ComfortBrake = 5f, HardGap = 1.5f;   // m/s², m bumper to bumper (APPROXIMATION)
 
         Rigidbody rb;
         float cruise, stun, honkT, honkAt;
@@ -48,10 +49,12 @@ namespace BharatBus
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
-        public void Place(float routeS, int direction, float laneOffset)
+        /// <summary>Puts the vehicle at route distance <paramref name="routeS"/>, direction and lane; starts at 80 % of
+        /// its cruise speed unless <paramref name="speed"/> (m/s) is given.</summary>
+        public void Place(float routeS, int direction, float laneOffset, float speed = -1f)
         {
             s = routeS; dir = direction; lane = laneOffset;
-            Speed = cruise * 0.8f;
+            Speed = speed >= 0f ? speed : cruise * 0.8f;
             Move(true);
         }
 
@@ -119,11 +122,24 @@ namespace BharatBus
 
             float minGap = (length + leadLen) * 0.5f + 4f;
             if (gap < minGap) target = 0f;
-            else if (gap < minGap + 40f) target = Mathf.Min(target, lead + (gap - minGap) * 0.3f);
+            else
+            {
+                if (gap < minGap + 40f) target = Mathf.Min(target, lead + (gap - minGap) * 0.3f);
+                // a speed this vehicle can still stop from (comfortable 5 m/s²) before reaching the following distance
+                if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(lead * lead + 2f * ComfortBrake * (gap - minGap)));
+            }
             if (stun > 0f) { stun -= dt; target = 0f; }
 
             Speed = Speed < target ? Mathf.Min(target, Speed + 1.8f * dt) : Mathf.Max(target, Speed - 7f * dt);
-            s += Speed * dt * dir;
+            float step = Speed * dt;
+            // hard limit: never closer than HardGap bumper to bumper, even when 7 m/s² braking is not enough
+            // (a vehicle stopped suddenly ahead, or one placed in front); the vehicle then matches the leader's speed
+            if (gap < float.MaxValue)
+            {
+                float room = Mathf.Max(0f, gap - (length + leadLen) * 0.5f - HardGap);
+                if (step > room) { step = room; Speed = Mathf.Min(Speed, lead); }
+            }
+            s += step * dir;
 
             // end of a point-to-point route: turn around (out of the player's sight)
             if (!route.loop && ((dir > 0 && s >= Mathf.Min(route.Length - 2f, sMax)) || (dir < 0 && s <= Mathf.Max(2f, sMin))))

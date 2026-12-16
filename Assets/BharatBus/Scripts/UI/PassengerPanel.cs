@@ -10,6 +10,10 @@ namespace BharatBus
     ///   Hint (centre, above the navigation card): what to do now at a stop ("Press E to open the doors", "Keep LEFT!").
     ///   Trip summary when the bus reaches the destination (RouteArrival.OnArrived): passengers carried, fares, tips,
     ///   stops served, comfort, time and distance; "Continue" closes it (the drive goes on).
+    ///   Trip results (P4-04, right half of the summary, from TripRecorder.OnTripScored): stars, score and its four parts,
+    ///   then for a career drive XP earned (with the shift multiplier), the completion bonus, reputation before → after,
+    ///   level with progress to the next, a level-up banner, a new best and new achievements; free drives show the score
+    ///   only. "Next shift" opens the SHIFTS panel (which sits above the summary).
     /// Display only: reads PassengerManager / GameManager / BusDoor, never changes game state. Refreshes 5 times a second.
     /// </summary>
     public class PassengerPanel : MonoBehaviour
@@ -20,12 +24,20 @@ namespace BharatBus
 
         Font font; Text paxText, moneyText, comfortText, nextText, hintText; Image comfortFill; RectTransform popupRoot;
         GameObject summary; Text summaryBody, summaryValues; float refreshT;
+        Text resultScore, resultParts, resultBody, resultValues, resultBanner; Image[] stars; Image xpFill; GameObject xpBar;
+        static Sprite starSprite;
         static readonly Color Dark = new Color(0.06f, 0.09f, 0.08f, 0.82f), Mint = new Color(0.39f, 0.75f, 0.64f), Gold = new Color(0.95f, 0.75f, 0.25f);
 
         public bool SummaryShown => summary && summary.activeSelf;
         public string SummaryText => summaryBody ? summaryBody.text + "\n" + summaryValues.text : "";
         public string CardText => paxText ? $"{paxText.text} | {moneyText.text} | {comfortText.text} | {nextText.text}" : "";
         public string HintText => hintText ? hintText.text : "";
+        /// <summary>For tests: the results column as text (score, parts, career lines, banner).</summary>
+        public string ResultText => resultScore ? $"{resultScore.text}\n{resultParts.text}\n{resultBody.text}\n{resultValues.text}\n{resultBanner.text}" : "";
+        /// <summary>For tests: how many of the five stars are lit.</summary>
+        public int StarsLit { get; private set; }
+        /// <summary>For tests: the XP bar fill (0..1), or -1 when hidden (free drive).</summary>
+        public float XpBarFill => xpBar && xpBar.activeSelf ? xpFill.fillAmount : -1f;
 
         void Start()
         {
@@ -36,12 +48,14 @@ namespace BharatBus
             Build();
             if (GameManager.I) GameManager.I.OnMoneyChanged += Popup;
             RouteArrival.OnArrived += ShowSummary;
+            TripRecorder.OnTripScored += ShowResult;
         }
 
         void OnDestroy()
         {
             if (GameManager.I) GameManager.I.OnMoneyChanged -= Popup;
             RouteArrival.OnArrived -= ShowSummary;
+            TripRecorder.OnTripScored -= ShowResult;
         }
 
         void Update()
@@ -114,6 +128,62 @@ namespace BharatBus
             summary.SetActive(true);
         }
 
+        /// <summary>Fills the results column from a scored trip (display only; the save was already updated by TripRecorder).</summary>
+        public void ShowResult(TripResult r)
+        {
+            if (!resultScore || r == null) return;
+            StarsLit = r.stars;
+            for (int i = 0; i < stars.Length; i++) stars[i].color = i < r.stars ? Gold : new Color(1f, 1f, 1f, 0.15f);
+            resultScore.text = $"{r.score} / 100";
+            resultParts.text = $"Comfort {r.comfort:0}   Safety {r.safety:0}   Stops {r.service:0}   Speed limits {r.lawful:0}";
+            if (!r.career)
+            {
+                resultBody.text = "Free drive: scored only.\nCareer XP, bonus and reputation\nare not changed.";
+                resultValues.text = ""; resultBanner.text = ""; xpBar.SetActive(false);
+                return;
+            }
+            var plan = ShiftPlan.Find(r.shiftId); float mul = plan != null ? CareerModel.Multiplier(plan) : 1f;
+            int next = CareerModel.XpToNext(r.xpTotal);
+            resultBody.text = "XP earned\nCompletion bonus\nReputation\nLevel";
+            resultValues.text = $"+{r.xp} XP{(mul > 1.001f ? $" (×{mul:0.##})" : "")}\n₹ {r.bonus:N0}\n" +
+                                $"{r.repBefore:0} → {r.repAfter:0}  {CareerModel.ReputationWord(r.repAfter)}\n" +
+                                $"{r.levelAfter} · {CareerModel.Title(r.levelAfter)}";
+            xpBar.SetActive(true); xpFill.fillAmount = CareerModel.LevelProgress(r.xpTotal);
+            var banner = new System.Collections.Generic.List<string>();
+            banner.Add(next > 0 ? $"{r.xpTotal} XP · {next} to level {r.levelAfter + 1}" : $"{r.xpTotal} XP · top level");
+            if (r.LevelUp) banner.Add($"LEVEL UP! {CareerModel.Title(r.levelAfter)}: new shifts unlocked");
+            if (r.NewBest) banner.Add(r.bestBefore < 0 ? "First score on this shift" : $"New best on this shift (was {r.bestBefore})");
+            if (r.newAchievements.Count > 0)
+                banner.Add("Achievement" + (r.newAchievements.Count > 1 ? "s" : "") + ": " + string.Join(", ", r.newAchievements.ConvertAll(CareerModel.AchievementName)));
+            resultBanner.text = string.Join("\n", banner);
+        }
+
+        static Sprite StarSprite()
+        {
+            if (starSprite) return starSprite;
+            const int n = 64; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pts = new Vector2[10];
+            for (int i = 0; i < 10; i++) { float a = Mathf.PI / 2f + i * Mathf.PI / 5f, rad = (i % 2 == 0 ? 0.48f : 0.2f) * n; pts[i] = new Vector2(n / 2f + Mathf.Cos(a) * rad, n / 2f + Mathf.Sin(a) * rad - 1.5f); }
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                int inside = 0;   // 4× supersampling for a soft edge
+                for (int sy = 0; sy < 2; sy++) for (int sx = 0; sx < 2; sx++) if (InPoly(pts, new Vector2(x + 0.25f + 0.5f * sx, y + 0.25f + 0.5f * sy))) inside++;
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(inside * 255 / 4));
+            }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            starSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+            return starSprite;
+        }
+
+        static bool InPoly(Vector2[] poly, Vector2 p)
+        {
+            bool c = false;
+            for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+                if ((poly[i].y > p.y) != (poly[j].y > p.y) && p.x < (poly[j].x - poly[i].x) * (p.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x) c = !c;
+            return c;
+        }
+
         // ---------------- UI
         void Build()
         {
@@ -145,20 +215,60 @@ namespace BharatBus
             var scgo = new GameObject("SummaryCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); scgo.transform.SetParent(transform, false);
             var scv = scgo.GetComponent<Canvas>(); scv.renderMode = RenderMode.ScreenSpaceOverlay; scv.sortingOrder = 520;   // own root: above toasts (10), garage (500), settings (510)
             var ssc = scgo.GetComponent<CanvasScaler>(); ssc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; ssc.referenceResolution = new Vector2(1920, 1080); ssc.matchWidthOrHeight = 1f;
-            var s = Panel(scgo.transform, "TripSummary", new Vector2(0.5f, 0.5f), new Vector2(0, -70), new Vector2(900, 580), new Color(0.05f, 0.07f, 0.07f, 1f), new Vector2(0.5f, 0.5f));   // opaque (linear blending shows the scene through 0.96); below the arrival toast
+            var s = Panel(scgo.transform, "TripSummary", new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(1640, 680), new Color(0.05f, 0.07f, 0.07f, 1f), new Vector2(0.5f, 0.5f));   // opaque (linear blending shows the scene through 0.96); below the arrival toast
             var title = MakeText(s, "TRIP COMPLETE", 46, Gold, TextAnchor.UpperCenter); title.fontStyle = FontStyle.Bold;
             var tr = title.rectTransform; tr.anchorMin = new Vector2(0, 1); tr.anchorMax = new Vector2(1, 1); tr.pivot = new Vector2(0.5f, 1); tr.anchoredPosition = new Vector2(0, -30); tr.sizeDelta = new Vector2(0, 60);
             summaryBody = MakeText(s, "", 30, Color.white, TextAnchor.UpperLeft);
-            var br = summaryBody.rectTransform; br.anchorMin = new Vector2(0, 0); br.anchorMax = new Vector2(1, 1); br.offsetMin = new Vector2(70, 120); br.offsetMax = new Vector2(-50, -110);
+            var br = summaryBody.rectTransform; br.anchorMin = new Vector2(0, 0); br.anchorMax = new Vector2(0.5f, 1); br.offsetMin = new Vector2(60, 120); br.offsetMax = new Vector2(-20, -110);
             summaryValues = MakeText(s, "", 30, Gold, TextAnchor.UpperRight);            // right column, aligned values
-            var vr = summaryValues.rectTransform; vr.anchorMin = new Vector2(0, 0); vr.anchorMax = new Vector2(1, 1); vr.offsetMin = new Vector2(70, 120); vr.offsetMax = new Vector2(-70, -110);
+            var vr = summaryValues.rectTransform; vr.anchorMin = new Vector2(0, 0); vr.anchorMax = new Vector2(0.5f, 1); vr.offsetMin = new Vector2(60, 120); vr.offsetMax = new Vector2(-40, -110);
+            BuildResults(s);
             var btn = new GameObject("Continue", typeof(Image), typeof(Button)); btn.transform.SetParent(s, false);
             btn.GetComponent<Image>().color = new Color(0.2f, 0.24f, 0.23f);
-            var bt = btn.GetComponent<RectTransform>(); bt.anchorMin = bt.anchorMax = new Vector2(0.5f, 0f); bt.pivot = new Vector2(0.5f, 0f); bt.anchoredPosition = new Vector2(0, 36); bt.sizeDelta = new Vector2(280, 70);
+            var bt = btn.GetComponent<RectTransform>(); bt.anchorMin = bt.anchorMax = new Vector2(0.5f, 0f); bt.pivot = new Vector2(0.5f, 0f); bt.anchoredPosition = new Vector2(-170, 36); bt.sizeDelta = new Vector2(300, 70);
             var bl = MakeText(bt, "CONTINUE", 32, Color.white, TextAnchor.MiddleCenter); Stretch(bl.rectTransform);
             btn.GetComponent<Button>().onClick.AddListener(() => summary.SetActive(false));
+            var nb = new GameObject("NextShift", typeof(Image), typeof(Button)); nb.transform.SetParent(s, false);
+            nb.GetComponent<Image>().color = new Color(0.25f, 0.45f, 0.38f);
+            var nr = nb.GetComponent<RectTransform>(); nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 0f); nr.pivot = new Vector2(0.5f, 0f); nr.anchoredPosition = new Vector2(170, 36); nr.sizeDelta = new Vector2(300, 70);
+            var nl = MakeText(nr, "NEXT SHIFT", 32, Color.white, TextAnchor.MiddleCenter); Stretch(nl.rectTransform);
+            nb.GetComponent<Button>().onClick.AddListener(() => FindFirstObjectByType<ShiftSelectPanel>()?.Open());   // the SHIFTS panel (order 530) opens above the summary
             summary = scgo; summary.SetActive(false);
         }
+
+        void BuildResults(RectTransform s)
+        {
+            var col = new GameObject("Results", typeof(RectTransform)).GetComponent<RectTransform>(); col.SetParent(s, false);
+            col.anchorMin = new Vector2(0.5f, 0f); col.anchorMax = new Vector2(1f, 1f); col.offsetMin = new Vector2(30, 120); col.offsetMax = new Vector2(-60, -110);
+            var div = Panel(s, "Divider", new Vector2(0.5f, 0.5f), new Vector2(0, 5), new Vector2(2, 400), new Color(1f, 1f, 1f, 0.12f));
+            stars = new Image[5];
+            for (int i = 0; i < 5; i++)
+            {
+                var st = Panel(col, "Star", new Vector2(0f, 1f), new Vector2(i * 62f, 0), new Vector2(56, 56), Color.white, new Vector2(0f, 1f)).GetComponent<Image>();
+                st.sprite = StarSprite(); stars[i] = st;
+            }
+            resultScore = MakeText(col, "", 46, Color.white, TextAnchor.UpperRight); resultScore.fontStyle = FontStyle.Bold;
+            Place(resultScore.rectTransform, 0, 60);
+            resultParts = MakeText(col, "", 22, Mint, TextAnchor.UpperLeft);
+            Place(resultParts.rectTransform, 72, 30);
+            resultBody = MakeText(col, "", 30, Color.white, TextAnchor.UpperLeft);
+            Place(resultBody.rectTransform, 118, 160);
+            resultValues = MakeText(col, "", 30, Gold, TextAnchor.UpperRight);
+            Place(resultValues.rectTransform, 118, 160);
+            xpBar = Panel(col, "XpBar", new Vector2(0f, 1f), new Vector2(0, -282), new Vector2(0, 12), new Color(1f, 1f, 1f, 0.15f), new Vector2(0f, 1f)).gameObject;
+            var xr = xpBar.GetComponent<RectTransform>(); xr.anchorMax = new Vector2(1f, 1f); xr.sizeDelta = new Vector2(0, 12);
+            xpFill = Panel(xr, "Fill", new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, Mint, new Vector2(0f, 0.5f)).GetComponent<Image>();
+            var fr = xpFill.rectTransform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.offsetMin = fr.offsetMax = Vector2.zero;
+            xpFill.type = Image.Type.Filled; xpFill.fillMethod = Image.FillMethod.Horizontal;
+            xpFill.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
+            resultBanner = MakeText(col, "", 25, Gold, TextAnchor.UpperLeft);
+            Place(resultBanner.rectTransform, 304, 120);
+            xpBar.SetActive(false);
+            for (int i = 0; i < 5; i++) stars[i].color = new Color(1f, 1f, 1f, 0.15f);
+        }
+
+        static void Place(RectTransform r, float top, float height)
+        { r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1); r.anchoredPosition = new Vector2(0, -top); r.sizeDelta = new Vector2(0, height); }
 
         RectTransform Panel(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, Color c, Vector2? pivot = null)
         {

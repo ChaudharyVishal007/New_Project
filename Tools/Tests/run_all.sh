@@ -39,6 +39,7 @@ wait_state() {   # wanted state, seconds
 fresh_play() {
   $U command editor.playmode stop >/dev/null 2>&1
   wait_state ready 90 || { log "NOT RUN: editor did not leave Play Mode"; return 1; }
+  check_save
   $U command console clear >/dev/null 2>&1
   $U command editor.playmode start >/dev/null 2>&1
   wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
@@ -64,15 +65,28 @@ $U command script run --file Tools/Tests/ModLoaderTests.cs --entry ModLoaderTest
 res=$(grep -m1 "^result:" /tmp/bbs_mod_run.txt | cut -c9-); ran=$((ran+1))
 if [[ $res == *" 0 failed"* ]]; then log "PASS     mod package tests (Edit Mode): $res"; else log "FAIL     mod package tests: ${res:-not run}"; grep "FAIL " /tmp/bbs_mod_run.txt | head; fail=$((fail+1)); fi
 
+# Save guard: suites that complete a trip are scored by TripRecorder and saved (P4-03). Snapshot the Editor's real save
+# before the Play suites and restore it at the end; name any suite after which the career part of the save changed.
+SG_EVAL() { $U command script eval "$1" --timeout 120 2>/dev/null | tail -1; }
+save_career() { SG_EVAL 'var s = UnityEngine.PlayerPrefs.GetString("bharatbus_save_v1", ""); int i = s.IndexOf("\"careerXp\""), j = s.IndexOf("\"bestScores\""); return i < 0 || j < i ? "none" : s.Substring(i, j - i);'; }
+save_snapshot() { SG_EVAL 'BharatBus.SaveData.Save(); UnityEngine.PlayerPrefs.SetString("bharatbus_gate_snapshot", UnityEngine.PlayerPrefs.GetString("bharatbus_save_v1", "")); UnityEngine.PlayerPrefs.SetString("bharatbus_gate_snapshot_backup", UnityEngine.PlayerPrefs.GetString("bharatbus_save_v1_backup", "")); UnityEngine.PlayerPrefs.Save(); return "ok";'; }
+save_restore() { SG_EVAL 'if (!UnityEngine.PlayerPrefs.HasKey("bharatbus_gate_snapshot")) return "no snapshot"; UnityEngine.PlayerPrefs.SetString("bharatbus_save_v1", UnityEngine.PlayerPrefs.GetString("bharatbus_gate_snapshot")); var b = UnityEngine.PlayerPrefs.GetString("bharatbus_gate_snapshot_backup", ""); if (b == "") UnityEngine.PlayerPrefs.DeleteKey("bharatbus_save_v1_backup"); else UnityEngine.PlayerPrefs.SetString("bharatbus_save_v1_backup", b); UnityEngine.PlayerPrefs.DeleteKey("bharatbus_gate_snapshot"); UnityEngine.PlayerPrefs.DeleteKey("bharatbus_gate_snapshot_backup"); UnityEngine.PlayerPrefs.Save(); BharatBus.SaveData.Load(); return "restored";'; }
+prev_suite=""; career0=""
+check_save() {   # after a Play session ended (exiting Play saves the game): did the previous suite change the career save?
+  [[ -z $prev_suite || -z $career0 ]] && return 0
+  local c=$(save_career); [[ $c == "$career0" ]] && return 0
+  log "         SAVE CHANGED after $prev_suite: ${c:0:80} (was ${career0:0:80})"; fail=$((fail+1)); career0=$c
+}
 errs_total=0
 console_errors() { $U command console status 2>&1 | grep -o '"consoleErrors":[0-9]*' | cut -d: -f2; }
 play_suite() {
   if ! fresh_play; then ran=$((ran+1)); fail=$((fail+1)); log "NOT RUN  $1: could not start a fresh Play Mode"; return; fi
-  suite "$@"; local e=$(console_errors); errs_total=$((errs_total + ${e:-1}))
+  suite "$@"; prev_suite=$1; local e=$(console_errors); errs_total=$((errs_total + ${e:-1}))
   if [[ ${e:-1} != 0 ]]; then   # name the suite that left errors, with the first message
     log "         console errors after $1: ${e:-unknown}: $($U command console get --level error 2>/dev/null | grep -o '"message":"[^"]*' | head -1 | cut -c12-200)"
   fi
 }
+$U command editor.playmode stop >/dev/null 2>&1; wait_state ready 90; [[ $(save_snapshot) == ok ]] && career0=$(save_career) || log "         save snapshot failed: the Editor save is not protected in this run"
 play_suite "bus visual tests" Tools/Tests/BusVisualTests.cs BusVisualTests.Run
 if [[ $mode != --smoke ]]; then
   play_suite "coach physics tests" Tools/Tests/CoachPhysicsTests.cs CoachPhysicsTests.Run
@@ -89,11 +103,14 @@ if [[ $mode != --smoke ]]; then
   play_suite "systems tests" Tools/Tests/SystemsTests.cs SystemsTests.Run
   play_suite "shift tests" Tools/Tests/ShiftTests.cs ShiftTests.Run
   play_suite "career tests" Tools/Tests/CareerTests.cs CareerTests.Run
+  play_suite "trip results tests" Tools/Tests/TripResultsTests.cs TripResultsTests.Run
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi
 errs=$errs_total
 $U command editor.playmode stop >/dev/null 2>&1; wait_state ready 90
+check_save
+[[ -n $career0 ]] && log "Editor save: $(save_restore) (snapshot taken before the Play suites)"
 log "console errors: ${errs:-unknown}"; [[ ${errs:-1} == 0 ]] || fail=$((fail+1))
 log "== $ran suites run, $fail failing (Editor only)"
 exit $(( fail > 0 ))

@@ -17,6 +17,14 @@ public static class NavigationTests
     static readonly List<(NavCue cue, ManeuverType type, float s)> cues = new List<(NavCue, ManeuverType, float)>();
     static float maxMarkerErrPx, maxRotStepDeg, lastRotStep, lastReversalT = -9f; static int markerSamples, oscillations, rapidOsc;
 
+    const string SaveKey = "bharatbus_save_v1"; static string saveMain, saveBackup;
+    static void RestoreSave()
+    {
+        PlayerPrefs.SetString(SaveKey, saveMain);
+        if (string.IsNullOrEmpty(saveBackup)) PlayerPrefs.DeleteKey(SaveKey + "_backup"); else PlayerPrefs.SetString(SaveKey + "_backup", saveBackup);
+        PlayerPrefs.Save(); SaveData.Load();
+    }
+
     static void Check(string name, bool ok, string detail)
     {
         if (ok) pass++; else fail++;
@@ -115,6 +123,8 @@ public static class NavigationTests
         bus = UnityEngine.Object.FindFirstObjectByType<BusController>(); inp = BusInput.I; rb = bus.GetComponent<Rigidbody>();
         route = RoutePath.Main; hud = UnityEngine.Object.FindFirstObjectByType<NavigationHUD>();
         if (!N || !N.Ready || !hud) return "navigation not running";
+        // the route-completion check finishes a scored trip (P4-03) and exiting Play saves: keep the Editor's real save
+        SaveData.Save(); saveMain = PlayerPrefs.GetString(SaveKey, ""); saveBackup = PlayerPrefs.GetString(SaveKey + "_backup", "");
         SaveData.Current.steeringMode = 2; inp.sliderActive = true;
         N.OnCue += (c, m) => cues.Add((c, m.type, N.S));
         var R = N.Route; float L = R.Length;
@@ -293,7 +303,7 @@ public static class NavigationTests
             await StopBus();
         }
         catch (Exception e) { log.AppendLine("EXCEPTION " + e); fail++; }
-        finally { Time.timeScale = 1f; inp.mAccel = inp.mBrake = false; }
+        finally { Time.timeScale = 1f; inp.mAccel = inp.mBrake = false; RestoreSave(); }
         return $"Navigation tests: {pass} PASS, {fail} FAIL\n" + log;
     }
 }

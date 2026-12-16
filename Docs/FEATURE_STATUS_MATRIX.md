@@ -126,7 +126,7 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Career levels, missions, rewards, XP, reputation, unlocks, achievements | PARTIAL (Editor) | `design/gdd/career.md`; `CareerModel`, `TripRecorder`, career fields in `SaveData` (with backup); shifts unlock by level in the SHIFTS panel | CareerTests 15/15, ShiftTests 14/14 | trip results with score/stars (P4-04), achievements screen (P6-01) | P4 | XL |
+| Career levels, missions, rewards, XP, reputation, unlocks, achievements | PARTIAL (Editor) | `design/gdd/career.md`; `CareerModel`, `TripRecorder`, career fields in `SaveData` (with backup); shifts unlock by level in the SHIFTS panel | CareerTests 15/15, ShiftTests 14/14, TripResultsTests 10/10 | achievements screen (P6-01) | P4 | XL |
 
 ## System 9 — Garage and customization
 
@@ -150,7 +150,7 @@ The only build scene is `HP_Kangra`.
 | Main menu, career, free drive, route select, settings (graphics, audio, controls), pause, trip results, achievements | MISSING in build | `MainMenu`, `SettingsMenu`, `PauseMenu`, `LocationSelectUI`, `SceneLoader`: no menu scene | — | menu scene + flow | P6 | L |
 | **Graphics profile selection** | COMPLETE (Editor) | `GameSettingsPanel` (SETTINGS button, top right): Auto/Low/Medium/High/Ultra saved; also time, weather, nav voice, volume, steering | `SettingsPanelTests` 11/11; `p1-02_2026-12-14/settings_panel_open.png` | localization, gamepad navigation, device check | P1 | — |
 | In-game HUD (speed, gear, nav, next stop, minimap, tell-tales) | COMPLETE (Editor) | `MobileDash`, `NavigationHUD`, `PassengerPanel` (P3-03), `SystemsGauges` (P3-04) | nav, visual, passenger panel and systems tests | — | — | — |
-| Trip results | PARTIAL | `RouteArrival` | — | results screen | P4 | M |
+| Trip results | DONE (Editor) | `RouteArrival`, `PassengerPanel` trip summary + results column (P4-04): stars, score parts, XP, bonus, reputation, level bar, level-up, best, achievements; NEXT SHIFT | PassengerPanelTests 6/6, TripResultsTests 10/10 | saved trip history | P4 | M |
 
 ## System 12 — Save, offline, release
 

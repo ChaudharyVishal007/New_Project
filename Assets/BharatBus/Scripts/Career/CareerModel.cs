@@ -42,8 +42,11 @@ namespace BharatBus
         public string shiftId, shiftTitle; public bool career;
         public int score, stars, xp, bonus; public float comfort, safety, service, lawful;
         public float repBefore, repAfter; public int levelBefore, levelAfter, xpTotal;
+        /// <summary>The best career score on this shift before this trip (-1: first time).</summary>
+        public int bestBefore = -1;
         public List<string> newAchievements = new List<string>();
         public bool LevelUp => levelAfter > levelBefore;
+        public bool NewBest => career && score > bestBefore;
     }
 
     /// <summary>
@@ -93,6 +96,19 @@ namespace BharatBus
             int lv = 1; for (int i = 1; i < Config.levelXp.Length; i++) if (xp >= Config.levelXp[i]) lv = i + 1;
             return lv;
         }
+
+        /// <summary>XP progress inside the current level: 0..1 (1 at the top level).</summary>
+        public static float LevelProgress(int xp)
+        {
+            int lv = LevelFor(xp); var t = Config.levelXp;
+            if (lv >= t.Length) return 1f;
+            return Mathf.Clamp01((float)(xp - t[lv - 1]) / (t[lv] - t[lv - 1]));
+        }
+
+        /// <summary>XP needed for the next level (0 at the top level).</summary>
+        public static int XpToNext(int xp) { int lv = LevelFor(xp); return lv >= Config.levelXp.Length ? 0 : Config.levelXp[lv] - xp; }
+
+        public static string AchievementName(string id) { foreach (var a in Achievements) if (a.id == id) return a.name; return id; }
 
         public static string Title(int level) => Config.levelTitles[Mathf.Clamp(level, 1, Config.levelTitles.Length) - 1];
 

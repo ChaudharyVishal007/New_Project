@@ -663,3 +663,21 @@ Branch `p4-03-career-progress`. Evidence: `production/qa/evidence/p4-03_2026-12-
 | Tests | `CareerTests` 15/15 (snapshot and restore the Editor's real save) |
 | Cost | no rendering change; per-frame cost is one speed comparison |
 | Device | UNMEASURED |
+
+## P4-04 — Trip results screen, 2026-12-16
+
+Branch `p4-04-trip-results`. Evidence: `production/qa/evidence/p4-04_2026-12-16/` (`results_career_levelup.png`, `results_free_drive.png`, `results_next_shift.png`, `tests_graphics.txt`). Editor only.
+
+| Item | Detail |
+|---|---|
+| Layout | the trip summary (order 520) widens to 1640 × 680 (1920 × 1080 reference) with two columns: the P3-03 trip facts on the left, results on the right. Stars are a procedural sprite (no font glyph or third-party asset) |
+| Results | from `TripRecorder.OnTripScored`: stars, score / 100, comfort / safety / stops / speed-limit parts. Career: XP earned (with the shift multiplier when above 1), completion bonus, reputation before → after with its word, level and title, XP bar inside the level, XP to the next level; banner lines for level-up, first or new best score on the shift (`TripResult.bestBefore`, not saved), new achievements by name. Free drive: score only, with a note that the career is unchanged |
+| Buttons | CONTINUE closes the summary (unchanged); NEXT SHIFT opens the SHIFTS panel (order 530, above the summary) |
+| Save | no schema change; display only |
+| Captures | taken by teleporting the bus into the Kangra arrival zone, so time reads 0 min 00 s and stops 0 of 13; the money figure (−₹65,758) is the Editor save's earlier crash fines |
+| Test hygiene fixed | `PassengerPanelTests` drove a scored career arrival and saved it to the Editor's real save each gate run (P4-03 side effect); it now snapshots and restores the save. `ShiftTests` pins level 1 for its lock checks. Restoring after a capture run: the Editor save was set back to 431 XP, 5 trips, reputation 58 and the money before the bonus; best scores and achievements earned in earlier test runs could not be recovered and were cleared. `ResultsCapture.Arrive` now refuses to run without a snapshot |
+| Traffic fix (found by this gate) | TrafficTests 06 measured a 0.8 m gap (a motorbike closing on a sedan at s≈250): braking is capped at 7 m/s² and nothing else kept vehicles apart. `TrafficVehicle` now slows to a speed it can stop from at 5 m/s² before the following distance, and never advances closer than 1.5 m bumper to bumper (then matches the leader's speed). New regression test 10 (a bike at 72 km/h 20 m behind a stopped car) failed before the fix (−32.8 m: drove through) and passes after (1.5 m). `Place` takes an optional start speed. Average traffic speed in test 06 was 25 km/h in this run (29 before), above the test's 10 km/h floor |
+| Gate save guard | `run_all.sh` snapshots the Editor's save before the Play suites, reports `SAVE CHANGED after <suite>` when a suite leaves career values changed (counted as a failure), and restores the snapshot at the end. Added because the career part of the save grew during a gate although each arrival suite, run alone, left it unchanged. Its first run named the two suites: navigation tests (check 7 drives to the end of the route: +60 XP, 1 trip) and shift tests (check 08, the reverse arrival: +117 XP, 1 trip). Both now snapshot and restore the save themselves |
+| Tests | `TripResultsTests` 10/10 (snapshot and restore the save); `TrafficTests` 10/10. Full gate `run_all.sh --graphics`: 17 suites, 0 failing, console errors 0, no `SAVE CHANGED` line (`tests_graphics.txt`). Editor only |
+| Cost | UI built once; refreshed only on arrival. No rendering change. Traffic: one square root per vehicle per physics step |
+| Device | UNMEASURED |

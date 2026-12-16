@@ -57,6 +57,18 @@ namespace BharatBus
 
         public void Stun(float seconds) { stun = seconds; Speed *= 0.3f; }
 
+        /// <summary>True when nothing in the opposite lane is within following distance (+ margin) of this spot,
+        /// so turning round here cannot put this vehicle on top of, or right in front of, another.</summary>
+        bool TurnLaneClear()
+        {
+            foreach (var o in All)
+            {
+                if (o == this || !o.isActiveAndEnabled || o.dir != -dir || Mathf.Abs(o.lane + lane) > 0.5f) continue;
+                if (Mathf.Abs(o.s - s) < (length + o.length) * 0.5f + 4f + 6f) return false;
+            }
+            return true;
+        }
+
         float Ahead(RoutePath r, float otherS)
         {
             float d = (otherS - s) * dir;
@@ -116,7 +128,9 @@ namespace BharatBus
             // end of a point-to-point route: turn around (out of the player's sight)
             if (!route.loop && ((dir > 0 && s >= Mathf.Min(route.Length - 2f, sMax)) || (dir < 0 && s <= Mathf.Max(2f, sMin))))
             {
-                dir = -dir; lane = -lane;
+                // only into a clear lane: otherwise wait at the end (a turn used to drop the vehicle on top of one already there)
+                if (TurnLaneClear()) { dir = -dir; lane = -lane; }
+                else { Speed = 0f; s = dir > 0 ? Mathf.Min(s, Mathf.Min(route.Length - 2f, sMax)) : Mathf.Max(s, Mathf.Max(2f, sMin)); }
             }
             s = route.Wrap(s);
 

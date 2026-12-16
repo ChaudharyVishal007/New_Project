@@ -86,6 +86,34 @@ public static class TrafficTests
         Check("08 Low profile defaults to Light traffic (budget), others Normal",
               TrafficSpawner.DefaultFor(MobileQuality.Profile.Low) == TrafficSpawner.Density.Light && TrafficSpawner.DefaultFor(MobileQuality.Profile.Medium) == TrafficSpawner.Density.Normal,
               $"Low {TrafficSpawner.DefaultFor(MobileQuality.Profile.Low)}, Medium {TrafficSpawner.DefaultFor(MobileQuality.Profile.Medium)}");
+        // 09 regression: a vehicle turning round at the end of the route must not appear on top of one in the other lane
+        //    (the P3-04 gate once measured a 0.9 m gap at s≈265, by the start of the route)
+        {
+            var A = all.First(v => v.kind == TrafficVehicle.Kind.Car || v.kind == TrafficVehicle.Kind.Taxi);
+            var B = all.First(v => v != A && v.kind != TrafficVehicle.Kind.Bike);
+            float aMin = A.sMin, aMax = A.sMax, bMin = B.sMin, bMax = B.sMax;
+            float end = spawner.endMargin; A.sMin = end; A.sMax = route.Length; B.sMin = 0f; B.sMax = route.Length;   // A turns round at `end`
+            foreach (var v in all) if (v != A && v != B && Mathf.Abs(v.s - end) < 150f) v.Place(route.Length * 0.6f, v.dir, v.lane);   // clear the end
+            float laneFwd = route.laneOffsets[0];
+            // the player near this end of the route (as at the start of a run), so the spawner keeps A and B here
+            route.Sample(end + 300f, laneFwd, out var p9, out var f9); f9.y = 0;
+            bus.ResetTo(p9 + Vector3.up * 0.3f, Quaternion.LookRotation(f9.normalized)); await Frames(10);
+            rb.linearVelocity = Vector3.zero; tr.Refresh();
+            B.Place(end + 4f, 1, laneFwd);                    // just beyond the turn point, in the lane A turns into
+            A.Place(end + 8f, -1, -laneFwd);                  // arriving at the end, about to turn round
+            float worst = float.MaxValue; float t9 = Time.time;
+            while (Time.time < t9 + 4f)
+            {
+                await Frames(1);
+                if (A.dir == B.dir && Mathf.Abs(A.lane - B.lane) < 0.5f)
+                    worst = Mathf.Min(worst, Mathf.Abs(A.s - B.s) - (A.length + B.length) * 0.5f);
+            }
+            A.sMin = aMin; A.sMax = aMax; B.sMin = bMin; B.sMax = bMax;
+            // following keeps >= 4 m bumper to bumper (minGap = half lengths + 4 m); allow 1 m of slack
+            Check("09 turning round at the route end waits for a clear lane (regression)", worst > 3f,
+                  worst == float.MaxValue ? $"A waited (dir {A.dir}, s {A.s:0.0}); B at s {B.s:0.0}" : $"smallest gap after the turn {worst:0.0} m (A s {A.s:0.0}, B s {B.s:0.0})");
+        }
+
         TrafficSpawner.SetDensity(d0);
         return Summary();
     }

@@ -77,7 +77,7 @@ the hill road and forest, so it exercises every system.
 
 | ID | Objective | Status | Depends | Cx |
 |---|---|---|---|---|
-| P4-01 | Career design (GDD: levels 1–5, rewards, no grinding) | MISSING | — | M |
+| P4-01 | Career design (GDD: levels 1–5, rewards, no grinding) | **DONE 2026-12-16:** `design/gdd/career.md` approved (shift unlocks on the real road, ~12 good trips to level 5, score/reputation penalties only) | — | M |
 | P4-02 | Mission system, route selection, multiple routes and schedules | MISSING | P4-01, P0-04 | XL |
 | P4-03 | Money, XP, reputation, unlocks, achievements (offline) | MISSING | P4-02 | L |
 | P4-04 | Trip results screen | PARTIAL (`RouteArrival` + P3-03 trip summary; no score/rating, not saved) | P3-03 | M |

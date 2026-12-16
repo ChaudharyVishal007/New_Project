@@ -1,6 +1,6 @@
 # Career and Progression (P4-01)
 
-Status: **DRAFT 2026-12-16**, awaiting approval. Decisions taken with the user on 2026-12-16:
+Status: **APPROVED 2026-12-16** by the user. Decisions taken with the user on 2026-12-16:
 levels unlock **shift variants of the real route**, level 5 in **about 12 good trips**, bad driving costs
 **score and reputation only** (no level loss). Every number below is a tuning knob (APPROXIMATION), to be
 checked in playtests.

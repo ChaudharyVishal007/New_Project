@@ -28,6 +28,9 @@ namespace BharatBus
         /// <summary>The plan for the drive being loaded. Never null.</summary>
         public static ShiftPlan Current { get; set; } = new ShiftPlan();
 
+        /// <summary>True for a career drive (earns XP and reputation from P4-03), false for free drive.</summary>
+        public static bool CareerMode { get; set; } = true;
+
         /// <summary>Career shifts in unlock order (design/gdd/career.md §3.3). Free drive may pick any of them.</summary>
         public static readonly List<ShiftPlan> Catalog = new List<ShiftPlan>
         {

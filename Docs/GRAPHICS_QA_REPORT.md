@@ -634,3 +634,15 @@ Branch `p4-02-shifts`. Evidence: `production/qa/evidence/p4-02_2026-12-16/` (`re
 | Tests | `ShiftTests` 10/10 (reloads the scene with the reverse night-mist shift, then with the default plan) |
 | Cost | none on the default drive (the director only acts when a shift asks for it); no graphics change, so no perf pass |
 | Device | UNMEASURED |
+
+### P4-02b — Shift selection panel, 2026-12-16
+
+Evidence: `shifts_career_tab.png`, `shifts_free_tab.png`, `shifts_button.png`, `tests_graphics_p402b.txt` (same folder). Editor only.
+
+| Item | Detail |
+|---|---|
+| Panel | `ShiftSelectPanel`: SHIFTS button top right (left of SETTINGS; J in the Editor) opens the 9 shifts. Career tab: shifts above the driver's level show "Level N" and cannot be chosen; Free drive tab: all open, no XP (GDD §3.1). Choosing restarts the drive with that plan (scene reload). Pauses while open |
+| Peak hour | `RouteDirector`: waiting passengers per stop ×1.5 on peak shifts (APPROXIMATION) |
+| Known gaps | career level reads 1 until P4-03 saves progress; English-only hard-coded strings and no gamepad navigation, like the other in-game panels (no localization or gamepad UI system yet) |
+| Tests | `ShiftTests` 14/14 (11–14: locks at level 1, a locked shift is refused, free drive opens all, a real choice reloads as reverse + free drive + peak crowds, unpaused) |
+| Cost | one more overlay canvas, panel hidden while driving; no graphics change, no perf pass |

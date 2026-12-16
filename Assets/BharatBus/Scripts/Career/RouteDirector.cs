@@ -22,6 +22,8 @@ namespace BharatBus
         public RouteArrival arrival;
         [Tooltip("OSM way ids on the route tagged oneway=yes (MapData/kangra.osm). The reverse trip avoids them.")]
         public long[] oneWayWayIds = { 44099899, 1225340552 };
+        [Tooltip("Peak-hour shifts: waiting passengers per stop are multiplied by this (APPROXIMATION).")]
+        public float peakCrowdFactor = 1.5f;
         [Tooltip("Reverse trip: where the bus starts after the route start, and where the arrival zone sits before the end (m).")]
         public float startOffsetM = 20f, arrivalBeforeEndM = 25f;
         public string reverseDestination = "Dharamshala ISBT (approach)";   // the trip ends where one-way Bus Stand Road begins
@@ -37,6 +39,8 @@ namespace BharatBus
         {
             var plan = ShiftPlan.Current;
             if (plan.direction == RouteDirection.Reverse) ApplyReverse();
+            if (plan.peakCrowds)   // before the stops spawn their first passengers (BusStop.Start)
+                foreach (var st in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) st.maxWaiting = Mathf.CeilToInt(st.maxWaiting * peakCrowdFactor);
         }
 
         void Start()

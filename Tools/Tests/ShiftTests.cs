@@ -1,7 +1,8 @@
 // Shifts and the reverse-direction trip (PLAY MODE), P4-02.
 //   unity command script run --file Tools/Tests/ShiftTests.cs --entry ShiftTests.Run --timeout 400
 // Reloads the scene with the "Kangra → Dharamshala, night mist" shift, checks route, stops, bus, navigation, weather and
-// arrival, then reloads with the default plan and checks the forward route is unchanged. Editor only.
+// arrival, then reloads with the default plan and checks the forward route is unchanged; then the SHIFTS panel (P4-02b):
+// career locks at level 1, free drive, and a real choice that reloads with peak crowds. Editor only.
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -87,6 +88,32 @@ public static class ShiftTests
         Check("10 default plan: bus at the ISBT start", Vector3.Distance(Object.FindFirstObjectByType<BusController>().transform.position, f0) < 40f,
               $"{Vector3.Distance(Object.FindFirstObjectByType<BusController>().transform.position, f0):0.0} m from the route start");
 
+        // ---- P4-02b: the SHIFTS panel
+        var panel = Object.FindFirstObjectByType<ShiftSelectPanel>();
+        int gaggalMax = BusStop.All.First(x => x.stopName == "Gaggal").maxWaiting;
+        if (!panel) { Check("11 shift panel in the scene", false, "missing"); SaveData.Current.money = money0; return Summary(); }
+        panel.Open(); panel.SetTab(true); await Frames(2);
+        var rs = panel.RowStates;
+        Check("11 career tab at level 1: first shift current, the rest locked with their level",
+              rs.Count == 9 && rs[0].EndsWith("current") && rs.Skip(1).All(x => x.Contains("locked")) && rs[1].EndsWith("locked 2") && rs[8].EndsWith("locked 5"),
+              string.Join(" / ", rs.Select(x => x.Split('|')[1].Trim())));
+        ShiftPlan got = null; bool gotCareer = true; panel.OnChosen = (pl, c) => { got = pl; gotCareer = c; };
+        panel.Choose(1);
+        Check("12 a locked career shift cannot be chosen", got == null, got == null ? "ignored" : $"chose {got.id}");
+        panel.SetTab(false); await Frames(2);
+        panel.Choose(6);
+        Check("13 free drive: every shift open, choosing one is a free-drive request", panel.RowStates.All(x => !x.Contains("locked")) && got != null && got.id == "rev_peak" && !gotCareer,
+              $"locked {panel.RowStates.Count(x => x.Contains("locked"))}, chose {got?.id}, career {gotCareer}");
+        panel.OnChosen = null;
+        panel.Choose(6);   // the real path: reloads the scene with the plan
+        await Seconds(1f); float tw = Time.time; while (Time.time < tw + 30f && !(Object.FindFirstObjectByType<RouteDirector>()?.Reversed ?? false)) await Task.Yield();
+        await Seconds(8f);
+        var gg = BusStop.All.FirstOrDefault(x => x.stopName == "Gaggal");
+        Check("14 choosing loads the shift: reverse, free drive, peak crowds ×1.5", ShiftPlan.Current.id == "rev_peak" && !ShiftPlan.CareerMode && gg && gg.maxWaiting == Mathf.CeilToInt(gaggalMax * 1.5f)
+              && !(Object.FindFirstObjectByType<ShiftSelectPanel>()?.IsOpen ?? true) && !GameManager.I.Paused && Mathf.Approximately(Time.timeScale, 1f),
+              $"plan {ShiftPlan.Current.id}, career {ShiftPlan.CareerMode}, Gaggal max waiting {gaggalMax} → {gg?.maxWaiting}, paused {GameManager.I?.Paused}, timeScale {Time.timeScale}");
+
+        ShiftPlan.CareerMode = true; await Reload(new ShiftPlan());
         SaveData.Current.money = money0;
         return Summary();
     }

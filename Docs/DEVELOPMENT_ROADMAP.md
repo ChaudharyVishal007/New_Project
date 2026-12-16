@@ -78,7 +78,7 @@ the hill road and forest, so it exercises every system.
 | ID | Objective | Status | Depends | Cx |
 |---|---|---|---|---|
 | P4-01 | Career design (GDD: levels 1–5, rewards, no grinding) | **DONE 2026-12-16:** `design/gdd/career.md` approved (shift unlocks on the real road, ~12 good trips to level 5, score/reputation penalties only) | — | M |
-| P4-02 | Mission system, route selection, multiple routes and schedules | **PARTIAL 2026-12-16 (Editor):** P4-02a done: `ShiftPlan` (9 career shifts from the GDD: direction, weather, hour, crowds, required level) and `RouteDirector` (reverse trip Kangra → Dharamshala ISBT approach on the same road, trimmed at the two OSM oneway ways; stops mirrored to the left, DERIVED); ShiftTests 10/10. Next: P4-02b shift selection screen, peak-hour crowds; schedules later | P4-01, P0-04 | XL |
+| P4-02 | Mission system, route selection, multiple routes and schedules | **DONE for the one route 2026-12-16 (Editor):** P4-02a `ShiftPlan` (9 career shifts from the GDD) + `RouteDirector` (reverse trip Kangra → Dharamshala ISBT approach on the same road, trimmed at the two OSM oneway ways; stops mirrored to the left, DERIVED; peak crowds ×1.5); P4-02b `ShiftSelectPanel` (SHIFTS button: career tab locked by level, free drive all open; choosing reloads the drive); ShiftTests 14/14. Level is 1 until P4-03 saves progress. Schedules/timetables and more routes (P5-05) later | P4-01, P0-04 | XL |
 | P4-03 | Money, XP, reputation, unlocks, achievements (offline) | MISSING | P4-02 | L |
 | P4-04 | Trip results screen | PARTIAL (`RouteArrival` + P3-03 trip summary; no score/rating, not saved) | P3-03 | M |
 

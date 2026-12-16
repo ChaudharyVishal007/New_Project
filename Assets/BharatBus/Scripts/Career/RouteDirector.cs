@@ -29,6 +29,8 @@ namespace BharatBus
         public string reverseDestination = "Dharamshala ISBT (approach)";   // the trip ends where one-way Bus Stand Road begins
         public string reverseRouteName = "Kangra → Dharamshala ISBT";
 
+        /// <summary>Multiplier applied to waiting passengers at every stop for this drive.</summary>
+        public float CrowdScale { get; private set; } = 1f;
         /// <summary>True once the reverse layout has been applied in this scene.</summary>
         public bool Reversed { get; private set; }
         /// <summary>Forward-route distances (m) of the kept stretch, for tests and the report.</summary>
@@ -39,8 +41,12 @@ namespace BharatBus
         {
             var plan = ShiftPlan.Current;
             if (plan.direction == RouteDirection.Reverse) ApplyReverse();
-            if (plan.peakCrowds)   // before the stops spawn their first passengers (BusStop.Start)
-                foreach (var st in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) st.maxWaiting = Mathf.CeilToInt(st.maxWaiting * peakCrowdFactor);
+            // before the stops spawn their first passengers (BusStop.Start): peak hour, and in a career drive the
+            // driver's reputation (GDD §3.4: ×0.8 at 0, ×1.2 at 100)
+            float crowd = (plan.peakCrowds ? peakCrowdFactor : 1f) * (ShiftPlan.CareerMode ? CareerModel.CrowdScale(SaveData.Current.reputation) : 1f);
+            if (Mathf.Abs(crowd - 1f) > 0.01f)
+                foreach (var st in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) st.maxWaiting = Mathf.Max(1, Mathf.RoundToInt(st.maxWaiting * crowd));
+            CrowdScale = crowd;
         }
 
         void Start()

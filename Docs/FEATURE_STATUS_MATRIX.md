@@ -126,7 +126,7 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Career levels, missions, rewards, XP, reputation, unlocks, achievements | MISSING | `SaveData.money`, `unlockedLocations` and `TollLane` money only | — | design + build | P4 | XL |
+| Career levels, missions, rewards, XP, reputation, unlocks, achievements | PARTIAL (Editor) | `design/gdd/career.md`; `CareerModel`, `TripRecorder`, career fields in `SaveData` (with backup); shifts unlock by level in the SHIFTS panel | CareerTests 15/15, ShiftTests 14/14 | trip results with score/stars (P4-04), achievements screen (P6-01) | P4 | XL |
 
 ## System 9 — Garage and customization
 

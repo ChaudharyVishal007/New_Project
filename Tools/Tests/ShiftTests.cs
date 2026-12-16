@@ -92,6 +92,7 @@ public static class ShiftTests
         var panel = Object.FindFirstObjectByType<ShiftSelectPanel>();
         int gaggalMax = BusStop.All.First(x => x.stopName == "Gaggal").maxWaiting;
         if (!panel) { Check("11 shift panel in the scene", false, "missing"); SaveData.Current.money = money0; return Summary(); }
+        var levelSrc0 = ShiftSelectPanel.LevelSource; ShiftSelectPanel.LevelSource = () => 1;   // a new driver, whatever the Editor save holds
         panel.Open(); panel.SetTab(true); await Frames(2);
         var rs = panel.RowStates;
         Check("11 career tab at level 1: first shift current, the rest locked with their level",
@@ -104,7 +105,7 @@ public static class ShiftTests
         panel.Choose(6);
         Check("13 free drive: every shift open, choosing one is a free-drive request", panel.RowStates.All(x => !x.Contains("locked")) && got != null && got.id == "rev_peak" && !gotCareer,
               $"locked {panel.RowStates.Count(x => x.Contains("locked"))}, chose {got?.id}, career {gotCareer}");
-        panel.OnChosen = null;
+        panel.OnChosen = null; ShiftSelectPanel.LevelSource = levelSrc0;
         panel.Choose(6);   // the real path: reloads the scene with the plan
         await Seconds(1f); float tw = Time.time; while (Time.time < tw + 30f && !(Object.FindFirstObjectByType<RouteDirector>()?.Reversed ?? false)) await Task.Yield();
         await Seconds(8f);

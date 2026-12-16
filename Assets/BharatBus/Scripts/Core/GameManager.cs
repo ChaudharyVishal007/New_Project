@@ -29,6 +29,8 @@ namespace BharatBus
         public event Action<int, string> OnMoneyChanged;      // delta, reason
         public event Action<string, MsgKind> OnMessage;
         public event Action<bool> OnPauseChanged;
+        /// <summary>A crash that was fined (not within the cooldown of the previous one): impact speed, what was hit. P4-03.</summary>
+        public event Action<float, string> OnCrash;
 
         float hitCooldown;
 
@@ -65,6 +67,7 @@ namespace BharatBus
             damage = Mathf.Min(100f, damage + impactSpeed * 1.6f);
             comfort = Mathf.Max(0f, comfort - 15f);
             Message($"{what}! Fine {Compat.INR(fine)}", MsgKind.Bad);
+            OnCrash?.Invoke(impactSpeed, what);
             if (damage >= 100f)
             {
                 AddMoney(-repairCost, "repair");

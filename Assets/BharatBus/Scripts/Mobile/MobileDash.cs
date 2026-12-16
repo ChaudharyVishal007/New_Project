@@ -86,7 +86,11 @@ namespace BharatBus
                 }
             }
             bus.ResetTo(p, r);
+            OnResetToRoad?.Invoke();
         }
+
+        /// <summary>The driver used the reset-to-road button (counts as a collision in the trip score, P4-03).</summary>
+        public static event System.Action OnResetToRoad;
 
         public void CycleSteerMode()
         {

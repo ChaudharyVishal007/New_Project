@@ -13,6 +13,7 @@ public static class PassengerPanelTests
     static readonly List<string> lines = new List<string>(); static int pass, fail;
     static void Check(string name, bool ok, string detail) { if (ok) pass++; else fail++; lines.Add($"{(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
     static async Task Frames(int n) { for (int i = 0; i < n; i++) { int f = Time.frameCount; while (Time.frameCount == f) await Task.Yield(); } }
+    const string SaveKey = "bharatbus_save_v1";
     static async Task Seconds(float s) { float t = Time.time + s; while (Time.time < t) await Task.Yield(); }
 
     public static async Task<string> Run()
@@ -24,6 +25,8 @@ public static class PassengerPanelTests
         Check("01 passenger card on screen", panel && panel.CardText.StartsWith("PASSENGERS  0 / 42"), panel ? panel.CardText : "panel missing");
         if (!panel) return Summary();
         int money0 = SaveData.Current.money;
+        // the arrival below is scored by TripRecorder (P4-03) and saved: keep the Editor's real save untouched
+        SaveData.Save(); string realMain = PlayerPrefs.GetString(SaveKey, ""), realBackup = PlayerPrefs.GetString(SaveKey + "_backup", "");
 
         var st = BusStop.All.First(s => s.stopName == "Gaggal");
         foreach (var w in st.waiting.ToList()) if (w) Object.Destroy(w.gameObject); st.waiting.Clear(); st.served = false;
@@ -57,6 +60,9 @@ public static class PassengerPanelTests
         Check("06 Continue closes the summary (driving goes on)", btn && !panel.SummaryShown, btn ? $"shown {panel.SummaryShown}" : "no button");
 
         SaveData.Current.money = money0;
+        PlayerPrefs.SetString(SaveKey, realMain);
+        if (string.IsNullOrEmpty(realBackup)) PlayerPrefs.DeleteKey(SaveKey + "_backup"); else PlayerPrefs.SetString(SaveKey + "_backup", realBackup);
+        PlayerPrefs.Save(); SaveData.Load();
         return Summary();
     }
 

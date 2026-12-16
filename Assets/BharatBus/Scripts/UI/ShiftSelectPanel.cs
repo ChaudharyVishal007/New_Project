@@ -15,8 +15,8 @@ namespace BharatBus
     /// </summary>
     public class ShiftSelectPanel : MonoBehaviour
     {
-        /// <summary>The driver's career level. Level 1 until career progress is saved (P4-03).</summary>
-        public static Func<int> LevelSource = () => 1;
+        /// <summary>The driver's career level, from the saved XP (P4-03). Replaceable for tests.</summary>
+        public static Func<int> LevelSource = () => CareerModel.LevelFor(SaveData.Current.careerXp);
 
         public bool IsOpen => panel && panel.activeSelf;
         public bool CareerTab { get; private set; } = true;
@@ -99,7 +99,7 @@ namespace BharatBus
         {
             var cgo = new GameObject("ShiftCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             cgo.transform.SetParent(transform, false);
-            canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 505;
+            canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 530;   // above the trip summary (520): choosing the next shift after arriving
             var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 1f;
 
             var open = MakeButton(cgo.transform, "SHIFTS", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f));

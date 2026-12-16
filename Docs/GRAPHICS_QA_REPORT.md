@@ -646,3 +646,20 @@ Evidence: `shifts_career_tab.png`, `shifts_free_tab.png`, `shifts_button.png`, `
 | Known gaps | career level reads 1 until P4-03 saves progress; English-only hard-coded strings and no gamepad navigation, like the other in-game panels (no localization or gamepad UI system yet) |
 | Tests | `ShiftTests` 14/14 (11–14: locks at level 1, a locked shift is refused, free drive opens all, a real choice reloads as reverse + free drive + peak crowds, unpaused) |
 | Cost | one more overlay canvas, panel hidden while driving; no graphics change, no perf pass |
+
+## P4-03 — Career progress: XP, levels, reputation, achievements, saved, 2026-12-16
+
+Branch `p4-03-career-progress`. Evidence: `production/qa/evidence/p4-03_2026-12-16/` (`shifts_level3.png`, `tests_graphics.txt`). Editor only.
+
+| Item | Detail |
+|---|---|
+| Formulas | `CareerModel`: design/gdd/career.md §4 as pure functions with a `CareerConfig` of tuning values (APPROXIMATION). Score = 0.35 comfort + 0.30 safety (−25 per collision) + 0.25 stops served + 0.10 lawfulness (−2 per second above limit + 10 km/h); stars at 40/60/75/90; XP = score × condition multiplier (cap 1.6), minimum 25; levels at 150/400/750/1150 XP; bonus ₹5 per point × pay rate by level; reputation += 0.25 × (score − 60) |
+| Recording | `TripRecorder`: fined crashes (new `GameManager.OnCrash`, cooldown respected) and reset-to-road presses count as collisions; speeding time uses the OSM posted limit (none counted where OSM has no maxspeed). Scores on `RouteArrival`; career drives pay the bonus, add XP/reputation/best score/achievements and save. Free drive: score only. Level-up toast |
+| Reputation in play | waiting passengers per stop × 0.8–1.2 by reputation in career drives (GDD §3.4) |
+| Save (approved schema change) | added `careerXp`, `reputation`, `tripsCompleted`, `bestScores`, `achievements`; a save without them loads with the defaults and keeps everything else (test 10). Each save first copies the previous good save to a backup key; a damaged save loads the backup (test 12); out-of-range values are clamped (test 13) |
+| Fixed during review | the trip summary (order 520) covered the SHIFTS panel after arriving; the panel is now order 530 |
+| Pacing check | simulated: 13 trips at score 85 over the unlocked shifts reach level 5 (GDD: about 12) |
+| Not done | score/stars on the trip summary (P4-04); achievements screen (P6-01) |
+| Tests | `CareerTests` 15/15 (snapshot and restore the Editor's real save) |
+| Cost | no rendering change; per-frame cost is one speed comparison |
+| Device | UNMEASURED |

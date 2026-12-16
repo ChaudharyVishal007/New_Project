@@ -618,3 +618,19 @@ at the same spot, even when another vehicle was already there. New regression ch
 next to a vehicle; it was **watched failing** on the unfixed code (−0.2 m, the two overlapped), then `TrafficVehicle`
 was changed to turn round only when the other lane is clear within following distance + 6 m and otherwise wait at the
 end (out of the player's sight): 09 then measured 10.1 m, TrafficTests 9/9. Gate rerun: `tests_graphics.txt`.
+
+## P4-02a — Shifts and the reverse-direction trip, 2026-12-16
+
+Branch `p4-02-shifts`. Evidence: `production/qa/evidence/p4-02_2026-12-16/` (`reverse_start.png`, `reverse_gaggal_stop.png`,
+`reverse_night_mist.png`, `tests_graphics.txt`). Editor only.
+
+| Item | Detail |
+|---|---|
+| Shifts | `ShiftPlan`: the 9 career shifts of `design/gdd/career.md` §3.3 (direction, weather, hour, peak crowds, required level). Default plan = the original duty, so an unset plan changes nothing |
+| Reverse trip | `RouteDirector` (runs before the route is read; play-time only, the scene asset is not modified). OSM tags two route ways `oneway=yes` (44099899 Bus Stand Road at the ISBT exit, 36 m; 1225340552 into Kangra stand, 79 m). Decision with the user: the reverse trip uses the longest stretch avoiding them, forward 306–18,138 m, reversed: **17,832 m**, from just outside Kangra stand to the start of Bus Stand Road ("Dharamshala ISBT (approach)"). Nothing invented |
+| Stops | 12 stops on the kept stretch are mirrored to the left of the new direction at the same OSM node location (**DERIVED** placement); ISBT stand, stop 02 and Kangra stand are outside the stretch and switched off. The stop signs and stand crowds stay where they are (real side) |
+| Follows automatically | navigation (manoeuvres, next stop, destination), traffic lanes, stop order, fares, arrival zone |
+| Not done | shift selection screen (P4-02b), peak-hour crowd scaling, schedules |
+| Tests | `ShiftTests` 10/10 (reloads the scene with the reverse night-mist shift, then with the default plan) |
+| Cost | none on the default drive (the director only acts when a shift asks for it); no graphics change, so no perf pass |
+| Device | UNMEASURED |

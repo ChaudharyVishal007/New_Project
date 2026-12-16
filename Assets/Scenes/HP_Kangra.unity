@@ -155461,6 +155461,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 458732067}
   m_Mesh: {fileID: 4300000, guid: 10b9e6ef74c4e4c43b48e13c06374407, type: 2}
+--- !u!1 &458775515
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 458775517}
+  - component: {fileID: 458775516}
+  m_Layer: 0
+  m_Name: RouteDirector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &458775516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458775515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44c6327ce4552489d9707cedd887a230, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  route: {fileID: 182427991}
+  bus: {fileID: 243967811}
+  arrival: {fileID: 425135847}
+  oneWayWayIds: 3be9a002000000008836094900000000
+  startOffsetM: 20
+  arrivalBeforeEndM: 25
+  reverseDestination: Dharamshala ISBT (approach)
+  reverseRouteName: "Kangra \u2192 Dharamshala ISBT"
+--- !u!4 &458775517
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458775515}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &458921017
 GameObject:
   m_ObjectHideFlags: 0
@@ -701944,3 +701996,4 @@ SceneRoots:
   - {fileID: 1392282628}
   - {fileID: 2129833973}
   - {fileID: 1109014495}
+  - {fileID: 458775517}

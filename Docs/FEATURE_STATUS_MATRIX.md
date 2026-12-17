@@ -133,7 +133,7 @@ The only build scene is `HP_Kangra`.
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
 | Bus selection, preview, info, mod import, built-in restore | COMPLETE (Editor) | `GarageMenu`, `VehicleHost`, `ModRegistry` | ModLoaderTests 51/51; Drive 19/19 in the combined run (2026-12-14, P0-01 fixed) | device test | P0 | — |
-| Livery selection, custom paint | PARTIAL | `LiveryLoader`, `GarageUI`: not in the build | — | integrate into `GarageMenu` | P5 | M |
+| Livery selection, custom paint | DONE (Editor, 2026-12-17) | `LiveryLoader` (added to the bus by `GarageMenu`), `PaintSchemes`, `LiveryBaker`; GarageMenu PAINT row: factory + 3 built-in schemes + player PNG files, Template export | `production/qa/evidence/p5-01_2026-12-17/`, `PaintTests` 14/14 | RGB colour picker (save field), device check of runtime compression | P5-01 | P5 | M |
 | Interior, wheel options, accessories | MISSING | — | — | — | P5 | L |
 
 ## System 10 — Audio

@@ -86,7 +86,7 @@ the hill road and forest, so it exercises every system.
 
 | ID | Objective | Status | Cx |
 |---|---|---|---|
-| P5-01 | Livery selection and custom paint in `GarageMenu` (`LiveryLoader` integration) | PARTIAL | M |
+| P5-01 | Livery selection and custom paint in `GarageMenu` (`LiveryLoader` integration) | **DONE 2026-12-17 (Editor):** GarageMenu PAINT row (built-in bus): factory teal + 3 project-owned schemes (Monsoon blue, Hill maroon, Saffron: the atlas teal band recoloured, baked by `LiveryBaker` into `Resources/Liveries`, ASTC 6×6 2.38 MB each, one loaded at a time); player PNG/JPG paints from the app's Liveries folder (1024²/2048², ≤ 24 MB, checked, GPU-compressed) with a Template export; choice kept in the existing `selectedLivery` (no save change). PaintTests 14/14. Custom RGB colour picker not done (would need a save field) | M |
 | P5-02 | Additional built-in buses as vehicle profiles | MISSING | XL |
 | P5-03 | Maintenance, wear, damage | MISSING | L |
 | P5-04 | Engine and gearbox variants per bus | MISSING | M |

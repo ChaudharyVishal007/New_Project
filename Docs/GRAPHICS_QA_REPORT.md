@@ -681,3 +681,20 @@ Branch `p4-04-trip-results`. Evidence: `production/qa/evidence/p4-04_2026-12-16/
 | Tests | `TripResultsTests` 10/10 (snapshot and restore the save); `TrafficTests` 10/10. Full gate `run_all.sh --graphics`: 17 suites, 0 failing, console errors 0, no `SAVE CHANGED` line (`tests_graphics.txt`). Editor only |
 | Cost | UI built once; refreshed only on arrival. No rendering change. Traffic: one square root per vehicle per physics step |
 | Device | UNMEASURED |
+
+## P5-01 — Bus paint: built-in schemes and player paints, 2026-12-17
+
+Editor only (Unity 6000.0.85f2, Android build target). No phone measurement.
+
+| Item | Result |
+|------|--------|
+| Finding | The bus body is one 2048² atlas (`HRTC_Body_Albedo`) on all three LODs and the door leaf; the `Paint`/`LiveryBlue`/`LiveryRed` materials are not on the model. The livery's teal paint is the 140–170° hue band (measured hue histogram of the atlas) |
+| Built-in schemes | `PaintSchemes`: Monsoon blue 212°, Hill maroon 352° (value ×0.8), Saffron 30° (saturation ×1.4). Only the teal band is recoloured (weight fades over ±17–25° hue and saturation 0.08–0.18); white panels, lettering, lamps, chrome stay. Project-owned derived textures, baked offline by `LiveryBaker` (17.7 % of atlas pixels changed). The baked atlas keeps the baseline atlas's lettering unchanged |
+| Cost | Each baked paint: ASTC 6×6 2048² with mips, **2.38 MB** (measured, `Profiler.GetRuntimeMemorySizeLong`, Android target in Editor); APK ≈ +7.1 MB for three (within + 10 MB per change). Loaded from Resources only when chosen, one at a time, previous one unloaded; factory paint uses the original material (no extra cost). All body slots share one material instance |
+| Player paints | PNG/JPG in `persistentDataPath/Liveries` (app-private, no storage permission), listed by name, loaded only when chosen: ≤ 24 MB file, square 1024 or 2048, else refused with the reason and the factory paint stays. Compressed at load (`Texture2D.Compress`: ETC2_RGBA8 in the Editor with the Android target, ≈ 5.3 MB with mips), CPU copy dropped. Runtime format on a phone UNMEASURED |
+| Template | GARAGE → PAINT → Template writes the body atlas as `_template_HRTC_Body.png` into the paint folder (GPU readback; mean difference to the source 0.5/255) |
+| Save | Uses the existing `selectedLivery` field: no save format change. A missing index falls back to the factory paint |
+| Captures | `paint_<n>_<scheme>_front/side.png` for the four paints, same poses; `garage_paint_row.png` |
+| Tests | `PaintTests` 14/14. Full gate `run_all.sh --graphics`: 18 suites, 0 failing, console errors 0, no `SAVE CHANGED` (`tests_graphics.txt`) |
+| Device | UNMEASURED |
+

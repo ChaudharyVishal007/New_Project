@@ -17,14 +17,22 @@ namespace BharatBus.Mods
 
         Canvas canvas; GameObject panel; RectTransform listContent; Text info, status; RawImage preview; Button driveBtn, removeBtn;
         Font font; Texture2D previewTex; string selectedId = ModSchema.BuiltInId; bool wasPaused;
+        LiveryLoader paint; GameObject paintRow; Text paintName;   // P5-01: paint for the built-in bus
         static readonly Color Dark = new Color(0.06f, 0.09f, 0.08f, 0.94f), Mint = new Color(0.39f, 0.75f, 0.64f), Gold = new Color(0.84f, 0.64f, 0.18f);
 
         public bool IsOpen => panel && panel.activeSelf;
+        /// <summary>The built-in bus's paint (tests).</summary>
+        public LiveryLoader Paint => paint;
+        /// <summary>The paint row as shown: visible, and its label (tests).</summary>
+        public bool PaintRowShown => paintRow && paintRow.activeInHierarchy;
+        public string PaintLabel => paintName ? paintName.text : "";
+        public string StatusText => status ? status.text : "";
 
         void Start()
         {
             gameObject.name = PickerCallbackObject;   // the Android file picker reports back by object name
             if (!host) host = FindFirstObjectByType<VehicleHost>();
+            if (host) { paint = host.GetComponent<LiveryLoader>(); if (!paint) paint = host.gameObject.AddComponent<LiveryLoader>(); }   // applies the saved paint
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             BuildUi();
             panel.SetActive(false);
@@ -43,6 +51,7 @@ namespace BharatBus.Mods
             wasPaused = GameManager.I && GameManager.I.Paused;
             GameManager.I?.SetPaused(true);
             selectedId = host.ActiveId;
+            paint?.Reload();   // player paint files added since
             var sw = System.Diagnostics.Stopwatch.StartNew();
             panel.SetActive(true);
             Refresh();
@@ -74,6 +83,31 @@ namespace BharatBus.Mods
             bool ok = ModRegistry.Remove(selectedId, out var msg);
             SetStatus(msg, !ok);
             selectedId = host.ActiveId; Refresh();
+        }
+
+        /// <summary>Steps the paint by <paramref name="dir"/> (±1), wrapping; reports a player file that could not be used.</summary>
+        public void StepPaint(int dir)
+        {
+            if (!paint) return;
+            int target = ((paint.Current + dir) % paint.Count + paint.Count) % paint.Count; string n = paint.NameOf(target);
+            bool ok = paint.Apply(target);
+            SetStatus(ok ? $"Paint: {paint.CurrentName}" : $"Paint '{n}' not used: {paint.LastError}. Factory paint is on.", !ok);
+            ShowPaint();
+        }
+
+        /// <summary>Writes the painting template into the paint folder and says where.</summary>
+        public void ExportTemplate()
+        {
+            string p = paint ? paint.ExportTemplate() : null;
+            SetStatus(p != null ? $"Template written: {p}. Paint a 2048×2048 PNG on it, put it in that folder, then reopen the garage."
+                                : "Template not written: " + (paint ? paint.LastError : "no bus"), p == null);
+        }
+
+        void ShowPaint()
+        {
+            if (!paintRow) return;
+            paintRow.SetActive(paint && selectedId == ModSchema.BuiltInId);
+            if (paint) paintName.text = $"{paint.CurrentName}  ({paint.Current + 1}/{paint.Count})";
         }
 
         void Rescan()
@@ -145,7 +179,7 @@ namespace BharatBus.Mods
             preview.texture = null; preview.color = new Color(0.12f, 0.15f, 0.14f);
             if (selectedId == ModSchema.BuiltInId)
             {
-                info.text = "<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase\nAlways available.";
+                info.text = "<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase\nAlways available. Paint: built-in schemes or your own PNG.";
                 removeBtn.interactable = false;
             }
             else
@@ -162,6 +196,7 @@ namespace BharatBus.Mods
                     else Destroy(t);
                 }
             }
+            ShowPaint();
             driveBtn.GetComponentInChildren<Text>().text = host.ActiveId == selectedId ? "Driving" : "Drive this vehicle";
             driveBtn.interactable = host.ActiveId != selectedId;
         }
@@ -204,7 +239,20 @@ namespace BharatBus.Mods
             preview = pgo.GetComponent<RawImage>(); Stretch(preview.rectTransform, 0, 0, 1, 1, 0, 0, 0, 0);
             var aspect = pgo.AddComponent<AspectRatioFitter>(); aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent; aspect.aspectRatio = 16f / 9f;
             info = MakeText(panel.transform, "", 28, Color.white, TextAnchor.UpperLeft); info.supportRichText = true;
-            Stretch(info.rectTransform, 0.45f, 0.26f, 0.98f, 0.5f, 0, 0, -24, 0);
+            Stretch(info.rectTransform, 0.45f, 0.30f, 0.98f, 0.5f, 0, 0, -24, 0);
+
+            // paint (built-in bus only)
+            paintRow = new GameObject("PaintRow", typeof(RectTransform)); paintRow.transform.SetParent(panel.transform, false);
+            Stretch(paintRow.GetComponent<RectTransform>(), 0.45f, 0.21f, 0.98f, 0.29f, 0, 0, -24, 0);
+            var pl = MakeText(paintRow.transform, "PAINT", 26, Gold, TextAnchor.MiddleLeft); Stretch(pl.rectTransform, 0, 0, 0.14f, 1, 0, 0, 0, 0);
+            var prev = MakeButton(paintRow.transform, "<", () => StepPaint(-1), new Color(0.2f, 0.24f, 0.23f)); prev.name = "PaintPrev";
+            Stretch(prev.GetComponent<RectTransform>(), 0.14f, 0, 0.24f, 1, 0, 0, 0, 0);
+            paintName = MakeText(paintRow.transform, "", 26, Color.white, TextAnchor.MiddleCenter); paintName.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(paintName.rectTransform, 0.24f, 0, 0.66f, 1, 6, 0, -6, 0);
+            var next = MakeButton(paintRow.transform, ">", () => StepPaint(1), new Color(0.2f, 0.24f, 0.23f)); next.name = "PaintNext";
+            Stretch(next.GetComponent<RectTransform>(), 0.66f, 0, 0.76f, 1, 0, 0, 0, 0);
+            var tpl = MakeButton(paintRow.transform, "Template", ExportTemplate, new Color(0.2f, 0.24f, 0.23f)); tpl.name = "PaintTemplate";
+            Stretch(tpl.GetComponent<RectTransform>(), 0.78f, 0, 1f, 1, 0, 0, 0, 0);
 
             driveBtn = MakeButton(panel.transform, "Drive this vehicle", Drive, new Color(0.13f, 0.42f, 0.33f));
             Stretch(driveBtn.GetComponent<RectTransform>(), 0.74f, 0.76f, 0.98f, 0.86f, 0, 0, -24, 0);

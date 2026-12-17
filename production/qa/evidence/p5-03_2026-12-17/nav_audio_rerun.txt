@@ -1,0 +1,15 @@
+== run 1
+result: Nav audio tests: 4 PASS, 0 FAIL
+        PASS 01 scene has navigation + bus audio: NavigationManager ok, BusAudioManager ok
+        PASS 00 control tone measurable: output RMS 0.003020
+        PASS 02 navigation cue is audible: output RMS 0.001574 (floor 0.000000, control 0.003020)
+        PASS 03 navVoice off silences cues: output RMS 0.000000 (floor 0.000000)
+== run 2
+result: Nav audio tests: 4 PASS, 0 FAIL
+        PASS 01 scene has navigation + bus audio: NavigationManager ok, BusAudioManager ok
+        PASS 00 control tone measurable: output RMS 0.003020
+        PASS 02 navigation cue is audible: output RMS 0.001574 (floor 0.000000, control 0.003020)
+        PASS 03 navVoice off silences cues: output RMS 0.000000 (floor 0.000000)
+done
+
+[exited with code 0]

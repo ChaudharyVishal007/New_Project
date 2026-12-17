@@ -117,6 +117,10 @@ namespace BharatBus
 
         /// <summary>Set by BusDoor. Throttle is blocked while the doors are open.</summary>
         [NonSerialized] public bool doorsOpen;
+        /// <summary>Condition multipliers set by <see cref="BusCondition"/> (P5-03): service brake torque and engine torque. 1 = new.</summary>
+        [NonSerialized] public float brakeFactor = 1f, engineFactor = 1f;
+        /// <summary>Service brake input 0–1 this physics step (wear, P5-03).</summary>
+        public float Brake01 { get; private set; }
 
         public event Action<bool> OnReverseChanged;
 
@@ -246,7 +250,7 @@ namespace BharatBus
             Rpm01 = Mathf.Clamp01((Rpm - idleRpm) / (maxRpm - idleRpm));
 
             float dmg = GameManager.I ? 1f - GameManager.I.damage / 220f : 1f;
-            float engineNm = shifting || !running ? 0f : torqueCurve.Evaluate(Rpm) * thr * dmg;
+            float engineNm = shifting || !running ? 0f : torqueCurve.Evaluate(Rpm) * thr * dmg * engineFactor;
             if (Rpm > maxRpm) engineNm *= Mathf.Clamp01(1f - (Rpm - maxRpm) / 150f);  // governor cut
             float driveNm = engineNm * tqMult * ratio * drivelineEfficiency;          // at the axle
 
@@ -286,7 +290,8 @@ namespace BharatBus
                 a.left.motorTorque = motor;
                 a.right.motorTorque = motor;
 
-                float b = brk * brakeTorque * (a.steering ? 0.55f : 0.45f);
+                float b = brk * brakeTorque * brakeFactor * (a.steering ? 0.55f : 0.45f);
+                Brake01 = brk;
                 if (a.motor) b += (engineBrakeAxle + retarderAxle) / motorWheels;
                 if (thr == 0 && brk == 0 && SpeedKmh < 1.5f) b += brakeTorque * 0.25f; // hill-hold
                 if (inp.Handbrake && !a.steering) b += handbrakeTorque;

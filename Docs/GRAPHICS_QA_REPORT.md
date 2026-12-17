@@ -714,3 +714,19 @@ Editor only (Unity 6000.0.85f2, Android build target). No phone measurement.
 | Tests | `BuiltInBusTests` 13/13: install and reinstall, physics and seats from `vehicle.json`, LODs, lamps and doors, 1 km of the Kangra route at 40 km/h for each bus (no airborne frames, max roll 4.7°), HRTC values restored, protection, garage list. Full gate (`tests_graphics.txt`): 19 suites, 18 passing, console errors 0, save restored; the failure was this suite's stop check measuring after automatic reverse had engaged (holding the brake at a standstill selects reverse after 0.45 s). The check now records the lowest speed while braking (0.1 km/h); rerun 13/13 (`builtin_bus_tests_rerun.txt`). Editor only |
 | Noted, not changed | Every bus, the HRTC included, stops from 40 km/h in about 1 s and 6 m (≈ 11 m/s²), harder than a real bus; brake tuning belongs with P5-04 drivetrain variants |
 | Device | UNMEASURED |
+
+## P5-03 — Maintenance, wear and damage, 2026-12-17
+
+Scope approved by the user: body damage plus wear on brakes, tyres and engine, saved per bus, repair costs only.
+Design: `design/gdd/maintenance.md`. All wear rates, effect floors and prices are APPROXIMATION (tuning knobs, to be
+checked in playtests).
+
+| Item | Result |
+|------|--------|
+| Save schema | `SaveData.conditions`: one record per vehicle id (brakes, tyres, engine 0–100 %, damage 0–100, km). Approved schema change. Old saves load as new buses; out-of-range values clamped |
+| Driving effects | `BusCondition` (added by `VehicleHost`): brake torque × 0.55–1, tyre friction stiffness × 0.70–1, engine torque × 0.75–1 (`BusController.brakeFactor` / `engineFactor`). Wear by distance, braking, cornering and over-revving; standstill and teleports excluded. Warnings at 30 % and 15 % |
+| Save reload | Found by the tests: after `SaveData.Load` the bus kept a stale record object while the garage repaired the saved one. `BusCondition.Current` now re-binds when the save instance changes |
+| Garage | SERVICE panel per selected vehicle: each part with its state and price, Repair per part, Service all; the bus must be stopped. `service_panel.png` (worn HRTC bus: brakes 24 % "service soon", ₹6,960 full service). The panel is opaque: at 0.98 alpha the details text showed through |
+| Partial braking | `BusInput.mBrakeAmount` (0–1) for tests and analogue pedals; keyboard braking unchanged |
+| Tests | `ConditionTests` 15/15 (formulas, effect floors, prices, real driving wear on the Kangra route, standstill and teleport, hard vs gentle braking, per-bus records across a switch and a save / load, crash damage, SERVICE repair and full service with exact charges, old and damaged saves, warnings). Editor only. Full gate (`tests_graphics.txt`): 20 suites, 19 passing; nav audio 02 failed because the background floor was 0.0026 (cue 0.00157, same level as always). Rerun alone twice: 4/4 both times, floor 0 (`nav_audio_rerun.txt`). The failure depends on leftover sound from the run order, not on this change |
+| Not measured | Device performance (one `FixedUpdate` per bus, no allocations by design: UNMEASURED on a phone); wear rates against real trips (playtest) |

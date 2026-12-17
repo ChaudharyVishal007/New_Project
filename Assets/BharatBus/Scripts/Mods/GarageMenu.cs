@@ -18,6 +18,8 @@ namespace BharatBus.Mods
         Canvas canvas; GameObject panel; RectTransform listContent; Text info, status; RawImage preview; Button driveBtn, removeBtn;
         Font font; Texture2D previewTex; string selectedId = ModSchema.BuiltInId; bool wasPaused;
         LiveryLoader paint; GameObject paintRow; Text paintName;   // P5-01: paint for the built-in bus
+        GameObject servicePanel; Text serviceText, serviceTitle; readonly Dictionary<ConditionModel.Part, (Text label, Button btn)> serviceRows = new Dictionary<ConditionModel.Part, (Text, Button)>();
+        Button serviceAllBtn;   // P5-03
         static readonly Color Dark = new Color(0.06f, 0.09f, 0.08f, 0.94f), Mint = new Color(0.39f, 0.75f, 0.64f), Gold = new Color(0.84f, 0.64f, 0.18f);
 
         public bool IsOpen => panel && panel.activeSelf;
@@ -27,6 +29,9 @@ namespace BharatBus.Mods
         public bool PaintRowShown => paintRow && paintRow.activeInHierarchy;
         public string PaintLabel => paintName ? paintName.text : "";
         public string StatusText => status ? status.text : "";
+        /// <summary>The SERVICE panel's part lines as shown (tests).</summary>
+        public string ServiceText { get { var s = ""; foreach (var kv in serviceRows) s += kv.Value.label.text + "\n"; return s + (serviceText ? serviceText.text : ""); } }
+        public bool ServiceOpen => servicePanel && servicePanel.activeSelf;
 
         void Start()
         {
@@ -60,6 +65,7 @@ namespace BharatBus.Mods
 
         public void Close()
         {
+            CloseService();
             panel.SetActive(false);
             if (!wasPaused) GameManager.I?.SetPaused(false);
         }
@@ -108,6 +114,81 @@ namespace BharatBus.Mods
             if (!paintRow) return;
             paintRow.SetActive(paint && selectedId == ModSchema.BuiltInId);
             if (paint) paintName.text = $"{paint.CurrentName}  ({paint.Current + 1}/{paint.Count})";
+        }
+
+        // ---------------- SERVICE (P5-03): condition and repairs of the selected vehicle
+        BusCondition Cond => host ? host.GetComponent<BusCondition>() : null;
+        SaveData.VehicleCondition SelectedRecord => SaveData.Current.ConditionOf(selectedId);
+
+        /// <summary>Opens the SERVICE panel for the vehicle selected in the list.</summary>
+        public void OpenService() { if (!servicePanel) return; servicePanel.transform.SetAsLastSibling(); servicePanel.SetActive(true); ShowService(); }
+        public void CloseService() { if (servicePanel) servicePanel.SetActive(false); }
+
+        void ShowService()
+        {
+            var c = SelectedRecord;
+            serviceTitle.text = $"SERVICE · {NameOf(selectedId)}   ({c.km:0.0} km)";
+            foreach (var p in ConditionModel.Parts)
+            {
+                var (label, btn) = serviceRows[p];
+                float h = ConditionModel.Health(c, p); int cost = ConditionModel.RepairCost(c, p);
+                string state = h < ConditionModel.WarnWorn ? "  WORN OUT" : h < ConditionModel.WarnSoon ? "  service soon" : "";
+                label.text = $"{ConditionModel.NameOf(p),-7} {h:0} %{state}";
+                label.color = h < ConditionModel.WarnWorn ? new Color(1f, 0.45f, 0.4f) : h < ConditionModel.WarnSoon ? Gold : Color.white;
+                btn.interactable = cost > 0;
+                btn.GetComponentInChildren<Text>().text = cost > 0 ? $"Repair  {Compat.INR(cost)}" : "As new";
+            }
+            int all = ConditionModel.ServiceCost(c);
+            serviceAllBtn.interactable = all > 0;
+            serviceAllBtn.GetComponentInChildren<Text>().text = all > 0 ? $"Service all  {Compat.INR(all)}" : "Nothing to service";
+            serviceText.text = $"Worn brakes stop longer, worn tyres grip less, a worn engine pulls less. Money: {Compat.INR(SaveData.Current.money)}";
+        }
+
+        bool CanRepair()
+        {
+            var bc = host.GetComponent<BusController>();
+            if (bc && bc.SpeedKmh > 1f && host.ActiveId == selectedId) { SetStatus("Stop the bus before servicing it.", true); return false; }
+            return Cond != null;
+        }
+
+        void RepairPart(ConditionModel.Part p)
+        {
+            if (!CanRepair()) return;
+            int paid = Cond.Repair(SelectedRecord, p);
+            SetStatus(paid > 0 ? $"{ConditionModel.NameOf(p)} repaired: {Compat.INR(paid)}" : "Nothing to repair.", false);
+            SaveData.Save(); ShowService();
+        }
+
+        void ServiceAll()
+        {
+            if (!CanRepair()) return;
+            int paid = 0; foreach (var p in ConditionModel.Parts) paid += Cond.Repair(SelectedRecord, p);
+            SetStatus(paid > 0 ? $"Full service: {Compat.INR(paid)}" : "Nothing to service.", false);
+            SaveData.Save(); ShowService();
+        }
+
+        void BuildService(Transform parent)
+        {
+            servicePanel = new GameObject("ServicePanel", typeof(Image)); servicePanel.transform.SetParent(parent, false);
+            servicePanel.GetComponent<Image>().color = new Color(0.04f, 0.06f, 0.055f, 1f);   // opaque: in linear colour even 2 % of the white details text shows through
+            Stretch(servicePanel.GetComponent<RectTransform>(), 0.44f, 0.22f, 0.98f, 0.98f, 0, 0, -24, -16);
+            serviceTitle = MakeText(servicePanel.transform, "SERVICE", 30, Gold, TextAnchor.MiddleLeft);
+            Stretch(serviceTitle.rectTransform, 0, 0.86f, 1, 1, 20, 0, -20, 0);
+            float y = 0.86f;
+            foreach (var p in ConditionModel.Parts)
+            {
+                y -= 0.14f;
+                var l = MakeText(servicePanel.transform, "", 28, Color.white, TextAnchor.MiddleLeft); Stretch(l.rectTransform, 0, y, 0.6f, y + 0.13f, 20, 0, 0, 0);
+                var part = p; var b = MakeButton(servicePanel.transform, "Repair", () => RepairPart(part), new Color(0.13f, 0.42f, 0.33f)); b.name = "Repair_" + p;
+                Stretch(b.GetComponent<RectTransform>(), 0.6f, y + 0.01f, 1f, y + 0.12f, 0, 0, -20, 0);
+                serviceRows[p] = (l, b);
+            }
+            serviceAllBtn = MakeButton(servicePanel.transform, "Service all", ServiceAll, new Color(0.13f, 0.42f, 0.33f)); serviceAllBtn.name = "ServiceAll";
+            Stretch(serviceAllBtn.GetComponent<RectTransform>(), 0.0f, 0.12f, 0.6f, 0.24f, 20, 0, -10, 0);
+            var back = MakeButton(servicePanel.transform, "Back", CloseService, new Color(0.2f, 0.24f, 0.23f)); back.name = "ServiceBack";
+            Stretch(back.GetComponent<RectTransform>(), 0.6f, 0.12f, 1f, 0.24f, 0, 0, -20, 0);
+            serviceText = MakeText(servicePanel.transform, "", 22, Mint, TextAnchor.UpperLeft); Stretch(serviceText.rectTransform, 0, 0, 1, 0.11f, 20, 0, -20, 0);
+            servicePanel.SetActive(false);
         }
 
         void Rescan()
@@ -201,6 +282,7 @@ namespace BharatBus.Mods
                 }
             }
             ShowPaint();
+            if (ServiceOpen) ShowService();
             driveBtn.GetComponentInChildren<Text>().text = host.ActiveId == selectedId ? "Driving" : "Drive this vehicle";
             driveBtn.interactable = host.ActiveId != selectedId;
         }
@@ -263,7 +345,9 @@ namespace BharatBus.Mods
             var biBtn = MakeButton(panel.transform, "Built-in HRTC bus", BuiltIn, new Color(0.2f, 0.24f, 0.23f));
             Stretch(biBtn.GetComponent<RectTransform>(), 0.74f, 0.64f, 0.98f, 0.74f, 0, 0, -24, 0);
             removeBtn = MakeButton(panel.transform, "Remove", Remove, new Color(0.45f, 0.16f, 0.13f));
-            Stretch(removeBtn.GetComponent<RectTransform>(), 0.74f, 0.52f, 0.98f, 0.62f, 0, 0, -24, 0);
+            Stretch(removeBtn.GetComponent<RectTransform>(), 0.74f, 0.52f, 0.855f, 0.62f, 0, 0, -6, 0);
+            var svc = MakeButton(panel.transform, "Service…", OpenService, new Color(0.2f, 0.24f, 0.23f)); svc.name = "Service";
+            Stretch(svc.GetComponent<RectTransform>(), 0.865f, 0.52f, 0.98f, 0.62f, 0, 0, -24, 0);
 
             var imp = MakeButton(panel.transform, "Import file…", PickFile, new Color(0.2f, 0.24f, 0.23f));
             Stretch(imp.GetComponent<RectTransform>(), 0, 0.02f, 0.2f, 0.12f, 32, 0, 0, 0);
@@ -273,6 +357,7 @@ namespace BharatBus.Mods
             Stretch(close.GetComponent<RectTransform>(), 0.84f, 0.02f, 0.98f, 0.12f, 0, 0, -24, 0);
             status = MakeText(panel.transform, "Offline mods: " + ModRegistry.Root, 22, Mint, TextAnchor.MiddleLeft);
             Stretch(status.rectTransform, 0.44f, 0.02f, 0.83f, 0.2f, 12, 0, -12, 0);
+            BuildService(panel.transform);
         }
 
         Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg)

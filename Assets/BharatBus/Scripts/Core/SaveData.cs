@@ -26,6 +26,18 @@ namespace BharatBus
         public List<BestScore> bestScores = new List<BestScore>();
         public List<string> achievements = new List<string>();
 
+        // bus condition per vehicle (P5-03, design/gdd/maintenance.md). Added field: older saves load with no records = new buses.
+        [System.Serializable] public class VehicleCondition { public string vehicleId; public float brakes = 100f, tyres = 100f, engine = 100f, damage; public float km; }
+        public List<VehicleCondition> conditions = new List<VehicleCondition>();
+
+        /// <summary>The condition record of a vehicle, created (new bus) when missing.</summary>
+        public VehicleCondition ConditionOf(string vehicleId)
+        {
+            if (conditions == null) conditions = new List<VehicleCondition>();
+            foreach (var c in conditions) if (c.vehicleId == vehicleId) return c;
+            var n = new VehicleCondition { vehicleId = vehicleId }; conditions.Add(n); return n;
+        }
+
         // settings
         public int graphicsQuality = -1;      // graphics profile 0 Low, 1 Medium, 2 High, 3 Ultra; -1 = auto
         public float masterVolume = 0.8f;
@@ -81,7 +93,15 @@ namespace BharatBus
             if (bestScores == null) bestScores = new List<BestScore>();
             if (achievements == null) achievements = new List<string>();
             if (unlockedLocations == null) unlockedLocations = new List<string>();
+            if (conditions == null) conditions = new List<VehicleCondition>();
+            conditions.RemoveAll(c => c == null || string.IsNullOrEmpty(c.vehicleId));
+            foreach (var c in conditions)
+            {
+                c.brakes = Clamp100(c.brakes, 100f); c.tyres = Clamp100(c.tyres, 100f); c.engine = Clamp100(c.engine, 100f);
+                c.damage = Clamp100(c.damage, 0f); c.km = float.IsNaN(c.km) || c.km < 0f ? 0f : c.km;
+            }
         }
+        static float Clamp100(float v, float ifNaN) => float.IsNaN(v) ? ifNaN : Mathf.Clamp(v, 0f, 100f);
 
         public static void Save()
         {

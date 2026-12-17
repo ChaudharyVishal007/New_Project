@@ -25,6 +25,8 @@ namespace BharatBus
 
         // set by MobileButton / steering slider
         [NonSerialized] public bool mLeft, mRight, mAccel, mBrake, mHandbrake;
+        /// <summary>Pedal depth used while <see cref="mBrake"/> is held (0–1; 1 = full). For partial braking (tests, analogue pedals). P5-03.</summary>
+        [NonSerialized] public float mBrakeAmount = 1f;
         [NonSerialized] public float mSteerSlider;     // -1..1 from on-screen wheel, NaN when unused
         [NonSerialized] public bool sliderActive;
 
@@ -54,7 +56,7 @@ namespace BharatBus
             Steer = Mathf.MoveTowards(Steer, target, rate * Time.deltaTime);
 
             Throttle = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || mAccel) ? 1f : 0f;
-            Brake = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || mBrake) ? 1f : 0f;
+            Brake = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? 1f : mBrake ? Mathf.Clamp01(mBrakeAmount) : 0f;
             Handbrake = Input.GetKey(KeyCode.Space) || mHandbrake;
 
             if (Input.GetKeyDown(KeyCode.E)) Door();

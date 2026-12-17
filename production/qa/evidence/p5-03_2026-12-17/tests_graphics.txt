@@ -1,0 +1,24 @@
+PASS     mod package tests (Edit Mode): 51 passed, 0 failed
+PASS     bus visual tests: Bus visual tests: 32 PASS, 0 FAIL
+PASS     coach physics tests: Coach physics tests: 29 PASS, 0 FAIL
+PASS     navigation tests: Navigation tests: 30 PASS, 0 FAIL
+FAIL     navigation audio tests: Nav audio tests: 3 PASS, 1 FAIL
+                 FAIL 02 navigation cue is audible: output RMS 0.001580 (floor 0.002586, control 0.003050)
+PASS     settings panel tests: Settings panel tests: 11 PASS, 0 FAIL
+PASS     weather cabin tests: Weather cabin tests: 15 PASS, 0 FAIL
+PASS     vegetation tests: Vegetation tests: 5 PASS, 0 FAIL
+PASS     traffic tests: Traffic tests: 10 PASS, 0 FAIL
+PASS     people tests: People tests: 6 PASS, 0 FAIL
+PASS     ambience tests: Ambience tests: 8 PASS, 0 FAIL
+PASS     passenger tests: Passenger tests: 7 PASS, 0 FAIL
+PASS     passenger panel tests: Passenger panel tests: 6 PASS, 0 FAIL
+PASS     systems tests: Systems tests: 10 PASS, 0 FAIL
+PASS     shift tests: Shift tests: 14 PASS, 0 FAIL
+PASS     career tests: Career tests: 15 PASS, 0 FAIL
+PASS     trip results tests: Trip results tests: 10 PASS, 0 FAIL
+PASS     paint tests: Paint tests: 14 PASS, 0 FAIL
+PASS     built-in bus tests: Built-in bus tests: 13 PASS, 0 FAIL
+PASS     condition tests: Condition tests: 15 PASS, 0 FAIL
+Editor save: restored (snapshot taken before the Play suites)
+console errors: 0
+== 20 suites run, 1 failing (Editor only)

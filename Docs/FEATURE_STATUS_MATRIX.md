@@ -87,7 +87,7 @@ The only build scene is `HP_Kangra`.
 | Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales; P1-09: readable at night (dial 1.5, glowing needles, dash fill), gear display no longer mirrored | BusVisualTests; WeatherCabinTests 13; SystemsTests 07, 09 | air/fuel/coolant shown as a digital readout on the gear display (P3-04), not as needle gauges | P3 | S |
 | Passenger interior | COMPLETE (Editor) | B2/B4 cabin | captures | detail polish (P1) | P1 | M |
 | Damage, fuel, maintenance, wear | PARTIAL | fuel burn and coolant temperature (P3-04, session only; empty tank stops the engine); no damage, maintenance or wear | SystemsTests 04-06, 10 | refuelling at the fuel stations, saving levels (SaveData change), damage/wear design | P4/P5 | L |
-| Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod` | ModLoaderTests | built-in buses as profiles too | P5 | M |
+| Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod`; built-in profiles Hill Midi (9 m, 32 seats) and Hill Ordinary (11 m, 50 seats, 2 doors) shipped as packages in `Resources/BuiltInVehicles`, installed by `ModRegistry.EnsureBuiltIns` (P5-02, 2026-12-17) | ModLoaderTests, BuiltInBusTests 13/13, `production/qa/evidence/p5-02_2026-12-17/` | engine/gearbox per bus (P5-04), paint for the new buses, art sign-off | P5 | M |
 
 ## System 4 — Passengers
 

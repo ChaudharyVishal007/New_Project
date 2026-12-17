@@ -78,7 +78,7 @@ namespace BharatBus.Mods
 
         void Remove()
         {
-            if (selectedId == ModSchema.BuiltInId) return;
+            if (selectedId == ModSchema.BuiltInId || (ModRegistry.Find(selectedId)?.builtIn ?? false)) return;
             if (host.ActiveId == selectedId) host.Select(ModSchema.BuiltInId);
             bool ok = ModRegistry.Remove(selectedId, out var msg);
             SetStatus(msg, !ok);
@@ -161,7 +161,8 @@ namespace BharatBus.Mods
         {
             foreach (Transform c in listContent) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
             AddEntry(ModSchema.BuiltInId, "HRTC Himsuta (built-in)");
-            foreach (var m in ModRegistry.Installed) AddEntry(m.vehicleId, m.displayName);
+            foreach (var m in ModRegistry.Installed) if (m.builtIn) AddEntry(m.vehicleId, m.displayName + " (built-in)");
+            foreach (var m in ModRegistry.Installed) if (!m.builtIn) AddEntry(m.vehicleId, m.displayName);
             if (selectedId != ModSchema.BuiltInId && ModRegistry.Find(selectedId) == null) selectedId = ModSchema.BuiltInId;
             ShowDetails();
         }
@@ -185,9 +186,12 @@ namespace BharatBus.Mods
             else
             {
                 var m = ModRegistry.Find(selectedId);
-                info.text = $"<b>{Esc(m.displayName)}</b>  {Esc(m.version)}\nImported · by {Esc(string.IsNullOrEmpty(m.author) ? "unknown" : m.author)}\n" +
-                            $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles\nLicence: {Esc(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
-                removeBtn.interactable = true;
+                string seats = m.seats > 0 ? $" · {m.seats} seats" : "";
+                info.text = m.builtIn
+                    ? $"<b>{Esc(m.displayName)}</b>\nBuilt-in · Bharat Bus Simulator\n{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}\nAlways available."
+                    : $"<b>{Esc(m.displayName)}</b>  {Esc(m.version)}\nImported · by {Esc(string.IsNullOrEmpty(m.author) ? "unknown" : m.author)}\n" +
+                      $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}\nLicence: {Esc(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
+                removeBtn.interactable = !m.builtIn;
                 var pp = ModRegistry.PreviewPath(m);
                 if (pp != null)
                 {

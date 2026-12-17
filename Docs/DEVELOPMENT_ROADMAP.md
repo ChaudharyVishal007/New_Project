@@ -87,7 +87,7 @@ the hill road and forest, so it exercises every system.
 | ID | Objective | Status | Cx |
 |---|---|---|---|
 | P5-01 | Livery selection and custom paint in `GarageMenu` (`LiveryLoader` integration) | **DONE 2026-12-17 (Editor):** GarageMenu PAINT row (built-in bus): factory teal + 3 project-owned schemes (Monsoon blue, Hill maroon, Saffron: the atlas teal band recoloured, baked by `LiveryBaker` into `Resources/Liveries`, ASTC 6×6 2.38 MB each, one loaded at a time); player PNG/JPG paints from the app's Liveries folder (1024²/2048², ≤ 24 MB, checked, GPU-compressed) with a Template export; choice kept in the existing `selectedLivery` (no save change). PaintTests 14/14. Custom RGB colour picker not done (would need a save field) | M |
-| P5-02 | Additional built-in buses as vehicle profiles | MISSING | XL |
+| P5-02 | Additional built-in buses as vehicle profiles | **DONE 2026-12-17 (Editor):** two original procedural buses (`Tools/Blender/build_hill_buses.py`, CC0, no brands or operator liveries): Hill Midi (9.0 m front-engine, 8.6 t, 32 seats, 1 door) and Hill Ordinary (11.0 m, 11.8 t, 50 seats, front + rear doors, roof carrier, ladder); dimensions and masses APPROXIMATION of each class. Shipped as `.vehiclemod` packages in `Resources/BuiltInVehicles` (≈ 0.93 MB each), installed on start through the validated import, flagged built-in (cannot be removed; their ids are reserved). `vehicle.json` gains optional `seats` (passenger capacity). Model width check allows exterior mirrors (+1 m). BuiltInBusTests 13/13. Engine/gearbox per bus: P5-04 | XL |
 | P5-03 | Maintenance, wear, damage | MISSING | L |
 | P5-04 | Engine and gearbox variants per bus | MISSING | M |
 | P5-05 | Additional validated routes in Kangra | MISSING | L |

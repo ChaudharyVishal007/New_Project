@@ -1,0 +1,20 @@
+result: Built-in bus tests: 13 PASS, 0 FAIL
+        PASS 01 both built-in buses installed from the build, flagged built-in, with their seats: hill_midi builtIn True seats 32 9.2 m; hill_ordinary builtIn True seats 50 11.2 m
+        PASS 02 up to date: not reinstalled; a changed package is reinstalled: again 'hill_midi ok, hill_ordinary ok' in 4 ms; after a stamp change 'hill_midi installed, hill_ordinary ok'
+        PASS 03 hill_midi: selected; mass, wheels and seats from vehicle.json; built-in body hidden: hill_midi  mass 8600, wheel r 0.48, seats 32
+        PASS 04 hill_midi: three LODs, lamp groups and 1 door leaf(s) wired: LODs 3, head 4, brake 3, ind 2/2, rev 2, doors 1
+        PASS 05 hill_midi: 1 km of the Kangra route at 40 km/h, stops, upright: s 12400->13400 m in 95 s, top 39 km/h, max roll 4.7°, airborne frames 0, lowest 0.1 km/h while braking
+        PASS 06 hill_midi: front door opens and closes: moved open True, speed 0.0 km/h (door limit 2)
+        PASS 07 hill_ordinary: selected; mass, wheels and seats from vehicle.json; built-in body hidden: hill_ordinary  mass 11800, wheel r 0.52, seats 50
+        PASS 08 hill_ordinary: three LODs, lamp groups and 2 door leaf(s) wired: LODs 3, head 4, brake 3, ind 2/2, rev 2, doors 2
+        PASS 09 hill_ordinary: 1 km of the Kangra route at 40 km/h, stops, upright: s 12400->13400 m in 96 s, top 39 km/h, max roll 4.6°, airborne frames 0, lowest 0.1 km/h while braking
+        PASS 10 hill_ordinary: front door opens and closes: moved open True, speed 0.0 km/h (door limit 2)
+        PASS 11 back to the HRTC bus: its mass and 42 seats restored: mass 13500 (was 13500), seats 42 (was 42)
+        PASS 12 a built-in bus cannot be removed, nor replaced by an imported package with its id: remove: 'Hill Midi' comes with the game and cannot be removed. | import: FAILED: 'hill_midi' is the id of a built-in vehi
+        PASS 13 garage lists both as built-in; details show seats; Remove disabled: listed True, remove False, '<b>Hill Ordinary</b> / Built-in · Bharat Bus Simulator / 11.2 × 2.60 × 3.5 m · 2 axles · 50 seats / Always a
+diagnostics: []
+compileMs: 23491
+executeMs: 211029
+assemblyName: PipelineRunScript_BuiltInBusTests_8c8aded7ce584e6d947cf334a302ca3b
+
+[exited with code 0]

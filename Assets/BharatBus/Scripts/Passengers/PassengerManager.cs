@@ -115,7 +115,7 @@ namespace BharatBus
             TripStopsServed++;
             var gm = GameManager.I;
             int offs = AlightingAt(st);
-            int ons = Mathf.Min(st.waiting.Count, capacity - (onboardDest.Count - offs));
+            int ons = Mathf.Max(0, Mathf.Min(st.waiting.Count, capacity - (onboardDest.Count - offs)));   // a smaller bus may carry more than its seats after a switch
             gm.Message(offs + ons == 0 ? $"{st.stopName}: no passengers. Close doors and go."
                                        : $"{st.stopName}: {offs} getting off, {ons} boarding", MsgKind.Info);
 

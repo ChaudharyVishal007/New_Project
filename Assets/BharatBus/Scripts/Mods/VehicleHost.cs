@@ -42,6 +42,7 @@ namespace BharatBus.Mods
             public float mass, rideF, rideR, damping, arF, arR, lowSteer; public Vector3 inertia, com, comLocal;
             public Vector3 colCenter, colSize, cabinLocal; public Vector3[] headLocal;
             public Renderer[] headGlass, brake, reverse, indL, indR; public BusDoor.Leaf[] leaves; public float doorTime;
+            public int capacity;
         }
         Snapshot builtIn;
 
@@ -52,10 +53,19 @@ namespace BharatBus.Mods
         {
             I = this;
             bus = GetComponent<BusController>(); rb = GetComponent<Rigidbody>();
-            lights = GetComponent<BusLights>(); door = GetComponent<BusDoor>();
+            lights = GetComponent<BusLights>(); door = GetComponent<BusDoor>(); pax = GetComponent<PassengerManager>();
         }
+        PassengerManager pax;
+        /// <summary>Seats of the vehicle being driven (the passenger capacity).</summary>
+        public int Seats => pax ? pax.capacity : 0;
 
-        void Start() { Capture(); RestoreSavedSelection(); }
+        void Start()
+        {
+            Capture();
+            var sw = System.Diagnostics.Stopwatch.StartNew(); string rep = ModRegistry.EnsureBuiltIns();   // P5-02: shipped vehicles
+            Debug.Log($"[ModPerf] built-in vehicles: {rep} ({sw.ElapsedMilliseconds} ms)");
+            RestoreSavedSelection();
+        }
 
         /// <summary>Start-up: drive the saved vehicle; an unknown, removed or broken id falls back to the built-in bus and is reset in the save.</summary>
         public bool RestoreSavedSelection()
@@ -88,6 +98,7 @@ namespace BharatBus.Mods
                     s.wheels.Add(new WheelState { wc = wc, localPos = wc.transform.localPosition, radius = wc.radius, suspensionDistance = wc.suspensionDistance, mass = wc.mass, spring = wc.suspensionSpring, mesh = m, meshScale = m ? m.localScale : Vector3.one });
             if (lights) { s.headGlass = lights.headlampGlass; s.brake = lights.brakeLamps; s.reverse = lights.reverseLamps; s.indL = lights.leftIndicators; s.indR = lights.rightIndicators; }
             if (door) { s.leaves = door.leaves; s.doorTime = door.openTime; }
+            s.capacity = pax ? pax.capacity : 0;
             builtIn = s;
         }
 
@@ -164,7 +175,8 @@ namespace BharatBus.Mods
             // dimensions must match the model (catches wrong scale / orientation); measured in the vehicle frame
             var b = LocalBounds(model.root);
             // height = roof above the ground (not the model's own vertical extent, which starts at the skirt)
-            if (Mathf.Abs(b.size.z - c.length) > c.length * 0.1f || Mathf.Abs(b.size.x - c.width) > c.width * 0.1f + 0.1f || Mathf.Abs(b.max.y - c.height) > c.height * 0.1f)
+            // width: the model may be up to 1 m wider than the body (exterior mirrors, ≤ 0.5 m a side; P5-02), never much narrower
+            if (Mathf.Abs(b.size.z - c.length) > c.length * 0.1f || b.size.x < c.width * 0.9f - 0.1f || b.size.x > c.width + 1.0f || Mathf.Abs(b.max.y - c.height) > c.height * 0.1f)
                 throw new ModImportException($"The model measures {b.size.z:0.00} × {b.size.x:0.00} m (L×W) and {b.max.y:0.00} m to the roof, but vehicle.json says {c.length:0.00} × {c.width:0.00} × {c.height:0.00} m. Check scale and rotation.");
             if (b.min.y < -0.3f || b.min.y > 0.6f) throw new ModImportException($"The model's lowest point is {b.min.y:0.00} m; the origin must be on the ground (±0.3 m).");
 
@@ -248,6 +260,7 @@ namespace BharatBus.Mods
                 door.leaves = leaves.ToArray();
             }
             importedRoot.SetActive(true);
+            if (pax && c.seats > 0) pax.capacity = c.seats;   // P5-02 optional vehicle.json seats
         }
 
         void RestoreBuiltIn()
@@ -272,6 +285,7 @@ namespace BharatBus.Mods
             if (door) { door.leaves = builtIn.leaves; door.openTime = builtIn.doorTime; }
             if (cockpit) cockpit.enabled = true;
             if (builtInBody) builtInBody.SetActive(true);
+            if (pax) pax.capacity = builtIn.capacity;
         }
 
         void UnloadImported()

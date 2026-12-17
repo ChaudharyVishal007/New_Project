@@ -84,12 +84,16 @@ LICENSE.txt            optional  shown in the garage
 | `suspension` | yes | travel 0.10–0.50 m; ride frequency 0.8–2.5 Hz; damping 0.2–0.8; anti-roll 0–60,000 |
 | `bodyCollider` | yes | inside `dimensions` + 0.2 m; bottom ≥ 0.15 m above ground (clears the wheels) |
 | `driverEye` | yes | inside the body box; 1.2–3.2 m high |
+| (model size) | — | when driven, the model's measured size must match `dimensions`: length and roof height within 10 %; width from 90 % of the body width to the body width + 1.0 m (exterior mirrors) |
+| `seats` | no | passenger seats, 8–90 (added 2026-12-17, P5-02; still format version 1). Missing = the game's default capacity (42). Sets how many passengers can board |
 | `wheels.useBuiltInWheels` | yes | `true` = the game's own wheel models scaled to `wheelRadius`. `false` = `nodes` must name four (or six) model nodes `FL, FR, RL, RR, (TL, TR)` |
 | `lights.*` | no | node names in the model; each missing group disables that function and shows a notice. `headlightBeams` = up to 2 spot-light positions |
 | `doors` | no | up to 2; node must exist; open offset ≤ 1.5 m |
 | `engine`, `audio` | reserved | version 1 uses the built-in drivetrain and sounds |
 
 **Unknown fields** are ignored, with a warning in the import log.
+
+**Reserved vehicle ids:** `hrtc_himsuta`, `hill_midi` and `hill_ordinary` belong to the vehicles that ship with the game (the last two are built-in `.vehiclemod` packages, P5-02). A mod using one of them is refused; built-in vehicles cannot be removed.
 
 ## Differences from the layout proposed in the B5 brief
 

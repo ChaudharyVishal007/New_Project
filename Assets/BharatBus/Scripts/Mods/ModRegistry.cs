@@ -13,6 +13,9 @@ namespace BharatBus.Mods
         public float length, width, height; public int axles;
         public bool hasPreview;
         public long importedUtcTicks;
+        /// <summary>Shipped with the game (P5-02): installed from the build, cannot be removed; stamp = content hash of the shipped package.</summary>
+        public bool builtIn; public string builtInStamp;
+        public int seats;
     }
 
     [Serializable] class RegistryFile { public int version = 1; public List<InstalledMod> mods = new List<InstalledMod>(); }
@@ -154,11 +157,43 @@ namespace BharatBus.Mods
             return r;
         }
 
+        /// <summary>Vehicles shipped with the game as Resources/BuiltInVehicles/&lt;id&gt;.bytes (.vehiclemod packages), installed by <see cref="EnsureBuiltIns"/>.</summary>
+        public static readonly string[] BuiltInProfiles = { "hill_midi", "hill_ordinary" };
+        public static bool IsBuiltInProfile(string id) => Array.IndexOf(BuiltInProfiles, id) >= 0;
+        static bool installingBuiltIn;
+
+        /// <summary>Installs or refreshes the shipped vehicles through the normal validated import. Cheap when up to date
+        /// (one hash per package). Returns a short report.</summary>
+        public static string EnsureBuiltIns()
+        {
+            Load(); var report = new List<string>();
+            foreach (var id in BuiltInProfiles)
+            {
+                var ta = Resources.Load<TextAsset>("BuiltInVehicles/" + id);
+                if (!ta) { report.Add(id + " missing from the build"); continue; }
+                try
+                {
+                    byte[] bytes = ta.bytes; string stamp = Hash128.Compute(bytes).ToString();
+                    var have = Find(id);
+                    if (have != null && have.builtIn && have.builtInStamp == stamp && Directory.Exists(ModFolder(id))) { report.Add(id + " ok"); continue; }
+                    string tmp = Path.Combine(Application.temporaryCachePath, id + ".vehiclemod");
+                    File.WriteAllBytes(tmp, bytes);
+                    installingBuiltIn = true; ImportResult r;
+                    try { r = Import(tmp, replace: true); } finally { installingBuiltIn = false; try { File.Delete(tmp); } catch { } }
+                    if (r.ok) { var m = Find(id); m.builtIn = true; m.builtInStamp = stamp; Save(); report.Add(id + " installed"); }
+                    else { report.Add(id + " FAILED " + string.Join(" | ", r.errors)); Debug.LogError("[Mods] built-in vehicle " + id + " did not install: " + string.Join(" | ", r.errors)); }
+                }
+                finally { Resources.UnloadAsset(ta); }
+            }
+            return string.Join(", ", report);
+        }
+
         static ImportResult ImportInner(string packagePath, bool replace)
         {
             Load();
             var r = Validate(packagePath, out var man, out var cfg, out _);
             if (!r.ok) return r;
+            if (IsBuiltInProfile(man.vehicleId) && !installingBuiltIn) { r.ok = false; r.errors.Add($"'{man.vehicleId}' is the id of a built-in vehicle; give the mod its own vehicleId."); return r; }
             if (Find(man.vehicleId) != null && !replace) { r.ok = false; r.errors.Add($"A vehicle with id '{man.vehicleId}' is already installed. Remove it first or choose Replace."); return r; }
 
             string final = ModFolder(man.vehicleId), staging = final + ".importing", old = final + ".old";
@@ -183,7 +218,7 @@ namespace BharatBus.Mods
                 {
                     vehicleId = man.vehicleId, displayName = man.displayName, author = man.author ?? "", version = man.version ?? "", licence = man.licence ?? "",
                     folder = man.vehicleId, length = cfg.length, width = cfg.width, height = cfg.height, axles = cfg.axles.Count,
-                    hasPreview = !string.IsNullOrEmpty(man.preview), importedUtcTicks = DateTime.UtcNow.Ticks,
+                    hasPreview = !string.IsNullOrEmpty(man.preview), importedUtcTicks = DateTime.UtcNow.Ticks, seats = cfg.seats,
                 });
                 Save();
                 r.message = $"Installed '{man.displayName}'.";
@@ -204,6 +239,7 @@ namespace BharatBus.Mods
             if (id == ModSchema.BuiltInId) { message = "The built-in bus cannot be removed."; return false; }
             var m = Find(id);
             if (m == null) { message = "That vehicle is not installed."; return false; }
+            if (m.builtIn) { message = $"'{m.displayName}' comes with the game and cannot be removed."; return false; }
             string dir = Path.GetFullPath(ModFolder(id)), root = Path.GetFullPath(Root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (!dir.StartsWith(root, StringComparison.Ordinal)) { message = "Refusing to delete outside the Mods folder."; return false; }
             try { SafeDelete(dir); } catch (Exception e) { message = "Could not delete files: " + e.Message; return false; }

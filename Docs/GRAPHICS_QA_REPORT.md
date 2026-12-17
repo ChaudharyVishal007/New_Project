@@ -698,3 +698,19 @@ Editor only (Unity 6000.0.85f2, Android build target). No phone measurement.
 | Tests | `PaintTests` 14/14. Full gate `run_all.sh --graphics`: 18 suites, 0 failing, console errors 0, no `SAVE CHANGED` (`tests_graphics.txt`) |
 | Device | UNMEASURED |
 
+
+## P5-02 — Built-in vehicle profiles: Hill Midi and Hill Ordinary, 2026-12-17
+
+Editor only (Unity 6000.0.85f2, Android build target). No phone measurement.
+
+| Item | Result |
+|------|--------|
+| Models | `Tools/Blender/build_hill_buses.py` (procedural, CC0, original): front-engine Indian body-builder proportions, two-piece raked windscreen, destination board, rabbit-ear mirrors, sliding-window band with pillars, rub rails, mud flaps; 2x2 seats, driver area with engine hump, grab rails. No brand shapes, logos, lettering or operator liveries (cream / forest green with a saffron line; white / sky / navy) |
+| Values | Hill Midi 9.0 × 2.45 m, 8.6 t, wheelbase 4.6 m, 0.48 m wheels, 32 seats, 1 door. Hill Ordinary 11.0 × 2.55 m, 11.8 t, wheelbase 5.6 m, 0.52 m wheels, 50 seats, front + rear doors, roof carrier, ladder. APPROXIMATION of each class, not of a make |
+| Budget | LOD0 7,174 / 8,200 triangles; LOD1 exterior only; LOD2 textured block. 1024×512 livery per bus, embedded in the GLB (loaded uncompressed by the mod loader, ≈ 2.8 MB with mips, only for the bus being driven). Packages 0.93 MB each in `Resources/BuiltInVehicles` (APK ≈ + 1.9 MB) |
+| Install | `ModRegistry.EnsureBuiltIns` at start: the normal validated import into the Mods folder, flagged built-in with a content hash; 54 ms first install, 2–3 ms when current. Built-ins cannot be removed and their ids are reserved |
+| Loader changes | Optional `seats` in `vehicle.json` sets the passenger capacity (missing = 42); boarding can no longer go negative after switching to a smaller bus while full. Model width check: up to the body width + 1.0 m (exterior mirrors); it refused the midi's 3.39 m mirror span before |
+| Captures | `bus_<id>_front/rear.png` for the HRTC bus and both new buses, same poses; `bus_<id>_cabin.png` (driver view after moving the wheel down and forward) |
+| Tests | `BuiltInBusTests` 13/13: install and reinstall, physics and seats from `vehicle.json`, LODs, lamps and doors, 1 km of the Kangra route at 40 km/h for each bus (no airborne frames, max roll 4.7°), HRTC values restored, protection, garage list. Full gate (`tests_graphics.txt`): 19 suites, 18 passing, console errors 0, save restored; the failure was this suite's stop check measuring after automatic reverse had engaged (holding the brake at a standstill selects reverse after 0.45 s). The check now records the lowest speed while braking (0.1 km/h); rerun 13/13 (`builtin_bus_tests_rerun.txt`). Editor only |
+| Noted, not changed | Every bus, the HRTC included, stops from 40 km/h in about 1 s and 6 m (≈ 11 m/s²), harder than a real bus; brake tuning belongs with P5-04 drivetrain variants |
+| Device | UNMEASURED |

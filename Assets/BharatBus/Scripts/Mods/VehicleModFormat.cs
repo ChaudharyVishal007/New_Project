@@ -29,6 +29,8 @@ namespace BharatBus.Mods
         public Dictionary<string, List<string>> lightNodes = new Dictionary<string, List<string>>();
         public List<Vector3> headlightBeams = new List<Vector3>();
         public List<DoorConfig> doors = new List<DoorConfig>();
+        /// <summary>Optional passenger seats (8–90); 0 = not given, the game's default capacity applies (P5-02).</summary>
+        public int seats;
     }
 
     /// <summary>Strict parsing + validation of the two JSON files. Collects every problem; never guesses physics values.</summary>
@@ -104,6 +106,7 @@ namespace BharatBus.Mods
             var bc = Sub(d, "bodyCollider", errors, F, true);
             if (bc != null) { c.colliderCenter = Vec(bc, "center", errors, F, 20); c.colliderSize = Vec(bc, "size", errors, F, 20); }
             c.driverEye = Vec(d, "driverEye", errors, F, 20);
+            if (d.ContainsKey("seats")) c.seats = Mathf.RoundToInt(Num(d, "seats", errors, F, 8, 90));
             var wh = Sub(d, "wheels", errors, F, true);
             if (wh != null)
             {
@@ -132,7 +135,7 @@ namespace BharatBus.Mods
                         c.doors.Add(door);
                     }
             }
-            Unknown(d, warnings, F, "formatVersion", "dimensions", "modelTransform", "mass", "centreOfMass", "axles", "suspension", "bodyCollider", "driverEye", "wheels", "lights", "doors", "engine", "audio");
+            Unknown(d, warnings, F, "formatVersion", "dimensions", "modelTransform", "mass", "centreOfMass", "axles", "suspension", "bodyCollider", "driverEye", "seats", "wheels", "lights", "doors", "engine", "audio");
             if (errors.Count == 0) CrossCheck(c, errors);
             return c;
         }

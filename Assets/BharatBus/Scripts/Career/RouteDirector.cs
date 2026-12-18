@@ -180,7 +180,22 @@ namespace BharatBus
                     bool last = i == v.stops.Count - 1 && !v.endsAtIsbt;
                     float s = Mathf.Clamp(d.s, 0f, L);
                     if (last) s = Mathf.Min(s, L - arrivalBeforeEndM - 15f);   // the bus serves the terminal stop before the arrival zone
-                    route.Sample(s, variantStopLateral, out Vector3 p, out Vector3 f);
+                    // left of the road's direction over ±8 m. Where the route makes a short out-and-back through a junction
+                    // (OSM link roads, e.g. Sheela Chowk) that point can lie beside the other leg: then the stop moves along
+                    // the route (≤ 30 m, the OSM stop match distance) to the nearest place where it is on the left
+                    Vector3 p = Vector3.zero, f = Vector3.forward; float placedS = s;
+                    foreach (float o in new[] { 0f, 5f, -5f, 10f, -10f, 15f, -15f, 20f, -20f, 25f, -25f, 30f, -30f })
+                    {
+                        float so = Mathf.Clamp(s + o, 0f, L);
+                        route.Sample(so, 0f, out Vector3 c, out _);
+                        route.Sample(Mathf.Max(0f, so - 8f), 0f, out Vector3 a, out _); route.Sample(Mathf.Min(L, so + 8f), 0f, out Vector3 b, out _);
+                        f = b - a; f.y = 0f; if (f.sqrMagnitude < 1e-4f) route.Sample(so, 0f, out _, out f);
+                        f.y = 0f; f.Normalize();
+                        p = c + Vector3.Cross(Vector3.up, f) * variantStopLateral; placedS = so;
+                        int hint = -1; float ps = route.Project(p, ref hint, out float lat, out _);
+                        if (lat < -1f && Mathf.Abs(ps - so) < 10f) break;
+                    }
+                    s = placedS;
                     p.y = GroundY(p);
                     var go = Instantiate(template.gameObject, template.transform.parent);
                     go.name = $"BusStop_V{seq:00}_{d.name}";

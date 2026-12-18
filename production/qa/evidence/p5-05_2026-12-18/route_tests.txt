@@ -1,0 +1,11 @@
+result: Route tests: 10 PASS, 0 FAIL
+        PASS 01 four route variants exist, built from OSM ways and OSM stops: isbt_fatehpur 6.50 km, 23 ways, 21 stops (13 named), 77 junctions; fatehpur_isbt 6.31 km, 26 ways, 21 stops (14 named), 89 junctions; isbt_gharoh 6.17 km, 6 ways, 6 stops (3 named), 14 junctions; gharoh_isbt 6.17 km, 6 ways, 6 stops (3 named), 14 junctions
+        PASS 02 terminals are the real OSM stops (Fatehpur 2378804062, Gharoh 442023024): Fatehpur / Fatehpur / Gharoh / Gharoh
+        PASS 03 outbound and return are separate paths of similar length (one-way ways respected): Fatehpur 6496 / 6306 m, Gharoh 6166 / 6166 m
+        PASS 04 Gharoh route uses MDR45 Dharamshala–Shahpur Road; Fatehpur route uses SH17 through Dari: Gharoh refs ,NH503,MDR45; Fatehpur refs ,NH503,SH17,Dharamshala Palampur Road
+        PASS 05 fatehpur_out: route, bus, stops, arrival and navigation follow the variant: variant isbt_fatehpur, length 6496 m, bus s 20.0 lat -1.7 heading 1.00, stops 22/22 (left 21/21), arrival 'Fatehpur' at 6491 m, maneuvers 29, turns 21, first TurnRight at 305 m
+        PASS 06 fatehpur_ret: route, bus, stops, arrival and navigation follow the variant: variant fatehpur_isbt, length 6306 m, bus s 4.0 lat -1.8 heading 1.00, stops 22/22 (left 21/21), arrival 'Dharamshala ISBT' at 6281 m, maneuvers 25, turns 19, first TurnRight at 87 m
+        PASS 07 gharoh_out: route, bus, stops, arrival and navigation follow the variant: variant isbt_gharoh, length 6166 m, bus s 20.0 lat -1.7 heading 1.00, stops 7/7 (left 6/6), arrival 'Gharoh' at 6161 m, maneuvers 26, turns 6, first SharpRight at 130 m
+        PASS 08 gharoh_ret: route, bus, stops, arrival and navigation follow the variant: variant gharoh_isbt, length 6166 m, bus s 4.0 lat -1.7 heading 1.00, stops 7/7 (left 6/6), arrival 'Dharamshala ISBT' at 6141 m, maneuvers 27, turns 6, first KeepRight at 199 m
+        PASS 09 XP and bonus scale with route length; the main route is unchanged: factor main 1.00, 5.9 km 0.40, 7.3 km 0.40; XP 34, min 25, bonus ₹170
+        PASS 10 default plan: main route, its 15 stops and the packaged navigation data unchanged: variant none, length 18217 m (was 18217), 15 stops (was 15), nav data 'NavMapData_Kangra'

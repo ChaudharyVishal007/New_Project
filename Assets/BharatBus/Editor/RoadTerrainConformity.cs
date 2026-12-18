@@ -137,11 +137,41 @@ namespace BharatBus.EditorTools
                 var hash = BuildHash(roads, false);
                 Junctions(roads, hash, log);
                 ShouldersUnder(roads, log);
-                int kept = 0, blended = 0;
+                // the main route's own roads never move: vertices of a road that carries the main route (most of its
+                // carriageway centre on the main route line) within MainFreeze m of that line are restored, so the joining
+                // roads of the new routes adapt to it, never the other way round
+                var freeze = new HashSet<long>(); var mainLine = new HashSet<long>();
+                if (main)
+                {
+                    int rc = Mathf.CeilToInt(MainFreeze / Cell);
+                    for (float s = 0; s <= main.Length; s += 1f)
+                    {
+                        main.Sample(s, 0, out var p, out _);
+                        int x = Mathf.FloorToInt(p.x / Cell), z = Mathf.FloorToInt(p.z / Cell);
+                        for (int dz = -rc; dz <= rc; dz++) for (int dx = -rc; dx <= rc; dx++) freeze.Add(((long)(x + dx) << 32) ^ (uint)(z + dz));
+                        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) mainLine.Add(((long)(x + dx) << 32) ^ (uint)(z + dz));
+                    }
+                }
+                long K(Vector3 q) => ((long)Mathf.FloorToInt(q.x / Cell) << 32) ^ (uint)Mathf.FloorToInt(q.z / Cell);
+                var mainRoads = new Dictionary<RoadMesh, HashSet<int>>();
+                foreach (var r in roads)
+                {
+                    var tot = new Dictionary<int, int>(); var on = new Dictionary<int, int>();
+                    var t0 = r.subTris.Length > 0 ? r.subTris[0] : new int[0];
+                    foreach (int i in new HashSet<int>(t0))
+                    {
+                        int id = r.vRoad[i]; tot[id] = tot.TryGetValue(id, out int a) ? a + 1 : 1;
+                        if (mainLine.Contains(K(r.v0[i]))) on[id] = on.TryGetValue(id, out int b) ? b + 1 : 1;
+                    }
+                    var set = new HashSet<int>(); foreach (var kv in tot) if (on.TryGetValue(kv.Key, out int c) && c > kv.Value * 0.3f) set.Add(kv.Key);
+                    mainRoads[r] = set;
+                }
+                int kept = 0, blended = 0, frozen = 0;
                 foreach (var r in roads)
                     for (int i = 0; i < r.v.Length; i++)
                     {
                         if (Mathf.Abs(r.v[i].y - r.v0[i].y) < 1e-5f) continue;
+                        if (mainRoads[r].Contains(r.vRoad[i]) && freeze.Contains(K(r.v0[i]))) { r.v[i].y = r.v0[i].y; frozen++; continue; }
                         float d = float.MaxValue;
                         foreach (var q in sites) { float dx = r.v0[i].x - q.x, dz = r.v0[i].z - q.z; d = Mathf.Min(d, dx * dx + dz * dz); }
                         d = Mathf.Sqrt(d);
@@ -149,7 +179,7 @@ namespace BharatBus.EditorTools
                         if (w >= 0.999f) kept++; else if (w > 0.001f) blended++;
                         r.v[i].y = Mathf.Lerp(r.v0[i].y, r.v[i].y, w);
                     }
-                log.AppendLine($"Sites {sites.Count}: {kept:N0} changed vertices kept, {blended:N0} blended, the rest restored");
+                log.AppendLine($"Sites {sites.Count}: {kept:N0} changed vertices kept, {blended:N0} blended, {frozen:N0} on the main route restored, the rest restored");
                 WriteMeshes(roads);
                 Markings(roads, log);
                 var root = GameObject.Find("Kangra_OSM");
@@ -1861,6 +1891,7 @@ namespace BharatBus.EditorTools
         }
 
 
+        public const float MainFreeze = 6f;            // P5-05: m around the main route centreline that extra-route passes never move
         public const float BuildingClearance = 0.4f;   // m beyond the carriageway edge
         /// <summary>
         /// Real building footprints (OSM / Microsoft, REAL_DATA) were found up to ~0.6 m inside the ESTIMATED route

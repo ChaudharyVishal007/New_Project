@@ -46,13 +46,21 @@ namespace BharatBus
             new ShiftPlan { id = "rev_peak",  title = "Kangra → Dharamshala, peak hour", direction = RouteDirection.Reverse, hour = 8.5f, peakCrowds = true, requiredLevel = 4 },
             new ShiftPlan { id = "fwd_night_rain", title = "Dharamshala → Kangra, night rain", weather = DayNightWeather.Weather.Rain, hour = 21.5f, requiredLevel = 5 },
             new ShiftPlan { id = "rev_night_mist", title = "Kangra → Dharamshala, night mist", direction = RouteDirection.Reverse, weather = DayNightWeather.Weather.Mist, hour = 22f, requiredLevel = 5 },
-            // P5-05 (design/gdd/routes.md): local routes from the ISBT on real OSM roads
+        };
+
+        /// <summary>
+        /// P5-05 (design/gdd/routes.md): shifts on the extra routes from the ISBT. NOT in <see cref="Catalog"/> (not shown
+        /// in the SHIFTS panel) until their routes pass the route validation and an end-to-end drive
+        /// (Docs/ROUTE_VALIDATION.md); then move them into the catalog. Tests reach them through <see cref="Find"/>.
+        /// </summary>
+        public static readonly List<ShiftPlan> ParkedRouteShifts = new List<ShiftPlan>
+        {
             new ShiftPlan { id = "fatehpur_out", title = "Dharamshala → Fatehpur",  routeId = "isbt_fatehpur", requiredLevel = 1 },
             new ShiftPlan { id = "gharoh_out",   title = "Dharamshala → Gharoh",    routeId = "isbt_gharoh",   requiredLevel = 1 },
             new ShiftPlan { id = "fatehpur_ret", title = "Fatehpur → Dharamshala",  routeId = "fatehpur_isbt", requiredLevel = 2 },
             new ShiftPlan { id = "gharoh_ret",   title = "Gharoh → Dharamshala",    routeId = "gharoh_isbt",   requiredLevel = 2 },
         };
 
-        public static ShiftPlan Find(string id) => Catalog.Find(p => p.id == id);
+        public static ShiftPlan Find(string id) => Catalog.Find(p => p.id == id) ?? ParkedRouteShifts.Find(p => p.id == id);
     }
 }

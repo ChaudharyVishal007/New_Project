@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ea264cd0de01450c97fd10dd9b268468, type: 3}
-  m_Name: fatehpur_isbt
+  m_Name: 
   m_EditorClassIdentifier: 
   id: fatehpur_isbt
   routeName: "Fatehpur \u2192 Dharamshala ISBT"
@@ -4306,7 +4306,7 @@ MonoBehaviour:
   - dir: {x: 0.039283305, y: 0.9992281}
     cls: 5
     name: 
-  source: "Built 2026-12-18 12:48 by Bharat Bus/Routes/Build Route Variants from
+  source: "Built 2026-12-18 14:15 by Bharat Bus/Routes/Build Route Variants from
     MapData/kangra.osm (\xA9 OpenStreetMap contributors, ODbL). Path over 26 real
     OSM ways (REAL_DATA), in order: 44098699, 44098700, 44098701, 692481155, 692481160,
     692481157, 44099745, 44099746, 1222919508, 193647000, 44099747, 44099748, 44099749,

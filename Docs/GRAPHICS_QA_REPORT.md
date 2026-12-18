@@ -748,3 +748,20 @@ Scope approved by the user: per-bus data (no manual gearbox) and every bus braki
 | Tests | `PowertrainTests` 9/9 (`powertrain_tests.txt`). Full gate (`tests_graphics.txt`): 17 suites passed, coach physics 29/29 with the new brakes among them; the last 4 did not start because the Editor (open 14 days, low memory) stalled entering Play Mode. After a Unity restart they ran (`tests_graphics_rerun.txt`): paint 14/14, built-in bus 13/13, condition 15/15, powertrain 9/9, console errors 0 |
 | Open, not from this task | The minimap draws over the garage panel (also in the P5-03 capture). Remove is shown for built-in buses but disabled (no effect) |
 | Not measured | Device performance; feel of the new braking in a playtest |
+
+## P5-05 — Additional Kangra routes (PARTIAL, parked), 2026-12-18
+
+Scope approved by the user: Dharamshala ISBT ↔ Fatehpur and ISBT ↔ Gharoh in the SHIFTS panel, XP scaled by route
+length (`design/gdd/routes.md`). After the world work below the user chose to **park** the routes: code, data and tests
+are merged, the shifts are not shown. Editor only.
+
+| Item | Result |
+|------|--------|
+| Route data | `Bharat Bus/Routes/Build Route Variants` (`RouteVariantBuilder`, a partial of `OSMImporter` reusing its projection, graph and curve code): 4 variants in `Resources/Routes` (≈ 0.2 MB each). REAL_DATA OSM ways (23 / 26 / 6 / 6) and OSM stops (21 / 21 / 6 / 6), one-way ways respected (the return trips are their own paths), 100 % of points on a road surface |
+| Runtime | `ShiftPlan.routeId`; `RouteDirector.ApplyVariant` swaps route, stops (copies of a scene stop on the left at the OSM positions), bus start, arrival zone and navigation junctions at play time; the scene asset is unchanged. `CareerModel.LengthFactor` (clamp(L / 18.2 km, 0.4, 1)); the main route keeps factor 1 |
+| Tests | `RouteTests` 10/10 (`route_tests.txt`): data, each shift loads its route, XP factor, default plan unchanged. Found by the tests: at Sheela Chowk the return route makes a short out-and-back on OSM link roads, and a stop placed by one segment's direction ended up on the right; stops now use the road direction over ±8 m and move along the route (≤ 30 m) to the left side. Full gate (`tests_graphics.txt`): 22 suites, 21 passing, the route suite failing on exactly that stop before the fix; console errors 0 |
+| Validation | `Docs/ROUTE_VALIDATION.md` (the main route's checks): all 4 FAIL on the world beside the new roads: buildings on the carriageway (26–89 points), junction ledges (1–7 sites, worst 2.0 m), terrain above road edges (22–27 sites) |
+| Drive | Autopilot (`RouteDrive`): Gharoh outbound stopped at 130 m (sharp right out of the ISBT, impact); return reached 6.0 of 6.2 km with 5 impacts, stuck at the ISBT entry (`drive_gharoh_*.txt`) |
+| World fixes tried | (1) M0b junction + shoulder passes with the corridor widened to the new routes: main route validation went from PASS to FAIL (10 ledges, Kangra stand): rolled back. (2) Same, limited to the ledge sites with the main route's roads frozen: the new routes' ledges did not improve: rolled back. (3) Buildings pushed / removed off the carriageways and terrain capped under the roads: the checks improved (blocked 0, edges PASS) but the captures show damage: thin wall slabs left of pushed buildings (`fatehpur_1484m_building_after.png`) and a trench beside the Gharoh road (`gharoh_2591m_edge_after.png`, before/after from the same camera): **rejected and rolled back**. The world in this commit is the original (main route validation PASS, unchanged) |
+| Tools kept | `RoadTerrainConformity.RunExtraRoutes / RunExtraRoutesLight / RunExtraRoutesAtSites` and `RouteVariantValidator.ConformVariantRoutes / ConformLedgeSites / RemoveBuildingsOnRoutes` (Editor, not run by any build step; results above) |
+| Not measured | Device anything; the new routes are not playable |

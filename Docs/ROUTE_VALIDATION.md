@@ -1,6 +1,6 @@
 # Route Validation (P5-05)
 
-Generated 2026-12-18 13:04 by `Bharat Bus/Routes/Validate Route Variants` in the Editor, on the road meshes of `HP_Kangra`. Design: `design/gdd/routes.md`. The same checks as `Docs/KANGRA_WORLD_VALIDATION.md` for the main route.
+Generated 2026-12-18 14:15 by `Bharat Bus/Routes/Validate Route Variants` in the Editor, on the road meshes of `HP_Kangra`. Design: `design/gdd/routes.md`. The same checks as `Docs/KANGRA_WORLD_VALIDATION.md` for the main route.
 
 ## Fatehpur → Dharamshala ISBT (`fatehpur_isbt`): **FAIL**
 
@@ -16,10 +16,10 @@ Generated 2026-12-18 13:04 by `Bharat Bus/Routes/Validate Route Variants` in the
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 0 | PASS |
+| Route points blocked by solid objects | 89 (first at 188 m: Bld_20_15) | **FAIL** |
 | Ledges ≥0.15 m in the route carriageway | 7; worst 0.77 m at 5999.0 m lat +2.3 (Road_1_6_primary; step across) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,37,460 samples, worst +0.77 m at 5999.0 m lat +2.3 (Road_1_6_primary; step across), warnings 294, fails 60 | **FAIL** |
-| Road + shoulder edges: terrain vs road surface | 23,968 samples, worst -0.03 m, warnings 0, fails 0 | PASS |
+| Road + shoulder edges: terrain vs road surface | 24,203 samples, worst +1.82 m at 1575 m lat +4.6, warnings 7, fails 27 | **FAIL** |
 | Junctions on route (56 sites): worst step / penetration | 1,189 samples, worst +0.36 m at 4839.5 m lat +2.0 (Road_2_6_trunk_link; step along), warnings 31, fails 16 | **FAIL** |
 | Real OSM bus stops on route | 21 (14 named) | PASS |
 | Stops off the route (> 30 m) | 0 | PASS |
@@ -77,10 +77,10 @@ Roads in driving order (OSM ways): 44098699 Dharamshala Palampur Road SH17, 4409
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 0 | PASS |
+| Route points blocked by solid objects | 26 (first at 12 m: Bld_-6_24) | **FAIL** |
 | Ledges ≥0.15 m in the route carriageway | 1; worst 0.22 m at 6016.5 m lat -2.2 (Road_1_6_primary; step across) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,34,280 samples, worst +0.22 m at 6016.5 m lat -2.2 (Road_1_6_primary; step across), warnings 38, fails 5 | **FAIL** |
-| Road + shoulder edges: terrain vs road surface | 23,421 samples, worst -0.04 m, warnings 0, fails 0 | PASS |
+| Road + shoulder edges: terrain vs road surface | 23,570 samples, worst +1.50 m at 1183 m lat +4.6, warnings 8, fails 22 | **FAIL** |
 | Junctions on route (10 sites): worst step / penetration | 440 samples, worst +0.22 m at 6016.5 m lat -2.2 (Road_1_6_primary; step across), warnings 12, fails 4 | **FAIL** |
 | Real OSM bus stops on route | 6 (3 named) | PASS |
 | Stops off the route (> 30 m) | 0 | PASS |
@@ -117,10 +117,10 @@ Roads in driving order (OSM ways): 57771742 Dharamshala Shahpur Road MDR45, 6257
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 0 | PASS |
+| Route points blocked by solid objects | 80 (first at 1484 m: Bld_8_24) | **FAIL** |
 | Ledges ≥0.15 m in the route carriageway | 4; worst 2.03 m at 311.0 m lat -2.7 (Road_1_6_primary; step along) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,34,617 samples, worst +2.03 m at 311.0 m lat -2.7 (Road_1_6_primary; step along), warnings 244, fails 171 | **FAIL** |
-| Road + shoulder edges: terrain vs road surface | 24,522 samples, worst -0.03 m, warnings 0, fails 0 | PASS |
+| Road + shoulder edges: terrain vs road surface | 24,672 samples, worst +1.83 m at 4941 m lat -4.6, warnings 5, fails 24 | **FAIL** |
 | Junctions on route (58 sites): worst step / penetration | 1,192 samples, worst +1.24 m at 302.5 m lat -1.7 (Road_1_6_primary; step across), warnings 9, fails 21 | **FAIL** |
 | Real OSM bus stops on route | 21 (13 named) | PASS |
 | Stops off the route (> 30 m) | 0 | PASS |
@@ -175,10 +175,10 @@ Roads in driving order (OSM ways): 102807911 (unnamed service), 1225225862 Bus S
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 0 | PASS |
+| Route points blocked by solid objects | 26 (first at 1820 m: Bld_4_29) | **FAIL** |
 | Ledges ≥0.15 m in the route carriageway | 1; worst 0.17 m at 149.0 m lat +1.8 (Road_1_6_primary; step along) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,34,275 samples, worst +0.17 m at 149.0 m lat +1.8 (Road_1_6_primary; step along), warnings 39, fails 2 | **FAIL** |
-| Road + shoulder edges: terrain vs road surface | 23,419 samples, worst -0.04 m, warnings 0, fails 0 | PASS |
+| Road + shoulder edges: terrain vs road surface | 23,565 samples, worst +2.05 m at 2591 m lat +4.6, warnings 0, fails 26 | **FAIL** |
 | Junctions on route (10 sites): worst step / penetration | 435 samples, worst +0.17 m at 149.0 m lat +1.8 (Road_1_6_primary; step along), warnings 12, fails 2 | **FAIL** |
 | Real OSM bus stops on route | 6 (3 named) | PASS |
 | Stops off the route (> 30 m) | 0 | PASS |

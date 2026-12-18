@@ -120,7 +120,7 @@ The only build scene is `HP_Kangra`.
 |---|---|---|---|---|---|---|
 | Offline routing, minimap, full map, next stop, distance, ETA, turn instructions, off-route | COMPLETE (Editor) | M8 `Navigation*` | NavigationTests 30/30 | device check | P0 | — |
 | Voice and chime cues | COMPLETE (Editor): chimes | `BusAudioManager` plays `NavChimes` (or a `NavVoicePack` clip); one-shot volume fixed 2026-12-14; `navVoice` setting honoured | `NavAudioTests` (listener RMS) | recorded voice clips (licensed), device check | P0 | S |
-| Route selection, multiple routes, schedules | PARTIAL (Editor) | single real route; P4-02a: both directions (reverse trimmed at OSM oneway ways) and 9 shift variants (`ShiftPlan`, `RouteDirector`), SHIFTS selection panel (career locks, free drive); no schedules | ShiftTests 14/14 | schedules, more routes (P5-05) | P4 | L |
+| Route selection, multiple routes, schedules | PARTIAL (Editor) | single real route; P4-02a: both directions (reverse trimmed at OSM oneway ways) and 9 shift variants (`ShiftPlan`, `RouteDirector`), SHIFTS selection panel (career locks, free drive); no schedules | ShiftTests 14/14 | schedules; more routes: P5-05 data, loader and tests done but parked (world beside the new roads fails validation, `Docs/ROUTE_VALIDATION.md`) | P4/P5 | L |
 
 ## System 8 — Career and progression
 

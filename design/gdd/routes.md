@@ -4,6 +4,11 @@ Status: **APPROVED 2026-12-18** by the user: two new routes from Dharamshala ISB
 Gharoh via Ruhru), each in both directions, chosen in the SHIFTS panel; XP scaled by route length; outbound shifts
 unlock at level 1, return shifts at level 2.
 
+**Implementation status 2026-12-18: PARTIAL, parked by the user.** Path building, data, loader, XP factor and tests
+are done; the shifts are kept out of the SHIFTS panel (`ShiftPlan.ParkedRouteShifts`) because acceptance criteria 2 and
+4 fail: the world beside these roads does not pass the route validation, and the bus cannot drive them end to end
+(details: `Docs/GRAPHICS_QA_REPORT.md`, P5-05). Rule 6 below takes effect when they pass.
+
 ## 1. Overview
 
 The game has one route today (Dharamshala ISBT → Kangra, 18.2 km, and its reverse). P5-05 adds two shorter routes on

@@ -1,0 +1,1 @@
+result: FAIL route 30->6037 m (target 6161): sim 856 s, avg 25 km/h, max 44 km/h, max roll 13.3° at s=4580, impacts 5, launches 0, airborne frames 0, stuck 1, off-route 0 | first event: IMPACT at s=214 lat -1.4

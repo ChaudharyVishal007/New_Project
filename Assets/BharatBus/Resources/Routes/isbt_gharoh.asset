@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ea264cd0de01450c97fd10dd9b268468, type: 3}
-  m_Name: isbt_gharoh
+  m_Name: 
   m_EditorClassIdentifier: 
   id: isbt_gharoh
   routeName: "Dharamshala ISBT \u2192 Gharoh"
@@ -4265,7 +4265,7 @@ MonoBehaviour:
   - dir: {x: -0.5317062, y: -0.8469289}
     cls: 2
     name: Dharamshala Shahpur Road
-  source: "Built 2026-12-18 12:48 by Bharat Bus/Routes/Build Route Variants from
+  source: "Built 2026-12-18 14:15 by Bharat Bus/Routes/Build Route Variants from
     MapData/kangra.osm (\xA9 OpenStreetMap contributors, ODbL). Path over 6 real
     OSM ways (REAL_DATA), in order: 102807911, 555263896, 555263894, 625725456, 625725454,
     57771742. Curve and heights from the built road surface (DERIVED). Stops: OSM

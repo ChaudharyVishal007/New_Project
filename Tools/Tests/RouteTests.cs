@@ -1,6 +1,6 @@
 // Additional Kangra routes (PLAY MODE), P5-05 (design/gdd/routes.md).
 //   unity command script run --file Tools/Tests/RouteTests.cs --entry RouteTests.Run --timeout 600
-// For each route-variant shift: reloads the scene with it and checks route, stops, bus, arrival, navigation and that the
+// For each route-variant shift (ShiftPlan.ParkedRouteShifts, not in the SHIFTS panel yet): reloads the scene with it and checks route, stops, bus, arrival, navigation and that the
 // data is real OSM (ways, stop ids); then the XP length factor, the SHIFTS panel rows, and that the default plan still
 // loads the unchanged main route. The Editor's save is kept and restored. Editor only.
 //   unity command script run --file Tools/Tests/RouteTests.cs --entry RouteTests.Load --args '["gharoh_out"]'
@@ -77,7 +77,9 @@ public static class RouteTests
                 BusStop.SortAll();
                 var stops = BusStop.All.ToList();
                 int h = -1; float bs = r.Project(bus.transform.position, ref h, out float blat, out _); r.Sample(bs, 0f, out _, out Vector3 rf);
-                var lats = stops.Where(s => s.stopType == StopType.BusStop).Select(s => { int hh = -1; r.Project(s.transform.position, ref hh, out float l, out _); return l; }).ToList();
+                // project each stop near its own route distance: the ISBT bus-stand loop passes close to itself
+                int IndexAt(float sd) { int i = 0; while (i < r.Count - 1 && r.DistanceAt(i + 1) < sd) i++; return i; }
+                var lats = stops.Where(s => s.stopType == StopType.BusStop).Select(s => { int hh = IndexAt(s.distanceFromStartM); r.Project(s.transform.position, ref hh, out float l, out _); return l; }).ToList();
                 int expected = v.stops.Count + (v.startsAtIsbt || v.endsAtIsbt ? 1 : 0);
                 float arrS = r.Project(arrival.transform.position, ref h, out _, out _);
                 var turnTypes = new[] { ManeuverType.TurnLeft, ManeuverType.TurnRight, ManeuverType.SharpLeft, ManeuverType.SharpRight, ManeuverType.KeepLeft, ManeuverType.KeepRight };

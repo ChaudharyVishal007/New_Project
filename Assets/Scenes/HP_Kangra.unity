@@ -155499,6 +155499,8 @@ MonoBehaviour:
   arrivalBeforeEndM: 25
   reverseDestination: Dharamshala ISBT (approach)
   reverseRouteName: "Kangra \u2192 Dharamshala ISBT"
+  variantStopLateral: -3.4
+  variantStartAtStopM: 4
 --- !u!4 &458775517
 Transform:
   m_ObjectHideFlags: 0
@@ -445551,6 +445553,79 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1311788314}
   m_Mesh: {fileID: 4300000, guid: d25a9c33eb1874b59aebe37c00e7ba8e, type: 2}
+--- !u!1 &1312140158
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1312140162}
+  - component: {fileID: 1312140161}
+  - component: {fileID: 1312140160}
+  - component: {fileID: 1312140159}
+  m_Layer: 0
+  m_Name: Menus
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1312140159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312140158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 095fa94d80e14a65a637fe116d04d283, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1312140160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312140158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b987de5624a29491a8134bb78c634598, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1312140161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312140158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b90d7c467dc4c118b3499879c1a45e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  orbitDegPerSec: 6
+  orbitRadius: 18
+  orbitHeight: 6
+--- !u!4 &1312140162
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312140158}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1312202605
 GameObject:
   m_ObjectHideFlags: 0
@@ -702088,3 +702163,4 @@ SceneRoots:
   - {fileID: 458775517}
   - {fileID: 2044068808}
   - {fileID: 2023490585}
+  - {fileID: 1312140162}

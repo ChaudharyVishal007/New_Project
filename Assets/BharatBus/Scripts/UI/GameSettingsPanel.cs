@@ -55,6 +55,9 @@ namespace BharatBus
             RefreshValues();
         }
 
+        Text tipsLabel;
+        void SetStatusTips() { if (tipsLabel) tipsLabel.text = "Tips on next drive"; }
+
         public void Close()
         {
             panel.SetActive(false);
@@ -151,7 +154,11 @@ namespace BharatBus
             }
 
             var note = MakeText(panel.transform, "Time of day, weather, wipers and traffic apply to this drive only.", 22, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
-            Stretch(note.rectTransform, 0, 0.02f, 0.7f, 0.12f, 32, 0, 0, 0);
+            Stretch(note.rectTransform, 0, 0.02f, 0.44f, 0.12f, 32, 0, 0, 0);
+            // P6-01: the first-run tips come back on the next drive start
+            var tips = MakeButton(panel.transform, "Show tips again", () => { FirstRunTips.ResetSeen(); SetStatusTips(); }, Btn, 24);
+            Stretch(tips.GetComponent<RectTransform>(), 0.46f, 0.02f, 0.72f, 0.12f, 0, 0, 0, 0);
+            tipsLabel = tips.GetComponentInChildren<Text>();
             var close = MakeButton(panel.transform, "Close", Close, Btn);
             Stretch(close.GetComponent<RectTransform>(), 0.74f, 0.02f, 0.96f, 0.12f, 0, 0, 0, 0);
         }

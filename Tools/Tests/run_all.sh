@@ -45,7 +45,8 @@ fresh_play() {
   wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
   sleep 12   # scene start-up (terrain, navigation data, quality profile)
   # suites stay deterministic: traffic off (TrafficTests turns it on itself)
-  $U command script eval 'BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); return 1;' --timeout 120 >/dev/null 2>&1
+  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); return 1;' --timeout 120 >/dev/null 2>&1
+  sleep 8   # P6-01: the title held the scene paused until now; let the engine start-up and ambience settle
   [[ $(editor_state) == playing ]]
 }
 $U command editor status >/dev/null 2>&1 || { echo "NOT RUN: Unity editor not reachable (open the project in Unity 6000.0.85f2)"; exit 2; }
@@ -109,6 +110,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "condition tests" Tools/Tests/ConditionTests.cs ConditionTests.Run
   play_suite "powertrain tests" Tools/Tests/PowertrainTests.cs PowertrainTests.Run "[\"$EX\"]"
   play_suite "route tests" Tools/Tests/RouteTests.cs RouteTests.Run
+  play_suite "menu tests" Tools/Tests/MenuTests.cs MenuTests.Run
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi

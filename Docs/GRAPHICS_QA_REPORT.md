@@ -765,3 +765,18 @@ are merged, the shifts are not shown. Editor only.
 | World fixes tried | (1) M0b junction + shoulder passes with the corridor widened to the new routes: main route validation went from PASS to FAIL (10 ledges, Kangra stand): rolled back. (2) Same, limited to the ledge sites with the main route's roads frozen: the new routes' ledges did not improve: rolled back. (3) Buildings pushed / removed off the carriageways and terrain capped under the roads: the checks improved (blocked 0, edges PASS) but the captures show damage: thin wall slabs left of pushed buildings (`fatehpur_1484m_building_after.png`) and a trench beside the Gharoh road (`gharoh_2591m_edge_after.png`, before/after from the same camera): **rejected and rolled back**. The world in this commit is the original (main route validation PASS, unchanged) |
 | Tools kept | `RoadTerrainConformity.RunExtraRoutes / RunExtraRoutesLight / RunExtraRoutesAtSites` and `RouteVariantValidator.ConformVariantRoutes / ConformLedgeSites / RemoveBuildingsOnRoutes` (Editor, not run by any build step; results above) |
 | Not measured | Device anything; the new routes are not playable |
+
+## P6-01 — Title menu, pause menu and first-run tips, 2026-12-18
+
+Scope approved by the user: title overlay in the Kangra scene (no second scene), first-run tips, pause menu with
+Resume / Restart duty / Settings / Menu (`design/gdd/menus.md`). Editor only.
+
+| Item | Result |
+|------|--------|
+| Title | `TitleMenu` (canvas 540): first load of a session and after Menu; game paused, HUD canvases below 500 hidden, `BusCamera` off and the camera orbiting the bus at 6 °/s in unscaled time. Drive / Career shifts / Free drive / Garage / Settings / Quit; the title hides while a panel is open and comes back. Shows level, money, next duty and the data credits. `title.png` |
+| Pause | `PauseMenu` rewritten code-built (the old serialized version was not in the scene): II button left of SHIFTS, Esc / P; Resume, Restart duty (no title), Settings (returns to pause), Menu (title). Ignored while the title or a panel already pauses. Android background → pause. `pause.png` |
+| Tips | `FirstRunTips`: six cards (steering, pedals / reverse, doors and stops, indicators / horn / lights, navigation, garage and shifts), checked against the real bindings (`BusInput`) and the boarding rule (doors fully open, < 1 km/h). Once per device (PlayerPrefs `bharatbus_tips_seen_v1`, no SaveData change); Settings → Show tips again. `tips.png` |
+| Automation | `run_all.sh` calls `TitleMenu.Dismiss()` with traffic off before each suite, so suites start in the drive as before |
+| Tests | `MenuTests` 14/14. Full gate (`tests_graphics.txt`): 23 suites, 21 passing. Navigation map jitter (1 oscillation in 5.7 min) did not repeat: 30/30 twice alone (`nav_rerun.txt`). Nav audio 02 failed 3 times in a row with a raised floor (0.0037): the title now holds the scene paused at start, so the bus's engine start-up ran after `Dismiss()` and was still sounding when the test measured silence. The game behaviour is right (the engine starts when the player presses Drive); `run_all.sh` now waits 8 s after `Dismiss()`, and nav audio then passed 4/4 twice (floor 0) |
+| Open, not from this task | The minimap is not dimmed by the pause shade and draws over the garage panel (also in the P5-03 capture) |
+| Not measured | Device: touch size and safe area on a real phone; title camera cost (one camera, no extra render) |

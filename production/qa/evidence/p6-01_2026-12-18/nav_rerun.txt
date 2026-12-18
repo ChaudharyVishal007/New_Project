@@ -1,0 +1,16 @@
+== NavAudioTests.Run
+result: Nav audio tests: 3 PASS, 1 FAIL
+        FAIL 02 navigation cue is audible: output RMS 0.003700 (floor 0.003664, control 0.004276)
+== NavigationTests.Run
+result: Navigation tests: 30 PASS, 0 FAIL
+== NavAudioTests.Run
+result: Nav audio tests: 3 PASS, 1 FAIL
+        FAIL 02 navigation cue is audible: output RMS 0.003277 (floor 0.003664, control 0.003963)
+== NavigationTests.Run
+result: Navigation tests: 30 PASS, 0 FAIL
+== NavAudioTests.Run with an 8 s settle after TitleMenu.Dismiss() (the run_all.sh fix), run 1
+result: Nav audio tests: 4 PASS, 0 FAIL
+        PASS 02 navigation cue is audible: output RMS 0.001580 (floor 0.000000, control 0.003020)
+== run 2
+result: Nav audio tests: 4 PASS, 0 FAIL
+        PASS 02 navigation cue is audible: output RMS 0.001580 (floor 0.000000, control 0.003020)

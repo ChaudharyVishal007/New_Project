@@ -96,7 +96,7 @@ the hill road and forest, so it exercises every system.
 
 | ID | Objective | Status | Cx |
 |---|---|---|---|
-| P6-01 | Menu scene: main menu, free drive, career, garage, settings (graphics, audio, controls), pause, onboarding | MISSING in build (scripts exist) | L |
+| P6-01 | Menu scene: main menu, free drive, career, garage, settings (graphics, audio, controls), pause, onboarding | **DONE 2026-12-18 (Editor):** title menu as an overlay in the Kangra scene (user's choice: no second scene): paused, HUD hidden, orbit camera; Drive / Career shifts / Free drive / Garage / Settings / Quit, reusing the existing panels. Pause menu (Esc / P / II button): Resume, Restart duty, Settings, Menu. Six first-run tip cards (PlayerPrefs, not SaveData), Settings → Show tips again. `design/gdd/menus.md`; MenuTests 14/14. Controls remapping: P6-05 | L |
 | P6-02 | Device compatibility matrix (≥ 3 phones, Vulkan and GLES3), calibrated auto-profile and governor | UNVERIFIED | L |
 | P6-03 | Long-session thermal, memory and save-integrity tests; airplane-mode playthrough | UNVERIFIED | M |
 | P6-04 | Licensed audio recordings replacing placeholders | PARTIAL | M |

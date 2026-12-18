@@ -87674,7 +87674,7 @@ MonoBehaviour:
   stallRpm: 1700
   stallTorqueRatio: 2
   shiftTime: 0.45
-  brakeTorque: 26000
+  brakeTorque: 17200
   handbrakeTorque: 40000
   retarderNm: 2400
   dragCoefficient: 3.3

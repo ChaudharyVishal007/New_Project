@@ -62,7 +62,7 @@ namespace BharatBus
         public float shiftTime = 0.45f;
 
         [Header("Brakes")]
-        public float brakeTorque = 26000f;
+        public float brakeTorque = 17200f;   // P5-04: ~6.5 m/s² full pedal from 40 km/h (PowertrainTests 05)
         public float handbrakeTorque = 40000f;
         [Tooltip("Driveline retarder (Nm on the propeller shaft). Engages off-throttle on descents and with light braking.")]
         public float retarderNm = 2400f;
@@ -336,6 +336,34 @@ namespace BharatBus
         }
 
         void StartShift(int to) { pendingGear = to; shiftTimer = shiftTime; shiftCooldown = shiftTime + 0.8f; Gear = 0; }
+
+        /// <summary>The drivetrain and brake values a vehicle profile may change (P5-04, design/gdd/powertrain.md).</summary>
+        public class Powertrain
+        {
+            public Keyframe[] torqueCurve; public float idleRpm, maxRpm, engineBrakeNm;
+            public float[] gearRatios; public float reverseRatio, finalDrive, shiftTime;
+            public float retarderNm, brakeTorque, maxSpeedKmh;
+            /// <summary>Peak of the torque curve (Nm).</summary>
+            public float PeakNm { get { float m = 0; foreach (var k in torqueCurve) m = Mathf.Max(m, k.value); return m; } }
+        }
+
+        /// <summary>A copy of the current powertrain.</summary>
+        public Powertrain GetPowertrain() => new Powertrain
+        {
+            torqueCurve = torqueCurve.keys, idleRpm = idleRpm, maxRpm = maxRpm, engineBrakeNm = engineBrakeNm,
+            gearRatios = (float[])gearRatios.Clone(), reverseRatio = reverseRatio, finalDrive = finalDrive, shiftTime = shiftTime,
+            retarderNm = retarderNm, brakeTorque = brakeTorque, maxSpeedKmh = maxSpeedKmh,
+        };
+
+        /// <summary>Applies a powertrain (vehicle switch). The gearbox restarts in 1st.</summary>
+        public void SetPowertrain(Powertrain p)
+        {
+            torqueCurve = new AnimationCurve(p.torqueCurve); idleRpm = p.idleRpm; maxRpm = p.maxRpm; engineBrakeNm = p.engineBrakeNm;
+            gearRatios = (float[])p.gearRatios.Clone(); reverseRatio = p.reverseRatio; finalDrive = p.finalDrive; shiftTime = p.shiftTime;
+            retarderNm = p.retarderNm; brakeTorque = p.brakeTorque; maxSpeedKmh = p.maxSpeedKmh;
+            Gear = 1; pendingGear = 1; shiftTimer = 0; shiftCooldown = 0;
+            Rpm = Mathf.Clamp(Rpm, Engine == EngineState.Running ? idleRpm : 0f, maxRpm);
+        }
 
         void SetReverse(bool r)
         {

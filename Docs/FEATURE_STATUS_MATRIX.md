@@ -75,8 +75,8 @@ The only build scene is `HP_Kangra`.
 |---|---|---|---|---|---|---|
 | Physics, wheel colliders, suspension | COMPLETE (Editor) | `BusController` (B3 coach model) | CoachPhysicsTests 29/29, full route | device feel | — | — |
 | Steering | COMPLETE (Editor) | 3 steering modes, speed-sensitive | tests, route | — | — | — |
-| Engine and gearbox | COMPLETE (Editor) | engine states, automatic gearbox | CoachPhysicsTests | multiple engine and gearbox profiles | P5 | M |
-| Braking, retarder | COMPLETE (Editor) | service brake, retarder, engine braking | CoachPhysicsTests (retarder checks) | — | — | — |
+| Engine and gearbox | COMPLETE (Editor) | engine states, automatic gearbox; per-vehicle powertrain from `vehicle.json` `powertrain` (P5-04, 2026-12-17): HRTC 1,400 Nm 6-speed + retarder, Hill Midi 640 Nm 5-speed, Hill Ordinary 820 Nm 5-speed | CoachPhysicsTests, PowertrainTests 9/9, `production/qa/evidence/p5-04_2026-12-17/` | manual gearbox (not planned); feel tuning in playtests | — | — |
+| Braking, retarder | COMPLETE (Editor) | service brake, retarder, engine braking; full pedal retuned to about 6.5 m/s² from 40 km/h for every bus (P5-04: HRTC 6.49, midi 6.24, ordinary 6.31, measured after a powered run-up) | CoachPhysicsTests (retarder checks), PowertrainTests 05 | — | — | — |
 | Air brakes (simulation) | PARTIAL (Editor, 2026-12-16) | `VehicleSystemsModel`: compressor 7.2/8.1 bar governor, brake applications, door cycles and parking release use air, low-air warning < 5.5 bar (P3-04; APPROXIMATION values) | SystemsTests 01-03, 09 | low air does not weaken the brakes (B3 untouched); device check | P3 | — |
 | Parking brake | COMPLETE (Editor) | handbrake + tell-tale | BusVisualTests | — | — | — |
 | Headlights, indicators | COMPLETE (Editor) | `BusLights`; P1-09: headlights 150 / 85 m light the road at night (10 lit nothing) | BusVisualTests 32/32; WeatherCabinTests 14 | device cost of two per-pixel spots | — | — |
@@ -87,7 +87,7 @@ The only build scene is `HP_Kangra`.
 | Cockpit, instruments | PARTIAL | `CockpitInstruments` (B2): speed, RPM, gear, wheel, pedals, tell-tales; P1-09: readable at night (dial 1.5, glowing needles, dash fill), gear display no longer mirrored | BusVisualTests; WeatherCabinTests 13; SystemsTests 07, 09 | air/fuel/coolant shown as a digital readout on the gear display (P3-04), not as needle gauges | P3 | S |
 | Passenger interior | COMPLETE (Editor) | B2/B4 cabin | captures | detail polish (P1) | P1 | M |
 | Damage, fuel, maintenance, wear | PARTIAL | fuel burn and coolant temperature (P3-04, session only; empty tank stops the engine); P5-03 (2026-12-17): per-bus condition saved (`SaveData.conditions`), wear of brakes, tyres and engine with driving effects, crash damage per bus, garage SERVICE panel with repair costs (`design/gdd/maintenance.md`) | SystemsTests 04-06, 10; ConditionTests 15/15, `production/qa/evidence/p5-03_2026-12-17/` | refuelling at the fuel stations, saving fuel level, wear rates tuned in playtests | P4/P5 | L |
-| Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod`; built-in profiles Hill Midi (9 m, 32 seats) and Hill Ordinary (11 m, 50 seats, 2 doors) shipped as packages in `Resources/BuiltInVehicles`, installed by `ModRegistry.EnsureBuiltIns` (P5-02, 2026-12-17) | ModLoaderTests, BuiltInBusTests 13/13, `production/qa/evidence/p5-02_2026-12-17/` | engine/gearbox per bus (P5-04), paint for the new buses, art sign-off | P5 | M |
+| Vehicle profiles | COMPLETE (Editor) | `VehicleHost` + `.vehiclemod`; built-in profiles Hill Midi (9 m, 32 seats) and Hill Ordinary (11 m, 50 seats, 2 doors) shipped as packages in `Resources/BuiltInVehicles`, installed by `ModRegistry.EnsureBuiltIns` (P5-02, 2026-12-17) | ModLoaderTests, BuiltInBusTests 13/13, `production/qa/evidence/p5-02_2026-12-17/` | paint for the new buses, art sign-off | P5 | M |
 
 ## System 4 — Passengers
 

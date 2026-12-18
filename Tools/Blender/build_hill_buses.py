@@ -23,17 +23,29 @@ OUT = argv[0] if argv else "."
 ONLY = argv[1] if len(argv) > 1 else None
 
 # ---------------------------------------------------------------- the two buses (APPROXIMATION of each class)
+# full-pedal service brake torque per wheel set (Nm), measured to ~6.5 m/s² from 40 km/h on the flat (PowertrainTests)
+BRAKE_MIDI, BRAKE_ORDINARY = 13400, 19900
 BUSES = [
     dict(id="hill_midi", name="Hill Midi", desc="Original 9 m front-engine midi bus for narrow hill roads: 32 seats, one door.",
          L=9.0, W=2.45, H=3.08, skirt=0.50, floor=0.98, front_axle=2.60, rear_axle=-2.00, track=1.96, wr=0.48,
          mass=8600, com=(0, 1.02, 0.15), seats=32, rows=8, rear_bench=True, doors=[(2.02, 1.08)],
          ride=(1.45, 1.55), damping=0.36, antiroll=(7000, 10000), steer=42,
-         scheme="midi", carrier=False, ladder=False),
+         scheme="midi", carrier=False, ladder=False,
+         # P5-04 powertrain (design/gdd/powertrain.md, APPROXIMATION): ~4 L class diesel, 5-speed automatic, exhaust brake only
+         powertrain={"engine": {"torqueCurve": [[650, 350], [1000, 555], [1200, 640], [1800, 640], [2200, 575], [2600, 460], [2750, 0]],
+                                "idleRpm": 650, "maxRpm": 2600, "engineBrakeNm": 300},
+                     "gearbox": {"type": "automatic", "ratios": [3.49, 1.86, 1.41, 1.00, 0.75], "reverseRatio": 3.8, "finalDrive": 6.2, "shiftTime": 0.4},
+                     "retarderNm": 0, "brakeTorque": BRAKE_MIDI, "maxSpeedKmh": 80}),
     dict(id="hill_ordinary", name="Hill Ordinary", desc="Original 11 m front-engine ordinary bus: 50 seats (2x2), front and rear doors, roof carrier.",
          L=11.0, W=2.55, H=3.22, skirt=0.52, floor=1.02, front_axle=3.45, rear_axle=-2.15, track=2.02, wr=0.52,
          mass=11800, com=(0, 1.10, 0.10), seats=50, rows=11, rear_bench=True, doors=[(2.86, 1.92), (-2.80, -3.66)],
          ride=(1.38, 1.48), damping=0.35, antiroll=(8500, 13000), steer=40,
-         scheme="ordinary", carrier=True, ladder=True),
+         scheme="ordinary", carrier=True, ladder=True,
+         # P5-04 powertrain: ~5.7 L class diesel, 5-speed automatic, exhaust brake only
+         powertrain={"engine": {"torqueCurve": [[600, 450], [1000, 720], [1200, 820], [1600, 820], [2000, 740], [2500, 560], [2650, 0]],
+                                "idleRpm": 600, "maxRpm": 2500, "engineBrakeNm": 380},
+                     "gearbox": {"type": "automatic", "ratios": [3.49, 1.86, 1.41, 1.00, 0.75], "reverseRatio": 3.8, "finalDrive": 6.2, "shiftTime": 0.45},
+                     "retarderNm": 0, "brakeTorque": BRAKE_ORDINARY, "maxSpeedKmh": 80}),
 ]
 
 def mat(name, rgba, metal=0.0, rough=0.5, emit=None, alpha=None, tex=None):
@@ -378,6 +390,7 @@ def build(P):
         "bodyCollider": {"center": [0, round((SK + H) / 2, 2), 0], "size": [round(W - 0.05, 2), round(H - SK - 0.05, 2), round(L - 0.1, 2)]},
         "driverEye": [round(W / 2 - 0.58, 2), round(FL + 1.32, 2), round(L / 2 - 1.62, 2)],
         "seats": P["seats"],
+        "powertrain": P["powertrain"],
         "wheels": {"useBuiltInWheels": True, "nodes": {}},
         "lights": {"headlights": ["Lamp_Head"], "brake": ["Lamp_Brake"], "reverse": ["Lamp_Reverse"],
                    "indicatorLeft": ["Lamp_IndicatorL"], "indicatorRight": ["Lamp_IndicatorR"],

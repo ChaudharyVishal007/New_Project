@@ -261,17 +261,20 @@ namespace BharatBus.Mods
             preview.texture = null; preview.color = new Color(0.12f, 0.15f, 0.14f);
             if (selectedId == ModSchema.BuiltInId)
             {
-                info.text = "<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase\nAlways available. Paint: built-in schemes or your own PNG.";
+                var hp = host.BuiltInPowertrain; string eng = hp != null ? "\n" + PowertrainConfig.Summary(hp) : "";
+                info.text = $"<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase{eng}\nAlways available. Paint: built-in schemes or your own PNG.";
                 removeBtn.interactable = false;
             }
             else
             {
                 var m = ModRegistry.Find(selectedId);
                 string seats = m.seats > 0 ? $" · {m.seats} seats" : "";
+                var hp = host.BuiltInPowertrain;
+                string eng = !string.IsNullOrEmpty(m.powertrain) ? "\n" + m.powertrain : hp != null ? "\n" + PowertrainConfig.Summary(hp) + " (HRTC drivetrain)" : "";
                 info.text = m.builtIn
-                    ? $"<b>{Esc(m.displayName)}</b>\nBuilt-in · Bharat Bus Simulator\n{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}\nAlways available."
+                    ? $"<b>{Esc(m.displayName)}</b>\nBuilt-in · Bharat Bus Simulator\n{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{eng}\nAlways available."
                     : $"<b>{Esc(m.displayName)}</b>  {Esc(m.version)}\nImported · by {Esc(string.IsNullOrEmpty(m.author) ? "unknown" : m.author)}\n" +
-                      $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}\nLicence: {Esc(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
+                      $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{eng}\nLicence: {Esc(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
                 removeBtn.interactable = !m.builtIn;
                 var pp = ModRegistry.PreviewPath(m);
                 if (pp != null)

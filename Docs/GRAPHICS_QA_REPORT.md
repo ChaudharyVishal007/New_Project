@@ -730,3 +730,21 @@ checked in playtests).
 | Partial braking | `BusInput.mBrakeAmount` (0–1) for tests and analogue pedals; keyboard braking unchanged |
 | Tests | `ConditionTests` 15/15 (formulas, effect floors, prices, real driving wear on the Kangra route, standstill and teleport, hard vs gentle braking, per-bus records across a switch and a save / load, crash damage, SERVICE repair and full service with exact charges, old and damaged saves, warnings). Editor only. Full gate (`tests_graphics.txt`): 20 suites, 19 passing; nav audio 02 failed because the background floor was 0.0026 (cue 0.00157, same level as always). Rerun alone twice: 4/4 both times, floor 0 (`nav_audio_rerun.txt`). The failure depends on leftover sound from the run order, not on this change |
 | Not measured | Device performance (one `FixedUpdate` per bus, no allocations by design: UNMEASURED on a phone); wear rates against real trips (playtest) |
+
+## P5-04 — Engine, gearbox and brakes per bus, 2026-12-17
+
+Scope approved by the user: per-bus data (no manual gearbox) and every bus braking at about 6.5 m/s². Design:
+`design/gdd/powertrain.md`. All values are APPROXIMATION of each bus class; Editor only.
+
+| Item | Result |
+|------|--------|
+| Format | Optional `powertrain` block in `vehicle.json` (engine torque curve, idle / max rpm, exhaust brake, 4–8 speed automatic, final drive, shift time, retarder, service brakes, governor). Every value validated; fields left out keep the HRTC values; a mod without the block drives as before. `Docs/VEHICLE_MOD_FORMAT.md` |
+| Apply / restore | `VehicleHost` applies the block through `BusController.SetPowertrain` (gearbox reset to 1st) and restores the HRTC powertrain when the HRTC bus is selected again |
+| Built-in buses | Hill Midi 640 Nm, 5-speed, final drive 6.2, exhaust brake; Hill Ordinary 820 Nm, 5-speed, final drive 6.2, exhaust brake; packages rebuilt by `Tools/Blender/build_hill_buses.py` |
+| Brakes | HRTC `brakeTorque` 26,000 → 17,200 Nm (scene and code default; this is Stage 2 of the B3 calibration plan). Full pedal 40 → 5 km/h on the flat after a powered run-up: HRTC 6.49, midi 6.24, ordinary 6.31 m/s² (was about 9.1 for the HRTC) |
+| Tuning found by the tests | First midi data (600 Nm, final drive 6.8) was slower 0–40 km/h than the ordinary bus (10.2 s vs 9.7 s): three gear changes before 40 km/h. Final drive 6.2 and 640 Nm: 8.3 s vs 9.7 s |
+| Performance on the route | 0–40 km/h on the flat: HRTC 6.5 s, midi 8.3 s, ordinary 9.7 s; top on a 700 m flat: 82 / 77 / 75 km/h; steepest 300 m (5.3 %) from a standstill: all climb it, slowest point 38 / 30 / 24 km/h |
+| Garage | Details show the engine line, e.g. "640 Nm · 5-speed automatic · exhaust brake" (`garage_midi.png`, `garage_ordinary.png`, `garage_hrtc.png`) |
+| Tests | `PowertrainTests` 9/9 (`powertrain_tests.txt`). Full gate (`tests_graphics.txt`): 17 suites passed, coach physics 29/29 with the new brakes among them; the last 4 did not start because the Editor (open 14 days, low memory) stalled entering Play Mode. After a Unity restart they ran (`tests_graphics_rerun.txt`): paint 14/14, built-in bus 13/13, condition 15/15, powertrain 9/9, console errors 0 |
+| Open, not from this task | The minimap draws over the garage panel (also in the P5-03 capture). Remove is shown for built-in buses but disabled (no effect) |
+| Not measured | Device performance; feel of the new braking in a playtest |

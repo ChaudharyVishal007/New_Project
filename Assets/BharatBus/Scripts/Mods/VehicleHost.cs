@@ -43,8 +43,11 @@ namespace BharatBus.Mods
             public Vector3 colCenter, colSize, cabinLocal; public Vector3[] headLocal;
             public Renderer[] headGlass, brake, reverse, indL, indR; public BusDoor.Leaf[] leaves; public float doorTime;
             public int capacity;
+            public BusController.Powertrain powertrain;   // P5-04
         }
         Snapshot builtIn;
+        /// <summary>The HRTC bus's own powertrain, as captured at start (P5-04).</summary>
+        public BusController.Powertrain BuiltInPowertrain => builtIn?.powertrain;
 
         // ---- imported state
         GameObject importedRoot; GlbLoader.Result loaded; readonly List<GameObject> extraParts = new List<GameObject>();
@@ -100,6 +103,7 @@ namespace BharatBus.Mods
             if (lights) { s.headGlass = lights.headlampGlass; s.brake = lights.brakeLamps; s.reverse = lights.reverseLamps; s.indL = lights.leftIndicators; s.indR = lights.rightIndicators; }
             if (door) { s.leaves = door.leaves; s.doorTime = door.openTime; }
             s.capacity = pax ? pax.capacity : 0;
+            s.powertrain = bus.GetPowertrain();
             builtIn = s;
         }
 
@@ -262,6 +266,7 @@ namespace BharatBus.Mods
             }
             importedRoot.SetActive(true);
             if (pax && c.seats > 0) pax.capacity = c.seats;   // P5-02 optional vehicle.json seats
+            if (c.powertrain != null) bus.SetPowertrain(c.powertrain.Over(builtIn.powertrain));   // P5-04
         }
 
         void RestoreBuiltIn()
@@ -287,6 +292,7 @@ namespace BharatBus.Mods
             if (cockpit) cockpit.enabled = true;
             if (builtInBody) builtInBody.SetActive(true);
             if (pax) pax.capacity = builtIn.capacity;
+            bus.SetPowertrain(builtIn.powertrain);
         }
 
         void UnloadImported()

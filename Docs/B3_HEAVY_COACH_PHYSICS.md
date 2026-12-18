@@ -174,7 +174,7 @@ Each stage needs `CoachPhysicsTests`, a full-route drive and an on-device feel c
 - A tap gives a gentle stop; holding still reaches full braking, so maximum safety is unchanged.
 - Existing stopping-distance assertions stay valid apart from about 0.2 s of build-up delay (about +2.5 m from 50 km/h), which must be stated in the test.
 
-**Stage 2: brake torque calibrated to about 0.7 g at full pedal including the retarder.**
+**Stage 2: brake torque calibrated to about 0.7 g at full pedal including the retarder.** *Done in P5-04 (2026-12-17), with your approval: `brakeTorque` 17,200 Nm, measured 6.49 m/s² full pedal 40 → 5 km/h on the flat after a powered run-up (`PowertrainTests` 05). The table in 8.2 describes the pre-P5-04 tuning.*
 - `brakeTorque` 26,000 → about 17,500–18,000 Nm.
 - Effect: 50 → 0 km/h at full pedal goes from about 10.4 m to about 14 m. Typical coach dry-road emergency stops are about 13–16 m (APPROXIMATION).
 - This **intentionally** changes "stopping distance within ±10% of pre-B3". The check would be re-based to a target band (for example 0.65–0.75 g, 12–16 m) **only with your approval**.

@@ -1,0 +1,15 @@
+result: Powertrain tests: 9 PASS, 0 FAIL
+        PASS 01 'powertrain' parses; a vehicle without it has none; each bad value is refused: plain errors 0; good errors ; ratios not decreasing: refused (vehicle.json powertrain: gear ratios must decrease from 1s | 3 gears: refused (vehicle.json powertrain: the automatic gearbox needs 4–8 forward
+        PASS 02 a partial powertrain keeps the HRTC values for what it leaves out: brake 15000, fd 5.29 (HRTC 5.29), gears 6, peak 1400 Nm, retarder 2400
+        PASS 03 each built-in bus gets its powertrain; the HRTC bus gets its own back: midi 640 Nm, 5 gears, fd 6.2, retarder 0, brake 13400; ordinary 820 Nm, 5 gears, fd 6.2, retarder 0, brake 19900; HRTC 1400 Nm, 6 gears, fd 5.29, retarder 2400, brake 17200
+        PASS 04 a mod without 'powertrain' drives with the HRTC powertrain: example_midi_coach selected True: 1400 Nm, 6 gears, fd 5.29, retarder 2400, brake 17200
+        INFO flat stretch from s 16850 m (700 m, |grade| < 1.5 %); steepest 300 m climb from s 12050 m, mean 5.3 %
+        PASS 05 full-pedal stop 40 → 5 km/h on the flat: every bus 6.0–7.0 m/s²: hrtc_himsuta 6.49 m/s², hill_midi 6.24 m/s², hill_ordinary 6.31 m/s²
+        PASS 06 0–40 km/h on the flat: the midi is quicker than the ordinary bus: hrtc_himsuta 6.5 s, hill_midi 8.3 s, hill_ordinary 9.7 s
+        PASS 07 each bus reaches 60 km/h on the flat (700 m): hrtc_himsuta top 82 km/h, hill_midi top 77 km/h, hill_ordinary top 75 km/h
+        PASS 08 each bus climbs the steepest 300 m of the route (5.3 %) from a standstill: hrtc_himsuta made it in 27 s, min 38 km/h, end 43 km/h; hill_midi made it in 31 s, min 30 km/h, end 34 km/h; hill_ordinary made it in 33 s, min 24 km/h, end 31 km/h
+        PASS 09 garage shows each bus's engine and gearbox: '<b>HRTC Himsuta</b> / Built-in · Bharat Bus Simulator / 12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase / 1,400 Nm · 6-speed automatic · retarder / Always available. Paint: built-in schemes or your own PNG.' | '<b>Hill Midi</b> / Built-in 
+diagnostics: []
+executeMs: 286267
+
+[exited with code 0]

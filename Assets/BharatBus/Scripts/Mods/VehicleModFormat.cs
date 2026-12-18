@@ -15,6 +15,26 @@ namespace BharatBus.Mods
     [Serializable] public class AxleConfig { public float z, track, wheelRadius, maxSteerDeg = 40f; public bool steering, drive, dual; }
     [Serializable] public class DoorConfig { public string node; public Vector3 openOffset; public float openSeconds = 1.2f; }
 
+    /// <summary>Optional vehicle.json 'powertrain' (P5-04). Null fields keep the HRTC bus's value.</summary>
+    public class PowertrainConfig
+    {
+        public Keyframe[] torqueCurve; public float? idleRpm, maxRpm, engineBrakeNm;
+        public float[] gearRatios; public float? reverseRatio, finalDrive, shiftTime;
+        public float? retarderNm, brakeTorque, maxSpeedKmh;
+
+        /// <summary>This powertrain on top of <paramref name="b"/> (the HRTC values).</summary>
+        public BusController.Powertrain Over(BusController.Powertrain b) => new BusController.Powertrain
+        {
+            torqueCurve = torqueCurve ?? b.torqueCurve, idleRpm = idleRpm ?? b.idleRpm, maxRpm = maxRpm ?? b.maxRpm, engineBrakeNm = engineBrakeNm ?? b.engineBrakeNm,
+            gearRatios = gearRatios ?? b.gearRatios, reverseRatio = reverseRatio ?? b.reverseRatio, finalDrive = finalDrive ?? b.finalDrive, shiftTime = shiftTime ?? b.shiftTime,
+            retarderNm = retarderNm ?? b.retarderNm, brakeTorque = brakeTorque ?? b.brakeTorque, maxSpeedKmh = maxSpeedKmh ?? b.maxSpeedKmh,
+        };
+
+        /// <summary>Short text for the garage, e.g. "600 Nm · 5-speed automatic · exhaust brake".</summary>
+        public static string Summary(BusController.Powertrain p) =>
+            $"{p.PeakNm:#,0} Nm · {p.gearRatios.Length}-speed automatic · {(p.retarderNm > 0 ? "retarder" : "exhaust brake")}";
+    }
+
     /// <summary>vehicle.json (format version 1), validated. Positions are in the vehicle frame (+X right, +Y up, +Z forward; origin on the ground at the centre).</summary>
     [Serializable]
     public class VehicleConfig
@@ -31,6 +51,8 @@ namespace BharatBus.Mods
         public List<DoorConfig> doors = new List<DoorConfig>();
         /// <summary>Optional passenger seats (8–90); 0 = not given, the game's default capacity applies (P5-02).</summary>
         public int seats;
+        /// <summary>Optional engine, gearbox and brakes (P5-04); null = the HRTC bus's powertrain.</summary>
+        public PowertrainConfig powertrain;
     }
 
     /// <summary>Strict parsing + validation of the two JSON files. Collects every problem; never guesses physics values.</summary>
@@ -135,7 +157,9 @@ namespace BharatBus.Mods
                         c.doors.Add(door);
                     }
             }
-            Unknown(d, warnings, F, "formatVersion", "dimensions", "modelTransform", "mass", "centreOfMass", "axles", "suspension", "bodyCollider", "driverEye", "seats", "wheels", "lights", "doors", "engine", "audio");
+            var pt = Sub(d, "powertrain", errors, F, false);
+            if (pt != null) c.powertrain = ParsePowertrain(pt, c, errors, warnings);
+            Unknown(d, warnings, F, "formatVersion", "dimensions", "modelTransform", "mass", "centreOfMass", "axles", "suspension", "bodyCollider", "driverEye", "seats", "wheels", "lights", "doors", "powertrain", "engine", "audio");
             if (errors.Count == 0) CrossCheck(c, errors);
             return c;
         }
@@ -175,6 +199,71 @@ namespace BharatBus.Mods
         }
 
         // ---- typed accessors (all failures are collected, never defaulted)
+        static PowertrainConfig ParsePowertrain(Dictionary<string, object> pt, VehicleConfig c, List<string> errors, List<string> warnings)
+        {
+            const string P = "vehicle.json powertrain";
+            var p = new PowertrainConfig();
+            float? Opt(Dictionary<string, object> d, string k, double min, double max) => d.ContainsKey(k) ? Num(d, k, errors, P, min, max) : (float?)null;
+            var en = Sub(pt, "engine", errors, P, false);
+            if (en != null)
+            {
+                if (en.ContainsKey("torqueCurve"))
+                {
+                    var l = Arr(en, "torqueCurve", errors, P);
+                    if (l != null)
+                    {
+                        var keys = new List<Keyframe>();
+                        foreach (var o in l)
+                            if (o is List<object> q && q.Count == 2 && q[0] is double r && q[1] is double nm)
+                            {
+                                if (r < 300 || r > 4000 || nm < 0 || nm > 4000) errors.Add($"{P}: torqueCurve point [{r}, {nm}] is outside 300–4000 rpm, 0–4000 Nm.");
+                                if (keys.Count > 0 && r <= keys[keys.Count - 1].time) errors.Add($"{P}: torqueCurve rpm values must increase.");
+                                keys.Add(new Keyframe((float)r, (float)nm));
+                            }
+                            else errors.Add($"{P}: each torqueCurve point must be [rpm, Nm].");
+                        if (keys.Count < 3 || keys.Count > 16) errors.Add($"{P}: torqueCurve needs 3–16 points.");
+                        p.torqueCurve = keys.ToArray();
+                    }
+                    if (!en.ContainsKey("idleRpm") || !en.ContainsKey("maxRpm")) errors.Add($"{P}: a torqueCurve needs idleRpm and maxRpm.");
+                }
+                p.idleRpm = Opt(en, "idleRpm", 400, 1000); p.maxRpm = Opt(en, "maxRpm", 1500, 4000); p.engineBrakeNm = Opt(en, "engineBrakeNm", 0, 1500);
+                if (p.idleRpm.HasValue && p.maxRpm.HasValue && p.idleRpm >= p.maxRpm - 500) errors.Add($"{P}: maxRpm must be at least 500 above idleRpm.");
+                if (p.torqueCurve != null && p.torqueCurve.Length >= 3 && p.idleRpm.HasValue && p.maxRpm.HasValue
+                    && (p.torqueCurve[0].time > p.idleRpm || p.torqueCurve[p.torqueCurve.Length - 1].time < p.maxRpm))
+                    errors.Add($"{P}: torqueCurve must cover idleRpm to maxRpm.");
+                Unknown(en, warnings, P + ".engine", "torqueCurve", "idleRpm", "maxRpm", "engineBrakeNm");
+            }
+            var gb = Sub(pt, "gearbox", errors, P, false);
+            if (gb != null)
+            {
+                if (gb.ContainsKey("ratios"))
+                {
+                    var l = Arr(gb, "ratios", errors, P);
+                    if (l != null)
+                    {
+                        var r = new List<float>();
+                        foreach (var o in l) if (o is double x) { if (x < 0.4 || x > 8) errors.Add($"{P}: gear ratio {x} is outside 0.4–8."); r.Add((float)x); } else errors.Add($"{P}: gear ratios must be numbers.");
+                        if (r.Count < 4 || r.Count > 8) errors.Add($"{P}: the automatic gearbox needs 4–8 forward ratios.");
+                        for (int i = 1; i < r.Count; i++) if (r[i] >= r[i - 1]) { errors.Add($"{P}: gear ratios must decrease from 1st to top."); break; }
+                        p.gearRatios = r.ToArray();
+                    }
+                }
+                p.reverseRatio = Opt(gb, "reverseRatio", 2, 8); p.finalDrive = Opt(gb, "finalDrive", 2, 10); p.shiftTime = Opt(gb, "shiftTime", 0.2, 1.5);
+                Unknown(gb, warnings, P + ".gearbox", "type", "ratios", "reverseRatio", "finalDrive", "shiftTime");
+                if (gb.TryGetValue("type", out var ty) && !(ty is string ts && ts == "automatic")) errors.Add($"{P}: gearbox type must be \"automatic\" (the only type in format version 1).");
+            }
+            p.retarderNm = Opt(pt, "retarderNm", 0, 6000); p.brakeTorque = Opt(pt, "brakeTorque", 5000, 60000); p.maxSpeedKmh = Opt(pt, "maxSpeedKmh", 40, 100);
+            Unknown(pt, warnings, P, "engine", "gearbox", "retarderNm", "brakeTorque", "maxSpeedKmh");
+            // a vehicle that cannot reach 60 km/h on the flat is allowed (slow buses exist), with a warning
+            if (errors.Count == 0 && p.maxRpm.HasValue && p.gearRatios != null && p.finalDrive.HasValue && c.axles.Count > 0)
+            {
+                float r = c.axles[c.axles.Count - 1].wheelRadius;
+                float kmh = p.maxRpm.Value * Mathf.PI / 30f * r / (p.gearRatios[p.gearRatios.Length - 1] * p.finalDrive.Value) * 3.6f;
+                if (kmh < 60f) warnings.Add($"{P}: top gear at maxRpm gives only {kmh:0} km/h.");
+            }
+            return p;
+        }
+
         static Dictionary<string, object> Obj(string json, string file, List<string> errors)
         {
             try { if (MiniJson.Parse(json) is Dictionary<string, object> d) return d; errors.Add($"{file} must be a JSON object."); }

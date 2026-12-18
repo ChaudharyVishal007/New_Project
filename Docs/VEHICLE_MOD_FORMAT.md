@@ -89,9 +89,37 @@ LICENSE.txt            optional  shown in the garage
 | `wheels.useBuiltInWheels` | yes | `true` = the game's own wheel models scaled to `wheelRadius`. `false` = `nodes` must name four (or six) model nodes `FL, FR, RL, RR, (TL, TR)` |
 | `lights.*` | no | node names in the model; each missing group disables that function and shows a notice. `headlightBeams` = up to 2 spot-light positions |
 | `doors` | no | up to 2; node must exist; open offset ≤ 1.5 m |
-| `engine`, `audio` | reserved | version 1 uses the built-in drivetrain and sounds |
+| `powertrain` | no | engine, automatic gearbox, retarder, service brakes and governor (added 2026-12-17, P5-04; still format version 1). Missing = the HRTC bus's powertrain; any field left out keeps the HRTC value. See the table below |
+| `engine`, `audio` | reserved | accepted and ignored: the drivetrain is set by `powertrain`; imported vehicles use the built-in sounds |
 
 **Unknown fields** are ignored, with a warning in the import log.
+
+### `powertrain` (P5-04)
+
+```json
+"powertrain": {
+  "engine": { "torqueCurve": [[650, 350], [1200, 640], [1800, 640], [2600, 460], [2750, 0]],
+              "idleRpm": 650, "maxRpm": 2600, "engineBrakeNm": 300 },
+  "gearbox": { "type": "automatic", "ratios": [3.49, 1.86, 1.41, 1.00, 0.75], "reverseRatio": 3.8,
+               "finalDrive": 6.2, "shiftTime": 0.4 },
+  "retarderNm": 0, "brakeTorque": 13400, "maxSpeedKmh": 80
+}
+```
+
+| Field | Validation |
+|---|---|
+| `engine.torqueCurve` | 3–16 `[rpm, Nm]` points, rpm strictly increasing, 300–4,000 rpm, 0–4,000 Nm; must cover `idleRpm` to `maxRpm`. Needs `idleRpm` and `maxRpm` |
+| `engine.idleRpm` / `maxRpm` | 400–1,000 / 1,500–4,000 rpm; `maxRpm` ≥ `idleRpm` + 500 |
+| `engine.engineBrakeNm` | 0–1,500 Nm (exhaust brake and engine drag) |
+| `gearbox.type` | `"automatic"` only (torque converter, lock-up from 2nd, kick-down) |
+| `gearbox.ratios` | 4–8 forward ratios, each 0.4–8, strictly decreasing |
+| `gearbox.reverseRatio` / `finalDrive` / `shiftTime` | 2–8 / 2–10 / 0.2–1.5 s |
+| `retarderNm` | 0–6,000 Nm driveline retarder (0 = none) |
+| `brakeTorque` | 5,000–60,000 Nm service-brake torque (per wheel, before the 55 / 45 axle split). Rule of thumb `≈ mass × 6.5 × wheelRadius / 2` for about 6.5 m/s² at full pedal |
+| `maxSpeedKmh` | 40–100 km/h governor |
+
+A powertrain that cannot reach 60 km/h on the flat is accepted with a warning. The garage shows the result as
+"640 Nm · 5-speed automatic · exhaust brake"; a vehicle without `powertrain` shows "(HRTC drivetrain)".
 
 **Reserved vehicle ids:** `hrtc_himsuta`, `hill_midi` and `hill_ordinary` belong to the vehicles that ship with the game (the last two are built-in `.vehiclemod` packages, P5-02). A mod using one of them is refused; built-in vehicles cannot be removed.
 

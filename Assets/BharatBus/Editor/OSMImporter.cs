@@ -18,7 +18,7 @@ namespace BharatBus.EditorTools
     /// Menu: Bharat Bus > OSM Importer
     /// Map data © OpenStreetMap contributors (ODbL). Show this credit in your game.
     /// </summary>
-    public class OSMImporter : EditorWindow
+    public partial class OSMImporter : EditorWindow
     {
         // ---------- settings ----------
         string osmPath = "";

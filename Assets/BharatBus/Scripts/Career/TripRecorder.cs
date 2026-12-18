@@ -64,7 +64,7 @@ namespace BharatBus
             var facts = new TripFacts
             {
                 comfortAvg = pm ? pm.TripComfortAvg : 100f,
-                collisions = Collisions, stopsServed = a.StopsServed, stopsTotal = a.StopsTotal, speedingSeconds = SpeedingSeconds,
+                collisions = Collisions, stopsServed = a.StopsServed, stopsTotal = a.StopsTotal, speedingSeconds = SpeedingSeconds, routeLengthM = a.routeLengthM,
             };
             Last = Apply(facts, ShiftPlan.Current, ShiftPlan.CareerMode, SaveData.Current);
             if (Last.career)
@@ -87,8 +87,9 @@ namespace BharatBus
             r.levelBefore = r.levelAfter = CareerModel.LevelFor(save.careerXp); r.xpTotal = save.careerXp;
             if (!career) return r;
 
-            r.xp = CareerModel.Xp(r.score, plan);
-            r.bonus = CareerModel.Bonus(r.score, r.levelBefore);
+            float lf = CareerModel.LengthFactor(f.routeLengthM);   // P5-05: short routes earn less
+            r.xp = CareerModel.Xp(r.score, plan, lf);
+            r.bonus = CareerModel.Bonus(r.score, r.levelBefore, lf);
             save.careerXp += r.xp; r.xpTotal = save.careerXp;
             r.levelAfter = CareerModel.LevelFor(save.careerXp);
             save.reputation = r.repAfter = CareerModel.Reputation(save.reputation, r.score);

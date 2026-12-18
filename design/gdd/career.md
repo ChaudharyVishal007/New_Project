@@ -38,8 +38,8 @@ safe (no collisions), lawful (within speed limits) and dependable (serves every 
 
 | Level | Title | XP needed (total) | Unlocks |
 |---|---|---|---|
-| 1 | New driver | 0 | Dharamshala → Kangra, day, clear |
-| 2 | Local route | 150 | Kangra → Dharamshala (reverse direction, same road); Rain |
+| 1 | New driver | 0 | Dharamshala → Kangra, day, clear; Dharamshala → Fatehpur and Dharamshala → Gharoh (P5-05, `design/gdd/routes.md`) |
+| 2 | Local route | 150 | Kangra → Dharamshala (reverse direction, same road); Rain; Fatehpur → Dharamshala and Gharoh → Dharamshala (P5-05) |
 | 3 | Experienced | 400 | Evening and night shifts |
 | 4 | Professional | 750 | Mist (valley fog); Peak-hour crowds |
 | 5 | Expert | 1150 | Combined conditions (night + rain or mist); Expert badge |
@@ -94,6 +94,10 @@ bonus = round(5 × S × P / 5) × 5      P = pay rate by level: 1.0, 1.1, 1.2, 1
 ```
 
 e.g. S = 85 at level 1 → ₹425; at level 5 → ₹640.
+
+**Route length factor** (P5-05, `design/gdd/routes.md` §4): XP and bonus are multiplied by
+`lengthFactor = clamp(L / 18.2 km, 0.4, 1.0)` (L = loaded route length) before rounding, and the 25 XP minimum still
+applies. Dharamshala → Kangra (18.2 km) is unchanged; a 6 km route earns about 0.4× of the XP and bonus.
 
 **Reputation:**
 

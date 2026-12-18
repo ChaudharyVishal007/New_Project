@@ -16,6 +16,8 @@ namespace BharatBus
         public int[] starThresholds = { 40, 60, 75, 90 };   // 2, 3, 4, 5 stars
         [Header("XP")]
         public int xpMinimum = 25;
+        [Tooltip("P5-05: XP and bonus × clamp(route km / referenceRouteKm, lengthFactorMin, 1) (design/gdd/career.md)")]
+        public float referenceRouteKm = 18.2f, lengthFactorMin = 0.4f;
         public float rainMul = 1.2f, nightMul = 1.2f, mistMul = 1.3f, peakMul = 1.1f, mulCap = 1.6f;
         public int[] levelXp = { 0, 150, 400, 750, 1150 };
         public string[] levelTitles = { "New driver", "Local route", "Experienced", "Professional", "Expert" };
@@ -33,6 +35,7 @@ namespace BharatBus
         public int collisions;            // counted crashes + resets to the road
         public int stopsServed, stopsTotal;
         public float speedingSeconds;     // above limit + tolerance
+        public float routeLengthM;        // length of the route driven (0 = the reference route)
     }
 
     /// <summary>The outcome of a completed trip.</summary>
@@ -88,7 +91,11 @@ namespace BharatBus
             return Mathf.Min(m, c.mulCap);
         }
 
-        public static int Xp(int score, ShiftPlan p) => Mathf.Max(Config.xpMinimum, Mathf.RoundToInt(score * Multiplier(p)));
+        /// <summary>Route length factor (P5-05): 1 for the 18.2 km reference route and longer, down to lengthFactorMin.</summary>
+        public static float LengthFactor(float routeLengthM) =>
+            routeLengthM <= 0f ? 1f : Mathf.Clamp(routeLengthM / 1000f / Config.referenceRouteKm, Config.lengthFactorMin, 1f);
+
+        public static int Xp(int score, ShiftPlan p, float lengthFactor = 1f) => Mathf.Max(Config.xpMinimum, Mathf.RoundToInt(score * Multiplier(p) * lengthFactor));
 
         /// <summary>Level 1..5 for a total XP.</summary>
         public static int LevelFor(int xp)
@@ -112,10 +119,10 @@ namespace BharatBus
 
         public static string Title(int level) => Config.levelTitles[Mathf.Clamp(level, 1, Config.levelTitles.Length) - 1];
 
-        public static int Bonus(int score, int level)
+        public static int Bonus(int score, int level, float lengthFactor = 1f)
         {
             float pay = Config.payRate[Mathf.Clamp(level, 1, Config.payRate.Length) - 1];
-            return Mathf.RoundToInt(Config.bonusPerPoint * score * pay / 5f) * 5;
+            return Mathf.RoundToInt(Config.bonusPerPoint * score * pay * lengthFactor / 5f) * 5;
         }
 
         public static float Reputation(float rep, int score) => Mathf.Clamp(rep + Config.repRate * (score - Config.repPivot), 0f, 100f);

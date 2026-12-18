@@ -380,7 +380,7 @@ namespace BharatBus.EditorTools
             Physics.SyncTransforms();
             foreach (var v in variants)
             {
-                var checks = new List<(string name, string value, bool pass)>();
+                var checks = new List<(string name, string value, bool pass)>(); var ledges = new List<string>();
                 void C(string n, object val, bool pass) => checks.Add((n, val?.ToString(), pass));
                 var tmp = new GameObject("RouteVariant_validate");
                 tmp.transform.SetParent(sceneRoute.transform.parent, false);
@@ -461,6 +461,7 @@ namespace BharatBus.EditorTools
                     C("Navigation junctions (OSM topology)", $"{v.junctions.Length} ({v.branches.Length} branches)", v.junctions.Length > 0);
                     C("Bridges on route", bridges, true);
                     C("Steepest 50 m", $"{steep:0.0} % at {steepAt:0} m", true);
+                    ledges = rep.ledgeList;
                 }
                 finally { Object.DestroyImmediate(tmp); }
                 bool ok = checks.All(c => c.pass); allOk &= ok;
@@ -468,6 +469,7 @@ namespace BharatBus.EditorTools
                 md.AppendLine($"## {v.routeName} (`{v.id}`): **{(ok ? "PASS" : "FAIL")}**").AppendLine();
                 md.AppendLine("| Check | Value | Result |").AppendLine("|---|---|---|");
                 foreach (var c in checks) md.AppendLine($"| {c.name} | {c.value} | {(c.pass ? "PASS" : "**FAIL**")} |");
+                foreach (var l in ledges) md.AppendLine($"  - ledge {l}");
                 md.AppendLine().AppendLine("Stops in driving order:").AppendLine().AppendLine("| # | Name | OSM node | Lat | Lon | Distance | Side |").AppendLine("|---|---|---|---|---|---|---|");
                 int q = 1; foreach (var st in v.stops) md.AppendLine($"| {q++} | {st.name}{(st.named ? "" : " *(no OSM name)*")} | {st.osmId} | {st.latitude:0.00000} | {st.longitude:0.00000} | {st.s / 1000f:0.00} km | {(st.lateral < 0 ? "left" : "right")} |");
                 md.AppendLine().AppendLine("Roads in driving order (OSM ways): " + string.Join(", ", v.roads.Select(r => $"{r.wayId} {(string.IsNullOrEmpty(r.name) ? "(unnamed " + r.highway + ")" : r.name)} {r.refTag}".Trim()))).AppendLine();
@@ -476,6 +478,200 @@ namespace BharatBus.EditorTools
             File.WriteAllText(ReportPath, md.ToString());
             summary = sum.ToString().TrimEnd();
             return allOk;
+        }
+
+        /// <summary>
+        /// P5-05: conform the world along every route variant (M0b passes that are safe to repeat; see
+        /// <see cref="RoadTerrainConformity.RunExtraRoutes"/>), then save the scene. Changes generated road meshes,
+        /// building chunk meshes and terrain heights: commit or back up first. Rebuild the variants afterwards so their
+        /// heights follow the corrected surface.
+        /// </summary>
+        /// <summary>P5-05: ledge sites of every route variant (from the surface scan), conformed with
+        /// <see cref="RoadTerrainConformity.RunExtraRoutesAtSites"/>; the scene is saved.</summary>
+        public static string ConformLedgeSites()
+        {
+            if (EditorApplication.isPlaying) return "stop Play Mode first";
+            var main = Object.FindFirstObjectByType<RoutePath>(); if (!main) return "open HP_Kangra first";
+            var busT = Object.FindFirstObjectByType<BusController>()?.transform;
+            var variants = AssetDatabase.FindAssets("t:RouteVariant", new[] { OSMImporter.VariantFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<RouteVariant>(AssetDatabase.GUIDToAssetPath(g))).ToList();
+            var temps = new List<GameObject>(); var routes = new List<RoutePath>(); var sites = new List<Vector3>();
+            try
+            {
+                foreach (var v in variants)
+                {
+                    var go = new GameObject("RouteVariant_sites_" + v.id);
+                    go.transform.SetParent(main.transform.parent, false);
+                    go.transform.localPosition = main.transform.localPosition; go.transform.localRotation = main.transform.localRotation; go.transform.localScale = main.transform.localScale;
+                    var r = go.AddComponent<RoutePath>();
+                    r.points = new List<Vector3>(v.points); r.pointRoad = new List<int>(v.pointRoad); r.roads = v.roads; r.Build();
+                    temps.Add(go); routes.Add(r);
+                    var rep = RouteSurfaceScan.Run(r, busT);
+                    foreach (var l in rep.ledgeList)
+                    {
+                        var m = System.Text.RegularExpressions.Regex.Match(l, @" at ([0-9.]+) m lat ([-+0-9.]+)");
+                        if (!m.Success) continue;
+                        float s = float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                        r.Sample(s, 0f, out var p, out _); sites.Add(p);
+                    }
+                }
+                if (sites.Count == 0) return "no ledge sites";
+                return $"{sites.Count} ledge sites\n" + RoadTerrainConformity.RunExtraRoutesAtSites(main, routes, sites);
+            }
+            finally
+            {
+                foreach (var go in temps) Object.DestroyImmediate(go);
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(main.gameObject.scene);
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(main.gameObject.scene);
+            }
+        }
+
+        public static string ConformVariantRoutes(bool light = true)
+        {
+            if (EditorApplication.isPlaying) return "stop Play Mode first";
+            var main = Object.FindFirstObjectByType<RoutePath>();
+            if (!main) return "open HP_Kangra first";
+            var variants = AssetDatabase.FindAssets("t:RouteVariant", new[] { OSMImporter.VariantFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<RouteVariant>(AssetDatabase.GUIDToAssetPath(g))).ToList();
+            var temps = new List<GameObject>(); var routes = new List<RoutePath>();
+            try
+            {
+                foreach (var v in variants)
+                {
+                    var go = new GameObject("RouteVariant_conform_" + v.id);
+                    go.transform.SetParent(main.transform.parent, false);
+                    go.transform.localPosition = main.transform.localPosition; go.transform.localRotation = main.transform.localRotation; go.transform.localScale = main.transform.localScale;
+                    var r = go.AddComponent<RoutePath>();
+                    r.points = new List<Vector3>(v.points); r.pointRoad = new List<int>(v.pointRoad); r.roads = v.roads; r.Build();
+                    temps.Add(go); routes.Add(r);
+                }
+                return light ? RoadTerrainConformity.RunExtraRoutesLight(main, routes) : RoadTerrainConformity.RunExtraRoutes(main, routes);
+            }
+            finally
+            {
+                foreach (var go in temps) Object.DestroyImmediate(go);
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(main.gameObject.scene);
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(main.gameObject.scene);
+            }
+        }
+
+        /// <summary>
+        /// P5-05: removes buildings that stand on a route variant's carriageway (the importer's rule for the main road:
+        /// a footprint overlapping a mapped road is a data conflict and is not built). Buildings are merged per 250 m
+        /// chunk, so a blocking building is found by rays down onto the carriageway (0.4 m – 30 m above the road) hitting
+        /// its LOD1 collider; its connected LOD1 piece is the building. Its triangles are deleted from LOD1 (also the
+        /// collider), and LOD0 / LOD2 triangles inside its plan outline are deleted too. Other buildings are not touched.
+        /// </summary>
+        public static string RemoveBuildingsOnRoutes()
+        {
+            if (EditorApplication.isPlaying) return "stop Play Mode first";
+            var main = Object.FindFirstObjectByType<RoutePath>(); if (!main) return "open HP_Kangra first";
+            var variants = AssetDatabase.FindAssets("t:RouteVariant", new[] { OSMImporter.VariantFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<RouteVariant>(AssetDatabase.GUIDToAssetPath(g))).ToList();
+            Physics.SyncTransforms();
+            // chunk collider -> hit LOD1 triangle indices
+            var hitTris = new Dictionary<MeshCollider, HashSet<int>>();
+            var tmp = new GameObject("RouteVariant_buildings"); tmp.transform.SetParent(main.transform.parent, false);
+            tmp.transform.localPosition = main.transform.localPosition; tmp.transform.localRotation = main.transform.localRotation;
+            try
+            {
+                var route = tmp.AddComponent<RoutePath>();
+                foreach (var v in variants)
+                {
+                    route.points = new List<Vector3>(v.points); route.pointRoad = new List<int>(v.pointRoad); route.roads = v.roads; route.Build();
+                    for (float s = 0f; s <= route.Length; s += 0.5f)
+                    {
+                        var ri = route.RoadAt(s); float half = (ri != null && ri.widthM > 1f ? ri.widthM : 6.4f) * 0.5f;
+                        route.Sample(s, 0f, out var c, out _);
+                        route.Sample(Mathf.Max(0, s - 2), 0, out var a, out _); route.Sample(Mathf.Min(route.Length, s + 2), 0, out var b, out _);
+                        var f = b - a; f.y = 0; if (f.sqrMagnitude < 1e-6f) continue;
+                        var right = Vector3.Cross(Vector3.up, f.normalized);
+                        void Hits(RaycastHit[] hs)
+                        {
+                            foreach (var h in hs)
+                            {
+                                if (!(h.collider is MeshCollider mc) || !mc.name.StartsWith("Bld_") || h.triangleIndex < 0) continue;
+                                if (!hitTris.TryGetValue(mc, out var set)) hitTris[mc] = set = new HashSet<int>();
+                                set.Add(h.triangleIndex);
+                            }
+                        }
+                        for (float lat = -half + 0.25f; lat <= half - 0.25f; lat += 0.5f)
+                            Hits(Physics.RaycastAll(c + right * lat + Vector3.up * 30f, Vector3.down, 29.6f));
+                        // walls standing across the road are parallel to the vertical rays: cast across the carriageway too
+                        if (Mathf.Abs(s - Mathf.Round(s)) < 0.01f)
+                            foreach (float y in new[] { 1f, 2f, 3f })
+                            {
+                                Hits(Physics.RaycastAll(c - right * half + Vector3.up * y, right, 2f * half));
+                                Hits(Physics.RaycastAll(c + right * half + Vector3.up * y, -right, 2f * half));
+                            }
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(tmp); }
+
+            int buildings = 0, tris = 0; var chunks = new List<string>();
+            foreach (var kv in hitTris)
+            {
+                var mc = kv.Key; var m1 = mc.sharedMesh; if (!m1) continue;
+                var verts = m1.vertices; var all = m1.triangles;
+                // vertices of one building: shared indices or the same position (faces are split for flat shading)
+                var parent = Enumerable.Range(0, verts.Length).ToArray();
+                int Find(int x) { while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+                void Union(int x, int y) { x = Find(x); y = Find(y); if (x != y) parent[x] = y; }
+                var byPos = new Dictionary<Vector3Int, int>();
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    var q = Vector3Int.RoundToInt(verts[i] * 100f);
+                    if (byPos.TryGetValue(q, out int j)) Union(i, j); else byPos[q] = i;
+                }
+                for (int t = 0; t < all.Length; t += 3) { Union(all[t], all[t + 1]); Union(all[t + 1], all[t + 2]); }
+                var kill = new HashSet<int>(kv.Value.Select(t => Find(all[t * 3])));
+                buildings += kill.Count;
+                // plan outlines (local XZ bounds per removed building) and height range, for LOD0 / LOD2
+                var boxes = new List<(Rect r, float y0, float y1)>();
+                foreach (int root in kill)
+                {
+                    float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
+                    for (int i = 0; i < verts.Length; i++) if (Find(i) == root) { var v = verts[i]; x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); z0 = Mathf.Min(z0, v.z); z1 = Mathf.Max(z1, v.z); y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y); }
+                    boxes.Add((Rect.MinMaxRect(x0 - 0.3f, z0 - 0.3f, x1 + 0.3f, z1 + 0.3f), y0 - 0.5f, y1 + 3f));
+                }
+                tris += Strip(m1, (vs, a, b, c) => kill.Contains(Find(a)));
+                var chunk = mc.transform;
+                foreach (var mf in chunk.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!mf.sharedMesh || mf.sharedMesh == m1) continue;
+                    tris += Strip(mf.sharedMesh, (vs, a, b, c) =>
+                    {
+                        var ctr = (vs[a] + vs[b] + vs[c]) / 3f;   // chunk parts share the chunk's local space
+                        foreach (var bx in boxes) if (bx.r.Contains(new Vector2(ctr.x, ctr.z)) && ctr.y >= bx.y0 && ctr.y <= bx.y1) return true;
+                        return false;
+                    });
+                }
+                mc.sharedMesh = null; mc.sharedMesh = m1;
+                chunks.Add($"{mc.name} ({kill.Count})");
+            }
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(main.gameObject.scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(main.gameObject.scene);
+            return $"Buildings on the route variants' carriageways removed: {buildings} in {chunks.Count} chunks ({tris:N0} triangles): {string.Join(", ", chunks)}";
+        }
+
+        /// <summary>Deletes the triangles a predicate selects, from every submesh; returns how many.</summary>
+        static int Strip(Mesh m, System.Func<Vector3[], int, int, int, bool> remove)
+        {
+            var vs = m.vertices; int removed = 0;
+            for (int sm = 0; sm < m.subMeshCount; sm++)
+            {
+                var t = m.GetTriangles(sm); var keep = new List<int>(t.Length);
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    if (remove(vs, t[i], t[i + 1], t[i + 2])) { removed++; continue; }
+                    keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]);
+                }
+                if (keep.Count != t.Length) m.SetTriangles(keep, sm);
+            }
+            if (removed > 0) { m.RecalculateBounds(); EditorUtility.SetDirty(m); }
+            return removed;
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }

@@ -44,18 +44,28 @@ namespace BharatBus.EditorTools
 
         static HashSet<long> routeCells;
         static RoutePath routeForCorridor;
+        /// <summary>P5-05: extra routes (route variants) whose corridors are conformed like the main route's. Empty for the
+        /// normal M0b run, which then behaves exactly as before.</summary>
+        static List<RoutePath> extraRoutes = new List<RoutePath>();
+        /// <summary>P5-05: the scene's own route, given explicitly while temporary variant RoutePaths exist in the scene.</summary>
+        static RoutePath mainOverride;
+        static RoutePath MainRoute => mainOverride ? mainOverride : Object.FindFirstObjectByType<RoutePath>();
+        static IEnumerable<RoutePath> CorridorRoutes() { if (routeForCorridor) yield return routeForCorridor; foreach (var x in extraRoutes) if (x) yield return x; }
         static void BuildRouteCorridor()
         {
             routeCells = new HashSet<long>();
-            routeForCorridor = Object.FindFirstObjectByType<RoutePath>();
+            routeForCorridor = MainRoute;
             if (!routeForCorridor) return;
-            routeForCorridor.Build();
             int r = Mathf.CeilToInt(RouteCorridor / 10f);
-            for (float s = 0; s <= routeForCorridor.Length; s += 5f)
+            foreach (var rt in CorridorRoutes())
             {
-                routeForCorridor.Sample(s, 0, out var p, out _);
-                int x = Mathf.FloorToInt(p.x / 10f), z = Mathf.FloorToInt(p.z / 10f);
-                for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) routeCells.Add(((long)(x + dx) << 32) ^ (uint)(z + dz));
+                rt.Build();
+                for (float s = 0; s <= rt.Length; s += 5f)
+                {
+                    rt.Sample(s, 0, out var p, out _);
+                    int x = Mathf.FloorToInt(p.x / 10f), z = Mathf.FloorToInt(p.z / 10f);
+                    for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) routeCells.Add(((long)(x + dx) << 32) ^ (uint)(z + dz));
+                }
             }
         }
         static HashSet<long> routeFine;    // 2 m cells within ~3 m of the route centreline
@@ -63,12 +73,127 @@ namespace BharatBus.EditorTools
         {
             routeFine = new HashSet<long>();
             if (!routeForCorridor) return;
-            for (float s = 0; s <= routeForCorridor.Length; s += 1f)
+            foreach (var rt in CorridorRoutes())
+                for (float s = 0; s <= rt.Length; s += 1f)
+                {
+                    rt.Sample(s, 0, out var p, out _);
+                    int x = Mathf.FloorToInt(p.x / 2f), z = Mathf.FloorToInt(p.z / 2f);
+                    for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) routeFine.Add(((long)(x + dx) << 32) ^ (uint)(z + dz));
+                }
+        }
+
+        /// <summary>
+        /// P5-05: conform the corridors of extra routes (route variants on roads that already exist) with the passes that
+        /// are safe to repeat on an already-conformed world: junctions, rejoin, shoulders under joining roads, markings,
+        /// buildings kept clear of each route's carriageway, terrain capped under road surfaces, main route heights
+        /// re-snapped. The plan-shape passes (terrace, narrow, unfold, widen, mitre) and the main-route lane pass are not
+        /// repeated. The caller passes temporary RoutePaths and saves the scene after removing them.
+        /// </summary>
+        /// <summary>
+        /// P5-05, light variant: only the passes that move buildings and lower terrain (both idempotent on a conformed
+        /// world): buildings kept clear of each EXTRA route's carriageway, terrain capped under road surfaces with the
+        /// corridor widened to the extra routes. Road meshes, markings and the main route are not touched.
+        /// </summary>
+        public static string RunExtraRoutesLight(RoutePath main, List<RoutePath> extra)
+        {
+            var log = new StringBuilder();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            mainOverride = main; extraRoutes = extra ?? new List<RoutePath>();
+            try
             {
-                routeForCorridor.Sample(s, 0, out var p, out _);
-                int x = Mathf.FloorToInt(p.x / 2f), z = Mathf.FloorToInt(p.z / 2f);
-                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) routeFine.Add(((long)(x + dx) << 32) ^ (uint)(z + dz));
+                BuildRouteCorridor(); BuildRouteFine(); offCache.Clear();
+                var roads = Collect();
+                log.AppendLine($"Extra route corridors (light): {extraRoutes.Count} routes, {routeCells.Count:N0} corridor cells; road meshes {roads.Count} (not modified)");
+                foreach (var rt in extraRoutes) if (rt) ClearRouteOfBuildings(log, rt);
+                var root = GameObject.Find("Kangra_OSM");
+                if (root) RoadDressing.RefreshColliders(root.transform);
+                Terrain(roads, log);
+                Physics.SyncTransforms();
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             }
+            finally { mainOverride = null; extraRoutes = new List<RoutePath>(); }
+            log.AppendLine($"Done in {sw.Elapsed.TotalSeconds:0} s");
+            Debug.Log("[Conformity extra routes, light] " + log);
+            return log.ToString();
+        }
+
+        /// <summary>
+        /// P5-05, site-limited: the junction and shoulder passes with the corridor widened to the extra routes, but their
+        /// result is kept only near the given sites (ledges found by the route validation): full within
+        /// <paramref name="inner"/> m, blended back to the existing surface by <paramref name="outer"/> m, unchanged beyond.
+        /// Then markings follow the surface and terrain is capped under it (lowering only). Buildings and route heights
+        /// are not touched.
+        /// </summary>
+        public static string RunExtraRoutesAtSites(RoutePath main, List<RoutePath> extra, List<Vector3> sites, float inner = 25f, float outer = 40f)
+        {
+            var log = new StringBuilder();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            mainOverride = main; extraRoutes = extra ?? new List<RoutePath>();
+            try
+            {
+                BuildRouteCorridor(); BuildRouteFine(); offCache.Clear();
+                var roads = Collect();
+                var hash = BuildHash(roads, false);
+                Junctions(roads, hash, log);
+                ShouldersUnder(roads, log);
+                int kept = 0, blended = 0;
+                foreach (var r in roads)
+                    for (int i = 0; i < r.v.Length; i++)
+                    {
+                        if (Mathf.Abs(r.v[i].y - r.v0[i].y) < 1e-5f) continue;
+                        float d = float.MaxValue;
+                        foreach (var q in sites) { float dx = r.v0[i].x - q.x, dz = r.v0[i].z - q.z; d = Mathf.Min(d, dx * dx + dz * dz); }
+                        d = Mathf.Sqrt(d);
+                        float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(inner, outer, d));
+                        if (w >= 0.999f) kept++; else if (w > 0.001f) blended++;
+                        r.v[i].y = Mathf.Lerp(r.v0[i].y, r.v[i].y, w);
+                    }
+                log.AppendLine($"Sites {sites.Count}: {kept:N0} changed vertices kept, {blended:N0} blended, the rest restored");
+                WriteMeshes(roads);
+                Markings(roads, log);
+                var root = GameObject.Find("Kangra_OSM");
+                if (root) RoadDressing.RefreshColliders(root.transform);
+                Terrain(roads, log);
+                Physics.SyncTransforms();
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            }
+            finally { mainOverride = null; extraRoutes = new List<RoutePath>(); }
+            log.AppendLine($"Done in {sw.Elapsed.TotalSeconds:0} s");
+            Debug.Log("[Conformity extra routes, sites] " + log);
+            return log.ToString();
+        }
+
+        public static string RunExtraRoutes(RoutePath main, List<RoutePath> extra)
+        {
+            var log = new StringBuilder();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            mainOverride = main; extraRoutes = extra ?? new List<RoutePath>();
+            try
+            {
+                BuildRouteCorridor(); BuildRouteFine(); offCache.Clear();
+                var roads = Collect();
+                log.AppendLine($"Extra route corridors: {extraRoutes.Count} routes, {routeCells.Count:N0} corridor cells; road meshes {roads.Count}");
+                var hash = BuildHash(roads, false);
+                Junctions(roads, hash, log);
+                Rejoin(log);
+                ShouldersUnder(roads, log);
+                WriteMeshes(roads);
+                Markings(roads, log);
+                foreach (var rt in CorridorRoutes()) ClearRouteOfBuildings(log, rt);
+                var root = GameObject.Find("Kangra_OSM");
+                if (root) RoadDressing.RefreshColliders(root.transform);
+                Terrain(roads, log);
+                Physics.SyncTransforms();
+                RouteHeights(log);
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            }
+            finally { mainOverride = null; extraRoutes = new List<RoutePath>(); }
+            log.AppendLine($"Done in {sw.Elapsed.TotalSeconds:0} s");
+            Debug.Log("[Conformity extra routes] " + log);
+            return log.ToString();
         }
         static bool OnRouteLine(Vector3 p) => routeFine != null && routeFine.Contains(((long)Mathf.FloorToInt(p.x / 2f) << 32) ^ (uint)Mathf.FloorToInt(p.z / 2f));
 
@@ -1743,9 +1868,9 @@ namespace BharatBus.EditorTools
         /// building vertices out to BuildingClearance beyond the carriageway edge along the route (render LODs and
         /// collider meshes alike; DERIVED, sub-metre, within footprint accuracy). Idempotent.
         /// </summary>
-        static void ClearRouteOfBuildings(StringBuilder log)
+        static void ClearRouteOfBuildings(StringBuilder log, RoutePath only = null)
         {
-            var route = routeForCorridor; if (!route) return;
+            var route = only ? only : routeForCorridor; if (!route) return;
             const float ds = 0.5f, cell = 0.5f;
             var corr = new Dictionary<long, (float lat, float half, Vector3 right)>();
             for (float s = 0; s <= route.Length; s += 0.2f)
@@ -2040,7 +2165,7 @@ namespace BharatBus.EditorTools
         // ------------------------------------------------------------------ 4. route heights
         static void RouteHeights(StringBuilder log)
         {
-            var route = Object.FindFirstObjectByType<RoutePath>();
+            var route = MainRoute;
             if (!route) return;
             var hits = new RaycastHit[16];
             int moved = 0; float maxMove = 0;

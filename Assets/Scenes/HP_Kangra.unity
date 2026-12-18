@@ -155499,6 +155499,8 @@ MonoBehaviour:
   arrivalBeforeEndM: 25
   reverseDestination: Dharamshala ISBT (approach)
   reverseRouteName: "Kangra \u2192 Dharamshala ISBT"
+  variantStopLateral: -3.4
+  variantStartAtStopM: 4
 --- !u!4 &458775517
 Transform:
   m_ObjectHideFlags: 0

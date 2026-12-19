@@ -42,7 +42,7 @@ namespace BharatBus
         void Update()
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (Input.GetKeyDown(KeyCode.O)) { if (IsOpen) Close(); else Open(); }
+            if ((!KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen) && KeyBindings.Down(GameKey.Settings)) { if (IsOpen) Close(); else Open(); }
 #endif
         }
 
@@ -60,6 +60,7 @@ namespace BharatBus
 
         public void Close()
         {
+            if (KeyBindingsPanel.I && KeyBindingsPanel.I.IsOpen) KeyBindingsPanel.I.Close();
             panel.SetActive(false);
             SaveData.Save();
             if (!wasPaused) GameManager.I?.SetPaused(false);
@@ -101,7 +102,12 @@ namespace BharatBus
                 s.steeringMode = Wrap(s.steeringMode + d, 3);
                 MobileControlsLayout.RefreshAll();
             });
+            // P6-05 (design/gdd/accessibility.md): per-device display sizes (PlayerPrefs)
+            Add("Text size", () => Mathf.RoundToInt(UiScale.Text * 100f) + " %", d => UiScale.SetText(UiScale.Steps[Wrap(StepIndex(UiScale.Text) + d, UiScale.Steps.Length)]));
+            Add("Touch buttons", () => Mathf.RoundToInt(UiScale.Touch * 100f) + " %", d => UiScale.SetTouch(UiScale.Steps[Wrap(StepIndex(UiScale.Touch) + d, UiScale.Steps.Length)]));
         }
+
+        static int StepIndex(float v) { int best = 0; for (int i = 1; i < UiScale.Steps.Length; i++) if (Mathf.Abs(UiScale.Steps[i] - v) < Mathf.Abs(UiScale.Steps[best] - v)) best = i; return best; }
 
         static string Weather(DayNightWeather.Weather w) => w == DayNightWeather.Weather.Rain ? "Monsoon rain" : w == DayNightWeather.Weather.Mist ? "Valley mist" : "Clear";
         static int Wrap(int v, int n) => ((v % n) + n) % n;
@@ -130,6 +136,7 @@ namespace BharatBus
             var open = MakeButton(cgo.transform, "SETTINGS", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f));
             var or = open.GetComponent<RectTransform>(); or.anchorMin = or.anchorMax = new Vector2(1f, 1f); or.pivot = new Vector2(1f, 1f);
             or.anchoredPosition = new Vector2(-24, -16); or.sizeDelta = new Vector2(190, 52);
+            UiScale.KeepSize(or);
 
             panel = new GameObject("SettingsPanel", typeof(Image)); panel.transform.SetParent(cgo.transform, false);
             panel.GetComponent<Image>().color = Dark;
@@ -145,22 +152,27 @@ namespace BharatBus
                 var label = MakeText(panel.transform, rows[i].label, 30, Color.white, TextAnchor.MiddleLeft);
                 Stretch(label.rectTransform, 0, y0, 0.42f, y1, 32, 0, 0, 0);
                 var prev = MakeButton(panel.transform, "<", () => Step(idx, -1), Btn, 44);
+                { var pt = prev.GetComponentInChildren<Text>(); pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 20; pt.resizeTextMaxSize = 44; }   // P6-05: fits its row at large text sizes
                 Stretch(prev.GetComponent<RectTransform>(), 0.43f, y0, 0.53f, y1, 0, 0, 0, 0);
                 var val = MakeText(panel.transform, "", 30, Mint, TextAnchor.MiddleCenter);
                 Stretch(val.rectTransform, 0.53f, y0, 0.86f, y1, 6, 0, -6, 0);
                 rows[i].valueText = val;
                 var next = MakeButton(panel.transform, ">", () => Step(idx, +1), Btn, 44);
+                { var nt = next.GetComponentInChildren<Text>(); nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 20; nt.resizeTextMaxSize = 44; }
                 Stretch(next.GetComponent<RectTransform>(), 0.86f, y0, 0.96f, y1, 0, 0, 0, 0);
             }
 
-            var note = MakeText(panel.transform, "Time of day, weather, wipers and traffic apply to this drive only.", 22, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
-            Stretch(note.rectTransform, 0, 0.02f, 0.44f, 0.12f, 32, 0, 0, 0);
+            var note = MakeText(panel.transform, "Time of day, weather, wipers and traffic apply to this drive only.", 20, new Color(1f, 1f, 1f, 0.55f), TextAnchor.UpperRight);
+            Stretch(note.rectTransform, 0.42f, 0.88f, 1f, 1f, 0, 0, -32, -20);
+            // P6-05: keyboard remapping
+            var keys = MakeButton(panel.transform, "Keyboard keys", () => KeyBindingsPanel.Open(), Btn, 24);
+            Stretch(keys.GetComponent<RectTransform>(), 0.04f, 0.02f, 0.3f, 0.12f, 0, 0, 0, 0);
             // P6-01: the first-run tips come back on the next drive start
             var tips = MakeButton(panel.transform, "Show tips again", () => { FirstRunTips.ResetSeen(); SetStatusTips(); }, Btn, 24);
-            Stretch(tips.GetComponent<RectTransform>(), 0.46f, 0.02f, 0.72f, 0.12f, 0, 0, 0, 0);
+            Stretch(tips.GetComponent<RectTransform>(), 0.32f, 0.02f, 0.62f, 0.12f, 0, 0, 0, 0);
             tipsLabel = tips.GetComponentInChildren<Text>();
             var close = MakeButton(panel.transform, "Close", Close, Btn);
-            Stretch(close.GetComponent<RectTransform>(), 0.74f, 0.02f, 0.96f, 0.12f, 0, 0, 0, 0);
+            Stretch(close.GetComponent<RectTransform>(), 0.64f, 0.02f, 0.96f, 0.12f, 0, 0, 0, 0);
         }
 
         Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg, int size = 30)

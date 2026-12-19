@@ -100,7 +100,7 @@ the hill road and forest, so it exercises every system.
 | P6-02 | Device compatibility matrix (≥ 3 phones, Vulkan and GLES3), calibrated auto-profile and governor | UNVERIFIED | L |
 | P6-03 | Long-session thermal, memory and save-integrity tests; airplane-mode playthrough | UNVERIFIED | M |
 | P6-04 | Licensed audio recordings replacing placeholders | PARTIAL | M |
-| P6-05 | Accessibility (text size, colour-safe HUD, control remapping) | MISSING | M |
+| P6-05 | Accessibility (text size, colour-safe HUD, control remapping) | **DONE 2026-12-18 (Editor), scope chosen by the user:** Text size 100 / 125 / 150 % for every UI canvas, Touch buttons 100 / 125 / 150 %, keyboard remapping for 20 actions (swap on conflict, reset; arrows / Escape / F2 / F3 fixed), all per device (PlayerPrefs, no SaveData change). The top-right HUD buttons keep their size and the navigation card is capped at 125 % and slides clear of them; tight headings and buttons use best fit. GARAGE moved from the top centre (over the navigation card) into the top-right row. AccessibilityTests 9/9 at 16:9 (1280×720) and 21:9 (1680×720). Colour-safe HUD not chosen | M |
 | P6-06 | Release build, signing, store assets, full playthrough | MISSING | M |
 
 ## P7 — Expansion

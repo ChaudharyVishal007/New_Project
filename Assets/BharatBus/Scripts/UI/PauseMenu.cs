@@ -91,6 +91,7 @@ namespace BharatBus
             var open = MakeButton(cgo.transform, "II", Toggle, new Color(0.06f, 0.09f, 0.08f, 0.8f), 30);
             var or = open.GetComponent<RectTransform>(); or.anchorMin = or.anchorMax = new Vector2(1f, 1f); or.pivot = new Vector2(1f, 1f);
             or.anchoredPosition = new Vector2(-412, -16); or.sizeDelta = new Vector2(80, 52);   // left of SHIFTS (-226, 170 wide)
+            UiScale.KeepSize(or);   // P6-05: the top-right HUD row stays at 100 % beside the navigation banner
 
             panel = new GameObject("PauseShade", typeof(Image)); panel.transform.SetParent(cgo.transform, false);
             panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.45f);
@@ -112,6 +113,7 @@ namespace BharatBus
             }
             var note = MakeText(box.transform, "Restart or Menu ends this trip without XP.", 20, new Color(1f, 1f, 1f, 0.5f), TextAnchor.LowerCenter);
             Stretch(note.rectTransform, 0, 0, 1, 0.08f, 24, 12, -24, 0);
+            note.resizeTextForBestFit = true; note.resizeTextMinSize = 12; note.resizeTextMaxSize = 20;   // P6-05
         }
 
         Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg, int size)

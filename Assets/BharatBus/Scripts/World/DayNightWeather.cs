@@ -157,7 +157,7 @@ namespace BharatBus
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.N)) ToggleDayNight();
+            if ((!KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen) && KeyBindings.Down(GameKey.TimeOfDay)) ToggleDayNight();
             if (dayLengthMinutes > 0)
             {
                 hour = Mathf.Repeat(hour + Time.deltaTime * 24f / (dayLengthMinutes * 60f), 24f);

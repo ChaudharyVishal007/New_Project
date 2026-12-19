@@ -125,6 +125,12 @@ public static class MenuTests
             var again = ButtonIn(settings2, "Show tips again"); again?.onClick.Invoke(); await Frames(2);
             Check("13 Settings → Show tips again clears the seen flag", again && !FirstRunTips.Seen, $"button {(bool)again}, seen {FirstRunTips.Seen}");
             TitleMenu.Dismiss(); await Frames(2);
+            // regression (P6-05 gate: 336 console errors): paused (frame time 0) with the map heading settled exactly on the bus
+            // heading, Mathf.SmoothDampAngle returns a NaN velocity (0 / 0) and the map heading stayed NaN for good
+            float rawVel = 0f; Mathf.SmoothDampAngle(152.963f, 152.963f, ref rawVel, 0.25f, Mathf.Infinity, 0f);
+            float v1 = 0f, h1 = NavigationMapView.SmoothHeading(152.963f, 152.963f, ref v1, 0f), h2 = NavigationMapView.SmoothHeading(h1, 152.963f, ref v1, 0f);
+            Check("15 map heading stays valid while paused with the heading settled", float.IsNaN(rawVel) && !float.IsNaN(h1) && !float.IsNaN(h2) && !float.IsNaN(v1),
+                  $"raw SmoothDampAngle velocity {rawVel} (the bug), map heading {h1} → {h2}, velocity {v1}");
             Check("14 automation dismiss: title closed, no tips, game running", !TitleMenu.I.IsShowing && !FirstRunTips.I.IsShowing && !GameManager.I.Paused,
                   $"title {TitleMenu.I.IsShowing}, tips {FirstRunTips.I.IsShowing}, paused {GameManager.I.Paused}");
         }

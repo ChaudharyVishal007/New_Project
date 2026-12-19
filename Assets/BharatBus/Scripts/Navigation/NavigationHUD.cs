@@ -112,6 +112,7 @@ namespace BharatBus
         void BuildCard()
         {
             card = R("ManeuverCard", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), cardPos, cardSize);
+            UiScale.FitBesideRow(card, 670f, 270f);   // P6-05: clear of the top-right button row at large text sizes
             cardBg = Panel_(card, Panel);
             var ib = R("IconBg", card, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(cardSize.y - 20, cardSize.y - 20));
             iconBg = Panel_(ib, Accent);

@@ -46,7 +46,7 @@ namespace BharatBus.Mods
         void Update()
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (Input.GetKeyDown(KeyCode.G)) { if (IsOpen) Close(); else Open(); }
+            if ((!KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen) && KeyBindings.Down(GameKey.Garage)) { if (IsOpen) Close(); else Open(); }
 #endif
         }
 
@@ -302,7 +302,10 @@ namespace BharatBus.Mods
             var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 1f;
 
             var open = MakeButton(cgo.transform, "GARAGE", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f));
-            Place(open.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0, -16), new Vector2(170, 52));
+            // P6-05: top-right HUD row, left of II (it sat at the top centre, over the navigation banner)
+            Place(open.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-508, -16), new Vector2(150, 52));
+            open.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);   // right edge at -508, like the rest of the row
+            UiScale.KeepSize(open.GetComponent<RectTransform>());
 
             panel = new GameObject("GaragePanel", typeof(Image)); panel.transform.SetParent(cgo.transform, false);
             panel.GetComponent<Image>().color = Dark;
@@ -328,6 +331,7 @@ namespace BharatBus.Mods
             preview = pgo.GetComponent<RawImage>(); Stretch(preview.rectTransform, 0, 0, 1, 1, 0, 0, 0, 0);
             var aspect = pgo.AddComponent<AspectRatioFitter>(); aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent; aspect.aspectRatio = 16f / 9f;
             info = MakeText(panel.transform, "", 28, Color.white, TextAnchor.UpperLeft); info.supportRichText = true;
+            info.resizeTextForBestFit = true; info.resizeTextMinSize = 18; info.resizeTextMaxSize = 28;   // P6-05: the details fit their box at large text sizes
             Stretch(info.rectTransform, 0.45f, 0.30f, 0.98f, 0.5f, 0, 0, -24, 0);
 
             // paint (built-in bus only)
@@ -370,6 +374,7 @@ namespace BharatBus.Mods
             var b = g.GetComponent<Button>(); b.onClick.AddListener(act);
             var t = MakeText(g.transform, label, 26, Color.white, TextAnchor.MiddleCenter);
             Stretch(t.rectTransform, 0, 0, 1, 1, 10, 0, -10, 0);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 26;   // P6-05: labels fit narrow buttons at large text sizes
             return b;
         }
 

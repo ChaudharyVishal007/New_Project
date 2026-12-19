@@ -18,16 +18,23 @@ namespace BharatBus
         public bool IsShowing => panel && panel.activeSelf;
         public int Card { get; private set; }
 
-        /// <summary>(title, body). Keys are the PC bindings in BusInput; touch controls are on screen.</summary>
-        public static readonly (string title, string body)[] Cards =
+        /// <summary>(title, body), with the current keyboard bindings (KeyBindings); touch controls are on screen.</summary>
+        public static (string title, string body)[] Cards
         {
-            ("Steering", "Steer with the on-screen wheel, tilt or arrow buttons (choose in Settings), or A / D on a keyboard. Hill roads are narrow: slow down before the bends."),
-            ("Accelerate, brake, reverse", "Right pedal or W to accelerate, left pedal or S to brake. Hold the brake when stopped to engage reverse; the pedals then swap. Space is the handbrake."),
-            ("Doors and stops", "Stop beside a bus stop and open the doors (door button or E). Passengers board and leave only while the bus is stopped with the doors open. Close them before you drive off."),
-            ("Indicators, horn, lights", "Indicate before turns and stops (Q / Z, X for hazards). Horn: H. Lights: L. Engine on / off: I."),
-            ("Navigation", "The map shows the route, the next stop and the next turn; a chime sounds before every junction and hairpin. Arrive at the destination stand to finish the trip."),
-            ("Garage and shifts", "GARAGE: choose a bus, paint it and service it. SHIFTS: pick a career shift or free drive. Pause with the II button, Esc or P."),
-        };
+            get
+            {
+                string K(GameKey k) => KeyBindings.Name(k);
+                return new[]
+                {
+                    ("Steering", $"Steer with the on-screen wheel, tilt or arrow buttons (choose in Settings), or {K(GameKey.SteerLeft)} / {K(GameKey.SteerRight)} on a keyboard. Hill roads are narrow: slow down before the bends."),
+                    ("Accelerate, brake, reverse", $"Right pedal or {K(GameKey.Accelerate)} to accelerate, left pedal or {K(GameKey.Brake)} to brake. Hold the brake when stopped to engage reverse; the pedals then swap. {K(GameKey.Handbrake)} is the handbrake."),
+                    ("Doors and stops", $"Stop beside a bus stop and open the doors (door button or {K(GameKey.Door)}). Passengers board and leave only while the bus is stopped with the doors open. Close them before you drive off."),
+                    ("Indicators, horn, lights", $"Indicate before turns and stops ({K(GameKey.IndicatorLeft)} / {K(GameKey.IndicatorRight)}, {K(GameKey.Hazard)} for hazards). Horn: {K(GameKey.Horn)}. Lights: {K(GameKey.Lights)}. Engine on / off: {K(GameKey.Engine)}."),
+                    ("Navigation", "The map shows the route, the next stop and the next turn; a chime sounds before every junction and hairpin. Arrive at the destination stand to finish the trip."),
+                    ("Garage and shifts", $"GARAGE: choose a bus, paint it and service it. SHIFTS: pick a career shift or free drive. Pause with the II button, Esc or {K(GameKey.Pause)}. Keys and text size: Settings."),
+                };
+            }
+        }
 
         GameObject panel; Text title, body, page; Button next; Font font; bool pausedByTips;
 
@@ -80,17 +87,19 @@ namespace BharatBus
             var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 1f;
             panel = new GameObject("TipCard", typeof(Image)); panel.transform.SetParent(cgo.transform, false);
             panel.GetComponent<Image>().color = new Color(0.035f, 0.055f, 0.05f, 1f);
-            Stretch(panel.GetComponent<RectTransform>(), 0.27f, 0.3f, 0.73f, 0.7f, 0, 0, 0, 0);
+            Stretch(panel.GetComponent<RectTransform>(), 0.2f, 0.2f, 0.8f, 0.78f, 0, 0, 0, 0);   // P6-05: room for 150 % text at 16:9
             title = MakeText(panel.transform, "", 40, new Color(0.84f, 0.64f, 0.18f), TextAnchor.UpperLeft);
             Stretch(title.rectTransform, 0, 0.78f, 0.8f, 1f, 36, 0, 0, -24);
+            title.resizeTextForBestFit = true; title.resizeTextMinSize = 24; title.resizeTextMaxSize = 40;   // P6-05: fits at large text sizes
             page = MakeText(panel.transform, "", 24, new Color(1f, 1f, 1f, 0.5f), TextAnchor.UpperRight);
             Stretch(page.rectTransform, 0.75f, 0.8f, 1f, 1f, 0, 0, -36, -30);
             body = MakeText(panel.transform, "", 30, Color.white, TextAnchor.UpperLeft);
-            Stretch(body.rectTransform, 0, 0.28f, 1f, 0.78f, 36, 0, -36, 0);
+            Stretch(body.rectTransform, 0, 0.24f, 1f, 0.8f, 36, 0, -36, 0);
+            body.resizeTextForBestFit = true; body.resizeTextMinSize = 22; body.resizeTextMaxSize = 30;   // last resort: the longest card on a narrow screen
             var skip = MakeButton(panel.transform, "Skip tips", Finish, new Color(0.16f, 0.2f, 0.19f), 28);
-            Stretch(skip.GetComponent<RectTransform>(), 0.04f, 0.05f, 0.4f, 0.24f, 0, 0, 0, 0);
+            Stretch(skip.GetComponent<RectTransform>(), 0.04f, 0.04f, 0.4f, 0.2f, 0, 0, 0, 0);
             next = MakeButton(panel.transform, "Next", Next, new Color(0.17f, 0.45f, 0.37f), 30);
-            Stretch(next.GetComponent<RectTransform>(), 0.56f, 0.05f, 0.96f, 0.24f, 0, 0, 0, 0);
+            Stretch(next.GetComponent<RectTransform>(), 0.56f, 0.04f, 0.96f, 0.2f, 0, 0, 0, 0);
         }
 
         Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg, int size)

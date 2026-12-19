@@ -268,6 +268,19 @@ namespace BharatBus
         public static readonly ProfilerMarker MapMarker = new ProfilerMarker("Navigation.Map");
         public RectTransform BusMarker => busMarker ? busMarker.rectTransform : null;
         public RectTransform WorldNode => world;
+        /// <summary>
+        /// Map heading smoothing (0.25 s). Never NaN: Mathf.SmoothDampAngle divides by the frame time when its output lands
+        /// on the target, so with the game paused (frame time 0) and the heading settled it returned a NaN velocity and the
+        /// heading stayed NaN for good (P6-05 gate: 336 console errors). The frame time has a floor and NaN recovers.
+        /// Usage: <c>h = SmoothHeading(h, busYaw, ref vel, Time.unscaledDeltaTime);</c>
+        /// </summary>
+        public static float SmoothHeading(float current, float target, ref float velocity, float dt)
+        {
+            float h = Mathf.SmoothDampAngle(current, target, ref velocity, 0.25f, Mathf.Infinity, Mathf.Max(dt, 1e-3f));
+            if (float.IsNaN(h) || float.IsNaN(velocity) || float.IsInfinity(velocity)) { h = target; velocity = 0f; }
+            return h;
+        }
+
         void LateUpdate()
         {
             using var prof = MapMarker.Auto();
@@ -275,7 +288,7 @@ namespace BharatBus
             var bt = nav.bus.transform;
             Vector2 busXZ = new Vector2(bt.position.x, bt.position.z);
             float yaw = bt.eulerAngles.y;
-            smoothYaw = Mathf.SmoothDampAngle(smoothYaw, yaw, ref yawVel, 0.25f);
+            smoothYaw = SmoothHeading(smoothYaw, yaw, ref yawVel, Time.unscaledDeltaTime);
 
             // zoom: mini follows speed in 3 steps (hysteresis), full uses the chosen level
             float target;

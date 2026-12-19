@@ -41,7 +41,7 @@ namespace BharatBus
         void Update()
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (Input.GetKeyDown(KeyCode.J)) { if (IsOpen) Close(); else Open(); }
+            if ((!KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen) && KeyBindings.Down(GameKey.Shifts)) { if (IsOpen) Close(); else Open(); }
 #endif
         }
 
@@ -105,6 +105,7 @@ namespace BharatBus
             var open = MakeButton(cgo.transform, "SHIFTS", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f));
             var or = open.GetComponent<RectTransform>(); or.anchorMin = or.anchorMax = new Vector2(1f, 1f); or.pivot = new Vector2(1f, 1f);
             or.anchoredPosition = new Vector2(-226, -16); or.sizeDelta = new Vector2(170, 52);   // left of SETTINGS (-24, 190 wide)
+            UiScale.KeepSize(or);
 
             panel = new GameObject("ShiftPanel", typeof(Image)); panel.transform.SetParent(cgo.transform, false);
             panel.GetComponent<Image>().color = Dark;

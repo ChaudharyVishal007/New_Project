@@ -136,8 +136,10 @@ namespace BharatBus
 
             var title = MakeText(col.transform, "BHARAT BUS\nSIMULATOR", 64, Gold, TextAnchor.UpperLeft);
             Stretch(title.rectTransform, 0, 0.76f, 1, 0.95f, 56, 0, -24, 0);
+            title.resizeTextForBestFit = true; title.resizeTextMinSize = 36; title.resizeTextMaxSize = 64;   // P6-05: headings shrink to fit at large text sizes
             var sub = MakeText(col.transform, "Dharamshala · Kangra · Himachal Pradesh", 26, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperLeft);
             Stretch(sub.rectTransform, 0, 0.71f, 1, 0.76f, 56, 0, -24, 0);
+            sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 16; sub.resizeTextMaxSize = 26;
             info = MakeText(col.transform, "", 24, Mint, TextAnchor.UpperLeft);
             Stretch(info.rectTransform, 0, 0.62f, 1, 0.705f, 56, 0, -24, 0);
 
@@ -156,6 +158,7 @@ namespace BharatBus
             }
             var credits = MakeText(col.transform, "Map data © OpenStreetMap contributors (ODbL) · Buildings © Microsoft (ODbL) · Elevation © DLR/Airbus, Copernicus", 16, new Color(1f, 1f, 1f, 0.45f), TextAnchor.LowerLeft);
             Stretch(credits.rectTransform, 0, 0.015f, 1, 0.08f, 56, 0, -24, 0);
+            credits.resizeTextForBestFit = true; credits.resizeTextMinSize = 10; credits.resizeTextMaxSize = 16;   // P6-05
         }
 
         Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg, int size = 30)

@@ -37,8 +37,10 @@ namespace BharatBus
 
         void Update()
         {
-            bool left = Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) || mLeft;
-            bool right = Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) || mRight;
+            // P6-05: keys come from KeyBindings (remappable); arrows and Escape are fixed. Nothing while a key is being bound.
+            bool kb = !KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen;
+            bool left = (kb && (KeyBindings.Held(GameKey.SteerLeft) || Input.GetKey(KeyCode.LeftArrow))) || mLeft;
+            bool right = (kb && (KeyBindings.Held(GameKey.SteerRight) || Input.GetKey(KeyCode.RightArrow))) || mRight;
             float target = (right ? 1f : 0f) - (left ? 1f : 0f);
 
             // gamepad stick (keyboard is excluded because we read keys above)
@@ -55,21 +57,22 @@ namespace BharatBus
             if (mode != 0) rate *= 3f; // analogue sources respond directly
             Steer = Mathf.MoveTowards(Steer, target, rate * Time.deltaTime);
 
-            Throttle = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || mAccel) ? 1f : 0f;
-            Brake = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? 1f : mBrake ? Mathf.Clamp01(mBrakeAmount) : 0f;
-            Handbrake = Input.GetKey(KeyCode.Space) || mHandbrake;
+            Throttle = ((kb && (KeyBindings.Held(GameKey.Accelerate) || Input.GetKey(KeyCode.UpArrow))) || mAccel) ? 1f : 0f;
+            Brake = (kb && (KeyBindings.Held(GameKey.Brake) || Input.GetKey(KeyCode.DownArrow))) ? 1f : mBrake ? Mathf.Clamp01(mBrakeAmount) : 0f;
+            Handbrake = (kb && KeyBindings.Held(GameKey.Handbrake)) || mHandbrake;
 
-            if (Input.GetKeyDown(KeyCode.E)) Door();
-            if (Input.GetKeyDown(KeyCode.H)) HornDown();
-            if (Input.GetKeyUp(KeyCode.H)) HornUp();
-            if (Input.GetKeyDown(KeyCode.C)) Camera();
-            if (Input.GetKeyDown(KeyCode.L)) Lights();
-            if (Input.GetKeyDown(KeyCode.R)) Weather();
-            if (Input.GetKeyDown(KeyCode.Q)) OnIndicatorLeft?.Invoke();
-            if (Input.GetKeyDown(KeyCode.Z)) OnIndicatorRight?.Invoke();
-            if (Input.GetKeyDown(KeyCode.X)) OnHazard?.Invoke();
-            if (Input.GetKeyDown(KeyCode.I)) OnEngine?.Invoke();
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) Pause();
+            if (!kb) return;
+            if (KeyBindings.Down(GameKey.Door)) Door();
+            if (KeyBindings.Down(GameKey.Horn)) HornDown();
+            if (KeyBindings.Up(GameKey.Horn)) HornUp();
+            if (KeyBindings.Down(GameKey.Camera)) Camera();
+            if (KeyBindings.Down(GameKey.Lights)) Lights();
+            if (KeyBindings.Down(GameKey.Weather)) Weather();
+            if (KeyBindings.Down(GameKey.IndicatorLeft)) OnIndicatorLeft?.Invoke();
+            if (KeyBindings.Down(GameKey.IndicatorRight)) OnIndicatorRight?.Invoke();
+            if (KeyBindings.Down(GameKey.Hazard)) OnHazard?.Invoke();
+            if (KeyBindings.Down(GameKey.Engine)) OnEngine?.Invoke();
+            if (Input.GetKeyDown(KeyCode.Escape) || KeyBindings.Down(GameKey.Pause)) Pause();
         }
 
         // Public so UI Buttons can call them from the Inspector (OnClick)

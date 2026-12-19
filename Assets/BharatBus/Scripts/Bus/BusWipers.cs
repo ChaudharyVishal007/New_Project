@@ -146,7 +146,7 @@ namespace BharatBus
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.V)) CycleMode();
+            if ((!KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen) && KeyBindings.Down(GameKey.Wipers)) CycleMode();
             float dt = Time.deltaTime;
             bool want = WantSweep;
             if (want || Phase > 0f)

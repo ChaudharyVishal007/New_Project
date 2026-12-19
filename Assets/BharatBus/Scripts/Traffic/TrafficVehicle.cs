@@ -14,7 +14,7 @@ namespace BharatBus
     {
         public static readonly List<TrafficVehicle> All = new List<TrafficVehicle>();
 
-        public enum Kind { Car, Taxi, Truck, Bus, Tempo, Bike }
+        public enum Kind { Car, Taxi, Truck, Bus, Tempo, Bike, Suv, Van, Pickup, Scooter, HeavyTruck, Emergency }
         public Kind kind = Kind.Car;
         public float length = 4.2f;
         public float cruiseKmh = 40f;
@@ -25,13 +25,43 @@ namespace BharatBus
         public AudioSource hornSource;
         public LayerMask groundMask = 1;   // Default layer: the road and terrain
 
+        [Header("Living traffic: class behaviour (defaults = the original P2-02 values)")]
+        [Tooltip("Acceleration (m/s²) and the hardest braking (m/s²); planning uses comfortBrake.")]
+        public float accel = 1.8f, brakeDecel = 7f, comfortBrake = 5f;
+        public bool twoWheeler;
+        public float wheelbase = 2.5f;
+        [Tooltip("May overtake a slower vehicle (or the bus) on the right when the oncoming lane is clear for the whole pass.")]
+        public bool canOvertake;
+        [Tooltip("Front wheel / fork pivots: yawed with the steering angle.")]
+        public Transform[] steerPivots;
+        public Transform steeringWheel;
+        [Tooltip("Steering column axis in the steering wheel's parent space.")]
+        public Vector3 steeringAxis = Vector3.forward;
+        [Tooltip("Two-wheelers: the visual model, rolled into bends (the collider stays upright).")]
+        public Transform leanRoot;
+
+        public enum PassState { None, Out, Alongside, Back }
+        /// <summary>Overtaking state (tests, lights).</summary>
+        public PassState Passing { get; private set; }
+        /// <summary>Lateral offset actually driven (m); <see cref="lane"/> is the lane the vehicle counts as in.</summary>
+        public float LaneNow => laneNow;
+        /// <summary>The lane this vehicle drives in when not overtaking (left of its direction of travel).</summary>
+        public float HomeLane => homeLane;
+        public float SteerDeg { get; private set; }
+        public int Overtakes { get; private set; }
+        float laneNow, homeLane, blockedT, passCheckT, steerSmooth;
+        bool aborting;
+        TrafficVehicle passTarget; bool passBus;
+        Quaternion steeringBase; bool steeringBaseSet;
+        TrafficLights lights;
+
         [System.NonSerialized] public float s;
         [System.NonSerialized] public int dir = 1;
         [System.NonSerialized] public float lane;
         /// <summary>Drivable span on a point-to-point route (set by TrafficSpawner): the vehicle turns round at its ends.</summary>
         [System.NonSerialized] public float sMin = 0f, sMax = float.MaxValue;
         public float Speed { get; private set; }
-        const float ComfortBrake = 5f, HardGap = 1.5f;   // m/s², m bumper to bumper (APPROXIMATION)
+        const float HardGap = 1.5f;   // m bumper to bumper (APPROXIMATION)
 
         Rigidbody rb;
         float cruise, stun, honkT, honkAt;
@@ -40,6 +70,7 @@ namespace BharatBus
         void Awake()
         {
             rb = GetComponent<Rigidbody>();
+            lights = GetComponent<TrafficLights>();
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             cruise = cruiseKmh / 3.6f * Random.Range(0.88f, 1.1f);
@@ -53,7 +84,9 @@ namespace BharatBus
         /// its cruise speed unless <paramref name="speed"/> (m/s) is given.</summary>
         public void Place(float routeS, int direction, float laneOffset, float speed = -1f)
         {
-            s = routeS; dir = direction; lane = laneOffset;
+            s = routeS; dir = direction; lane = laneOffset; laneNow = laneOffset; homeLane = laneOffset;
+            Passing = PassState.None; passTarget = null; passBus = false; blockedT = 0f; aborting = false;
+            if (lights) { lights.Indicator = 0; lights.Braking = false; }
             Speed = speed >= 0f ? speed : cruise * 0.8f;
             Move(true);
         }
@@ -96,11 +129,21 @@ namespace BharatBus
             // find what is ahead in our lane
             float gap = float.MaxValue, lead = 0f, leadLen = 0f;
             bool byBus = false;
+            TrafficVehicle leadV = null;
             foreach (var o in All)
             {
-                if (o == this || o.dir != dir || Mathf.Abs(o.lane - lane) > 0.5f) continue;
+                if (o == this) continue;
+                if (o.dir != dir)
+                {
+                    // an overtaker coming at us in our lane: an obstacle closing at its own speed (keep well clear)
+                    if (Mathf.Abs(o.laneNow - laneNow) > 1.6f) continue;
+                    float dc = Ahead(route, o.s);
+                    if (dc < float.MaxValue) { dc -= o.Speed * 2.5f; if (dc < gap) { gap = Mathf.Max(0f, dc); lead = 0f; leadLen = o.length; leadV = null; } }
+                    continue;
+                }
+                if (Mathf.Abs(o.lane - lane) > 0.5f) continue;
                 float d = Ahead(route, o.s);
-                if (d < gap) { gap = d; lead = o.Speed; leadLen = o.length; }
+                if (d < gap) { gap = d; lead = o.Speed; leadLen = o.length; leadV = o; }
             }
             var pm = RouteTracker.Player;   // P2-02 (PassengerManager is P3 and not in the scene)
             if (pm && pm.DistanceFromRoute < 15f && Mathf.Abs(pm.RouteLateral - lane) < 2.8f)
@@ -110,7 +153,7 @@ namespace BharatBus
                 {
                     var b = pm.GetComponent<BusController>();
                     bool sameWay = Vector3.Dot(pm.transform.forward, transform.forward) > 0f;
-                    gap = d; lead = sameWay ? Mathf.Max(0f, Mathf.Abs(b.ForwardSpeed)) : 0f; leadLen = 11f; byBus = true;
+                    gap = d; lead = sameWay ? Mathf.Max(0f, Mathf.Abs(b.ForwardSpeed)) : 0f; leadLen = 11f; byBus = true; leadV = null;
                 }
             }
             foreach (var a in AnimalAI.All)
@@ -121,16 +164,22 @@ namespace BharatBus
             }
 
             float minGap = (length + leadLen) * 0.5f + 4f;
+            UpdatePass(route, gap, lead, leadLen, leadV, byBus, target, dt);
+            if (Passing == PassState.Out || Passing == PassState.Alongside) target = Mathf.Max(target, Mathf.Min(cruise * 1.15f, route.SpeedLimitAt(s, 999f) / 3.6f + 2.5f));
+            // an aborted pass drops back: slower than the vehicle it tried to pass until it is back in lane behind it
+            if (Passing == PassState.Back && aborting) target = Mathf.Min(target, Mathf.Max(0f, (passTarget ? passTarget.Speed : lead) - 3f));
             if (gap < minGap) target = 0f;
             else
             {
                 if (gap < minGap + 40f) target = Mathf.Min(target, lead + (gap - minGap) * 0.3f);
                 // a speed this vehicle can still stop from (comfortable 5 m/s²) before reaching the following distance
-                if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(lead * lead + 2f * ComfortBrake * (gap - minGap)));
+                if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(lead * lead + 2f * comfortBrake * (gap - minGap)));
             }
             if (stun > 0f) { stun -= dt; target = 0f; }
 
-            Speed = Speed < target ? Mathf.Min(target, Speed + 1.8f * dt) : Mathf.Max(target, Speed - 7f * dt);
+            float before = Speed;
+            Speed = Speed < target ? Mathf.Min(target, Speed + accel * dt) : Mathf.Max(target, Speed - brakeDecel * dt);
+            if (lights) lights.Braking = Speed < 0.3f || (before - Speed) > 0.6f * dt;
             float step = Speed * dt;
             // hard limit: never closer than HardGap bumper to bumper, even when 7 m/s² braking is not enough
             // (a vehicle stopped suddenly ahead, or one placed in front); the vehicle then matches the leader's speed
@@ -145,7 +194,7 @@ namespace BharatBus
             if (!route.loop && ((dir > 0 && s >= Mathf.Min(route.Length - 2f, sMax)) || (dir < 0 && s <= Mathf.Max(2f, sMin))))
             {
                 // only into a clear lane: otherwise wait at the end (a turn used to drop the vehicle on top of one already there)
-                if (TurnLaneClear()) { dir = -dir; lane = -lane; }
+                if (TurnLaneClear()) { dir = -dir; lane = -lane; laneNow = lane; homeLane = lane; Passing = PassState.None; if (lights) lights.Indicator = 0; }
                 else { Speed = 0f; s = dir > 0 ? Mathf.Min(s, Mathf.Min(route.Length - 2f, sMax)) : Mathf.Max(s, Mathf.Max(2f, sMin)); }
             }
             s = route.Wrap(s);
@@ -164,7 +213,7 @@ namespace BharatBus
         {
             var route = RoutePath.Main;
             if (!route) return;
-            route.Sample(s, lane, out Vector3 pos, out Vector3 fwd);
+            route.Sample(s, laneNow, out Vector3 pos, out Vector3 fwd);
             fwd *= dir;
             if (Physics.Raycast(pos + Vector3.up * 8f, Vector3.down, out RaycastHit hit, 30f, groundMask, QueryTriggerInteraction.Ignore))
             {
@@ -178,9 +227,133 @@ namespace BharatBus
 
         void Update()
         {
-            if (wheels == null) return;
-            float deg = Speed / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg * Time.deltaTime;
-            foreach (var w in wheels) if (w) w.Rotate(deg, 0f, 0f, Space.Self);
+            if (wheels != null)
+            {
+                float deg = Speed / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg * Time.deltaTime;
+                foreach (var w in wheels) if (w) w.Rotate(deg, 0f, 0f, Space.Self);
+            }
+            Visuals();
+        }
+
+        /// <summary>Steering angle from the route curvature ahead (and the lane change), front wheels / fork, steering wheel,
+        /// two-wheeler lean (v²κ / g). Visual only: the vehicle still follows the route kinematically.</summary>
+        void Visuals()
+        {
+            var route = RoutePath.Main;
+            if (!route || (steerPivots == null || steerPivots.Length == 0) && !steeringWheel && !leanRoot) return;
+            route.Sample(s, 0, out _, out Vector3 f0); route.Sample(s + dir * 6f, 0, out _, out Vector3 f1);
+            f0.y = 0; f1.y = 0;
+            float kappa = Vector3.SignedAngle(f0 * dir, f1 * dir, Vector3.up) * Mathf.Deg2Rad / 6f;   // 1/m, + = right
+            float target = Mathf.Atan(wheelbase * kappa) * Mathf.Rad2Deg + (homeLane != 0 ? Mathf.Clamp((laneTarget - laneNow) * dir * -2f, -6f, 6f) : 0f);
+            steerSmooth = Mathf.Lerp(steerSmooth, Mathf.Clamp(target, -35f, 35f), 1f - Mathf.Exp(-6f * Time.deltaTime));
+            SteerDeg = steerSmooth;
+            if (steerPivots != null) foreach (var p in steerPivots) if (p) p.localRotation = Quaternion.Euler(0f, SteerDeg, 0f);
+            if (steeringWheel)
+            {
+                if (!steeringBaseSet) { steeringBase = steeringWheel.localRotation; steeringBaseSet = true; }
+                steeringWheel.localRotation = Quaternion.AngleAxis(-SteerDeg * 12f, steeringAxis) * steeringBase;
+            }
+            if (leanRoot)
+            {
+                float lean = Mathf.Clamp(Mathf.Atan(Speed * Speed * kappa / 9.81f) * Mathf.Rad2Deg, -30f, 30f);
+                leanRoot.localRotation = Quaternion.Euler(0f, 0f, -lean);
+            }
+        }
+
+        // ------------------------------------------------------------------ overtaking (on the right, India)
+        float laneTarget => Passing == PassState.Out || Passing == PassState.Alongside ? -homeLane : homeLane;
+
+        void UpdatePass(RoutePath route, float gap, float lead, float leadLen, TrafficVehicle leadV, bool byBus, float target, float dt)
+        {
+            // lateral motion toward the lane wanted (1.4 m/s), the counted lane flips at the half-way point
+            float want = laneTarget;
+            laneNow = Mathf.MoveTowards(laneNow, want, 1.4f * dt);
+            lane = Mathf.Abs(laneNow - (-homeLane)) < Mathf.Abs(laneNow - homeLane) ? -homeLane : homeLane;
+            var pm = RouteTracker.Player;
+            switch (Passing)
+            {
+                case PassState.None:
+                    if (!canOvertake || homeLane == 0f || (leadV == null && !byBus)) { blockedT = 0f; break; }
+                    bool slow = lead < cruise * 0.75f && gap < (length + leadLen) * 0.5f + 30f;
+                    blockedT = slow ? blockedT + dt : 0f;
+                    passCheckT -= dt;
+                    if (blockedT > 2.5f && passCheckT <= 0f)
+                    {
+                        passCheckT = 1f;
+                        if (PassIsSafe(route, gap, lead, leadLen))
+                        {
+                            Passing = PassState.Out; passTarget = leadV; passBus = byBus && leadV == null; Overtakes++;
+                            if (lights) lights.Indicator = 1;   // right
+                        }
+                    }
+                    break;
+                case PassState.Out:
+                case PassState.Alongside:
+                {
+                    float targetS = passTarget ? passTarget.s : passBus && pm ? pm.RouteS : s;
+                    float targetLen = passTarget ? passTarget.length : 12f;
+                    float ahead = (s - targetS) * dir;   // + = we are ahead of the vehicle being passed
+                    if (Passing == PassState.Out && Mathf.Abs(laneNow - (-homeLane)) < 0.3f) Passing = PassState.Alongside;
+                    if ((!passTarget && !passBus) || ahead > (length + targetLen) * 0.5f + 8f + Speed * 0.6f)
+                    {
+                        Passing = PassState.Back; if (lights) lights.Indicator = -1;   // back to the left
+                    }
+                    else if (Passing == PassState.Out && ahead < -(length + targetLen) * 0.5f && OncomingWithin(route, 60f + Speed * 3f))
+                    {
+                        Passing = PassState.Back; aborting = true; if (lights) lights.Indicator = -1;   // abort while still behind: drop back in
+                    }
+                    break;
+                }
+                case PassState.Back:
+                    if (Mathf.Abs(laneNow - homeLane) < 0.05f) { Passing = PassState.None; passTarget = null; passBus = false; blockedT = 0f; aborting = false; if (lights) lights.Indicator = 0; }
+                    break;
+            }
+        }
+
+        /// <summary>The whole pass fits: the road ahead is straight enough, and no oncoming vehicle (or the bus coming the
+        /// other way) can reach the passing zone before the pass is complete (with a 50 m margin).</summary>
+        bool PassIsSafe(RoutePath route, float gap, float lead, float leadLen)
+        {
+            float rel = Mathf.Max(2.5f, cruise * 1.15f - lead);
+            float dist = gap + leadLen + length + 16f;                    // to clear the lead with a margin
+            float t = dist / rel + 3f;                                    // + lane changes
+            if (t > 18f) return false;                                    // too slow a pass
+            float travel = (Speed + cruise * 1.15f) * 0.5f * t;
+            float look = Mathf.Min(travel + 60f, 400f);
+            for (float d = 20f; d <= look; d += 20f)
+            {
+                route.Sample(s, 0, out _, out Vector3 a); route.Sample(s + dir * d, 0, out _, out Vector3 b);
+                if (Vector3.Angle(a, b) > 16f) return false;              // a bend hides oncoming traffic
+                if (route.SpeedLimitAt(s + dir * d, 999f) < 30f) return false;   // town / hairpin zones
+            }
+            if (!route.loop && (s + dir * look > sMax || s + dir * look < sMin)) return false;
+            foreach (var o in All)
+            {
+                if (o == this || !o.isActiveAndEnabled) continue;
+                if (o.dir == dir && o.Passing != PassState.None && Mathf.Abs(Ahead(route, o.s)) < look) return false;   // one at a time
+                if (o.dir == dir) continue;
+                float d = Ahead(route, o.s);
+                if (d < float.MaxValue && d < look + o.Speed * t + 50f) return false;
+            }
+            var pm = RouteTracker.Player;
+            if (pm && pm.DistanceFromRoute < 15f && Mathf.Abs(pm.RouteLateral - (-homeLane)) < 2.8f)
+            {
+                bool facing = Vector3.Dot(pm.transform.forward, transform.forward) < 0f;
+                float d = Ahead(route, pm.RouteS);
+                if (facing && d < look + 25f * t + 50f) return false;
+            }
+            return true;
+        }
+
+        bool OncomingWithin(RoutePath route, float dist)
+        {
+            foreach (var o in All)
+            {
+                if (o == this || o.dir == dir || !o.isActiveAndEnabled) continue;
+                float d = Ahead(route, o.s);
+                if (d < dist) return true;
+            }
+            return false;
         }
     }
 }

@@ -1,0 +1,4 @@
+== TrafficTests.Run: Traffic tests: 10 PASS, 0 FAIL | console errors 0
+== LivingTrafficTests.Run: Living traffic tests: 11 PASS, 0 FAIL | console errors 0
+== LivingTrafficTests.Run: Living traffic tests: 11 PASS, 0 FAIL | console errors 0
+== LivingTrafficTests.Run: Living traffic tests: 11 PASS, 0 FAIL | console errors 0

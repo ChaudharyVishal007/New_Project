@@ -1,0 +1,42 @@
+{
+ "slug": "cruiser-motorcycle",
+ "name": "Cruiser Motorcycle",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-28",
+ "updated": "2026-10-28",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 0.908,
+  "y": 1.305,
+  "z": 2.415
+ },
+ "parts": [
+  "fork",
+  "wheel_F",
+  "wheel_R",
+  "kickstand"
+ ],
+ "description": "Generic long, low V-twin cruiser motorcycle, 2.4 m long. Deep teal with cream tank panels, a polished air-cooled engine with deep fins, wide pulled-back bars, a solo sprung saddle, laced wire wheels and twin staggered pipes.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/cruiser-motorcycle/v1/lod1.glb",
+   "sha256": "019fa9cc87bd77b76b578cd0f588742e40ff06f0ae77a07b4cfc1350eb02dd8a",
+   "bytes": 1200452,
+   "triangles": 23156
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/cruiser-motorcycle/v1/lod2.glb",
+   "sha256": "e9920dd16fc061077b3d5644603f4c48e4b2f590031488a44ab2f61a45b15ba5",
+   "bytes": 241908,
+   "triangles": 6924
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/cruiser-motorcycle"
+}

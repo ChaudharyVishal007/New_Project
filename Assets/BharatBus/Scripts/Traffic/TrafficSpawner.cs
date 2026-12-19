@@ -66,8 +66,11 @@ namespace BharatBus
                 float lane = route.laneOffsets[dir > 0 ? 0 : Mathf.Min(1, route.laneOffsets.Length - 1)];
                 var list = new List<(TrafficVehicle p, bool light)>();
                 foreach (var e in vehicles)
-                    for (int i = 0; i < e.perDirection; i++) if (e.prefab) list.Add((e.prefab, i < (e.perDirection + 1) / 2));
+                    for (int i = 0; i < e.perDirection; i++) if (e.prefab) list.Add((e.prefab, false));
                 Shuffle(list);
+                // Light = every other vehicle after the shuffle (about half, mixed types); the old rule (half of each
+                // type, rounded up) put every vehicle in Light when each type has one per direction
+                for (int i = 0; i < list.Count; i++) list[i] = (list[i].p, i % 2 == 0);
                 // spread along the window, clipped to the drivable span, spaced by length + a gap
                 float a = Mathf.Max(lo, playerS - window), b = Mathf.Min(hi, playerS + window);
                 float span = Mathf.Max(0f, b - a), need = 0f;
@@ -107,6 +110,8 @@ namespace BharatBus
             if (checkT > 0) return;
             checkT = 0.5f;
             float lo = SMin(route), hi = SMax(route);
+            int fwd = 0, back = 0;
+            foreach (var v in pool) if (v && v.gameObject.activeSelf) { if (v.dir > 0) fwd++; else back++; }
 
             foreach (var v in pool)
             {
@@ -121,15 +126,24 @@ namespace BharatBus
                     if (!route.loop && s > hi) s = pm.RouteS - Random.Range(window * 0.7f, window * 0.98f);
                     if (!route.loop && (s < lo || s > hi)) continue;
                     s = route.Wrap(s);
-                    if (Free(route, s, v)) { v.Place(s, v.dir, v.lane); break; }
+                    // living traffic: back into its home lane (not the lane of an overtake it was making), and into the
+                    // direction that has fewer vehicles, so turning round at a route end cannot empty one direction
+                    int nd = v.dir;
+                    if (nd > 0 && fwd > back + 1) nd = -1; else if (nd < 0 && back > fwd + 1) nd = 1;
+                    float laneFor = nd > 0 ? route.laneOffsets[0] : route.laneOffsets[Mathf.Min(1, route.laneOffsets.Length - 1)];
+                    if (Free(route, s, v, laneFor)) { if (nd != v.dir) { if (nd > 0) { fwd++; back--; } else { back++; fwd--; } } v.Place(s, nd, laneFor); break; }
                 }
             }
         }
 
-        bool Free(RoutePath route, float s, TrafficVehicle self)
+        /// <summary>No vehicle within <see cref="minLaneGap"/> of <paramref name="s"/> in the lane the vehicle will drive
+        /// (<paramref name="lane"/>; the vehicle's own lane when NaN), counting where others actually are (an overtaker
+        /// in that lane counts too).</summary>
+        bool Free(RoutePath route, float s, TrafficVehicle self, float lane = float.NaN)
         {
+            float l = float.IsNaN(lane) ? self.lane : lane;
             foreach (var o in pool)
-                if (o && o != self && o.gameObject.activeSelf && Mathf.Abs(o.lane - self.lane) < 0.5f && Mathf.Abs(route.Delta(o.s, s)) < minLaneGap) return false;
+                if (o && o != self && o.gameObject.activeSelf && Mathf.Abs(o.LaneNow - l) < 1.6f && Mathf.Abs(route.Delta(o.s, s)) < minLaneGap) return false;
             return true;
         }
 

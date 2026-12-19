@@ -1,0 +1,43 @@
+{
+ "slug": "motor-scooter",
+ "name": "Motor Scooter",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-28",
+ "updated": "2026-10-28",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 0.712,
+  "y": 1.299,
+  "z": 1.849
+ },
+ "parts": [
+  "fork",
+  "wheel_F",
+  "wheel_R",
+  "kickstand",
+  "lid"
+ ],
+ "description": "Generic 125 cc city scooter, 1.8 m long. Coral red with cream trim, a rounded leg-shield apron, flat ribbed floorboard, two-up seat, 12-inch wheels and a top box whose lid opens, with light everyday wear.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/motor-scooter/v1/lod1.glb",
+   "sha256": "411c8e0fa824983a9cbf89c4d416665f2c782382c3d2a49fdce51d0d9233e82d",
+   "bytes": 957120,
+   "triangles": 12072
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/motor-scooter/v1/lod2.glb",
+   "sha256": "5a82ace8e1359d6712be4ec6a4dd7900c4a1968dfc522361957120a91e8f266b",
+   "bytes": 217064,
+   "triangles": 5174
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/motor-scooter"
+}

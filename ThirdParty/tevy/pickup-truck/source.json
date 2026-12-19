@@ -1,0 +1,44 @@
+{
+ "slug": "pickup-truck",
+ "name": "Crew-Cab Pickup",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-27",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 2.21,
+  "y": 1.82,
+  "z": 5.3
+ },
+ "parts": [
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_RL",
+  "wheel_RR",
+  "tailgate",
+  "steering_wheel"
+ ],
+ "description": "Generic mid-size four-door pickup truck, 5.30 m long and 1.90 m wide, in plain white. A tall flat bonnet, crew cab, open load bed, step bumper, black fender flares and 17 inch all-terrain tires. Wheels, steering wheel and tailgate move.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/pickup-truck/v1/lod1.glb",
+   "sha256": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5",
+   "bytes": 335284,
+   "triangles": 11702
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/pickup-truck/v1/lod2.glb",
+   "sha256": "e7d540525cd730d5f92bd01298277823ae4e67a54cdaf2dffe7597649dc05fe0",
+   "bytes": 110628,
+   "triangles": 3903
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/pickup-truck"
+}

@@ -796,3 +796,17 @@ preferences in `PlayerPrefs`; `SaveData` is unchanged. Editor only.
 | Tests | `AccessibilityTests` 9/9 at both 16:9 and 21:9: scales reach the right canvases, persist across a reload; no text overflows at 150 % on HUD, settings, keys, pause, title, the 6 tips, shifts and garage; rebind, swap, fixed keys refused, persistence, tips text, panel pick / cancel / reset. Found and fixed by the 16:9 run: 6 texts that wrapped past their box |
 | Gate | `tests_graphics.txt`: 24 suites, all passing, but 336 console errors after the built-in bus suite: `NavigationMapView` heading NaN. Cause (older bug, more likely now that the game pauses more): with the game paused (frame time 0) and the map heading settled exactly on the bus heading, `Mathf.SmoothDampAngle` returns a NaN velocity (0 / 0) and the heading stayed NaN. Fixed: `NavigationMapView.SmoothHeading` uses real time with a floor and recovers from NaN; regression check MenuTests 15 (the raw call gives NaN, the helper does not). Reruns (`map_nan_fix_rerun.txt`): navigation 30/30, built-in bus 13/13, menu 15/15, console errors 0 |
 | Not measured | Phones: real touch sizes, safe areas and notches; readability at arm's length |
+
+## Living traffic step 1 — real vehicle models, lights, overtaking, 2026-12-19
+
+Brief: living Indian traffic on the existing roads (step 1: main route). Details: `Docs/LIVING_TRAFFIC_ARCHITECTURE.md`,
+`VEHICLE_ASSET_CATALOG.md`, `VEHICLE_LICENSE_REGISTER.md`, `INDIAN_TRAFFIC_RULES.md`, `TRAFFIC_PERFORMANCE_REPORT.md`,
+`TRAFFIC_QA_REPORT.md`. Editor only; no phone test.
+
+| Item | Result |
+|---|---|
+| Models | 16 CC0 tevy vehicles (sha256-verified, originals in `ThirdParty/tevy`), converted in Blender (KTX2 decoded with basisu, palette atlas, lamps, indicators, riders, 3 LODs); 12 types in the traffic mix |
+| Behaviour | per-class acceleration / braking; brake lights, indicators, headlights (night, rain, mist); front-wheel / fork steering and two-wheeler lean; overtaking on the right when safe |
+| Performance | 24 vehicles at Normal: worst +4.3 % batches, +0.8 % triangles over traffic Off (Editor; budget +5 %) after three reductions (`TRAFFIC_PERFORMANCE_REPORT.md`) |
+| Tests | LivingTrafficTests 11/11 (three runs), TrafficTests 10/10; gate 22/25 with the three failures explained in `TRAFFIC_QA_REPORT.md` |
+| Captures | `lineup_*.png` (all 16), `demo_day_8000_2.png` / `_3.png` (traffic passing the bus on a hairpin), night frames weak (headlights faint) |

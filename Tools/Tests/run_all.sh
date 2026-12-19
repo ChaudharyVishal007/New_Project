@@ -112,6 +112,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "route tests" Tools/Tests/RouteTests.cs RouteTests.Run
   play_suite "menu tests" Tools/Tests/MenuTests.cs MenuTests.Run
   play_suite "accessibility tests" Tools/Tests/AccessibilityTests.cs AccessibilityTests.Run
+  play_suite "living traffic tests" Tools/Tests/LivingTrafficTests.cs LivingTrafficTests.Run
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'
 fi

@@ -1,0 +1,12 @@
+result: Living traffic tests: 11 PASS, 0 FAIL
+        PASS 01 traffic is the new vehicle set: lamps, wheels, 3 LODs: 24 vehicles, 12 types: Pickup 2, Car 4, HeavyTruck 4, Suv 4, Taxi 2, Scooter 2, Bus 2, Bike 2, Van 2
+        PASS 02 left-hand traffic: vehicles keep left of their own direction: 15236/15236 samples on the left
+        PASS 03 two-way traffic: 14 towards Kangra, 10 towards Dharamshala
+        PASS 04 wheels rotate with speed: 24/24 vehicles' wheels turned
+        PASS 05 brake lights light up when a vehicle brakes or stands: seen
+        PASS 06 steering wheels / forks turn on bends; two-wheelers lean: steer True, lean True
+        PASS 07 overtaking on the right with indicators, back into lane: 3 overtakes in 120 s, indicators seen True, return seen True
+        PASS 08 safe gaps: no two vehicles closer than 1 m bumper to bumper in the same lane: smallest 1.5 m (Traffic_MiniVan(Clone) / Traffic_Scooter(Clone) at s 250), 641 samples
+        PASS 09 nothing touches the player's bus: closest 0.93 m
+        PASS 10 headlights on at night and in rain, off on a clear day: night True, rain True, clear day off True
+        PASS 11 a respawned vehicle starts clean (no overtake, indicators off, in its lane): Traffic_Pickup(Clone): passing None, indicator 0, lane -1.75/-1.75

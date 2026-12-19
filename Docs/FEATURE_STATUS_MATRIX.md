@@ -101,7 +101,7 @@ The only build scene is `HP_Kangra`.
 
 | Requirement | Status | Implementation | Evidence | Missing work | Pri | Cx |
 |---|---|---|---|---|---|---|
-| Cars, trucks, buses, motorcycles | PARTIAL | `TrafficSpawner` (prefab-based, ±1.5 km), `TrafficVehicle` (route following, gaps, honking); P2-01: 7 procedural vehicle prefabs with LODs; P2-02: in the scene, 22 vehicles, Off/Light/Normal (Light on Low) | `p2-02_2026-12-15/traffic_sheet.png`, TrafficTests 8/8 | overtaking, junctions, collision consequences | P2 | M |
+| Cars, trucks, buses, motorcycles | PARTIAL | `TrafficSpawner` (±1.5 km), `TrafficVehicle`; living traffic step 1 (2026-12-19): 16 CC0 tevy models (12 in the mix, 24 at Normal), `TrafficLights` (head, tail, brake, indicators), steering, lean, per-class acceleration and braking, overtaking on the right | TrafficTests, LivingTrafficTests 11/11, `traffic-living-1_2026-12-19/`, `Docs/TRAFFIC_*.md` | junctions and side roads (after the road audit), Indian types (auto-rickshaw, lorry, coaches), traffic audio, collision consequences | P2 | M |
 | Junctions, overtaking, collision avoidance | MISSING/UNVERIFIED | gap keeping only | none | AI design | P2 | L |
 | Pedestrians, bus-stand activity | PARTIAL (Editor, 2026-12-15) | `StandCrowd` + `PersonFigure` (P2-03): 4 procedural figure types at every stop and station near the bus, procedural walk/idle, clear of the road, no colliders | `p2-03_2026-12-15/people_sheet.png`, PeopleTests 6/6 | boarding/alighting (P3), town pedestrians away from stops | P2 | M |
 

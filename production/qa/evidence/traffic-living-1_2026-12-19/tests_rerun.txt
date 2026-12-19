@@ -1,0 +1,8 @@
+== CoachPhysicsTests.Run: Coach physics tests: 28 PASS, 1 FAIL | console errors 0
+        FAIL  11 full lock at 70 km/h: no flip: max roll 25.8°, upright after False
+== TrafficTests.Run: Traffic tests: 10 PASS, 0 FAIL | console errors 0
+== LivingTrafficTests.Run: Living traffic tests: 10 PASS, 1 FAIL | console errors 0
+        FAIL 08 safe gaps: no two vehicles closer than 1 m bumper to bumper in the same lane: smallest -2.0 m (Traffic_Pickup(Clone) / Traffic_DumpTruck(Clone) at s 1225), 655 samples
+== LivingTrafficTests.Run: Living traffic tests: 10 PASS, 1 FAIL | console errors 0
+        FAIL 08 safe gaps: no two vehicles closer than 1 m bumper to bumper in the same lane: smallest -3.2 m (Traffic_Estate(Clone) / Traffic_CityBus(Clone) at s 1204), 656 samples
+== CoachPhysicsTests.Run: Coach physics tests: 29 PASS, 0 FAIL | console errors 0

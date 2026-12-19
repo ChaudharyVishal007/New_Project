@@ -1,0 +1,43 @@
+{
+ "slug": "suv",
+ "name": "Mid-Size SUV",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-27",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 2.14,
+  "y": 1.701,
+  "z": 4.65
+ },
+ "parts": [
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_RL",
+  "wheel_RR",
+  "steering_wheel"
+ ],
+ "description": "Generic five-seat mid-size crossover SUV, 4.65 m long and 1.88 m wide, in dark metallic red. A tall rounded nose, rising beltline, black wheel-arch cladding, roof rails and 18 inch wheels. Wheels and the left-hand-drive steering wheel turn.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/suv/v1/lod1.glb",
+   "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc",
+   "bytes": 223020,
+   "triangles": 10902
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/suv/v1/lod2.glb",
+   "sha256": "58e1dd78021bd9d10c21980ae447b686d8a79cf9b01a0735bac79a8354b395e4",
+   "bytes": 73424,
+   "triangles": 3581
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/suv"
+}

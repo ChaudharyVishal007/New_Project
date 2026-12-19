@@ -1,0 +1,43 @@
+{
+ "slug": "estate-car",
+ "name": "Family Estate Car",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-26",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 2.08,
+  "y": 1.5,
+  "z": 4.7
+ },
+ "parts": [
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_RL",
+  "wheel_RR",
+  "steering_wheel"
+ ],
+ "description": "Generic family estate car, 4.70 m long and 1.85 m wide, in grey-blue metallic paint. A boxy body with a long flat roof, roof rails, a near-vertical tailgate, an upright glasshouse and 17 inch wheels. The wheels turn.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/estate-car/v1/lod1.glb",
+   "sha256": "d6ed2916ac9b4cbeff9876a5d1f94401a21a9f37f096372ae88b505260fe3fb2",
+   "bytes": 213348,
+   "triangles": 10330
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/estate-car/v1/lod2.glb",
+   "sha256": "dcbad162328214b8939061e020aaf3dac35b3100724e18e360155450b84514c2",
+   "bytes": 71508,
+   "triangles": 3560
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/estate-car"
+}

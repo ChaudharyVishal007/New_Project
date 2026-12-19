@@ -1,0 +1,42 @@
+{
+ "slug": "sport-motorcycle",
+ "name": "Sport Motorcycle",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-28",
+ "updated": "2026-10-28",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 0.703,
+  "y": 1.091,
+  "z": 2.047
+ },
+ "parts": [
+  "fork",
+  "wheel_F",
+  "wheel_R",
+  "kickstand"
+ ],
+ "description": "Generic full-fairing 1000 cc-class sport motorcycle, 2.05 m long. Pearl white with graphite and copper accents, a twin-lamp nose, clip-on bars, an alloy beam frame, braced swingarm, twin drilled front discs and an underseat exhaust, lightly road-dusted.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/sport-motorcycle/v1/lod1.glb",
+   "sha256": "7274c101c9e7c105d15d2c718c8493a4d125a0093a0a640f7083fc93167d347b",
+   "bytes": 1232956,
+   "triangles": 20412
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/sport-motorcycle/v1/lod2.glb",
+   "sha256": "ed1736e6d4db273d8cdc7f53ebb9405a63c3bdf4ffafc500c094067259bf02d5",
+   "bytes": 259092,
+   "triangles": 5704
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/sport-motorcycle"
+}

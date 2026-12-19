@@ -1,0 +1,52 @@
+{
+ "slug": "fuel-truck",
+ "name": "Aircraft Fuel Truck",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-27",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 3.18,
+  "y": 3.834,
+  "z": 9.131
+ },
+ "parts": [
+  "lift_platform",
+  "hose_reel",
+  "door_L",
+  "door_R",
+  "lift_ram_L_barrel",
+  "lift_ram_L_rod",
+  "lift_ram_R_barrel",
+  "lift_ram_R_rod",
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_ML",
+  "wheel_MR",
+  "wheel_RL",
+  "wheel_RR"
+ ],
+ "description": "Generic three-axle aircraft refuelling truck, about 9 m long, 2.6 m wide and 3.7 m tall with the platform down. A white elliptical tank on a grey chassis with piping, a rear equipment bay with a hose reel and a lift platform for over-wing fuelling, lightly weathered from apron use.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/fuel-truck/v1/lod1.glb",
+   "sha256": "ef2ab160dd757d4c2ad4417d25bab40bf902460d341aa02b167819d8b0107b23",
+   "bytes": 1088852,
+   "triangles": 35856
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/fuel-truck/v1/lod2.glb",
+   "sha256": "77a7c21d5a035e662e594545fcddb4b7d6fe2ca84d11703640811d425258fc46",
+   "bytes": 273528,
+   "triangles": 6919
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/fuel-truck"
+}

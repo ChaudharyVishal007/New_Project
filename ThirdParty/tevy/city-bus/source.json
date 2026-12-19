@@ -1,0 +1,43 @@
+{
+ "slug": "city-bus",
+ "name": "Low-Floor City Bus",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-27",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 2.893,
+  "y": 3.104,
+  "z": 12.4
+ },
+ "parts": [
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_RL",
+  "wheel_RR",
+  "steering_wheel"
+ ],
+ "description": "Generic two-axle low-floor city bus, 12.0 m long, 2.55 m wide and 3.10 m tall. Plain teal with a light grey roof, a long glass band, a flat windscreen under a blank destination display, two glazed double doors and rows of seats inside. Wheels and steering wheel turn.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/city-bus/v1/lod1.glb",
+   "sha256": "b77c1ef7774139f916c35126565b2e91e8d99553b0090bdf01079bf9ed844bae",
+   "bytes": 251012,
+   "triangles": 11435
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/city-bus/v1/lod2.glb",
+   "sha256": "39a41f717064f7f98f7d06572ccde86bd83e349373057e88b8c80968690a827a",
+   "bytes": 95636,
+   "triangles": 4036
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/city-bus"
+}

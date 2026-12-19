@@ -1,0 +1,48 @@
+{
+ "slug": "cement-mixer-truck",
+ "name": "Cement Mixer Truck",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-27",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 3.18,
+  "y": 3.923,
+  "z": 9.517
+ },
+ "parts": [
+  "drum",
+  "chute",
+  "door_L",
+  "door_R",
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_ML",
+  "wheel_MR",
+  "wheel_RL",
+  "wheel_RR"
+ ],
+ "description": "Generic three-axle concrete mixer truck, about 9.4 m long, 2.5 m wide and 3.8 m tall. White cab and drum with red spiral bands, a tilted rotating drum, a swinging discharge chute and a rear ladder to the hopper, with concrete dust and road grime from site deliveries.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/cement-mixer-truck/v1/lod1.glb",
+   "sha256": "ee738ec143edf8bf3905be6a95e0beaae08b1add2ef512768053a2a6debbb4e6",
+   "bytes": 1034720,
+   "triangles": 31730
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/cement-mixer-truck/v1/lod2.glb",
+   "sha256": "7291d4156f23c6284ad42a5430e5a3d46e6620204d16ad72097da94a9619ba0b",
+   "bytes": 250024,
+   "triangles": 7870
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/cement-mixer-truck"
+}

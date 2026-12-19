@@ -326572,20 +326572,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   vehicles:
-  - prefab: {fileID: 2835283525446784635, guid: 34853b0c942e24db9b8fb2835a66d2b5, type: 3}
-    perDirection: 2
-  - prefab: {fileID: 7872284547636676430, guid: 1a8d9cbba49ff417196c06f120dbf262, type: 3}
-    perDirection: 2
-  - prefab: {fileID: 9197823469082207997, guid: 78f27b777658d4a438aff30063de8750, type: 3}
+  - prefab: {fileID: 8046392109228260700, guid: f5a4e241c13b447468134c0740fc80cd, type: 3}
     perDirection: 1
-  - prefab: {fileID: 2764113381076129809, guid: 406b9a87f042041cc833ccf07c3564a1, type: 3}
+  - prefab: {fileID: 563849445385525711, guid: 0466324c2b0584f009e9cd0a58eae467, type: 3}
     perDirection: 1
-  - prefab: {fileID: 4825868873289861120, guid: 524e961386c994de7a3d73a19fb5eda0, type: 3}
-    perDirection: 2
-  - prefab: {fileID: 377080483641982281, guid: 7ec10126bca6349bda8e28358714f5d0, type: 3}
+  - prefab: {fileID: 8461602054601039300, guid: c62e0f7ee92114d6287f6c1f776c8d69, type: 3}
     perDirection: 1
-  - prefab: {fileID: 1962821793442653759, guid: abdf30792f2eb4aedad59bb8561af610, type: 3}
-    perDirection: 2
+  - prefab: {fileID: 7167133397393391867, guid: 1e1523e5cef9547e6977e37f26d490a5, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 7981619266024022413, guid: 28a163d97e16f48568b36d578e8de5e7, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 8060543041442591542, guid: f97ead141bd464d7ca887bdbbd84503a, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 2294452958745472766, guid: 4aed088e5425e4eaab1102672e0cbe69, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 2023984578091931663, guid: bfce723551f3f4a4c8c809a054de2d1c, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 4062337511590184621, guid: 8db3a6f3133924a6a85851c08b4f10e2, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 8892178180345572922, guid: f306d19c51b5843939c603f9a1b29443, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 1758106506979021254, guid: d2a153f9629d14d8ca8d1ad1b2d1c898, type: 3}
+    perDirection: 1
+  - prefab: {fileID: 8275218656627656042, guid: 9bfcfb06e19b046478036b2839256aeb, type: 3}
+    perDirection: 1
   window: 1500
   minSpawnDistance: 400
   minLaneGap: 35

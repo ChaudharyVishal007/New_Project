@@ -1,0 +1,55 @@
+{
+ "slug": "dump-truck",
+ "name": "Articulated Dump Truck",
+ "category": "vehicles",
+ "license": "CC0-1.0",
+ "version": 1,
+ "created": "2026-10-27",
+ "updated": "2026-10-27",
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "dimensions": {
+  "x": 3.24,
+  "y": 3.63,
+  "z": 9.35
+ },
+ "parts": [
+  "front_frame",
+  "bed",
+  "door_cab",
+  "wheel_FL",
+  "wheel_FR",
+  "wheel_ML",
+  "wheel_MR",
+  "wheel_RL",
+  "wheel_RR",
+  "hoist_ram_L_barrel",
+  "hoist_ram_L_rod",
+  "hoist_ram_R_barrel",
+  "hoist_ram_R_rod",
+  "steer_ram_L_barrel",
+  "steer_ram_L_rod",
+  "steer_ram_R_barrel",
+  "steer_ram_R_rod"
+ ],
+ "description": "Generic six-wheel articulated dump truck, about 9.5 m long, 2.9 m wide and 3.4 m tall to the cab roof. Golden yellow with dark grey running gear, a tipping body with a canopy over the hitch, big lugged earthmover tyres and a glazed cab, dusty from hauling on site.",
+ "files": [
+  {
+   "lod": 1,
+   "source": "https://tevy.dev/models/dump-truck/v1/lod1.glb",
+   "sha256": "2b418336ae79595bc01171869788c94d56776bd9f50743bdb025c1f7ef6b2b07",
+   "bytes": 967812,
+   "triangles": 29460
+  },
+  {
+   "lod": 2,
+   "source": "https://tevy.dev/models/dump-truck/v1/lod2.glb",
+   "sha256": "6594e45ce13c0a3240171ed05be2274014ebe4900615087aed1457920633bc35",
+   "bytes": 223648,
+   "triangles": 6286
+  }
+ ],
+ "downloaded": "2026-12-19",
+ "source_page": "https://tevy.dev/models/dump-truck"
+}

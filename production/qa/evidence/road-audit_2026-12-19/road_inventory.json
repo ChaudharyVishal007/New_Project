@@ -1,0 +1,271 @@
+{
+ "source": "MapData/kangra.osm",
+ "box": [
+  32.08,
+  76.24,
+  32.23,
+  76.36
+ ],
+ "drivable_ways": 1182,
+ "drivable_km": 455.1,
+ "by_highway": {
+  "unclassified": {
+   "ways": 222,
+   "km": 144.16
+  },
+  "tertiary": {
+   "ways": 96,
+   "km": 119.22
+  },
+  "residential": {
+   "ways": 255,
+   "km": 45.63
+  },
+  "living_street": {
+   "ways": 255,
+   "km": 44.49
+  },
+  "trunk": {
+   "ways": 52,
+   "km": 30.33
+  },
+  "primary": {
+   "ways": 42,
+   "km": 26.43
+  },
+  "service": {
+   "ways": 198,
+   "km": 19.02
+  },
+  "secondary": {
+   "ways": 14,
+   "km": 16.04
+  },
+  "track": {
+   "ways": 43,
+   "km": 9.66
+  },
+  "tertiary_link": {
+   "ways": 2,
+   "km": 0.03
+  },
+  "trunk_link": {
+   "ways": 2,
+   "km": 0.03
+  },
+  "primary_link": {
+   "ways": 1,
+   "km": 0.01
+  }
+ },
+ "by_lane_class": {
+  "unknown": {
+   "ways": 1083,
+   "km": 395.22
+  },
+  "two-lane": {
+   "ways": 83,
+   "km": 56.33
+  },
+  "single-lane": {
+   "ways": 12,
+   "km": 2.53
+  },
+  "multi-lane one-way": {
+   "ways": 4,
+   "km": 0.98
+  }
+ },
+ "tag_coverage": {
+  "name": {
+   "ways": 120,
+   "km": 100.15
+  },
+  "maxspeed": {
+   "ways": 114,
+   "km": 80.23
+  },
+  "surface": {
+   "ways": 91,
+   "km": 62.07
+  },
+  "lanes": {
+   "ways": 99,
+   "km": 59.83
+  },
+  "ref": {
+   "ways": 86,
+   "km": 58.45
+  },
+  "oneway": {
+   "ways": 109,
+   "km": 37.83
+  },
+  "width": {
+   "ways": 23,
+   "km": 13.23
+  },
+  "smoothness": {
+   "ways": 12,
+   "km": 9.49
+  },
+  "tracktype": {
+   "ways": 2,
+   "km": 0.48
+  }
+ },
+ "by_surface": {
+  "unknown": {
+   "ways": 1091,
+   "km": 392.98
+  },
+  "asphalt": {
+   "ways": 40,
+   "km": 51.24
+  },
+  "paving_stones": {
+   "ways": 31,
+   "km": 5.37
+  },
+  "concrete": {
+   "ways": 11,
+   "km": 4.13
+  },
+  "unpaved": {
+   "ways": 3,
+   "km": 0.94
+  },
+  "paved": {
+   "ways": 2,
+   "km": 0.16
+  },
+  "ground": {
+   "ways": 1,
+   "km": 0.16
+  },
+  "metal": {
+   "ways": 3,
+   "km": 0.07
+  }
+ },
+ "special": {
+  "layer!=0": {
+   "ways": 69,
+   "km": 3.26
+  },
+  "bridge": {
+   "ways": 83,
+   "km": 2.97
+  }
+ },
+ "access": {
+  "no": {
+   "ways": 14,
+   "km": 4.26
+  },
+  "yes": {
+   "ways": 1,
+   "km": 0.9
+  },
+  "customers": {
+   "ways": 1,
+   "km": 0.07
+  },
+  "private": {
+   "ways": 2,
+   "km": 0.04
+  }
+ },
+ "components": {
+  "count": 15,
+  "largest_km": 443.7,
+  "largest_share": 0.975,
+  "isolated_count": 14,
+  "isolated_km": 11.37,
+  "isolated_examples": [
+   {
+    "nodes": 166,
+    "m": 3852,
+    "at": [
+     32.106136,
+     76.3523895
+    ]
+   },
+   {
+    "nodes": 110,
+    "m": 3721,
+    "at": [
+     32.1883875,
+     76.3595963
+    ]
+   },
+   {
+    "nodes": 56,
+    "m": 827,
+    "at": [
+     32.2299422,
+     76.3232608
+    ]
+   },
+   {
+    "nodes": 44,
+    "m": 814,
+    "at": [
+     32.2299687,
+     76.3108576
+    ]
+   },
+   {
+    "nodes": 42,
+    "m": 828,
+    "at": [
+     32.1901975,
+     76.3564706
+    ]
+   },
+   {
+    "nodes": 31,
+    "m": 687,
+    "at": [
+     32.0914055,
+     76.2744644
+    ]
+   },
+   {
+    "nodes": 8,
+    "m": 66,
+    "at": [
+     32.0899488,
+     76.3599506
+    ]
+   },
+   {
+    "nodes": 6,
+    "m": 53,
+    "at": [
+     32.1379122,
+     76.2400779
+    ]
+   },
+   {
+    "nodes": 6,
+    "m": 138,
+    "at": [
+     32.15352,
+     76.3599233
+    ]
+   },
+   {
+    "nodes": 5,
+    "m": 108,
+    "at": [
+     32.1855803,
+     76.3598554
+    ]
+   }
+  ]
+ },
+ "dead_ends_inside": 586,
+ "junctions": 1072,
+ "oneway_ways": 34
+}

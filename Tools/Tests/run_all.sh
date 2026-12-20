@@ -65,6 +65,9 @@ $U command console clear >/dev/null 2>&1
 $U command script run --file Tools/Tests/ModLoaderTests.cs --entry ModLoaderTests.Run --args "[\"$EX\"]" --timeout 900 >/tmp/bbs_mod_run.txt 2>&1
 res=$(grep -m1 "^result:" /tmp/bbs_mod_run.txt | cut -c9-); ran=$((ran+1))
 if [[ $res == *" 0 failed"* ]]; then log "PASS     mod package tests (Edit Mode): $res"; else log "FAIL     mod package tests: ${res:-not run}"; grep "FAIL " /tmp/bbs_mod_run.txt | head; fail=$((fail+1)); fi
+$U command script run --file Tools/Tests/JunctionHeightTests.cs --entry JunctionHeightTests.Run --timeout 300 >/tmp/bbs_jh_run.txt 2>&1
+res=$(grep -m1 "^result:" /tmp/bbs_jh_run.txt | cut -c9-); ran=$((ran+1))
+if [[ $res == *" 0 FAIL"* ]]; then log "PASS     junction height tests (Edit Mode): $res"; else log "FAIL     junction height tests: ${res:-not run}"; grep "FAIL " /tmp/bbs_jh_run.txt | head; fail=$((fail+1)); fi
 
 # Save guard: suites that complete a trip are scored by TripRecorder and saved (P4-03). Snapshot the Editor's real save
 # before the Play suites and restore it at the end; name any suite after which the career part of the save changed.

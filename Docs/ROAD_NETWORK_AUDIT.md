@@ -226,3 +226,36 @@ way in the world box.
 `RouteVariantValidator` now checks that every way of a route is BUS_OK. All four route variants pass, and the main route
 is BUS_OK by construction. The same validation run shows R1's side effect: route points blocked by buildings fell from
 89 / 26 / 80 / 26 to 9 / 0 / 9 / 0. The variants still fail their surface-ledge checks, as before (parked since P5-05).
+
+### R2 — broken junctions (2026-12-20, branch `road-repair-r2`): cause fixed in the importer; built roads NOT repaired yet
+
+**Cause (measured):**
+- `OSMImporter` matched junction heights with one 40 m taper per junction, and the tapers were summed.
+- In villages, junctions often lie closer than 40 m, so the sums pushed junction points off their targets.
+- The probe (`Tools/Audit/JunctionProbe.cs`, `junction_probe_before.csv`) shows roads meeting up to 6.5 m apart within
+  2 m of a junction: 64 of the 71 flagged junctions are height steps.
+
+**Importer fix (done):**
+- `OSMImporter.MatchJunctionHeights` interpolates the corrections between a road's junctions, so every junction lands
+  exactly on its target.
+- `Tools/Tests/JunctionHeightTests.cs` passes 6/6. The test includes the old routine failing the same fixture by
+  1.75 m, which shows that the test really catches the bug. It is now in the gate (Edit Mode).
+- The fix takes effect at the next road build. **The current scene's roads still have the 71 steps.**
+
+**In-place repair attempt (rolled back):**
+- What it did: a tool ramped the minor road's mesh vertices near each junction (`JunctionRepair_attempt.cs.txt` in the
+  evidence folder).
+- By its own measure it cut mismatched junctions from 185 to 51.
+- But the general scan rose from 71 to 109 junction steps. The renders show humps and notches (`check_sheet.png`), and
+  one junction went from 0.49 m to 3.09 m.
+- Editing merged road chunk meshes vertex by vertex is not reliable. Meshes, terrain and scene were restored to the R1
+  commit, and the rescan is back to 71.
+
+**Impact today:**
+- None of the 71 junctions is on the main route or the four route variants.
+- They matter only for free driving and future routes on village roads.
+
+**Options for the built roads (user decision):**
+1. Roads-only rebuild with the fixed importer, keeping terrain, buildings, stations and the main route. This needs a new
+   rebuild path and local terrain re-carving; it is medium-to-high risk and needs a full gate.
+2. Leave the scene as it is until the next planned world rebuild, when the fix applies automatically.

@@ -89,10 +89,12 @@ public static class BuiltInBusTests
             // ---- garage
             var garage = Object.FindFirstObjectByType<GarageMenu>(); garage.Open(); await Frames(3);   // the garage pauses the game: game time stops
             var labels = garage.GetComponentsInChildren<Button>(true).Select(b => b.GetComponentInChildren<Text>()?.text ?? "").ToList();
-            bool listed = labels.Any(l => l.Contains("Hill Midi (built-in)")) && labels.Any(l => l.Contains("Hill Ordinary (built-in)"));
+            // UI stage 3: each vehicle is a card whose texts are its name and a BUILT-IN kicker
+            bool Card(string name) => garage.GetComponentsInChildren<Button>(true).Any(b => { var ts = b.GetComponentsInChildren<Text>(true).Select(t => t.text).ToList(); return ts.Contains(name) && ts.Any(t => t.EndsWith("BUILT-IN")); });
+            bool listed = Card("Hill Midi") && Card("Hill Ordinary");
             garage.GetComponentsInChildren<Button>(true).First(b => (b.GetComponentInChildren<Text>()?.text ?? "").Contains("Hill Ordinary")).onClick.Invoke(); await Frames(3);
             var remove = garage.GetComponentsInChildren<Button>(true).First(b => b.name == "Remove");
-            var infoText = garage.GetComponentsInChildren<Text>(true).Select(t => t.text).FirstOrDefault(t => t.StartsWith("<b>Hill Ordinary")) ?? "";
+            var infoText = garage.Details.StartsWith("<b>Hill Ordinary") ? garage.Details : "";
             Check("13 garage lists both as built-in; details show seats; Remove disabled", listed && !remove.interactable && infoText.Contains("50 seats") && infoText.Contains("Built-in"),
                   $"listed {listed}, remove {remove.interactable}, '{infoText.Replace("\n", " / ")}'");
             garage.Close();

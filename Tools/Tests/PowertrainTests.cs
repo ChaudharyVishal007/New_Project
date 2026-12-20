@@ -122,7 +122,7 @@ public static class PowertrainTests
 
             // ---- garage text
             var garage = Object.FindFirstObjectByType<GarageMenu>(); garage.Open(); for (int i = 0; i < 3; i++) await Frame();
-            string Info() => garage.GetComponentsInChildren<Text>(true).Select(t => t.text).FirstOrDefault(t => t.StartsWith("<b>")) ?? "";
+            string Info() => garage.Details;   // UI stage 3: the details summary the showroom shows as spec cards
             async Task Pick(string label) { garage.GetComponentsInChildren<Button>(true).First(b => (b.GetComponentInChildren<Text>()?.text ?? "").Contains(label)).onClick.Invoke(); for (int i = 0; i < 3; i++) await Frame(); }
             await Pick("HRTC"); string hrtcInfo = Info();   // the garage opens on the bus last driven
             await Pick("Hill Midi");

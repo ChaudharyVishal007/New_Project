@@ -198,3 +198,40 @@ Console errors: 0.
 
 **Known issue (camera polish stage):** the title's orbit camera passes through station lamp posts
 (`title_1280x720.png`).
+
+### Stage 3: vehicles showroom / garage (2026-12-20, branch `ui-stage3-showroom`): done in the Editor
+
+`GarageMenu` keeps every action unchanged: drive, built-in bus, remove, paint, service, import, rescan, and the Android
+picker. Its look was rebuilt on UiKit.
+
+**Live 3D showroom.** The empty preview box is gone. `ShowroomCamera` frames the real bus that is loaded in the scene:
+- views: Front ¾, Side, Rear, and Cockpit (the bus camera's own cabin view);
+- drag to orbit, pinch or wheel to zoom;
+- unscaled time, so it works while the game is paused;
+- it stops short of obstacles on every layer;
+- it gives the bus camera back exactly as it was.
+
+The Side preset shows the driver's side, because at the ISBT bay the platform canopy, which has no collider, blocks the
+door side. A vehicle that is selected but not loaded shows its preview picture, if the mod has one, or "Shown live once
+loaded".
+
+**Layout:**
+- the vehicle cards scroll sideways (name, BUILT-IN / IMPORTED / DRIVING kicker, length and seats);
+- the details column holds the kind, the name, spec cards (size, axles, seats, powertrain from the vehicle's own data),
+  a condition line, the paint row, Service / Import / Rescan / Remove, and the HRTC bus and DRIVE THIS BUS actions;
+- the driving HUD and all opener buttons hide while the garage is open.
+
+**Tests:**
+- `ShowroomTests` (new, in the gate): 8/8.
+- BuiltInBusTests and PowertrainTests now read the details from `GarageMenu.Details` and the cards' texts instead of
+  the old free-text box; what they check is unchanged.
+- Full gate: 28 suites, 0 failing, console errors 0.
+
+**Evidence:** `production/qa/evidence/ui-stage3_2026-12-20/`:
+- `before_garage.png`;
+- `showroom_view0..3.png` (front ¾, side, rear, cockpit);
+- `showroom_2400.png` (20:9);
+- `tests_graphics.txt`.
+
+**Known:** street lamp posts have no colliders, so one can still stand in front of the bus in a view; free orbit gets
+around it.

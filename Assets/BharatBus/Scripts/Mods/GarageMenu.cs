@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
+using BharatBus.UI;
 
 namespace BharatBus.Mods
 {
@@ -15,12 +16,18 @@ namespace BharatBus.Mods
         public VehicleHost host;
         public const string PickerCallbackObject = "GarageMenu";
 
-        Canvas canvas; GameObject panel; RectTransform listContent; Text info, status; RawImage preview; Button driveBtn, removeBtn;
+        Canvas canvas; GameObject panel; RectTransform listContent; Text status; RawImage preview; Button driveBtn, removeBtn;
         Font font; Texture2D previewTex; string selectedId = ModSchema.BuiltInId; bool wasPaused;
+        // UI stage 3 (showroom): structured details on the UiKit design system
+        Text kindText, nameText, descText, previewNote, condText; RectTransform specGrid; UiTabs viewTabs; ShowroomCamera showroom;
+        string details = "";
+        /// <summary>The selected vehicle's details as one rich-text summary (name, origin, size, seats, powertrain) (tests).</summary>
+        public string Details => details;
         LiveryLoader paint; GameObject paintRow; Text paintName;   // P5-01: paint for the built-in bus
         GameObject servicePanel; Text serviceText, serviceTitle; readonly Dictionary<ConditionModel.Part, (Text label, Button btn)> serviceRows = new Dictionary<ConditionModel.Part, (Text, Button)>();
         Button serviceAllBtn;   // P5-03
-        static readonly Color Dark = new Color(0.06f, 0.09f, 0.08f, 0.94f), Mint = new Color(0.39f, 0.75f, 0.64f), Gold = new Color(0.84f, 0.64f, 0.18f);
+        static UiTheme Th => UiTheme.Current;
+        static readonly Color Dark = new Color(0.06f, 0.09f, 0.08f, 0.94f);
 
         public bool IsOpen => panel && panel.activeSelf;
         /// <summary>The built-in bus's paint (tests).</summary>
@@ -59,14 +66,18 @@ namespace BharatBus.Mods
             paint?.Reload();   // player paint files added since
             var sw = System.Diagnostics.Stopwatch.StartNew();
             panel.SetActive(true);
+            HideHud(true);
             Refresh();
+            if (showroom) { showroom.Begin(); viewTabs?.Select((int)showroom.Current, false); }
             Debug.Log($"[ModPerf] garage open {sw.ElapsedMilliseconds} ms ({ModRegistry.Installed.Count} imported)");
         }
 
         public void Close()
         {
             CloseService();
+            if (showroom) showroom.End();
             panel.SetActive(false);
+            HideHud(false);
             if (!wasPaused) GameManager.I?.SetPaused(false);
         }
 
@@ -134,13 +145,13 @@ namespace BharatBus.Mods
                 float h = ConditionModel.Health(c, p); int cost = ConditionModel.RepairCost(c, p);
                 string state = h < ConditionModel.WarnWorn ? "  WORN OUT" : h < ConditionModel.WarnSoon ? "  service soon" : "";
                 label.text = $"{ConditionModel.NameOf(p),-7} {h:0} %{state}";
-                label.color = h < ConditionModel.WarnWorn ? new Color(1f, 0.45f, 0.4f) : h < ConditionModel.WarnSoon ? Gold : Color.white;
+                label.color = h < ConditionModel.WarnWorn ? Th.danger : h < ConditionModel.WarnSoon ? Th.warning : Th.text;
                 btn.interactable = cost > 0;
-                btn.GetComponentInChildren<Text>().text = cost > 0 ? $"Repair  {Compat.INR(cost)}" : "As new";
+                UiKit.LabelOf(btn).text = cost > 0 ? $"Repair  {Compat.INR(cost)}" : "As new";
             }
             int all = ConditionModel.ServiceCost(c);
             serviceAllBtn.interactable = all > 0;
-            serviceAllBtn.GetComponentInChildren<Text>().text = all > 0 ? $"Service all  {Compat.INR(all)}" : "Nothing to service";
+            UiKit.LabelOf(serviceAllBtn).text = all > 0 ? $"Service all  {Compat.INR(all)}" : "Nothing to service";
             serviceText.text = $"Worn brakes stop longer, worn tyres grip less, a worn engine pulls less. Money: {Compat.INR(SaveData.Current.money)}";
         }
 
@@ -169,25 +180,23 @@ namespace BharatBus.Mods
 
         void BuildService(Transform parent)
         {
-            servicePanel = new GameObject("ServicePanel", typeof(Image)); servicePanel.transform.SetParent(parent, false);
-            servicePanel.GetComponent<Image>().color = new Color(0.04f, 0.06f, 0.055f, 1f);   // opaque: in linear colour even 2 % of the white details text shows through
-            Stretch(servicePanel.GetComponent<RectTransform>(), 0.44f, 0.22f, 0.98f, 0.98f, 0, 0, -24, -16);
-            serviceTitle = MakeText(servicePanel.transform, "SERVICE", 30, Gold, TextAnchor.MiddleLeft);
-            Stretch(serviceTitle.rectTransform, 0, 0.86f, 1, 1, 20, 0, -20, 0);
-            float y = 0.86f;
+            var t = Th;
+            var sheet = UiKit.Panel(parent, PanelStyle.Surface, "ServicePanel"); sheet.raycastTarget = true; servicePanel = sheet.gameObject;
+            UiKit.Fill(sheet.rectTransform);   // covers the details column
+            var col = UiKit.Rect(sheet.transform, "Content"); UiKit.Fill(col, 36, 32, 36, 36); UiKit.Column(col, 14);
+            serviceTitle = UiKit.Label(col, "SERVICE", TextStyle.H1); serviceTitle.resizeTextForBestFit = true; serviceTitle.resizeTextMinSize = 24; serviceTitle.resizeTextMaxSize = t.sizeH1; UiKit.Size(serviceTitle, -1, 52);
             foreach (var p in ConditionModel.Parts)
             {
-                y -= 0.14f;
-                var l = MakeText(servicePanel.transform, "", 28, Color.white, TextAnchor.MiddleLeft); Stretch(l.rectTransform, 0, y, 0.6f, y + 0.13f, 20, 0, 0, 0);
-                var part = p; var b = MakeButton(servicePanel.transform, "Repair", () => RepairPart(part), new Color(0.13f, 0.42f, 0.33f)); b.name = "Repair_" + p;
-                Stretch(b.GetComponent<RectTransform>(), 0.6f, y + 0.01f, 1f, y + 0.12f, 0, 0, -20, 0);
+                var row = UiKit.Rect(col, "Row_" + p); UiKit.Row(row, 14, null, TextAnchor.MiddleLeft); UiKit.Size(row, -1, t.touch);
+                var l = UiKit.Label(row, "", TextStyle.Body); UiKit.Size(l, -1, t.touch, 1);
+                var part = p; var b = UiKit.Button(row, "Repair", ButtonVariant.Secondary, () => RepairPart(part), "Repair_" + p); UiKit.Size(b, 260, 72);
                 serviceRows[p] = (l, b);
             }
-            serviceAllBtn = MakeButton(servicePanel.transform, "Service all", ServiceAll, new Color(0.13f, 0.42f, 0.33f)); serviceAllBtn.name = "ServiceAll";
-            Stretch(serviceAllBtn.GetComponent<RectTransform>(), 0.0f, 0.12f, 0.6f, 0.24f, 20, 0, -10, 0);
-            var back = MakeButton(servicePanel.transform, "Back", CloseService, new Color(0.2f, 0.24f, 0.23f)); back.name = "ServiceBack";
-            Stretch(back.GetComponent<RectTransform>(), 0.6f, 0.12f, 1f, 0.24f, 0, 0, -20, 0);
-            serviceText = MakeText(servicePanel.transform, "", 22, Mint, TextAnchor.UpperLeft); Stretch(serviceText.rectTransform, 0, 0, 1, 0.11f, 20, 0, -20, 0);
+            var actions = UiKit.Rect(col, "Actions"); UiKit.Row(actions, 12, null, TextAnchor.MiddleLeft, true); UiKit.Size(actions, -1, t.touch);
+            serviceAllBtn = UiKit.Button(actions, "Service all", ButtonVariant.Primary, ServiceAll, "ServiceAll"); UiKit.Size(serviceAllBtn, -1, t.touch, 2);
+            UiKit.LabelOf(serviceAllBtn).fontSize = 26;
+            var back = UiKit.Button(actions, "Back", ButtonVariant.Secondary, CloseService, "ServiceBack"); UiKit.Size(back, -1, t.touch, 1);
+            serviceText = UiKit.Label(col, "", TextStyle.Label);
             servicePanel.SetActive(false);
         }
 
@@ -237,134 +246,215 @@ namespace BharatBus.Mods
             Refresh();
         }
 
-        // ---------------- UI
+        // the driving HUD (canvases below the menus) and the panels' opener buttons would show through the showroom
+        GameObject opener;
+        readonly List<Canvas> hiddenHud = new List<Canvas>(); readonly List<GameObject> hiddenOpeners = new List<GameObject>();
+        static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
+        void HideHud(bool hide)
+        {
+            if (opener && opener.activeSelf == hide) { opener.SetActive(!hide); }
+            if (hide)
+            {
+                foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    if (c == canvas || !c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                    if (c.enabled && c.sortingOrder < 500) { c.enabled = false; hiddenHud.Add(c); }
+                    foreach (var n in Openers) { var o = c.transform.Find(n); if (o && o.gameObject.activeSelf && o.GetComponent<Button>()) { o.gameObject.SetActive(false); hiddenOpeners.Add(o.gameObject); } }
+                }
+            }
+            else
+            {
+                foreach (var c in hiddenHud) if (c) c.enabled = true;
+                foreach (var o in hiddenOpeners) if (o) o.SetActive(true);
+                hiddenHud.Clear(); hiddenOpeners.Clear();
+            }
+        }
+
+        // ---------------- UI (UI stage 3: vehicles showroom on the UiKit design system, Docs/UI_UX_AUDIT.md)
         void Refresh()
         {
             foreach (Transform c in listContent) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
-            AddEntry(ModSchema.BuiltInId, "HRTC Himsuta (built-in)");
-            foreach (var m in ModRegistry.Installed) if (m.builtIn) AddEntry(m.vehicleId, m.displayName + " (built-in)");
-            foreach (var m in ModRegistry.Installed) if (!m.builtIn) AddEntry(m.vehicleId, m.displayName);
+            AddEntry(ModSchema.BuiltInId, "HRTC Himsuta", "BUILT-IN", "12.0 m · HRTC livery");
+            foreach (var m in ModRegistry.Installed) if (m.builtIn) AddEntry(m.vehicleId, m.displayName, "BUILT-IN", Line(m));
+            foreach (var m in ModRegistry.Installed) if (!m.builtIn) AddEntry(m.vehicleId, m.displayName, "IMPORTED", Line(m));
             if (selectedId != ModSchema.BuiltInId && ModRegistry.Find(selectedId) == null) selectedId = ModSchema.BuiltInId;
             ShowDetails();
         }
 
-        void AddEntry(string id, string label)
+        static string Line(InstalledMod m) => $"{m.length:0.0} m{(m.seats > 0 ? $" · {m.seats} seats" : "")}";
+
+        void AddEntry(string id, string name, string kind, string line)
         {
-            bool active = host.ActiveId == id, sel = selectedId == id;
-            var b = MakeButton(listContent, (active ? "▶ " : "") + label, () => { selectedId = id; Refresh(); }, sel ? Mint : new Color(0.16f, 0.2f, 0.19f, 1f));
-            var le = b.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 64; le.flexibleWidth = 1;
+            var t = Th; bool active = host.ActiveId == id, sel = selectedId == id;
+            var card = UiKit.Shape(listContent, name, t.slate, t.radiusCard); card.raycastTarget = true; UiKit.Size(card, 330, 156);
+            var b = card.gameObject.AddComponent<Button>(); b.targetGraphic = card; b.onClick.AddListener(() => { selectedId = id; Refresh(); });
+            card.gameObject.AddComponent<UiPress>();
+            if (sel) { var o = UiKit.Shape(card.transform, "Selected", t.accent, t.radiusCard, 2); UiKit.Fill(o.rectTransform); }
+            // the name is the card's first text (tests and screen readers read it first); the kicker sits above it
+            var n = UiKit.Label(card.transform, name, TextStyle.H2); n.resizeTextForBestFit = true; n.resizeTextMinSize = 20; n.resizeTextMaxSize = t.sizeH2;
+            UiKit.Fill(n.rectTransform, 20, 50, 16, 46);
+            var k = UiKit.Label(card.transform, (active ? "DRIVING · " : sel ? "SELECTED · " : "") + kind, TextStyle.Caption, active || sel ? t.accent : t.text3, TextAnchor.UpperLeft);
+            k.fontStyle = FontStyle.Bold; UiKit.Fill(k.rectTransform, 20, 110, 16, 16);
+            var l = UiKit.Label(card.transform, line, TextStyle.Label, null, TextAnchor.LowerLeft); UiKit.Fill(l.rectTransform, 20, 16, 16, 100);
         }
 
         void ShowDetails()
         {
+            var t = Th;
             if (previewTex) { Destroy(previewTex); previewTex = null; }
-            preview.texture = null; preview.color = new Color(0.12f, 0.15f, 0.14f);
+            preview.texture = null; preview.gameObject.SetActive(false);
+            foreach (Transform c in specGrid) Destroy(c.gameObject);
+            var specs = new List<(string k, string v)>();
+            var hp = host.BuiltInPowertrain;
             if (selectedId == ModSchema.BuiltInId)
             {
-                var hp = host.BuiltInPowertrain; string eng = hp != null ? "\n" + PowertrainConfig.Summary(hp) : "";
-                info.text = $"<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase{eng}\nAlways available. Paint: built-in schemes or your own PNG.";
+                string eng = hp != null ? PowertrainConfig.Summary(hp) : "";
+                details = $"<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase{(eng != "" ? "\n" + eng : "")}\nAlways available. Paint: built-in schemes or your own PNG.";
+                kindText.text = "BUS · BUILT-IN · HRTC LIVERY"; nameText.text = "HRTC Himsuta";
+                descText.text = "Always available. Paint: built-in schemes or your own PNG.";
+                specs.Add(("Size", "12.0 × 2.55 × 3.6 m")); specs.Add(("Axles", "2 · 6.0 m wheelbase"));
+                if (eng != "") specs.Add(("Powertrain", eng));
                 removeBtn.interactable = false;
             }
             else
             {
                 var m = ModRegistry.Find(selectedId);
                 string seats = m.seats > 0 ? $" · {m.seats} seats" : "";
-                var hp = host.BuiltInPowertrain;
-                string eng = !string.IsNullOrEmpty(m.powertrain) ? "\n" + m.powertrain : hp != null ? "\n" + PowertrainConfig.Summary(hp) + " (HRTC drivetrain)" : "";
-                info.text = m.builtIn
-                    ? $"<b>{Esc(m.displayName)}</b>\nBuilt-in · Bharat Bus Simulator\n{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{eng}\nAlways available."
+                string eng = !string.IsNullOrEmpty(m.powertrain) ? m.powertrain : hp != null ? PowertrainConfig.Summary(hp) + " (HRTC drivetrain)" : "";
+                details = m.builtIn
+                    ? $"<b>{Esc(m.displayName)}</b>\nBuilt-in · Bharat Bus Simulator\n{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{(eng != "" ? "\n" + eng : "")}\nAlways available."
                     : $"<b>{Esc(m.displayName)}</b>  {Esc(m.version)}\nImported · by {Esc(string.IsNullOrEmpty(m.author) ? "unknown" : m.author)}\n" +
-                      $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{eng}\nLicence: {Esc(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
+                      $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{(eng != "" ? "\n" + eng : "")}\nLicence: {Esc(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
+                kindText.text = m.builtIn ? "BUS · BUILT-IN" : $"BUS · IMPORTED · BY {(string.IsNullOrEmpty(m.author) ? "UNKNOWN" : m.author.ToUpperInvariant())}";
+                nameText.text = m.displayName;
+                descText.text = m.builtIn ? "Always available." : $"Version {m.version} · licence: {(string.IsNullOrEmpty(m.licence) ? "not stated" : m.licence)}";
+                specs.Add(("Size", $"{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m")); specs.Add(("Axles", $"{m.axles}"));
+                if (m.seats > 0) specs.Add(("Seats", $"{m.seats}"));
+                if (eng != "") specs.Add(("Powertrain", eng));
                 removeBtn.interactable = !m.builtIn;
                 var pp = ModRegistry.PreviewPath(m);
-                if (pp != null)
+                if (pp != null && host.ActiveId != selectedId)
                 {
-                    var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                    if (t.LoadImage(File.ReadAllBytes(pp)) && t.width <= 1024 && t.height <= 1024) { previewTex = t; preview.texture = t; preview.color = Color.white; }
-                    else Destroy(t);
+                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (tex.LoadImage(File.ReadAllBytes(pp)) && tex.width <= 1024 && tex.height <= 1024) { previewTex = tex; preview.texture = tex; preview.gameObject.SetActive(true); }
+                    else Destroy(tex);
                 }
             }
+            foreach (var (k, v) in specs)
+            {
+                var cell = UiKit.Shape(specGrid, "Spec " + k, t.graphite, t.radiusCard);
+                var kl = UiKit.Label(cell.transform, k, TextStyle.Caption, null, TextAnchor.UpperLeft); UiKit.Fill(kl.rectTransform, 18, 0, 14, 12);
+                var vl = UiKit.Label(cell.transform, v, TextStyle.Body, null, TextAnchor.LowerLeft); vl.fontStyle = FontStyle.Bold;
+                vl.resizeTextForBestFit = true; vl.resizeTextMinSize = t.sizeCaption; vl.resizeTextMaxSize = t.sizeBody; UiKit.Fill(vl.rectTransform, 18, 12, 14, 40);
+            }
+            var rec = SaveData.Current.ConditionOf(selectedId);
+            condText.text = "Condition   " + string.Join("   ", System.Array.ConvertAll(ConditionModel.Parts, p => $"{ConditionModel.NameOf(p)} {ConditionModel.Health(rec, p):0} %"));
+            bool active = host.ActiveId == selectedId;
+            previewNote.text = active ? "" : preview.gameObject.activeSelf ? "Preview picture from the vehicle file" : "Shown live once loaded: tap DRIVE THIS BUS";
+            previewNote.gameObject.SetActive(!active);
             ShowPaint();
             if (ServiceOpen) ShowService();
-            driveBtn.GetComponentInChildren<Text>().text = host.ActiveId == selectedId ? "Driving" : "Drive this vehicle";
-            driveBtn.interactable = host.ActiveId != selectedId;
+            UiKit.LabelOf(driveBtn).text = active ? "DRIVING NOW" : "DRIVE THIS BUS";
+            driveBtn.interactable = !active;
         }
 
         static string Esc(string s) => (s ?? "").Replace("<", "‹").Replace(">", "›");
         string NameOf(string id) => id == ModSchema.BuiltInId ? "HRTC Himsuta" : ModRegistry.Find(id)?.displayName ?? id;
-        void SetStatus(string s, bool bad) { status.text = s; status.color = bad ? new Color(1f, 0.55f, 0.45f) : Mint; }
+        void SetStatus(string s, bool bad) { status.text = s; status.color = bad ? Th.danger : Th.accent; }
 
         void BuildUi()
         {
-            var cgo = new GameObject("GarageCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            cgo.transform.SetParent(transform, false);
-            canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 500;
-            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 1f;
+            var t = Th;
+            canvas = UiKit.Canvas(transform, "GarageCanvas", 500, out var safe);
 
-            var open = MakeButton(cgo.transform, "GARAGE", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f));
-            // P6-05: top-right HUD row, left of II (it sat at the top centre, over the navigation banner)
+            // HUD opener (restyled with the HUD stage); top-right row, left of II
+            var open = MakeButton(canvas.transform, "GARAGE", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f)); opener = open.gameObject;
             Place(open.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-508, -16), new Vector2(150, 52));
-            open.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);   // right edge at -508, like the rest of the row
+            open.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
             UiScale.KeepSize(open.GetComponent<RectTransform>());
 
-            panel = new GameObject("GaragePanel", typeof(Image)); panel.transform.SetParent(cgo.transform, false);
-            panel.GetComponent<Image>().color = Dark;
-            var pr = panel.GetComponent<RectTransform>(); pr.anchorMin = new Vector2(0.08f, 0.08f); pr.anchorMax = new Vector2(0.92f, 0.92f); pr.offsetMin = pr.offsetMax = Vector2.zero;
+            panel = new GameObject("GaragePanel", typeof(RectTransform)); panel.transform.SetParent(canvas.transform, false);
+            UiKit.Fill((RectTransform)panel.transform);
+            safe.SetParent(panel.transform, false); UiKit.Fill(safe);
+            showroom = GetComponent<ShowroomCamera>() ?? gameObject.AddComponent<ShowroomCamera>();
 
-            var title = MakeText(panel.transform, "GARAGE · VEHICLES", 40, Gold, TextAnchor.UpperLeft);
-            Stretch(title.rectTransform, 0, 0.88f, 0.7f, 1f, 32, 0, 0, -16);
+            // the live view: a touch surface for orbit/zoom over the left part; darkened right edge under the details
+            var surface = UiKit.Shape(panel.transform, "ShowroomSurface", new Color(0, 0, 0, 0.001f)); surface.raycastTarget = true;
+            UiKit.Fill(surface.rectTransform); surface.transform.SetAsFirstSibling(); surface.gameObject.AddComponent<ShowroomInput>();
+            var shade = UiKit.Shape(panel.transform, "Shade", t.charcoal); shade.sprite = Ramp(); shade.transform.SetSiblingIndex(1);
+            shade.rectTransform.anchorMin = new Vector2(0.45f, 0); shade.rectTransform.anchorMax = Vector2.one; shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+            var top = UiKit.Shape(panel.transform, "ShadeTop", new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.35f)); top.transform.SetSiblingIndex(2);
+            top.rectTransform.anchorMin = new Vector2(0, 1); top.rectTransform.anchorMax = Vector2.one; top.rectTransform.offsetMin = new Vector2(0, -190); top.rectTransform.offsetMax = Vector2.zero;
+            var pgo = new GameObject("Preview", typeof(RawImage)); pgo.transform.SetParent(safe, false);
+            preview = pgo.GetComponent<RawImage>(); UiKit.Place(preview.rectTransform, new Vector2(0, 0.5f), new Vector2(900, 506), new Vector2(72, 40));
+            pgo.AddComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            previewNote = UiKit.Label(safe, "", TextStyle.Body, t.text2); UiKit.Place(previewNote.rectTransform, new Vector2(0, 0.5f), new Vector2(900, 40), new Vector2(72, -260));
 
-            // list (scrollable)
-            var sv = new GameObject("List", typeof(Image), typeof(ScrollRect), typeof(Mask)); sv.transform.SetParent(panel.transform, false);
-            sv.GetComponent<Image>().color = new Color(0, 0, 0, 0.25f); sv.GetComponent<Mask>().showMaskGraphic = true;
-            Stretch(sv.GetComponent<RectTransform>(), 0, 0.14f, 0.42f, 0.86f, 32, 0, -12, 0);
-            var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)); content.transform.SetParent(sv.transform, false);
-            listContent = content.GetComponent<RectTransform>(); listContent.anchorMin = new Vector2(0, 1); listContent.anchorMax = new Vector2(1, 1); listContent.pivot = new Vector2(0.5f, 1); listContent.offsetMin = listContent.offsetMax = Vector2.zero;
-            var vl = content.GetComponent<VerticalLayoutGroup>(); vl.spacing = 8; vl.padding = new RectOffset(10, 10, 10, 10); vl.childForceExpandHeight = false; vl.childControlHeight = true; vl.childControlWidth = true;
-            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var srect = sv.GetComponent<ScrollRect>(); srect.content = listContent; srect.horizontal = false;
+            // header
+            var head = UiKit.Rect(safe, "Header"); UiKit.Place(head, new Vector2(0, 1), new Vector2(900, 100), new Vector2(72, -48));
+            UiKit.Row(head, 22, null, TextAnchor.MiddleLeft);
+            var back = UiKit.Button(head, "‹", ButtonVariant.Secondary, Close, "Close"); UiKit.Size(back, t.touch, t.touch); UiKit.LabelOf(back).fontSize = 44;
+            var titles = UiKit.Rect(head, "Titles"); UiKit.Column(titles, 2); UiKit.Size(titles, 600, t.touch);
+            var kk = UiKit.Label(titles, "VEHICLES", TextStyle.Label, t.accent); kk.font = t.DisplayFont; kk.fontSize = 22;
+            UiKit.Label(titles, "Choose your bus", TextStyle.H1);
 
-            // details
-            var frame = new GameObject("PreviewFrame", typeof(RectTransform)); frame.transform.SetParent(panel.transform, false);
-            Stretch(frame.GetComponent<RectTransform>(), 0.45f, 0.52f, 0.72f, 0.86f, 0, 0, 0, 0);
-            var pgo = new GameObject("Preview", typeof(RawImage)); pgo.transform.SetParent(frame.transform, false);   // the fitter sizes it inside the frame only
-            preview = pgo.GetComponent<RawImage>(); Stretch(preview.rectTransform, 0, 0, 1, 1, 0, 0, 0, 0);
-            var aspect = pgo.AddComponent<AspectRatioFitter>(); aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent; aspect.aspectRatio = 16f / 9f;
-            info = MakeText(panel.transform, "", 28, Color.white, TextAnchor.UpperLeft); info.supportRichText = true;
-            info.resizeTextForBestFit = true; info.resizeTextMinSize = 18; info.resizeTextMaxSize = 28;   // P6-05: the details fit their box at large text sizes
-            Stretch(info.rectTransform, 0.45f, 0.30f, 0.98f, 0.5f, 0, 0, -24, 0);
+            // view buttons over the live picture
+            viewTabs = UiKit.Tabs(safe, new[] { "Front ¾", "Side", "Rear", "Cockpit" }, 0, i => showroom?.SetView((ShowroomCamera.View)i), 64);
+            var vr = (RectTransform)viewTabs.transform; UiKit.Place(vr, new Vector2(0, 0), new Vector2(640, 76), new Vector2(72, 236));
+            var hint = UiKit.Label(safe, "Drag to orbit · pinch or scroll to zoom", TextStyle.Label); UiKit.Place(hint.rectTransform, new Vector2(0, 0), new Vector2(460, 76), new Vector2(736, 236));
+
+            // vehicle cards (horizontal scroll)
+            var sv = new GameObject("List", typeof(RectTransform), typeof(ScrollRect), typeof(RectMask2D)); sv.transform.SetParent(safe, false);
+            var svr = (RectTransform)sv.transform; svr.anchorMin = new Vector2(0, 0); svr.anchorMax = new Vector2(1, 0); svr.pivot = new Vector2(0, 0);
+            svr.offsetMin = new Vector2(72, 48); svr.offsetMax = new Vector2(-692, 48 + 160);
+            var content = UiKit.Rect(sv.transform, "Content"); content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f); content.offsetMin = content.offsetMax = Vector2.zero;
+            UiKit.Row(content, 16, null, TextAnchor.MiddleLeft); content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            listContent = content;
+            var srect = sv.GetComponent<ScrollRect>(); srect.content = listContent; srect.vertical = false; srect.horizontal = true; srect.movementType = ScrollRect.MovementType.Clamped;
+
+            // details column (right)
+            var aside = UiKit.Rect(safe, "Details"); aside.anchorMin = new Vector2(1, 0); aside.anchorMax = Vector2.one; aside.pivot = new Vector2(1, 0.5f);
+            aside.offsetMin = new Vector2(-640, 40); aside.offsetMax = new Vector2(-56, -48);
+            var col = UiKit.Rect(aside, "Column"); UiKit.Fill(col); UiKit.Column(col, 18);
+            kindText = UiKit.Label(col, "", TextStyle.Caption); kindText.fontStyle = FontStyle.Bold;
+            nameText = UiKit.Label(col, "", TextStyle.Display); nameText.resizeTextForBestFit = true; nameText.resizeTextMinSize = 36; nameText.resizeTextMaxSize = t.sizeDisplay; UiKit.Size(nameText, -1, 76);
+            descText = UiKit.Label(col, "", TextStyle.Label);
+            var grid = UiKit.Rect(col, "Specs"); var g = grid.gameObject.AddComponent<GridLayoutGroup>(); g.cellSize = new Vector2(286, 92); g.spacing = new Vector2(12, 12); g.constraint = GridLayoutGroup.Constraint.FixedColumnCount; g.constraintCount = 2;
+            UiKit.Size(grid, -1, 92 * 2 + 12); specGrid = grid;
+            condText = UiKit.Label(col, "", TextStyle.Label);
 
             // paint (built-in bus only)
-            paintRow = new GameObject("PaintRow", typeof(RectTransform)); paintRow.transform.SetParent(panel.transform, false);
-            Stretch(paintRow.GetComponent<RectTransform>(), 0.45f, 0.21f, 0.98f, 0.29f, 0, 0, -24, 0);
-            var pl = MakeText(paintRow.transform, "PAINT", 26, Gold, TextAnchor.MiddleLeft); Stretch(pl.rectTransform, 0, 0, 0.14f, 1, 0, 0, 0, 0);
-            var prev = MakeButton(paintRow.transform, "<", () => StepPaint(-1), new Color(0.2f, 0.24f, 0.23f)); prev.name = "PaintPrev";
-            Stretch(prev.GetComponent<RectTransform>(), 0.14f, 0, 0.24f, 1, 0, 0, 0, 0);
-            paintName = MakeText(paintRow.transform, "", 26, Color.white, TextAnchor.MiddleCenter); paintName.horizontalOverflow = HorizontalWrapMode.Overflow;
-            Stretch(paintName.rectTransform, 0.24f, 0, 0.66f, 1, 6, 0, -6, 0);
-            var next = MakeButton(paintRow.transform, ">", () => StepPaint(1), new Color(0.2f, 0.24f, 0.23f)); next.name = "PaintNext";
-            Stretch(next.GetComponent<RectTransform>(), 0.66f, 0, 0.76f, 1, 0, 0, 0, 0);
-            var tpl = MakeButton(paintRow.transform, "Template", ExportTemplate, new Color(0.2f, 0.24f, 0.23f)); tpl.name = "PaintTemplate";
-            Stretch(tpl.GetComponent<RectTransform>(), 0.78f, 0, 1f, 1, 0, 0, 0, 0);
+            var pr = UiKit.Shape(col, "PaintRow", t.slate, t.radiusControl); paintRow = pr.gameObject; UiKit.Size(pr, -1, t.touch);
+            UiKit.Row(pr.rectTransform, 6, new RectOffset(20, 8, 0, 0), TextAnchor.MiddleLeft);
+            var pl = UiKit.Label(pr.transform, "Paint", TextStyle.Body); UiKit.Size(pl, 70, t.touch);
+            var prev = UiKit.Button(pr.transform, "‹", ButtonVariant.Ghost, () => StepPaint(-1), "PaintPrev"); UiKit.Size(prev, 60, 72); UiKit.LabelOf(prev).fontSize = 34; UiKit.LabelOf(prev).color = t.text;
+            paintName = UiKit.Label(pr.transform, "", TextStyle.Body, t.accent, TextAnchor.MiddleCenter); paintName.fontStyle = FontStyle.Bold;
+            paintName.resizeTextForBestFit = true; paintName.resizeTextMinSize = t.sizeCaption; paintName.resizeTextMaxSize = t.sizeBody; UiKit.Size(paintName, -1, t.touch, 1);
+            var next = UiKit.Button(pr.transform, "›", ButtonVariant.Ghost, () => StepPaint(1), "PaintNext"); UiKit.Size(next, 60, 72); UiKit.LabelOf(next).fontSize = 34; UiKit.LabelOf(next).color = t.text;
+            var tpl = UiKit.Button(pr.transform, "Template", ButtonVariant.Secondary, ExportTemplate, "PaintTemplate"); UiKit.Size(tpl, 130, 64);
 
-            driveBtn = MakeButton(panel.transform, "Drive this vehicle", Drive, new Color(0.13f, 0.42f, 0.33f));
-            Stretch(driveBtn.GetComponent<RectTransform>(), 0.74f, 0.76f, 0.98f, 0.86f, 0, 0, -24, 0);
-            var biBtn = MakeButton(panel.transform, "Built-in HRTC bus", BuiltIn, new Color(0.2f, 0.24f, 0.23f));
-            Stretch(biBtn.GetComponent<RectTransform>(), 0.74f, 0.64f, 0.98f, 0.74f, 0, 0, -24, 0);
-            removeBtn = MakeButton(panel.transform, "Remove", Remove, new Color(0.45f, 0.16f, 0.13f));
-            Stretch(removeBtn.GetComponent<RectTransform>(), 0.74f, 0.52f, 0.855f, 0.62f, 0, 0, -6, 0);
-            var svc = MakeButton(panel.transform, "Service…", OpenService, new Color(0.2f, 0.24f, 0.23f)); svc.name = "Service";
-            Stretch(svc.GetComponent<RectTransform>(), 0.865f, 0.52f, 0.98f, 0.62f, 0, 0, -24, 0);
+            var spacer = UiKit.Rect(col, "Spacer"); UiKit.Size(spacer, -1, 0, -1, 1);
+            status = UiKit.Label(col, "", TextStyle.Label, t.accent);
+            var row1 = UiKit.Rect(col, "Actions"); UiKit.Row(row1, 10, null, TextAnchor.MiddleLeft, true); UiKit.Size(row1, -1, 72);
+            var svc = UiKit.Button(row1, "Service…", ButtonVariant.Secondary, OpenService, "Service"); UiKit.Size(svc, -1, 72, 1);
+            var imp = UiKit.Button(row1, "Import file…", ButtonVariant.Secondary, PickFile, "Import file…"); UiKit.Size(imp, -1, 72, 1);
+            var res = UiKit.Button(row1, "Rescan", ButtonVariant.Secondary, Rescan, "Rescan folder"); UiKit.Size(res, -1, 72, 1);
+            removeBtn = UiKit.Button(row1, "Remove", ButtonVariant.Danger, Remove, "Remove"); UiKit.Size(removeBtn, -1, 72, 1);
+            var row2 = UiKit.Rect(col, "Drive"); UiKit.Row(row2, 10, null, TextAnchor.MiddleLeft, true); UiKit.Size(row2, -1, 96);
+            var bi = UiKit.Button(row2, "HRTC bus", ButtonVariant.Secondary, BuiltIn, "Built-in HRTC bus"); UiKit.Size(bi, 170, 96);
+            driveBtn = UiKit.Button(row2, "Drive this bus", ButtonVariant.Primary, Drive, "Drive"); UiKit.Size(driveBtn, -1, 96, 1);
 
-            var imp = MakeButton(panel.transform, "Import file…", PickFile, new Color(0.2f, 0.24f, 0.23f));
-            Stretch(imp.GetComponent<RectTransform>(), 0, 0.02f, 0.2f, 0.12f, 32, 0, 0, 0);
-            var res = MakeButton(panel.transform, "Rescan folder", Rescan, new Color(0.2f, 0.24f, 0.23f));
-            Stretch(res.GetComponent<RectTransform>(), 0.21f, 0.02f, 0.42f, 0.12f, 0, 0, -12, 0);
-            var close = MakeButton(panel.transform, "Close", Close, new Color(0.2f, 0.24f, 0.23f));
-            Stretch(close.GetComponent<RectTransform>(), 0.84f, 0.02f, 0.98f, 0.12f, 0, 0, -24, 0);
-            status = MakeText(panel.transform, "Offline mods: " + ModRegistry.Root, 22, Mint, TextAnchor.MiddleLeft);
-            Stretch(status.rectTransform, 0.44f, 0.02f, 0.83f, 0.2f, 12, 0, -12, 0);
-            BuildService(panel.transform);
+            BuildService(aside);
+            SetStatus("Offline mods: " + System.IO.Path.GetFileName(ModRegistry.Root.TrimEnd('/', '\\')) + " folder (Import file… or Rescan)", false);
+        }
+
+        /// <summary>Horizontal alpha ramp: transparent on the left, dark under the details column.</summary>
+        static Sprite Ramp()
+        {
+            int n = 256; var tex = new Texture2D(n, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int i = 0; i < n; i++) { float x = i / (n - 1f), k = Mathf.Clamp01(x / 0.45f); k = k * k * (3f - 2f * k); tex.SetPixel(i, 0, new Color(1, 1, 1, 0.94f * k)); }
+            tex.Apply(false, true);
+            var sp = Sprite.Create(tex, new Rect(0, 0, n, 1), new Vector2(0.5f, 0.5f), 100f); sp.hideFlags = HideFlags.DontSave; return sp;
         }
 
         Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg)
@@ -374,7 +464,7 @@ namespace BharatBus.Mods
             var b = g.GetComponent<Button>(); b.onClick.AddListener(act);
             var t = MakeText(g.transform, label, 26, Color.white, TextAnchor.MiddleCenter);
             Stretch(t.rectTransform, 0, 0, 1, 1, 10, 0, -10, 0);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 26;   // P6-05: labels fit narrow buttons at large text sizes
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 26;
             return b;
         }
 

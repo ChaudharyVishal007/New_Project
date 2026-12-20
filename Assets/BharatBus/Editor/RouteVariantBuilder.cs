@@ -364,6 +364,34 @@ namespace BharatBus.EditorTools
 
         public static string RunText() { bool ok = Run(out string s); return (ok ? "PASS" : "FAIL") + "\n" + s; }
 
+        public const string BusAccessPath = "MapData/derived/bus_access.csv";
+
+        /// <summary>R5 bus-access table (way id → status, reasons), or null when it has not been generated.</summary>
+        public static Dictionary<long, (string status, string reasons)> BusAccess()
+        {
+            if (!System.IO.File.Exists(BusAccessPath)) return null;
+            var d = new Dictionary<long, (string, string)>();
+            foreach (var line in System.IO.File.ReadAllLines(BusAccessPath))
+            {
+                if (line.StartsWith("#") || line.StartsWith("way_id")) continue;
+                var f = SplitCsv(line); if (f.Count < 6 || !long.TryParse(f[0], out long id)) continue;
+                d[id] = (f[4], f[5]);
+            }
+            return d;
+        }
+
+        static List<string> SplitCsv(string line)
+        {
+            var r = new List<string>(); var sb = new StringBuilder(); bool q = false;
+            foreach (char ch in line)
+            {
+                if (ch == '"') q = !q;
+                else if (ch == ',' && !q) { r.Add(sb.ToString()); sb.Clear(); }
+                else sb.Append(ch);
+            }
+            r.Add(sb.ToString()); return r;
+        }
+
         public static bool Run(out string summary)
         {
             var sceneRoute = Object.FindFirstObjectByType<RoutePath>();
@@ -389,6 +417,13 @@ namespace BharatBus.EditorTools
                 {
                     var route = tmp.AddComponent<RoutePath>();
                     route.points = new List<Vector3>(v.points); route.pointRoad = new List<int>(v.pointRoad); route.roads = v.roads; route.Build();
+                    // R5: every OSM way of the route must be BUS_OK in MapData/derived/bus_access.csv (DERIVED, Tools/Audit/bus_access.py)
+                    var access = BusAccess();
+                    if (access != null)
+                    {
+                        var bad = route.roads.Where(r => access.TryGetValue(r.wayId, out var st) && st.status != "BUS_OK").Select(r => $"{r.wayId} {r.highway} ({access[r.wayId].reasons})").Distinct().ToList();
+                        C("Only bus-suitable roads (bus_access.csv)", bad.Count == 0 ? "all ways BUS_OK" : string.Join("; ", bad.Take(5)), bad.Count == 0);
+                    }
                     int n = route.Count, gaps = 0, invalidY = 0, offRoad = 0, dup = 0, selfX = 0;
                     var pts = new Vector3[n];
                     for (int i = 0; i < n; i++) pts[i] = tmp.transform.TransformPoint(route.points[i]);

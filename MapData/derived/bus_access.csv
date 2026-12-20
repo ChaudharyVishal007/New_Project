@@ -1,0 +1,1186 @@
+# DERIVED from MapData/kangra.osm (OSM, ODbL) by Tools/Audit/bus_access.py. Coach 2.6 m wide, 3.6 m high; restricted below 4.5 m carriageway, classes ['living_street', 'service', 'track'] (station access excepted); tight_bend note below 10.0 m radius.
+way_id,highway,name,ref,status,reasons,width_m,width_source,min_bend_r_m
+38540613,trunk,,NH503,BUS_OK,on_main_route,9.0,osm_lanes,12.9
+43753707,tertiary,,,BUS_RESTRICTED,width=3.0m(osm_width);tight_bend_r=5.7m,3.0,osm_width,5.7
+43753710,residential,,,BUS_OK,,5.0,class_estimate,20.6
+44098697,primary,Dharamshala Palampur Road,SH17,BUS_OK,tight_bend_r=6.9m,8.0,osm_lanes,6.9
+44098698,primary,Manooni Khad Bridge,SH17,BUS_OK,,8.0,osm_lanes,20.5
+44098699,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,23.6
+44098700,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,24.0
+44098701,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,17.4
+44099745,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,9999.0
+44099746,primary,Dari Road,SH17,BUS_OK,,8.0,osm_lanes,19.5
+44099747,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,9999.0
+44099748,primary,Dari Road,SH17,BUS_OK,,8.0,osm_lanes,17.8
+44099749,primary,Charan Pul,SH17,BUS_OK,,8.0,osm_lanes,35.9
+44099750,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,25.0
+44099752,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,9999.0
+44099753,primary,Dharamshala Palampur Road,SH17,BUS_OK,tight_bend_r=8.2m,8.0,osm_lanes,8.2
+44099899,primary,Bus Stand Road,NH503,BUS_OK,on_main_route;tight_bend_r=5.0m,8.0,osm_lanes,5.0
+44800095,trunk,,NH154,BUS_OK,,9.0,osm_lanes,30.2
+44800097,trunk,,NH154,BUS_OK,,9.0,osm_lanes,12.2
+44800566,primary,Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,22.6
+45016759,unclassified,Dhar Link Road,,BUS_OK,tight_bend_r=4.4m,5.0,class_estimate,4.4
+45016760,tertiary,Ghera Link Road,,BUS_OK,,6.0,class_estimate,11.1
+45019170,tertiary,,Dharamshala Palampur Road,BUS_OK,tight_bend_r=7.0m,6.0,osm_lanes,7.0
+47436603,tertiary,Sukkar Road,,BUS_OK,,6.0,class_estimate,16.1
+47436609,tertiary,,,BUS_OK,,6.0,class_estimate,224.8
+47436612,tertiary,Khaniara Link Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=9.7m,4.0,osm_width,9.7
+47438222,primary,Gaggal Dari Road,,BUS_OK,tight_bend_r=9.3m,8.0,class_estimate,9.3
+53831110,tertiary,NH20 Tanda Kangra Bye Pass Road,,BUS_OK,tight_bend_r=7.2m,6.0,class_estimate,7.2
+57771742,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,tight_bend_r=7.8m,7.0,osm_lanes,7.8
+59167892,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,11.3
+59167893,unclassified,Norbulingka Institute Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=7.4m,4.0,osm_width,7.4
+59167895,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=9.1m,4.0,osm_width,9.1
+59167896,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,9999.0
+59167897,tertiary,Chandra Marg,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,19.9
+62075120,secondary,Dharamshala Road,,BUS_OK,,7.0,osm_lanes,20.9
+85690997,living_street,Gurudwara Road,,BUS_RESTRICTED,class=living_street;width=4.0m(osm_lanes);tight_bend_r=7.1m,4.0,osm_lanes,7.1
+85691000,unclassified,,,BUS_OK,tight_bend_r=5.8m,5.0,class_estimate,5.8
+85691002,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.9m,4.0,class_estimate,5.9
+85691011,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=4.9m,4.0,class_estimate,4.9
+85691015,tertiary,Jogiwara Road,,BUS_OK,tight_bend_r=5.7m,6.0,class_estimate,5.7
+102798577,unclassified,,,BUS_OK,tight_bend_r=5.7m,5.0,class_estimate,5.7
+102807911,service,,,BUS_OK,station_access;on_main_route,7.0,class_estimate,16.4
+104248642,tertiary,Potala Marg (Khada Danda Road),,BUS_OK,tight_bend_r=5.4m,6.0,class_estimate,5.4
+114682753,tertiary,,,BUS_OK,,6.0,class_estimate,11.5
+138891164,trunk,,NH154,BUS_OK,,9.0,osm_lanes,54.8
+138891165,trunk,,NH154,BUS_OK,,9.0,osm_lanes,28.5
+138891180,tertiary,,,BUS_OK,tight_bend_r=5.4m,6.0,class_estimate,5.4
+177903727,unclassified,Police Lines,,BUS_OK,,5.0,class_estimate,10.8
+192107739,primary,Civil Lines Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,14.4
+192107740,tertiary,Dharamshala Road,,BUS_OK,,6.0,osm_lanes,9999.0
+192107741,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,181.9
+192888196,tertiary,Tapovan Road,,BUS_OK,tight_bend_r=4.9m,6.0,class_estimate,4.9
+192888198,tertiary,Jheol Road,,BUS_OK,tight_bend_r=4.6m,6.0,class_estimate,4.6
+192888199,unclassified,Manuni Khad Road,,BUS_OK,,5.0,class_estimate,9999.0
+192888200,unclassified,,,BUS_OK,tight_bend_r=5.9m,5.0,class_estimate,5.9
+193627874,unclassified,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+193634454,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.1
+193647000,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,36.6
+193647005,residential,,,BUS_OK,tight_bend_r=9.2m,5.0,class_estimate,9.2
+193647007,unclassified,,,BUS_OK,tight_bend_r=9.4m,5.0,class_estimate,9.4
+193647009,residential,,,BUS_OK,tight_bend_r=5.8m,5.0,class_estimate,5.8
+193647011,unclassified,Ramnagar Link Road 2,,BUS_OK,tight_bend_r=8.4m,5.0,class_estimate,8.4
+193647012,residential,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+193647013,unclassified,,,BUS_OK,,5.0,class_estimate,28.1
+193647014,unclassified,Ramnagar Link Road 1,,BUS_OK,,5.0,class_estimate,13.4
+193647017,unclassified,,,BUS_OK,,5.0,class_estimate,23.1
+193647018,residential,,,BUS_OK,,5.0,class_estimate,50.5
+193647020,unclassified,,,BUS_OK,tight_bend_r=7.3m,5.0,class_estimate,7.3
+193647024,tertiary,,,BUS_OK,tight_bend_r=7.1m,6.0,class_estimate,7.1
+193647030,tertiary,,,BUS_OK,tight_bend_r=6.4m,6.0,class_estimate,6.4
+193647031,residential,,,BUS_OK,,5.0,class_estimate,15.1
+193647033,unclassified,,,BUS_OK,tight_bend_r=8.4m,5.0,class_estimate,8.4
+193647034,unclassified,,,BUS_OK,tight_bend_r=8.8m,5.0,class_estimate,8.8
+193660018,unclassified,Dari-Kandi Road,,BUS_OK,tight_bend_r=5.7m,5.0,class_estimate,5.7
+193714720,unclassified,,,BUS_OK,tight_bend_r=8.4m,5.0,class_estimate,8.4
+193714721,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.2m,4.0,class_estimate,9.2
+193714723,unclassified,,,BUS_OK,,5.0,class_estimate,15.6
+193714724,tertiary,Barwala Road,,BUS_OK,tight_bend_r=6.9m,6.0,class_estimate,6.9
+193714726,tertiary,,,BUS_OK,tight_bend_r=7.6m,6.0,class_estimate,7.6
+193714727,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+193714728,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+193714729,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+193714730,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.1m,4.0,class_estimate,8.1
+193714731,unclassified,,,BUS_OK,,5.0,class_estimate,16.6
+193714732,unclassified,,,BUS_OK,tight_bend_r=5.6m,5.0,class_estimate,5.6
+193714735,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+193714737,unclassified,,,BUS_OK,tight_bend_r=5.7m,5.0,class_estimate,5.7
+193714738,unclassified,,,BUS_OK,,5.0,class_estimate,26.1
+193714739,unclassified,,,BUS_OK,tight_bend_r=7.3m,5.0,class_estimate,7.3
+193714740,tertiary,,,BUS_OK,tight_bend_r=7.3m,6.0,class_estimate,7.3
+193714741,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+193714745,unclassified,,,BUS_OK,,5.0,class_estimate,12.7
+194167807,primary,Gaggal Dharamshala Road,NH503,BUS_OK,on_main_route;tight_bend_r=6.5m,8.0,osm_lanes,6.5
+194167811,residential,,,BUS_OK,tight_bend_r=5.6m,5.0,class_estimate,5.6
+194167812,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,14.2
+194167813,residential,,,BUS_OK,,5.0,class_estimate,11.1
+194167814,unclassified,,,BUS_OK,tight_bend_r=5.3m,5.0,class_estimate,5.3
+194167815,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.7
+194167816,unclassified,,,BUS_OK,tight_bend_r=7.6m,5.0,class_estimate,7.6
+194167817,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.9
+194167818,residential,,,BUS_OK,,5.0,class_estimate,16.9
+194167819,residential,,,BUS_OK,tight_bend_r=5.5m,5.0,class_estimate,5.5
+194167825,residential,,,BUS_OK,tight_bend_r=8.3m,5.0,class_estimate,8.3
+194167827,residential,,,BUS_OK,tight_bend_r=7.3m,5.0,class_estimate,7.3
+194167828,residential,,,BUS_OK,,5.0,class_estimate,32.6
+194167829,residential,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+194167830,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,44.6
+194167831,residential,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+194167832,residential,,,BUS_OK,,5.0,class_estimate,151.6
+194167833,residential,,,BUS_OK,,5.0,class_estimate,10.1
+194167834,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.2
+194167836,residential,,,BUS_OK,tight_bend_r=9.7m,5.0,class_estimate,9.7
+194167837,residential,Brij Lal Road,,BUS_OK,,5.0,class_estimate,17.3
+194167838,unclassified,,,BUS_OK,tight_bend_r=5.1m,5.0,class_estimate,5.1
+194781375,unclassified,,,BUS_OK,tight_bend_r=4.1m,5.0,class_estimate,4.1
+197657418,unclassified,,,BUS_OK,,5.0,class_estimate,10.5
+199203583,tertiary,Potala Marg (Khada Danda Road),,BUS_OK,tight_bend_r=5.8m,6.0,class_estimate,5.8
+199210706,primary,Dharamshala Road,NH503,BUS_OK,on_main_route;tight_bend_r=8.5m,8.0,osm_lanes,8.5
+199210709,unclassified,,,BUS_OK,,5.0,class_estimate,15.4
+199210710,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.2m,4.0,class_estimate,8.2
+227142128,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,18.8
+227317870,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227317871,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227317872,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.8m,4.0,class_estimate,9.8
+227317874,unclassified,,,BUS_OK,tight_bend_r=4.0m,5.0,class_estimate,4.0
+227317875,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,68.1
+227317876,unclassified,,,BUS_OK,,5.0,class_estimate,11.9
+227317878,residential,,,BUS_OK,,5.0,class_estimate,33.2
+227317879,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,25.7
+227317881,residential,,,BUS_OK,,5.0,class_estimate,16.5
+227317882,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.1m,4.0,class_estimate,6.1
+227317884,unclassified,,,BUS_OK,,5.0,class_estimate,12.2
+227317885,residential,,,BUS_OK,,5.0,class_estimate,18.0
+227317886,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.8
+227317888,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,13.8
+227317889,residential,,,BUS_OK,tight_bend_r=9.7m,5.0,class_estimate,9.7
+227317891,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.1m,4.0,class_estimate,6.1
+227322845,residential,,,BUS_OK,tight_bend_r=9.1m,5.0,class_estimate,9.1
+227322846,residential,,,BUS_OK,tight_bend_r=6.2m,5.0,class_estimate,6.2
+227322847,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227322848,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227322849,residential,,,BUS_OK,,5.0,class_estimate,12.6
+227322850,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227322851,residential,,,BUS_OK,tight_bend_r=8.4m,5.0,class_estimate,8.4
+227322852,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.5m,4.0,class_estimate,5.5
+227322853,residential,,,BUS_OK,,5.0,class_estimate,14.3
+227322854,residential,,,BUS_OK,tight_bend_r=8.7m,5.0,class_estimate,8.7
+227322855,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227322856,residential,,,BUS_OK,,5.0,class_estimate,64.1
+227322857,residential,,,BUS_OK,tight_bend_r=6.1m,5.0,class_estimate,6.1
+227490772,unclassified,,,BUS_OK,,6.0,osm_lanes,9999.0
+227490775,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,19.3
+227494448,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.5m,4.0,class_estimate,6.5
+227494449,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.5m,4.0,class_estimate,9.5
+227494450,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.5m,4.0,class_estimate,8.5
+227494452,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+227495440,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.1m,4.0,class_estimate,5.1
+227495441,unclassified,,,BUS_OK,tight_bend_r=5.9m,5.0,class_estimate,5.9
+227501088,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.9m,4.0,class_estimate,6.9
+227501091,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,19.7
+227501092,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.4
+227501096,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,17.0
+227508483,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.7m,4.0,class_estimate,8.7
+227508486,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,28.9
+227508487,unclassified,,,BUS_OK,,5.0,class_estimate,11.5
+227508490,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.8m,4.0,class_estimate,6.8
+227508494,unclassified,,,BUS_OK,,5.0,class_estimate,13.4
+227508496,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+227508498,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+227508500,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+227508502,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,34.5
+227508504,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+227508506,residential,,,BUS_OK,tight_bend_r=7.9m,5.0,class_estimate,7.9
+227508508,unclassified,,,BUS_OK,,5.0,class_estimate,11.2
+227508509,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=10.0m,4.0,class_estimate,10.0
+227508511,residential,,,BUS_OK,,5.0,class_estimate,44.2
+227508515,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,16.2
+227508518,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,18.4
+227673772,residential,,,BUS_OK,,5.0,class_estimate,11.3
+227673773,residential,,,BUS_OK,,5.0,class_estimate,13.3
+227673774,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+227673775,residential,,,BUS_OK,,5.0,class_estimate,50.2
+227673776,residential,,,BUS_OK,tight_bend_r=7.5m,5.0,class_estimate,7.5
+227673777,residential,,,BUS_OK,,5.0,class_estimate,13.0
+228477923,residential,,,BUS_OK,,5.0,class_estimate,12.8
+228477924,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.4
+228477925,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,7435.5
+228477926,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,9999.0
+228477927,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+228477929,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,35.8
+228477930,unclassified,,,BUS_OK,tight_bend_r=6.3m,5.0,class_estimate,6.3
+228477931,residential,,,BUS_OK,,5.0,class_estimate,15.9
+228477932,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,22.8
+228477933,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.0m,4.0,class_estimate,9.0
+228477934,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.8
+228477936,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.6m,4.0,class_estimate,6.6
+228477938,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,24.3
+228477939,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,10.8
+228477941,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,15.4
+228477942,residential,,,BUS_OK,tight_bend_r=8.4m,5.0,class_estimate,8.4
+228478335,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,27.5
+228485859,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.7m,4.0,class_estimate,8.7
+228485860,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=4.9m,3.5,class_estimate,4.9
+228485861,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,13.2
+228485864,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,15.0
+228485868,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.6m,3.5,class_estimate,7.6
+228486938,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.8m,4.0,class_estimate,6.8
+228486939,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=4.2m,4.0,class_estimate,4.2
+228486940,residential,,,BUS_OK,tight_bend_r=8.0m,5.0,class_estimate,8.0
+228486941,unclassified,,,BUS_OK,,5.0,class_estimate,14.4
+228486942,unclassified,,,BUS_OK,tight_bend_r=4.2m,5.0,class_estimate,4.2
+228486943,residential,,,BUS_OK,,5.0,class_estimate,14.7
+228486944,residential,,,BUS_OK,tight_bend_r=6.5m,5.0,class_estimate,6.5
+228486945,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.6
+228486946,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,23.2
+228486947,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,27.1
+228511221,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=5.5m,3.0,class_estimate,5.5
+228511222,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=7.4m,3.0,class_estimate,7.4
+228511223,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.7m,3.0,class_estimate,8.7
+228511224,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=7.9m,3.0,class_estimate,7.9
+228511226,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.7m,3.0,class_estimate,8.7
+228511227,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=9.6m,3.0,class_estimate,9.6
+228511228,unclassified,,,BUS_OK,,5.0,class_estimate,10.4
+228511229,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.1m,4.0,class_estimate,9.1
+228511230,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,11.4
+228511232,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,19.2
+228511233,tertiary,Sukkar Road,,BUS_OK,tight_bend_r=6.7m,6.0,class_estimate,6.7
+228511234,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=5.4m,3.0,class_estimate,5.4
+229068040,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.0m,4.0,class_estimate,9.0
+229068044,unclassified,,,BUS_OK,,5.0,class_estimate,11.6
+229068051,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.0
+229068052,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+229068054,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,16.0
+229088543,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.1m,3.5,class_estimate,7.1
+229101509,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.3m,3.5,class_estimate,6.3
+229265772,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,24.8
+229265773,unclassified,,,BUS_OK,,5.0,class_estimate,10.3
+229265777,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229265778,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.7m,4.0,class_estimate,5.7
+229265779,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,50.7
+229265780,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,114.1
+229265782,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,529.5
+229265783,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,62.5
+229265785,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.6m,4.0,class_estimate,6.6
+229265786,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,18.4
+229265787,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.0
+229265788,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.2
+229265789,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,19.2
+229265790,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.3m,4.0,class_estimate,6.3
+229265791,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.9m,4.0,class_estimate,7.9
+229265793,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.8m,4.0,class_estimate,8.8
+229267281,residential,,,BUS_OK,tight_bend_r=9.9m,5.0,class_estimate,9.9
+229267282,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.6
+229267285,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267286,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+229267287,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+229267288,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267290,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+229267291,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267292,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267293,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267294,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267295,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267296,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267297,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267299,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267300,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+229267301,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267302,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,18.3
+229267303,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267304,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.1
+229267305,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.8
+229267306,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.7m,4.0,class_estimate,5.7
+229267307,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,29.4
+229267308,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,123.2
+229267310,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,25.0
+229267311,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+229267312,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.7m,4.0,class_estimate,6.7
+229267313,unclassified,,,BUS_OK,,5.0,class_estimate,12.7
+229267314,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229267316,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.2m,3.5,class_estimate,7.2
+229267317,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.9m,4.0,class_estimate,5.9
+229267318,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.4
+229267319,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.9m,4.0,class_estimate,6.9
+229267320,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.3
+229267321,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,35.5
+229267322,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.9
+229267327,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.0
+229267328,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.2m,4.0,class_estimate,7.2
+229267329,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,21.4
+229267330,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.7
+229267331,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.6
+229267332,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.3m,4.0,class_estimate,9.3
+229268457,unclassified,,,BUS_OK,,5.0,class_estimate,11.1
+229268458,residential,,,BUS_OK,,5.0,class_estimate,38.6
+229268459,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+229268461,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229268463,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,12.0
+229268464,residential,,,BUS_OK,tight_bend_r=5.8m,5.0,class_estimate,5.8
+229268466,residential,,,BUS_OK,tight_bend_r=9.4m,5.0,class_estimate,9.4
+229411361,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,44.5
+229441473,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=9.1m,3.5,class_estimate,9.1
+229441474,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,10.4
+229444157,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,253.3
+229444158,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+229444160,residential,,,BUS_OK,,5.0,class_estimate,20.7
+229444161,residential,,,BUS_OK,,5.0,class_estimate,40.5
+229444162,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,44.1
+229444163,residential,,,BUS_OK,,5.0,class_estimate,15.9
+229449140,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.8m,4.0,class_estimate,5.8
+229449142,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229449143,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229449144,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229449146,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.2
+229449147,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.6
+229454658,unclassified,,,BUS_OK,tight_bend_r=9.4m,5.0,class_estimate,9.4
+229457488,unclassified,,,BUS_OK,tight_bend_r=5.1m,5.0,class_estimate,5.1
+229457490,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.8m,4.0,class_estimate,9.8
+229457491,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.1m,4.0,class_estimate,9.1
+229706366,tertiary,,,BUS_OK,tight_bend_r=6.1m,6.0,class_estimate,6.1
+229706367,tertiary,,,BUS_OK,tight_bend_r=7.5m,6.0,class_estimate,7.5
+229710251,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.6
+229710252,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710253,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710254,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710255,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710256,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710257,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710258,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710259,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710260,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710261,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+229710263,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,123.6
+229710264,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,16.5
+229710265,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,40.4
+229710266,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,34.4
+229710267,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,14.0
+229710268,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.1m,4.0,class_estimate,6.1
+229710269,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.9m,4.0,class_estimate,6.9
+229710270,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.0m,4.0,class_estimate,7.0
+229710271,unclassified,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+229710272,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,16.6
+229710273,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.1m,4.0,class_estimate,6.1
+229710274,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.3m,4.0,class_estimate,8.3
+229710275,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.7
+229710276,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.9m,4.0,class_estimate,9.9
+229710277,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,17.0
+229710278,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.0m,4.0,class_estimate,6.0
+229710280,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.0m,4.0,class_estimate,5.0
+229735953,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.0
+229735954,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=4.7m,4.0,class_estimate,4.7
+229735955,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,23.5
+229735956,unclassified,,,BUS_OK,tight_bend_r=6.7m,5.0,class_estimate,6.7
+229735957,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,16.4
+229735958,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.2
+229735959,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,19.2
+230119107,residential,,,BUS_OK,,5.0,class_estimate,12.2
+230121295,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.3
+230121299,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+230121303,unclassified,,,BUS_OK,tight_bend_r=9.8m,5.0,class_estimate,9.8
+230123331,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.6m,4.0,class_estimate,6.6
+230123332,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.8m,3.0,class_estimate,8.8
+230123334,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+230123335,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,77.5
+230123336,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.9m,3.5,class_estimate,8.9
+230123337,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,59.4
+230123338,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.3m,4.0,class_estimate,8.3
+230123339,residential,,,BUS_OK,tight_bend_r=6.3m,5.0,class_estimate,6.3
+230123340,residential,,,BUS_OK,,5.0,class_estimate,30.6
+230123341,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.1m,4.0,class_estimate,9.1
+230123342,residential,,,BUS_OK,tight_bend_r=8.6m,5.0,class_estimate,8.6
+230123343,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.1m,3.5,class_estimate,8.1
+230123344,unclassified,,,BUS_OK,tight_bend_r=7.3m,5.0,class_estimate,7.3
+230123345,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.2m,4.0,class_estimate,7.2
+230123346,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.1m,4.0,class_estimate,5.1
+230123347,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=4.9m,4.0,class_estimate,4.9
+230123348,residential,,,BUS_OK,tight_bend_r=6.7m,5.0,class_estimate,6.7
+230123349,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.3m,3.0,class_estimate,8.3
+230135075,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+230135076,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+230135077,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+230135079,residential,,,BUS_OK,,5.0,class_estimate,25.5
+230137247,unclassified,,,BUS_OK,tight_bend_r=7.2m,5.0,class_estimate,7.2
+230787778,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.8m,4.0,class_estimate,7.8
+230871919,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=6.3m,3.0,class_estimate,6.3
+230880747,tertiary,,,BUS_OK,,6.0,class_estimate,13.1
+231632599,unclassified,,,BUS_OK,,5.0,class_estimate,12.6
+231632600,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+231632601,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+231632602,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+231632603,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+231632604,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+231632605,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,36.7
+231632606,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,22.0
+231632607,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,29.4
+231632608,residential,,,BUS_OK,,5.0,class_estimate,14.0
+231632609,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.5
+231681066,unclassified,,,BUS_OK,,5.0,class_estimate,13.2
+231681068,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,111.2
+231681072,unclassified,,,BUS_OK,tight_bend_r=7.7m,5.0,class_estimate,7.7
+231681078,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,25.1
+231681175,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.9m,4.0,class_estimate,9.9
+231681178,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,18.6
+238172628,trunk,,NH303,BUS_OK,,9.0,class_estimate,14.5
+238172629,trunk,,NH303,BUS_OK,,9.0,class_estimate,9999.0
+240556597,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.5m,4.0,class_estimate,8.5
+240556599,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.7m,4.0,class_estimate,8.7
+240556601,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=10.0m,4.0,class_estimate,10.0
+240556602,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.6m,4.0,class_estimate,8.6
+240556605,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+240556609,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,22.8
+240556610,residential,,,BUS_OK,,5.0,class_estimate,31.9
+240556612,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.7m,4.0,class_estimate,5.7
+240556615,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,17.2
+240556616,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.3
+240556618,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,23.6
+240568939,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+240568940,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.0
+240568941,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,14.2
+240568942,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.8
+240568943,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.5
+240568946,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,20.2
+240568949,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.2m,4.0,class_estimate,9.2
+240823494,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+241166877,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.7m,4.0,class_estimate,6.7
+241166878,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+241166880,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+241166885,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.8m,4.0,class_estimate,6.8
+241166886,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,12.0
+241166887,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,12.5
+242832330,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,25.1
+242832337,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,30.3
+242960367,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.3m,3.5,class_estimate,7.3
+243214307,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,34.6
+243214308,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.1m,3.5,class_estimate,7.1
+243214309,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.9m,3.5,class_estimate,8.9
+265735817,primary,Gaggal Dari Road,,BUS_OK,,8.0,osm_lanes,22.9
+276139410,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate);tight_bend_r=9.2m,3.5,class_estimate,9.2
+276139411,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,12.1
+282523728,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+296870624,unclassified,,,BUS_OK,tight_bend_r=4.5m,5.0,class_estimate,4.5
+296891798,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,31.4
+302443887,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+302443890,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,73.1
+302443891,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,11.3
+302443892,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,12.9
+302443893,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.7m,3.5,class_estimate,7.7
+302443894,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.8m,4.0,class_estimate,8.8
+307846083,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.4m,4.0,class_estimate,9.4
+307846084,residential,,,BUS_OK,,5.0,class_estimate,12.3
+308598508,tertiary,Shyam Nagar Road,,BUS_OK,,6.0,class_estimate,9999.0
+308598510,tertiary,Shyam Nagar Road,,BUS_OK,tight_bend_r=7.4m,6.0,class_estimate,7.4
+308598513,tertiary,Shyam Nagar Road,,BUS_OK,,6.0,class_estimate,14.3
+308598523,residential,,,BUS_OK,tight_bend_r=6.3m,5.0,class_estimate,6.3
+308598524,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+308598525,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,143.5
+308598527,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,13.4
+308598528,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+308598529,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.9m,3.5,class_estimate,8.9
+308598530,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,58.3
+308598531,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=9.8m,3.5,class_estimate,9.8
+308598532,residential,,,BUS_OK,,5.0,class_estimate,30.5
+308598533,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,14.1
+308598534,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,16.0
+308598535,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,52.0
+308598542,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,12.5
+308600905,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+308602363,tertiary,Shyam Nagar Road,,BUS_OK,,6.0,class_estimate,9999.0
+308602364,tertiary,Shyam Nagar Road,,BUS_OK,tight_bend_r=9.1m,6.0,class_estimate,9.1
+308602365,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.7m,4.0,class_estimate,9.7
+308602366,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.8m,4.0,class_estimate,5.8
+308602368,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+308602369,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+308602370,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+308602371,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+308602372,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,56.9
+308602374,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,13.6
+308602376,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.1m,3.5,class_estimate,8.1
+308602377,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.5
+308602378,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.7m,3.5,class_estimate,7.7
+308606917,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,273.1
+308606919,residential,,,BUS_OK,,5.0,class_estimate,23.5
+308610796,residential,,,BUS_OK,tight_bend_r=6.2m,5.0,class_estimate,6.2
+308610798,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+308610799,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,19.1
+308610800,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.6m,4.0,class_estimate,7.6
+308610801,residential,,,BUS_OK,,5.0,class_estimate,19.6
+308610802,residential,,,BUS_OK,,5.0,class_estimate,200.5
+308610803,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.3m,4.0,class_estimate,5.3
+308610804,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.2m,3.5,class_estimate,8.2
+308610806,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.7m,4.0,class_estimate,8.7
+308611540,primary,Dharamsala Bypass,NH503,BUS_OK,,8.0,class_estimate,11.9
+308611546,secondary,Dharamshala Cantt McLeoadganj Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=8.8m,4.0,osm_width,8.8
+308611556,unclassified,,,BUS_OK,tight_bend_r=4.9m,5.0,class_estimate,4.9
+308624775,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.6
+308624776,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.7m,4.0,class_estimate,7.7
+308624777,residential,,,BUS_OK,,5.0,class_estimate,20.7
+308624778,residential,,,BUS_OK,,5.0,class_estimate,11.9
+308624779,residential,,,BUS_OK,,5.0,class_estimate,23.4
+308624780,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,23.3
+308624781,residential,,,BUS_OK,,5.0,class_estimate,28.0
+308624782,residential,,,BUS_OK,,5.0,class_estimate,10.2
+308624783,residential,,,BUS_OK,tight_bend_r=6.5m,5.0,class_estimate,6.5
+308624784,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.4m,4.0,class_estimate,6.4
+308624785,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.5
+308624786,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=5.9m,3.0,class_estimate,5.9
+308624787,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.1
+308624788,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,27.0
+308624790,residential,,,BUS_OK,tight_bend_r=7.6m,5.0,class_estimate,7.6
+308624791,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.3m,4.0,class_estimate,8.3
+308861284,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,14.1
+309047154,service,,,BUS_RESTRICTED,access=private;class=service;width=3.5m(class_estimate);tight_bend_r=5.1m,3.5,class_estimate,5.1
+309049096,residential,,,BUS_OK,tight_bend_r=6.9m,5.0,class_estimate,6.9
+309049936,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+309049938,unclassified,,,BUS_OK,tight_bend_r=6.7m,5.0,class_estimate,6.7
+309049939,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+309213657,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,19.0
+309451682,unclassified,Indrunag Road,,BUS_OK,,5.0,class_estimate,10.7
+309451683,unclassified,Indrunag Road,,BUS_OK,tight_bend_r=4.4m,5.0,class_estimate,4.4
+309451684,unclassified,Indrunag Road,,BUS_OK,tight_bend_r=4.8m,5.0,class_estimate,4.8
+309451689,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.5m,4.0,class_estimate,5.5
+309451691,unclassified,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+309451692,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+309451693,unclassified,,,BUS_OK,tight_bend_r=8.8m,5.0,class_estimate,8.8
+309451694,unclassified,,,BUS_OK,tight_bend_r=5.5m,5.0,class_estimate,5.5
+309451695,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=6.8m,3.0,class_estimate,6.8
+309451696,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,18.8
+309451698,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,26.1
+309451701,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=3.9m,3.5,class_estimate,3.9
+309451702,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.4m,4.0,class_estimate,8.4
+309451703,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=9.0m,3.5,class_estimate,9.0
+309451704,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,19.8
+309451705,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.5m,3.5,class_estimate,5.5
+309451707,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.4
+309451708,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.4
+315009899,tertiary,NH20 Tanda Kangra Bye Pass Road,,BUS_OK,,6.0,class_estimate,9999.0
+315009900,tertiary,NH20 Tanda Kangra Bye Pass Road,,BUS_OK,,6.0,class_estimate,9999.0
+315009903,tertiary,,,BUS_OK,tight_bend_r=5.8m,6.0,class_estimate,5.8
+315009904,unclassified,,,BUS_OK,tight_bend_r=6.9m,5.0,class_estimate,6.9
+315009906,tertiary,,,BUS_OK,tight_bend_r=9.2m,6.0,class_estimate,9.2
+315009908,residential,,,BUS_OK,,5.0,class_estimate,12.7
+315009909,unclassified,,,BUS_OK,,5.0,class_estimate,15.0
+315009910,trunk,,NH503,BUS_OK,,9.0,class_estimate,32.5
+315100214,tertiary,,,BUS_OK,tight_bend_r=6.7m,6.0,class_estimate,6.7
+315100216,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=9.1m,3.5,class_estimate,9.1
+315100217,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,357.1
+315100218,tertiary,,,BUS_OK,tight_bend_r=6.2m,6.0,class_estimate,6.2
+315100219,tertiary,,,BUS_OK,tight_bend_r=5.4m,6.0,class_estimate,5.4
+315101375,tertiary,,,BUS_OK,,6.0,osm_lanes,9999.0
+315101376,trunk,,NH503,BUS_OK,,9.0,osm_lanes,14.6
+315101377,unclassified,,,BUS_OK,tight_bend_r=9.4m,5.0,class_estimate,9.4
+315101378,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,16.6
+315101379,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,22.3
+315101380,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+315134435,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.4m,3.5,class_estimate,5.4
+315134436,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.5
+315134438,living_street,Pandit Bal Krishna Sharma Marg,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,17.2
+315134439,unclassified,,,BUS_OK,tight_bend_r=7.6m,5.0,class_estimate,7.6
+315134440,unclassified,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+315134442,unclassified,,,BUS_OK,tight_bend_r=7.9m,5.0,class_estimate,7.9
+315134444,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,17.1
+315134445,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.9
+315135435,tertiary,,,BUS_OK,tight_bend_r=7.7m,6.0,class_estimate,7.7
+315135436,tertiary,,,BUS_OK,tight_bend_r=5.7m,6.0,class_estimate,5.7
+315135437,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+315135438,unclassified,,,BUS_OK,tight_bend_r=6.1m,5.0,class_estimate,6.1
+315141559,tertiary,,,BUS_OK,tight_bend_r=7.9m,6.0,class_estimate,7.9
+315144744,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.9m,4.0,class_estimate,7.9
+315144745,unclassified,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+315144746,unclassified,,,BUS_OK,tight_bend_r=9.6m,5.0,class_estimate,9.6
+315144747,unclassified,,,BUS_OK,tight_bend_r=6.9m,5.0,class_estimate,6.9
+315144748,residential,,,BUS_OK,,5.0,class_estimate,86.6
+315144749,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144750,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144751,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144752,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144753,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144754,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144755,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144756,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144757,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+315144758,tertiary,,,BUS_OK,,6.0,class_estimate,19.5
+315144759,unclassified,,,BUS_OK,tight_bend_r=7.3m,5.0,class_estimate,7.3
+315144760,unclassified,,,BUS_OK,,5.0,class_estimate,34.9
+315144761,residential,,,BUS_OK,,5.0,class_estimate,19.4
+315144762,residential,,,BUS_OK,,5.0,class_estimate,29.5
+315144763,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,71.2
+315144764,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.8
+315144765,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.5m,4.0,class_estimate,8.5
+315144766,residential,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+315144767,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,10.8
+315144768,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.2m,4.0,class_estimate,5.2
+315144769,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.8m,4.0,class_estimate,6.8
+315144770,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.7m,4.0,class_estimate,8.7
+315144771,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.4
+315144772,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.3
+315144773,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.6m,4.0,class_estimate,7.6
+315144774,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.1
+315145845,unclassified,,,BUS_OK,tight_bend_r=5.3m,5.0,class_estimate,5.3
+315145846,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.6m,4.0,class_estimate,7.6
+315145847,unclassified,,,BUS_OK,tight_bend_r=9.3m,5.0,class_estimate,9.3
+315145848,unclassified,,,BUS_OK,,5.0,class_estimate,19.3
+315145849,unclassified,,,BUS_OK,,5.0,class_estimate,15.4
+315146552,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+315146553,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+315146559,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.9m,3.5,class_estimate,5.9
+315146561,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.0m,3.5,class_estimate,7.0
+315146563,unclassified,,,BUS_OK,,5.0,class_estimate,13.0
+315148411,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,16.9
+320432416,unclassified,,,BUS_OK,tight_bend_r=5.2m,5.0,class_estimate,5.2
+320432417,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+320432418,residential,,,BUS_OK,,5.0,class_estimate,252.3
+320432419,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+320432421,unclassified,,,BUS_OK,,5.0,class_estimate,94.6
+320432422,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+320432423,residential,,,BUS_OK,tight_bend_r=6.1m,5.0,class_estimate,6.1
+321641487,unclassified,unc,,BUS_OK,tight_bend_r=8.1m,5.0,class_estimate,8.1
+321641488,residential,,,BUS_OK,,5.0,class_estimate,13.3
+321641489,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.7
+321641490,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.0m,4.0,class_estimate,7.0
+321641491,residential,,,BUS_OK,,5.0,class_estimate,11.2
+321641709,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,13.7
+321643054,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.4
+321643056,unclassified,,,BUS_OK,tight_bend_r=7.4m,5.0,class_estimate,7.4
+321643057,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.5m,4.0,class_estimate,6.5
+321685588,unclassified,,,BUS_OK,,5.0,class_estimate,16.4
+321685630,unclassified,,,BUS_OK,,5.0,class_estimate,10.6
+321685634,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.0m,3.5,class_estimate,6.0
+321685637,unclassified,,,BUS_OK,tight_bend_r=8.1m,5.0,class_estimate,8.1
+321685643,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.7m,4.0,class_estimate,8.7
+321685646,unclassified,,,BUS_OK,,5.0,class_estimate,11.6
+321685650,unclassified,,,BUS_OK,,5.0,class_estimate,11.4
+321685655,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+321685658,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+321685660,unclassified,,,BUS_OK,,5.0,class_estimate,24.0
+321685665,tertiary,,,BUS_OK,,6.0,class_estimate,10.2
+321685673,unclassified,,,BUS_OK,tight_bend_r=9.7m,5.0,class_estimate,9.7
+321685676,unclassified,,,BUS_OK,,5.0,class_estimate,11.5
+321685679,unclassified,,,BUS_OK,tight_bend_r=8.2m,5.0,class_estimate,8.2
+321685681,unclassified,,,BUS_OK,tight_bend_r=9.8m,5.0,class_estimate,9.8
+321685682,unclassified,,,BUS_OK,tight_bend_r=7.7m,5.0,class_estimate,7.7
+321685689,unclassified,,,BUS_OK,,5.0,class_estimate,11.4
+321685692,tertiary,,,BUS_OK,,6.0,class_estimate,13.5
+321685693,unclassified,,,BUS_OK,tight_bend_r=9.3m,5.0,class_estimate,9.3
+321685694,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,13.2
+321685695,unclassified,,,BUS_OK,tight_bend_r=7.4m,5.0,class_estimate,7.4
+321685696,unclassified,,,BUS_OK,tight_bend_r=7.8m,5.0,class_estimate,7.8
+321685698,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.2m,3.5,class_estimate,7.2
+321685699,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.2
+321687041,unclassified,,,BUS_OK,tight_bend_r=7.6m,5.0,class_estimate,7.6
+321687042,tertiary,Sukkar Road,,BUS_OK,,6.0,class_estimate,10.9
+321687685,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,15.1
+321687686,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,9999.0
+321687687,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+321687688,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+321687689,tertiary,,,BUS_OK,tight_bend_r=9.4m,6.0,class_estimate,9.4
+321687690,tertiary,,,BUS_OK,tight_bend_r=4.4m,6.0,class_estimate,4.4
+321688177,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,9999.0
+321688178,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,9999.0
+321688179,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,352.3
+321688180,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,11.5
+321688680,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,18.7
+321688681,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+321776433,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+367483639,unclassified,,,BUS_OK,,5.0,class_estimate,12.5
+418964959,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.7m,3.5,class_estimate,7.7
+418968585,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.4m,3.5,class_estimate,5.4
+426786691,tertiary,,,BUS_OK,,6.0,class_estimate,19.0
+426786692,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+426786693,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+426786695,tertiary,,,BUS_OK,,6.0,class_estimate,13.4
+426938311,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+426938312,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+428969912,tertiary,Dhaloon Road,,BUS_OK,,6.0,class_estimate,20.0
+429008271,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+429008272,tertiary,,,BUS_OK,,6.0,class_estimate,18.5
+429008791,unclassified,,,BUS_OK,tight_bend_r=5.3m,5.0,class_estimate,5.3
+429008939,tertiary,,,BUS_OK,tight_bend_r=8.6m,6.0,class_estimate,8.6
+429008940,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+429945871,primary,Gaggal Dari Road,,BUS_OK,,8.0,class_estimate,9999.0
+429945872,primary,Gaggal Dari Road,,BUS_OK,,8.0,class_estimate,14.1
+429945875,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+429945876,unclassified,,,BUS_OK,tight_bend_r=9.2m,5.0,class_estimate,9.2
+429945877,unclassified,,,BUS_OK,,5.0,class_estimate,13.0
+460386145,residential,,,BUS_OK,tight_bend_r=7.5m,5.0,class_estimate,7.5
+483545593,unclassified,,,BUS_OK,,5.0,osm_lanes,36.0
+483545594,unclassified,,,BUS_OK,,5.0,osm_lanes,20.7
+483545595,unclassified,,,BUS_OK,,6.0,osm_lanes,10.7
+483545596,unclassified,,,BUS_OK,,6.0,osm_lanes,44.8
+483545597,unclassified,,,BUS_OK,,5.0,osm_lanes,52.4
+483545598,unclassified,,,BUS_OK,,5.0,osm_lanes,9999.0
+483545599,unclassified,,,BUS_OK,,6.0,osm_lanes,27.7
+483545600,tertiary,,,BUS_OK,,6.0,osm_lanes,57.0
+483545601,tertiary,,,BUS_OK,,6.0,osm_lanes,49.6
+483545602,trunk,,NH503,BUS_OK,,9.0,class_estimate,9999.0
+483545603,trunk,,NH503,BUS_OK,,9.0,class_estimate,173.3
+483547393,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+483547394,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+484037706,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484037707,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484037708,trunk,,NH154,BUS_OK,,9.0,osm_lanes,52.1
+484037709,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484037710,trunk,,NH154,BUS_OK,,9.0,osm_lanes,221.6
+484043284,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.8m,3.5,class_estimate,8.8
+484043288,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484043294,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484043297,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484043299,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484043302,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+484043306,trunk,,NH154,BUS_OK,,9.0,osm_lanes,28.3
+484050144,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,,7.0,osm_lanes,9999.0
+484050145,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,,7.0,osm_lanes,11.2
+484050146,tertiary,Dharamshala Road,,BUS_OK,,6.0,osm_lanes,9999.0
+484050147,tertiary,Dharamshala Road,,BUS_OK,,6.0,osm_lanes,30.4
+484050156,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+484050157,unclassified,,,BUS_OK,tight_bend_r=8.9m,5.0,class_estimate,8.9
+484050158,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,9999.0
+484050159,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,121.4
+484402254,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=5.1m,3.0,class_estimate,5.1
+484402256,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=7.9m,3.0,class_estimate,7.9
+484423449,unclassified,,,BUS_OK,tight_bend_r=5.9m,5.0,class_estimate,5.9
+484435007,tertiary,Jheol Road,,BUS_OK,,6.0,class_estimate,9999.0
+484435008,tertiary,Jheol Road,,BUS_OK,,6.0,class_estimate,14.0
+484435010,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+484435011,unclassified,,,BUS_OK,,5.0,class_estimate,20.8
+484435014,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+484435015,tertiary,,,BUS_OK,tight_bend_r=8.9m,6.0,class_estimate,8.9
+492521663,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,25.4
+514112427,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,12.5
+519100403,unclassified,,,BUS_OK,,5.0,class_estimate,13.5
+519115636,residential,,,BUS_OK,tight_bend_r=8.1m,5.0,class_estimate,8.1
+519115637,unclassified,,,BUS_OK,tight_bend_r=9.4m,5.0,class_estimate,9.4
+533111459,unclassified,,,BUS_OK,tight_bend_r=8.8m,5.0,class_estimate,8.8
+533114582,residential,,,BUS_OK,,5.0,class_estimate,58.5
+533131827,unclassified,,,BUS_OK,,5.0,class_estimate,13.7
+535555945,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.8
+543834194,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+543837963,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.0m,4.0,class_estimate,5.0
+543837964,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,12.1
+543837965,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.4m,4.0,class_estimate,9.4
+547023642,unclassified,,,BUS_OK,tight_bend_r=8.4m,5.0,class_estimate,8.4
+547024034,unclassified,,,BUS_OK,tight_bend_r=6.5m,5.0,class_estimate,6.5
+547024990,unclassified,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+547027694,unclassified,,,BUS_OK,tight_bend_r=5.8m,5.0,class_estimate,5.8
+547029168,service,Kora Circuit,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.8m,3.5,class_estimate,8.8
+547031665,unclassified,,,BUS_OK,tight_bend_r=4.0m,5.0,class_estimate,4.0
+547571198,unclassified,,,BUS_OK,,5.0,class_estimate,11.6
+547588571,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+547590885,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+555263880,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,10.1
+555263881,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.1m,3.5,class_estimate,8.1
+555263882,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,85.0
+555263883,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.3m,3.5,class_estimate,6.3
+555263894,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,tight_bend_r=6.7m,7.0,osm_lanes,6.7
+555263896,primary,Dharamshala Shahpur Road,NH503,BUS_OK,tight_bend_r=5.8m,8.0,osm_lanes,5.8
+578541324,trunk,,NH303,BUS_OK,,9.0,class_estimate,16.4
+596429313,unclassified,,,BUS_OK,tight_bend_r=7.5m,5.0,class_estimate,7.5
+596429314,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=7.0m,3.0,class_estimate,7.0
+596429315,tertiary,,,BUS_OK,tight_bend_r=5.2m,6.0,class_estimate,5.2
+596505748,unclassified,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+596505750,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.3m,3.5,class_estimate,5.3
+625725453,primary,Dharamshala Cantt McLeoadganj Road,NH503,BUS_OK,tight_bend_r=5.5m,4.0,osm_width,5.5
+625725454,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,tight_bend_r=6.9m,7.0,osm_lanes,6.9
+625725455,residential,,,BUS_OK,,5.0,class_estimate,17.8
+625725456,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,,7.0,osm_lanes,9999.0
+625726611,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.7m,3.5,class_estimate,8.7
+625726612,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=7.0m,3.5,class_estimate,7.0
+625727582,unclassified,,,BUS_OK,tight_bend_r=5.7m,5.0,class_estimate,5.7
+625727583,trunk,,NH154,BUS_OK,,9.0,osm_lanes,26.4
+625727584,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+625727585,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+625727586,trunk,,NH154,BUS_OK,,9.0,osm_lanes,14.1
+625728058,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+625728061,residential,,,BUS_OK,,5.0,class_estimate,16.9
+625728063,residential,,,BUS_OK,,5.0,class_estimate,16.3
+634129203,residential,,,BUS_OK,tight_bend_r=6.6m,5.0,class_estimate,6.6
+634524566,unclassified,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+636308827,primary,Gaggal Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,9999.0
+636308828,primary,Gaggal Dharamshala Road,NH503,BUS_OK,on_main_route;tight_bend_r=7.9m,8.0,osm_lanes,7.9
+636308831,primary,Gaggal Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,9999.0
+636308833,primary,Gaggal Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,9999.0
+636308834,primary,Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,9999.0
+636308836,primary,Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,11.8
+640912494,trunk,,NH154,BUS_OK,,9.0,osm_lanes,9999.0
+640912495,trunk,,NH154,BUS_OK,,9.0,osm_lanes,12.2
+676966020,residential,,,BUS_OK,tight_bend_r=8.0m,5.0,class_estimate,8.0
+692471366,trunk,,NH503,BUS_OK,,9.0,osm_lanes,11.2
+692481152,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,9999.0
+692481155,primary_link,,,BUS_OK,,6.0,class_estimate,9999.0
+692481157,primary,Dharamshala Palampur Road,SH17,BUS_OK,tight_bend_r=8.5m,8.0,osm_lanes,8.5
+692481160,primary,Gaggal Dari Road,,BUS_OK,,8.0,class_estimate,37.4
+693006316,trunk,,NH154,BUS_OK,,9.0,osm_lanes,28.7
+701781211,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,9999.0
+701781212,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,29.8
+704102878,tertiary,Dharamshala Road,,BUS_OK,,6.0,osm_lanes,9999.0
+704102879,tertiary,Dharamshala Road,,BUS_OK,tight_bend_r=6.8m,6.0,osm_lanes,6.8
+704144719,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+704229635,trunk,,NH503;NH154,BUS_OK,on_main_route,9.0,osm_lanes,36.3
+704230557,unclassified,,,BUS_OK,,5.0,class_estimate,11.9
+710697678,tertiary,,,BUS_OK,,6.0,osm_lanes,9999.0
+710697679,tertiary,,,BUS_OK,,6.0,osm_lanes,14.5
+730188505,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188506,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188507,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188508,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate);tight_bend_r=5.8m,3.5,class_estimate,5.8
+730188509,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188510,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188511,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188512,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188513,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+730188515,service,,,BUS_RESTRICTED,access=no;class=service;width=3.5m(class_estimate),3.5,class_estimate,12.3
+730189516,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,47.1
+819184680,residential,,,BUS_OK,tight_bend_r=6.6m,5.0,class_estimate,6.6
+819184681,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.7
+819184682,unclassified,,,BUS_OK,,5.0,class_estimate,15.0
+819184683,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,41.6
+819184685,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.2m,4.0,class_estimate,8.2
+819184686,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+829216241,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+829216242,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+829216243,residential,,,BUS_OK,tight_bend_r=7.9m,5.0,class_estimate,7.9
+842329944,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,24.5
+863736163,residential,,,BUS_OK,,5.0,class_estimate,14.9
+863736166,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.0m,3.5,class_estimate,6.0
+938033178,unclassified,,,BUS_OK,tight_bend_r=6.9m,5.0,class_estimate,6.9
+982313312,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.0m,3.5,class_estimate,6.0
+1049947039,residential,,,BUS_OK,tight_bend_r=8.2m,5.0,class_estimate,8.2
+1049947040,residential,,,BUS_OK,tight_bend_r=5.3m,5.0,class_estimate,5.3
+1049947041,residential,,,BUS_OK,,5.0,class_estimate,18.8
+1049947042,residential,,,BUS_OK,,5.0,class_estimate,20.6
+1049947043,residential,,,BUS_OK,tight_bend_r=9.5m,5.0,class_estimate,9.5
+1049947044,residential,,,BUS_OK,,5.0,class_estimate,28.4
+1049947046,residential,,,BUS_OK,tight_bend_r=8.3m,5.0,class_estimate,8.3
+1049947047,residential,,,BUS_OK,tight_bend_r=6.0m,5.0,class_estimate,6.0
+1049947048,residential,,,BUS_OK,,5.0,class_estimate,24.1
+1049947049,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049947053,residential,,,BUS_OK,tight_bend_r=6.1m,5.0,class_estimate,6.1
+1049947056,residential,,,BUS_OK,tight_bend_r=5.5m,5.0,class_estimate,5.5
+1049947057,unclassified,,,BUS_OK,,5.0,class_estimate,16.9
+1049947058,residential,,,BUS_OK,,5.0,class_estimate,16.9
+1049947059,residential,,,BUS_OK,,5.0,class_estimate,13.9
+1049947060,residential,,,BUS_OK,,5.0,class_estimate,33.6
+1049947061,unclassified,,,BUS_OK,tight_bend_r=7.2m,5.0,class_estimate,7.2
+1049947062,residential,,,BUS_OK,tight_bend_r=9.5m,5.0,class_estimate,9.5
+1049947063,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,9999.0
+1049947064,residential,,,BUS_OK,,5.0,class_estimate,10.2
+1049947065,residential,,,BUS_OK,,5.0,class_estimate,157.1
+1049947066,residential,,,BUS_OK,tight_bend_r=9.1m,5.0,class_estimate,9.1
+1049947067,residential,,,BUS_OK,,5.0,class_estimate,25.4
+1049947068,unclassified,,,BUS_OK,tight_bend_r=8.7m,5.0,class_estimate,8.7
+1049947070,residential,,,BUS_OK,,5.0,class_estimate,27.2
+1049947071,residential,,,BUS_OK,,5.0,class_estimate,54.9
+1049947072,residential,,,BUS_OK,,5.0,class_estimate,32.7
+1049947073,residential,,,BUS_OK,,5.0,class_estimate,33.4
+1049947074,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049947075,residential,,,BUS_OK,tight_bend_r=5.8m,5.0,class_estimate,5.8
+1049947077,residential,,,BUS_OK,,5.0,class_estimate,28.6
+1049947078,residential,,,BUS_OK,,5.0,class_estimate,91.9
+1049947079,residential,,,BUS_OK,,5.0,class_estimate,25.4
+1049947080,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049947081,residential,,,BUS_RESTRICTED,access=no,5.0,class_estimate,39.7
+1049947082,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049947083,residential,,,BUS_OK,tight_bend_r=7.5m,5.0,class_estimate,7.5
+1049947085,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049947086,residential,,,BUS_OK,,5.0,class_estimate,25.2
+1049947087,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049947088,residential,,,BUS_OK,,5.0,class_estimate,23.7
+1049953844,residential,,,BUS_OK,,5.0,class_estimate,18.5
+1049953845,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1049953846,unclassified,,,BUS_OK,,5.0,class_estimate,109.1
+1049953847,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049953848,residential,,,BUS_OK,tight_bend_r=5.5m,5.0,class_estimate,5.5
+1049953849,residential,,,BUS_OK,,5.0,class_estimate,53.2
+1049953850,residential,,,BUS_OK,,5.0,class_estimate,14.9
+1049953851,residential,,,BUS_OK,,5.0,class_estimate,34.7
+1049953852,residential,,,BUS_OK,tight_bend_r=8.8m,5.0,class_estimate,8.8
+1049953853,residential,,,BUS_OK,tight_bend_r=7.2m,5.0,class_estimate,7.2
+1049953854,residential,,,BUS_OK,tight_bend_r=9.0m,5.0,class_estimate,9.0
+1049953855,residential,,,BUS_OK,tight_bend_r=8.3m,5.0,class_estimate,8.3
+1049953856,residential,,,BUS_OK,,5.0,class_estimate,62.2
+1049953857,residential,,,BUS_OK,,5.0,class_estimate,87.6
+1049953858,residential,,,BUS_OK,,5.0,class_estimate,18.5
+1049953859,residential,,,BUS_OK,,5.0,class_estimate,11.8
+1049953860,residential,,,BUS_OK,,5.0,class_estimate,17.3
+1049953861,residential,,,BUS_OK,,5.0,class_estimate,37.1
+1049953862,residential,,,BUS_OK,,5.0,class_estimate,31.6
+1049953863,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049953864,residential,,,BUS_OK,,5.0,class_estimate,17.9
+1049953865,unclassified,,,BUS_OK,,5.0,class_estimate,64.1
+1049953866,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049953867,residential,,,BUS_OK,,5.0,class_estimate,10.8
+1049953868,residential,,,BUS_OK,,5.0,class_estimate,14.6
+1049953869,residential,,,BUS_OK,,5.0,class_estimate,33.2
+1049953870,residential,,,BUS_OK,,5.0,class_estimate,25.9
+1049953872,residential,,,BUS_OK,,5.0,class_estimate,17.9
+1049953873,residential,,,BUS_OK,,5.0,class_estimate,12.9
+1049953874,residential,,,BUS_OK,,5.0,class_estimate,10.3
+1049953875,residential,,,BUS_OK,tight_bend_r=9.6m,5.0,class_estimate,9.6
+1049953876,residential,,,BUS_OK,,5.0,class_estimate,10.0
+1049953877,residential,,,BUS_OK,,5.0,class_estimate,29.4
+1049953878,residential,,,BUS_OK,,5.0,class_estimate,21.1
+1049953879,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049953880,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1049953881,residential,,,BUS_OK,tight_bend_r=8.9m,5.0,class_estimate,8.9
+1049953882,residential,,,BUS_OK,,5.0,class_estimate,48.7
+1049953883,residential,,,BUS_OK,,5.0,class_estimate,15.7
+1049953884,residential,,,BUS_OK,,5.0,class_estimate,12.0
+1057670426,residential,,,BUS_OK,,5.0,class_estimate,37.9
+1057670427,residential,,,BUS_OK,tight_bend_r=8.5m,5.0,class_estimate,8.5
+1065778181,residential,,,BUS_OK,tight_bend_r=10.0m,5.0,class_estimate,10.0
+1083499280,residential,,,BUS_OK,,5.0,class_estimate,16.9
+1089578114,unclassified,,,BUS_OK,,5.0,class_estimate,17.9
+1089578117,unclassified,,,BUS_OK,,5.0,class_estimate,18.5
+1089578120,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1089578121,residential,,,BUS_OK,tight_bend_r=9.6m,5.0,class_estimate,9.6
+1089578122,unclassified,,,BUS_OK,,5.0,class_estimate,18.1
+1089578123,unclassified,,,BUS_OK,tight_bend_r=4.3m,5.0,class_estimate,4.3
+1089578124,unclassified,,,BUS_OK,,5.0,class_estimate,13.0
+1089771588,unclassified,,,BUS_OK,,5.0,class_estimate,18.1
+1089771589,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1089771590,unclassified,,,BUS_OK,tight_bend_r=4.3m,5.0,class_estimate,4.3
+1089771591,unclassified,,,BUS_OK,tight_bend_r=6.0m,5.0,class_estimate,6.0
+1089771593,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1089771594,unclassified,,,BUS_OK,tight_bend_r=4.1m,5.0,class_estimate,4.1
+1089771597,unclassified,,,BUS_OK,tight_bend_r=5.1m,5.0,class_estimate,5.1
+1089771598,unclassified,,,BUS_OK,,5.0,class_estimate,11.9
+1089771604,unclassified,,,BUS_OK,tight_bend_r=9.0m,5.0,class_estimate,9.0
+1089771606,unclassified,,,BUS_OK,,5.0,class_estimate,11.0
+1089952497,unclassified,,,BUS_OK,tight_bend_r=7.1m,5.0,class_estimate,7.1
+1089952498,unclassified,,,BUS_OK,,5.0,class_estimate,10.8
+1090345326,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+1090345327,tertiary,,,BUS_OK,tight_bend_r=5.9m,6.0,class_estimate,5.9
+1090345328,tertiary,,,BUS_OK,tight_bend_r=9.6m,6.0,class_estimate,9.6
+1090345329,unclassified,,,BUS_OK,,5.0,class_estimate,22.2
+1090345330,unclassified,,,BUS_OK,tight_bend_r=8.2m,5.0,class_estimate,8.2
+1090345331,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.9m,3.5,class_estimate,5.9
+1090345332,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1090348868,unclassified,,,BUS_OK,,5.0,class_estimate,11.5
+1090348869,unclassified,,,BUS_OK,,5.0,class_estimate,22.7
+1090348870,tertiary,NH20 Tanda Kangra Bye Pass Road,,BUS_OK,,6.0,class_estimate,13.8
+1090348871,tertiary,NH20 Tanda Kangra Bye Pass Road,,BUS_OK,,6.0,class_estimate,9999.0
+1090348872,unclassified,,,BUS_OK,,5.0,class_estimate,16.0
+1090348873,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1090348874,unclassified,,,BUS_OK,,5.0,class_estimate,30.9
+1090348875,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1090348876,unclassified,,,BUS_OK,,5.0,class_estimate,11.7
+1090348877,unclassified,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+1090348879,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1090348880,unclassified,,,BUS_OK,tight_bend_r=7.1m,5.0,class_estimate,7.1
+1090348883,unclassified,,,BUS_OK,tight_bend_r=5.5m,5.0,class_estimate,5.5
+1101297889,unclassified,,,BUS_OK,tight_bend_r=4.4m,5.0,class_estimate,4.4
+1102795934,residential,,,BUS_OK,tight_bend_r=7.5m,5.0,class_estimate,7.5
+1102795935,residential,,,BUS_OK,,5.0,class_estimate,12.9
+1102858437,unclassified,,,BUS_OK,,5.0,class_estimate,13.5
+1119779826,residential,,,BUS_OK,,5.0,class_estimate,20.0
+1124408477,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=9.8m,4.0,class_estimate,9.8
+1125566786,residential,,,BUS_OK,,5.0,class_estimate,36.9
+1125566787,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1134779671,residential,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+1148798615,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,22.0
+1148798616,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,35.3
+1167065530,unclassified,,,BUS_OK,tight_bend_r=4.4m,5.0,class_estimate,4.4
+1167065547,unclassified,,,BUS_OK,,5.0,class_estimate,25.5
+1167065548,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1167065550,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1167065551,unclassified,,,BUS_OK,tight_bend_r=9.5m,5.0,class_estimate,9.5
+1167065560,residential,,,BUS_OK,,5.0,class_estimate,34.3
+1167065561,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1167118900,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.7m,3.5,class_estimate,5.7
+1167716656,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1167716657,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1167994209,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,19.1
+1169943828,residential,,,BUS_OK,tight_bend_r=6.5m,5.0,class_estimate,6.5
+1170007571,unclassified,,,BUS_OK,,5.0,class_estimate,10.2
+1193961859,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=6.9m,3.0,class_estimate,6.9
+1193961870,residential,,,BUS_OK,,5.0,class_estimate,13.0
+1193973053,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=5.2m,3.0,class_estimate,5.2
+1193973054,residential,,,BUS_OK,tight_bend_r=6.3m,5.0,class_estimate,6.3
+1193973055,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,12.3
+1193973057,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=7.5m,3.0,class_estimate,7.5
+1193973058,residential,,,BUS_OK,tight_bend_r=9.0m,5.0,class_estimate,9.0
+1193973059,tertiary,,,BUS_OK,,6.0,class_estimate,16.7
+1193973060,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1193975402,residential,,,BUS_OK,,5.0,class_estimate,12.3
+1193975403,unclassified,,,BUS_OK,tight_bend_r=7.9m,5.0,class_estimate,7.9
+1193975404,residential,,,BUS_OK,,5.0,class_estimate,21.6
+1194331884,residential,,,BUS_OK,tight_bend_r=5.4m,5.0,class_estimate,5.4
+1194331885,residential,,,BUS_OK,,5.0,class_estimate,17.5
+1194994481,residential,,,BUS_OK,,5.0,class_estimate,29.1
+1222919508,primary,Dari Road,SH17,BUS_OK,,8.0,osm_lanes,137.6
+1222919512,unclassified,,,BUS_OK,,5.0,class_estimate,27.7
+1222919531,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,16.2
+1222919532,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.0m,3.5,class_estimate,6.0
+1223151504,residential,,,BUS_RESTRICTED,width=2.4m(osm_width),2.4,osm_width,9999.0
+1223151505,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223151508,residential,,,BUS_OK,,5.0,class_estimate,16.7
+1223151509,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223151514,unclassified,,,BUS_OK,tight_bend_r=3.3m,5.0,class_estimate,3.3
+1223151515,residential,,,BUS_OK,,5.0,class_estimate,43.3
+1223151518,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223151527,residential,,,BUS_OK,,4.7,osm_width,22.8
+1223151536,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223151538,residential,,,BUS_OK,,5.0,class_estimate,12.9
+1223151541,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,189.0
+1223261538,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,8785.7
+1223261540,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261541,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261542,residential,,,BUS_OK,tight_bend_r=8.6m,5.0,class_estimate,8.6
+1223261546,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261547,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261548,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261549,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261551,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261553,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261554,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,27.4
+1223261555,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261556,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261557,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223261558,tertiary_link,,,BUS_OK,,5.0,class_estimate,9999.0
+1223408036,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223408043,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1223408044,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,15.0
+1223408046,unclassified,,,BUS_OK,,5.0,class_estimate,13.4
+1223408049,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223408056,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223408057,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223408058,residential,,,BUS_RESTRICTED,width=2.7m(osm_width),2.7,osm_width,95.0
+1223443023,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.1m,3.0,class_estimate,8.1
+1223443026,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223500068,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223500070,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223500071,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,17.0
+1223500073,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,4071.7
+1223771280,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=9.2m,4.0,osm_width,9.2
+1223814247,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223814250,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223814252,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223814254,unclassified,,,BUS_OK,,5.0,class_estimate,14.8
+1223814256,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1223814264,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,32.7
+1224941810,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,6606.5
+1224961088,trunk,,,BUS_OK,,9.0,class_estimate,39.6
+1224961090,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,9999.0
+1224961092,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1224961094,tertiary_link,,,BUS_OK,,5.0,class_estimate,9999.0
+1224961101,residential,,,BUS_OK,,5.0,class_estimate,19.9
+1225125289,residential,,,BUS_OK,,5.0,class_estimate,17.3
+1225125293,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1225147777,residential,,,BUS_OK,,5.0,class_estimate,37.3
+1225147778,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,11.1
+1225152432,trunk_link,,,BUS_OK,tight_bend_r=4.8m,6.0,class_estimate,4.8
+1225152434,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.5m,3.5,class_estimate,6.5
+1225225861,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1225225862,primary,Bus Stand Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,34.9
+1225225863,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.5m,3.5,class_estimate,5.5
+1225225867,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,16.0
+1225225871,unclassified,,,BUS_OK,,5.0,class_estimate,94.4
+1225225875,unclassified,,,BUS_OK,,5.0,class_estimate,24.2
+1225225876,residential,,,BUS_OK,,5.0,class_estimate,21.8
+1225225878,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,49.7
+1225225887,unclassified,,,BUS_OK,,5.0,class_estimate,20.0
+1225340546,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1225340550,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,30.0
+1225340552,service,,,BUS_OK,on_main_route,3.5,class_estimate,34.9
+1225340557,unclassified,,,BUS_OK,tight_bend_r=6.0m,5.0,class_estimate,6.0
+1229056572,service,Kora Circuit,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,31.8
+1229056573,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,12.5
+1287890916,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1293049479,trunk,,,BUS_OK,,9.0,class_estimate,13.3
+1293049480,trunk,,,BUS_OK,,9.0,class_estimate,9999.0
+1350832261,residential,,,BUS_OK,,5.0,class_estimate,16.4
+1429526419,unclassified,,,BUS_OK,,5.0,class_estimate,13.7
+1429529576,residential,,,BUS_OK,,5.0,class_estimate,9999.0
+1429529577,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.1m,3.5,class_estimate,6.1
+1429529578,residential,,,BUS_OK,tight_bend_r=6.4m,5.0,class_estimate,6.4
+1429529579,residential,,,BUS_OK,,5.0,class_estimate,10.5
+1429529581,trunk,,,BUS_OK,,9.0,class_estimate,144.8
+1429529582,trunk,,,BUS_OK,,9.0,class_estimate,9999.0
+1429529583,trunk,,,BUS_OK,,9.0,class_estimate,35.6
+1429529599,trunk,,,BUS_OK,,9.0,class_estimate,30.1
+1429529600,trunk,,,BUS_OK,,9.0,class_estimate,22.8
+1429529601,trunk,,,BUS_OK,,9.0,class_estimate,32.8
+1429529602,trunk,,,BUS_OK,,9.0,class_estimate,9999.0
+1429529603,trunk,,,BUS_OK,,9.0,class_estimate,100.0
+1429529604,residential,,,BUS_OK,tight_bend_r=5.5m,5.0,class_estimate,5.5
+1446937716,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1446937740,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=6.0m,3.5,class_estimate,6.0
+1446937750,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1446937751,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1446937757,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,11.6
+1446937760,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,243.5
+1447096990,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,11.4
+1447096996,unclassified,Manuni Khad Road,,BUS_OK,tight_bend_r=9.7m,5.0,class_estimate,9.7
+1447096998,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1447097000,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1447097005,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,51.5
+1447097007,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1447097011,unclassified,Manuni Khad Road,,BUS_OK,,5.0,class_estimate,25.5
+1447097867,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1447097874,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.8m,3.0,class_estimate,8.8
+1453509693,unclassified,,,BUS_OK,,5.0,class_estimate,13.1
+1453509694,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=9.7m,4.0,osm_width,9.7
+1453509695,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,94.3
+1453509696,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,11.0
+1453509697,track,Dharamsala - Khaniara Road,,BUS_RESTRICTED,class=track;width=4.0m(osm_width);tight_bend_r=9.3m,4.0,osm_width,9.3
+1453509698,tertiary,,,BUS_OK,,6.0,class_estimate,16.2
+1454095459,secondary,Dharamshala Shahpur Road,MDR45,BUS_OK,tight_bend_r=8.5m,7.0,osm_lanes,8.5
+1454099278,secondary,Dharamshala Cantt McLeoadganj Road,,BUS_RESTRICTED,width=4.0m(osm_width);tight_bend_r=8.8m,4.0,osm_width,8.8
+1454099279,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,9999.0
+1454099280,primary,Dharamshala Road,NH503,BUS_OK,on_main_route,8.0,osm_lanes,86.6
+1459275857,unclassified,Ramnagar Link Road 1,,BUS_OK,tight_bend_r=7.3m,5.0,class_estimate,7.3
+1459275858,unclassified,Ramnagar Link Road 1,,BUS_OK,,5.0,class_estimate,9999.0
+1459275859,unclassified,Ramnagar Link Road 1,,BUS_OK,,5.0,class_estimate,23.0
+1459486666,residential,,,BUS_OK,tight_bend_r=8.8m,5.0,class_estimate,8.8
+1460246286,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,20.7
+1460246289,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,10.2
+1460246290,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,12.3
+1460246295,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate);tight_bend_r=8.6m,3.0,class_estimate,8.6
+1460246298,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,14.8
+1460246299,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,9999.0
+1460248856,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,9999.0
+1460248857,tertiary,Dharamsala - Khaniara Road,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,9999.0
+1491374839,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.7m,4.0,class_estimate,5.7
+1491374844,track,,,BUS_RESTRICTED,class=track;width=3.0m(class_estimate),3.0,class_estimate,20.3
+1491374853,tertiary,Chandra Marg,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,17.6
+1491374854,tertiary,Chandra Marg,,BUS_RESTRICTED,width=4.0m(osm_width),4.0,osm_width,9999.0
+1491374856,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+1491374857,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+1491389339,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.8m,4.0,class_estimate,7.8
+1491389343,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.5m,4.0,class_estimate,8.5
+1491389358,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,21.8
+1491389996,unclassified,,,BUS_OK,,5.0,class_estimate,10.6
+1491390771,service,,,BUS_RESTRICTED,access=private;class=service;width=3.5m(class_estimate);tight_bend_r=7.8m,3.5,class_estimate,7.8
+1491390772,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,18.5
+1491390773,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,18.0
+1491390775,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,15.0
+1491391056,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,28.1
+1491391692,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,9999.0
+1491391696,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=7.6m,4.0,class_estimate,7.6
+1491391700,unclassified,,,BUS_OK,tight_bend_r=4.9m,5.0,class_estimate,4.9
+1491391708,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,21.2
+1491391709,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.0m,4.0,class_estimate,6.0
+1491391710,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=8.3m,4.0,class_estimate,8.3
+1492630918,secondary,Kangra Bypass,,BUS_OK,tight_bend_r=7.3m,7.0,class_estimate,7.3
+1492630919,secondary,,,BUS_OK,,7.0,class_estimate,15.0
+1492630921,secondary,Kangra Bypass,,BUS_OK,,7.0,class_estimate,43.7
+1492630923,secondary,Kangra Bypass,,BUS_OK,,7.0,class_estimate,18.5
+1492630924,residential,,,BUS_OK,tight_bend_r=6.6m,5.0,class_estimate,6.6
+1492630925,tertiary,,,BUS_OK,,6.0,class_estimate,9999.0
+1492630926,tertiary,,,BUS_OK,,6.0,class_estimate,11.3
+1492630927,tertiary,,,BUS_OK,,6.0,class_estimate,34.2
+1492630928,trunk_link,,,BUS_OK,,6.0,class_estimate,9999.0
+1492630929,residential,,,BUS_OK,,5.0,class_estimate,14.1
+1492630930,residential,,,BUS_OK,,5.0,class_estimate,29.8
+1492630931,unclassified,,,BUS_OK,,5.0,class_estimate,16.9
+1492630932,unclassified,,,BUS_OK,,5.0,class_estimate,31.4
+1492630933,unclassified,,,BUS_OK,,5.0,class_estimate,115.6
+1492630934,unclassified,,,BUS_OK,,5.0,class_estimate,9999.0
+1499207425,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,11.0
+1510791828,primary,Dharamshala Palampur Road,SH17,BUS_OK,,8.0,osm_lanes,38.4
+1510791837,unclassified,,,BUS_OK,tight_bend_r=8.1m,5.0,class_estimate,8.1
+1510791838,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,5294.3
+1510791839,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,51.0
+1510791842,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=4.5m,3.5,class_estimate,4.5
+1510791843,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=5.9m,3.5,class_estimate,5.9
+1525652465,residential,,,BUS_OK,,5.0,class_estimate,11.3
+1531926427,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=9.7m,3.5,class_estimate,9.7
+1531926429,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,22.3
+1531926430,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,44.2
+1531926431,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,17.7
+1531926432,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=8.1m,3.5,class_estimate,8.1
+1531926433,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,9999.0
+1531926434,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,11.1
+1548041250,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate);tight_bend_r=4.1m,3.5,class_estimate,4.1
+1548041251,service,,,BUS_RESTRICTED,class=service;width=3.5m(class_estimate),3.5,class_estimate,10.2
+1566615989,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,76.5
+1566615990,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,36.7
+1566615991,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,32.7
+1566615992,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,48.9
+1566615993,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=5.3m,4.0,class_estimate,5.3
+1566615994,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate);tight_bend_r=6.7m,4.0,class_estimate,6.7
+1566615995,living_street,,,BUS_RESTRICTED,class=living_street;width=4.0m(class_estimate),4.0,class_estimate,89.8
+1567872678,tertiary,Ghera Link Road,,BUS_OK,,6.0,class_estimate,31.1
+1567872679,tertiary,Ghera Link Road,,BUS_OK,,6.0,class_estimate,275.8

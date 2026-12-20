@@ -200,3 +200,29 @@ wider than the built road. Eight samples were checked: none stands on the carria
 - the scan rerun.
 
 **Rollback:** the building chunk meshes are in git.
+
+### R5 — bus-impassable roads marked (2026-12-20, branch `road-repair-r5`)
+
+`Tools/Audit/bus_access.py` → `MapData/derived/bus_access.csv` (DERIVED; data only, no mesh change). One row per drivable
+way in the world box.
+
+**Coach used:** 2.6 m wide, 3.6 m high.
+
+**Rules:**
+- OSM says no: access, motor_vehicle or vehicle = no/private.
+- maxwidth or maxheight below the bus.
+- Class track, living_street or service (bus-station access excepted).
+- Carriageway narrower than 4.5 m.
+- Ways with bus/psv = yes, an NH/SH/MDR ref, or on the validated main route are never restricted by the class or width
+  rules.
+- Bends under 10 m are a note, not a restriction: real hill buses take such hairpins, and coarse OSM geometry
+  exaggerates them.
+
+| Result | Ways |
+|---|---|
+| BUS_OK | 669 (224 with a tight-bend note) |
+| BUS_RESTRICTED | 515: living_street 256, service 196, track 43, tertiary 14, residential 3, secondary 2, unclassified 1 (reasons: width 514, class 495, access 16) |
+
+`RouteVariantValidator` now checks that every way of a route is BUS_OK. All four route variants pass, and the main route
+is BUS_OK by construction. The same validation run shows R1's side effect: route points blocked by buildings fell from
+89 / 26 / 80 / 26 to 9 / 0 / 9 / 0. The variants still fail their surface-ledge checks, as before (parked since P5-05).

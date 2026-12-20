@@ -1,11 +1,12 @@
 # Route Validation (P5-05)
 
-Generated 2026-12-18 14:15 by `Bharat Bus/Routes/Validate Route Variants` in the Editor, on the road meshes of `HP_Kangra`. Design: `design/gdd/routes.md`. The same checks as `Docs/KANGRA_WORLD_VALIDATION.md` for the main route.
+Generated 2026-12-20 10:12 by `Bharat Bus/Routes/Validate Route Variants` in the Editor, on the road meshes of `HP_Kangra`. Design: `design/gdd/routes.md`. The same checks as `Docs/KANGRA_WORLD_VALIDATION.md` for the main route.
 
 ## Fatehpur → Dharamshala ISBT (`fatehpur_isbt`): **FAIL**
 
 | Check | Value | Result |
 |---|---|---|
+| Only bus-suitable roads (bus_access.csv) | all ways BUS_OK | PASS |
 | Route | Fatehpur → Dharamshala ISBT | PASS |
 | Route length | 6.31 km | PASS |
 | Route points | 3084 | PASS |
@@ -16,7 +17,7 @@ Generated 2026-12-18 14:15 by `Bharat Bus/Routes/Validate Route Variants` in the
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 89 (first at 188 m: Bld_20_15) | **FAIL** |
+| Route points blocked by solid objects | 9 (first at 2220 m: Bld_14_18) | **FAIL** |
 | Ledges ≥0.15 m in the route carriageway | 7; worst 0.77 m at 5999.0 m lat +2.3 (Road_1_6_primary; step across) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,37,460 samples, worst +0.77 m at 5999.0 m lat +2.3 (Road_1_6_primary; step across), warnings 294, fails 60 | **FAIL** |
 | Road + shoulder edges: terrain vs road surface | 24,203 samples, worst +1.82 m at 1575 m lat +4.6, warnings 7, fails 27 | **FAIL** |
@@ -67,6 +68,7 @@ Roads in driving order (OSM ways): 44098699 Dharamshala Palampur Road SH17, 4409
 
 | Check | Value | Result |
 |---|---|---|
+| Only bus-suitable roads (bus_access.csv) | all ways BUS_OK | PASS |
 | Route | Gharoh → Dharamshala ISBT | PASS |
 | Route length | 6.17 km | PASS |
 | Route points | 4001 | PASS |
@@ -77,7 +79,7 @@ Roads in driving order (OSM ways): 44098699 Dharamshala Palampur Road SH17, 4409
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 26 (first at 12 m: Bld_-6_24) | **FAIL** |
+| Route points blocked by solid objects | 0 | PASS |
 | Ledges ≥0.15 m in the route carriageway | 1; worst 0.22 m at 6016.5 m lat -2.2 (Road_1_6_primary; step across) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,34,280 samples, worst +0.22 m at 6016.5 m lat -2.2 (Road_1_6_primary; step across), warnings 38, fails 5 | **FAIL** |
 | Road + shoulder edges: terrain vs road surface | 23,570 samples, worst +1.50 m at 1183 m lat +4.6, warnings 8, fails 22 | **FAIL** |
@@ -107,6 +109,7 @@ Roads in driving order (OSM ways): 57771742 Dharamshala Shahpur Road MDR45, 6257
 
 | Check | Value | Result |
 |---|---|---|
+| Only bus-suitable roads (bus_access.csv) | all ways BUS_OK | PASS |
 | Route | Dharamshala ISBT → Fatehpur | PASS |
 | Route length | 6.50 km | PASS |
 | Route points | 3423 | PASS |
@@ -117,7 +120,7 @@ Roads in driving order (OSM ways): 57771742 Dharamshala Shahpur Road MDR45, 6257
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 80 (first at 1484 m: Bld_8_24) | **FAIL** |
+| Route points blocked by solid objects | 9 (first at 1684 m: Bld_8_23) | **FAIL** |
 | Ledges ≥0.15 m in the route carriageway | 4; worst 2.03 m at 311.0 m lat -2.7 (Road_1_6_primary; step along) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,34,617 samples, worst +2.03 m at 311.0 m lat -2.7 (Road_1_6_primary; step along), warnings 244, fails 171 | **FAIL** |
 | Road + shoulder edges: terrain vs road surface | 24,672 samples, worst +1.83 m at 4941 m lat -4.6, warnings 5, fails 24 | **FAIL** |
@@ -165,6 +168,7 @@ Roads in driving order (OSM ways): 102807911 (unnamed service), 1225225862 Bus S
 
 | Check | Value | Result |
 |---|---|---|
+| Only bus-suitable roads (bus_access.csv) | all ways BUS_OK | PASS |
 | Route | Dharamshala ISBT → Gharoh | PASS |
 | Route length | 6.17 km | PASS |
 | Route points | 4001 | PASS |
@@ -175,7 +179,7 @@ Roads in driving order (OSM ways): 102807911 (unnamed service), 1225225862 Bus S
 | Route self-intersections | 0 | PASS |
 | Route points with invalid elevation | 0 | PASS |
 | Route points not on a road surface | 0 | PASS |
-| Route points blocked by solid objects | 26 (first at 1820 m: Bld_4_29) | **FAIL** |
+| Route points blocked by solid objects | 0 | PASS |
 | Ledges ≥0.15 m in the route carriageway | 1; worst 0.17 m at 149.0 m lat +1.8 (Road_1_6_primary; step along) | **FAIL** |
 | Wheel tracks: top surface every 0.5 m along × 0.5 m across | 1,34,275 samples, worst +0.17 m at 149.0 m lat +1.8 (Road_1_6_primary; step along), warnings 39, fails 2 | **FAIL** |
 | Road + shoulder edges: terrain vs road surface | 23,565 samples, worst +2.05 m at 2591 m lat +4.6, warnings 0, fails 26 | **FAIL** |

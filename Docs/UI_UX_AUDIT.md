@@ -277,3 +277,40 @@ Full gate: 29 suites, 0 failing, console errors 0.
 - `settings_0..4_*.png` (every category) and `settings_0b_Graphics_custom.png`;
 - `settings_2400.png`;
 - `tests_graphics.txt`.
+
+### Stage 5: routes & conditions (2026-12-20, branch `ui-stage5-routes`): done in the Editor
+
+`ShiftSelectPanel` was rebuilt as the routes screen. Its API is kept: `Open`, `Close`, `SetTab`, `Choose`, `RowStates`,
+`OnChosen` and `LevelSource`.
+
+**Layout:**
+- **Left:** Career / Free drive tabs and the shift cards (title, the shift's conditions, and a LOCKED · LEVEL n /
+  DRIVING NOW / SELECTED tag). Tapping a card selects it; it no longer starts the shift.
+- **Middle:**
+  - a north-up map drawn from the scene's real `RoutePath` and every `BusStop`, using the new `UiLine` graphic (no
+    texture, no online map);
+  - start and end elevations from the route surface plus the navigation elevation datum (1,345 m and 705 m);
+  - an elevation profile in driving order;
+  - descent or climb, and length and stop count.
+- **Right:**
+  - the shift's own weather, time and crowds (conditions belong to the shift; free drive offers every combination);
+  - the required level (or "Open in free drive") and whether the shift is scored;
+  - START DUTY, which is disabled with the level shown when the shift is locked, and reads RESTART THIS DUTY for the
+    current one.
+
+The HUD hides while the screen is open.
+
+**Tests:**
+
+| Suite | Result |
+|---|---|
+| `RoutesScreenTests` (new, in the gate) | 8/8 |
+| ShiftTests | 14/14 |
+| CareerTests | 15/15 |
+| MenuTests | 15/15 |
+| AccessibilityTests | 9/9 |
+
+Console errors: 0. The full gate was not rerun: the change is contained in the routes screen plus `UiLine`.
+
+**Evidence:** `production/qa/evidence/ui-stage5_2026-12-20/`: `before_shifts.png`, `routes_career.png`,
+`routes_free_night.png` (a reverse shift), `routes_2400.png` and `tests_rerun.txt`.

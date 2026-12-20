@@ -1,0 +1,52 @@
+PASS     mod package tests (Edit Mode): 51 passed, 0 failed
+PASS     bus visual tests: Bus visual tests: 32 PASS, 0 FAIL
+         console errors after bus visual tests: 2: \
+PASS     coach physics tests: Coach physics tests: 29 PASS, 0 FAIL
+         console errors after coach physics tests: 2: \
+PASS     navigation tests: Navigation tests: 30 PASS, 0 FAIL
+         console errors after navigation tests: 2: \
+PASS     navigation audio tests: Nav audio tests: 4 PASS, 0 FAIL
+         console errors after navigation audio tests: 2: \
+PASS     settings panel tests: Settings panel tests: 11 PASS, 0 FAIL
+         console errors after settings panel tests: 2: \
+PASS     weather cabin tests: Weather cabin tests: 15 PASS, 0 FAIL
+         console errors after weather cabin tests: 2: \
+PASS     vegetation tests: Vegetation tests: 5 PASS, 0 FAIL
+         console errors after vegetation tests: 2: \
+PASS     traffic tests: Traffic tests: 10 PASS, 0 FAIL
+         console errors after traffic tests: 2: \
+PASS     people tests: People tests: 6 PASS, 0 FAIL
+         console errors after people tests: 2: \
+PASS     ambience tests: Ambience tests: 8 PASS, 0 FAIL
+         console errors after ambience tests: 2: \
+PASS     passenger tests: Passenger tests: 7 PASS, 0 FAIL
+         console errors after passenger tests: 2: \
+PASS     passenger panel tests: Passenger panel tests: 6 PASS, 0 FAIL
+         console errors after passenger panel tests: 2: \
+PASS     systems tests: Systems tests: 10 PASS, 0 FAIL
+         console errors after systems tests: 2: \
+PASS     shift tests: Shift tests: 14 PASS, 0 FAIL
+         console errors after shift tests: 10: \
+PASS     career tests: Career tests: 15 PASS, 0 FAIL
+         console errors after career tests: 2: \
+PASS     trip results tests: Trip results tests: 10 PASS, 0 FAIL
+         console errors after trip results tests: 2: \
+PASS     paint tests: Paint tests: 14 PASS, 0 FAIL
+         console errors after paint tests: 4: \
+PASS     built-in bus tests: Built-in bus tests: 13 PASS, 0 FAIL
+         console errors after built-in bus tests: 2: \
+PASS     condition tests: Condition tests: 15 PASS, 0 FAIL
+         console errors after condition tests: 2: \
+PASS     powertrain tests: Powertrain tests: 9 PASS, 0 FAIL
+         console errors after powertrain tests: 2: \
+PASS     route tests: Route tests: 10 PASS, 0 FAIL
+         console errors after route tests: 12: \
+PASS     menu tests: Menu tests: 15 PASS, 0 FAIL
+         console errors after menu tests: 8: \
+PASS     accessibility tests: Accessibility tests: 9 PASS, 0 FAIL
+         console errors after accessibility tests: 4: \
+PASS     living traffic tests: Living traffic tests: 11 PASS, 0 FAIL
+         console errors after living traffic tests: 2: \
+Editor save: restored (snapshot taken before the Play suites)
+console errors: 76
+== 25 suites run, 1 failing (Editor only)

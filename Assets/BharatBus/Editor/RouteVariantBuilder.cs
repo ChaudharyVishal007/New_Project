@@ -609,6 +609,21 @@ namespace BharatBus.EditorTools
             }
             finally { Object.DestroyImmediate(tmp); }
 
+            var (buildings, tris, chunks) = RemoveHitBuildings(hitTris);
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(main.gameObject.scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(main.gameObject.scene);
+            return $"Buildings on the route variants' carriageways removed: {buildings} in {chunks.Count} chunks ({tris:N0} triangles): {string.Join(", ", chunks)}";
+        }
+
+        /// <summary>
+        /// Deletes whole buildings from the merged 250 m building chunks: every building whose LOD1 collider triangle
+        /// appears in <paramref name="hitTris"/> (its connected LOD1 piece), plus the LOD0 / LOD2 triangles inside its plan
+        /// outline. Other buildings are not touched. Mesh assets are modified in place (caller saves); with
+        /// <paramref name="countOnly"/> nothing is changed and only the counts are returned.
+        /// </summary>
+        public static (int buildings, int tris, List<string> chunks) RemoveHitBuildings(Dictionary<MeshCollider, HashSet<int>> hitTris, bool countOnly = false)
+        {
             int buildings = 0, tris = 0; var chunks = new List<string>();
             foreach (var kv in hitTris)
             {
@@ -627,6 +642,7 @@ namespace BharatBus.EditorTools
                 for (int t = 0; t < all.Length; t += 3) { Union(all[t], all[t + 1]); Union(all[t + 1], all[t + 2]); }
                 var kill = new HashSet<int>(kv.Value.Select(t => Find(all[t * 3])));
                 buildings += kill.Count;
+                if (countOnly) { chunks.Add($"{mc.name} ({kill.Count})"); continue; }
                 // plan outlines (local XZ bounds per removed building) and height range, for LOD0 / LOD2
                 var boxes = new List<(Rect r, float y0, float y1)>();
                 foreach (int root in kill)
@@ -650,10 +666,7 @@ namespace BharatBus.EditorTools
                 mc.sharedMesh = null; mc.sharedMesh = m1;
                 chunks.Add($"{mc.name} ({kill.Count})");
             }
-            AssetDatabase.SaveAssets();
-            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(main.gameObject.scene);
-            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(main.gameObject.scene);
-            return $"Buildings on the route variants' carriageways removed: {buildings} in {chunks.Count} chunks ({tris:N0} triangles): {string.Join(", ", chunks)}";
+            return (buildings, tris, chunks);
         }
 
         /// <summary>Deletes the triangles a predicate selects, from every submesh; returns how many.</summary>

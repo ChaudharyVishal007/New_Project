@@ -394030,7 +394030,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1159628845}
-  - component: {fileID: 1159628847}
   - component: {fileID: 1159628846}
   m_Layer: 0
   m_Name: Bld_5_-32
@@ -394079,28 +394078,6 @@ LODGroup:
     renderers:
     - renderer: {fileID: 2105569136}
   m_Enabled: 1
---- !u!64 &1159628847
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1159628844}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: 39b1b7304290e467d9c402b7f336cfd2, type: 2}
 --- !u!1 &1160048754
 GameObject:
   m_ObjectHideFlags: 0
@@ -448375,7 +448352,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1319949935}
-  - component: {fileID: 1319949937}
   - component: {fileID: 1319949936}
   m_Layer: 0
   m_Name: Bld_5_20
@@ -448424,28 +448400,6 @@ LODGroup:
     renderers:
     - renderer: {fileID: 112440807}
   m_Enabled: 1
---- !u!64 &1319949937
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1319949934}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: 4036ab39ca8a64ee58454fe43cd329b0, type: 2}
 --- !u!1 &1320241956
 GameObject:
   m_ObjectHideFlags: 0

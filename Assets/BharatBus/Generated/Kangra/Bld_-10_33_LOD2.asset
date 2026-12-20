@@ -11,24 +11,24 @@ Mesh:
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 48
+    indexCount: 24
     topology: 0
     baseVertex: 0
-    firstVertex: 0
-    vertexCount: 36
+    firstVertex: 20
+    vertexCount: 16
     localAABB:
-      m_Center: {x: -2303.6782, y: 713.2832, z: 8266.953}
-      m_Extent: {x: 19.493774, y: 11.80658, z: 21.111816}
+      m_Center: {x: -2318.896, y: 719.8398, z: 8274.822}
+      m_Extent: {x: 4.276001, y: 5.25, z: 13.242676}
   - serializedVersion: 2
-    firstByte: 96
-    indexCount: 12
+    firstByte: 48
+    indexCount: 6
     topology: 0
     baseVertex: 0
-    firstVertex: 16
-    vertexCount: 24
+    firstVertex: 36
+    vertexCount: 4
     localAABB:
-      m_Center: {x: -2303.6782, y: 719.3253, z: 8266.953}
-      m_Extent: {x: 19.493774, y: 5.764435, z: 21.111816}
+      m_Center: {x: -2318.896, y: 725.0898, z: 8274.822}
+      m_Extent: {x: 4.276001, y: 0, z: 13.242676}
   m_Shapes:
     vertices: []
     shapes: []
@@ -45,7 +45,7 @@ Mesh:
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
-  m_IndexBuffer: 00000200010000000300020004000600050004000700060008000a00090008000b000a000c000e000d000c000f000e0014001600150014001700160018001a00190018001b001a001c001e001d001c001f001e00200022002100200023002200100012001100100013001200240026002500240027002600
+  m_IndexBuffer: 14001600150014001700160018001a00190018001b001a001c001e001d001c001f001e00200022002100200023002200240026002500240027002600
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 40

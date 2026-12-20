@@ -165,3 +165,38 @@ same camera, this scan re-run (the issue counts must fall), and the full test ga
    - missing connections between zones.
 2. Which repairs from section 6 to do, and in what order.
 3. Whether streamed zones (section 4) should be designed now (an architecture decision) or after the repairs.
+
+## 8. Repair log
+
+### R1 — buildings removed from roads (2026-12-20, branch `road-repair-r1`)
+
+Tool: `Assets/BharatBus/Editor/RoadBuildingClearance.cs` (menu *Bharat Bus/Roads/Remove Buildings On Roads*).
+
+How it works:
+- **Probe:** the built carriageway itself (road submesh 0, middle 60 % of its width by the across-road UV; station yards
+  excluded) is probed every ~1 m.
+- **Removal:** a building whose collider stands over the probe is removed whole, with
+  `RouteVariantValidator.RemoveHitBuildings` (the P5-05 method, now shared).
+- **Untouched:** roads, terrain and the other buildings.
+- **Why the middle 60 %:** a narrower band protects buildings at the road edge where the road width is a class estimate
+  (DERIVED).
+
+| Measure | Before | After |
+|---|---|---|
+| Buildings removed | — | 1,661 in 614 chunks (121,211 triangles); 2 emptied chunk colliders removed |
+| Scan: road length with a building in the middle 60 % (scan box, OSM line) | 26.8 km | 9.5 km |
+| Main route building hit | 1 | 0 |
+| Rendered samples (same 8 cameras) | 6 of 8 blocked | 0 blocked on the carriageway |
+| Batches / triangles vs traffic-Off baseline (Editor, 8 points × 4 profiles) | — | batches −0.6 to +2.5 %, triangles −0.1 to −1.7 % |
+| Tests | — | gate 25 suites; only failure was console errors from the 2 empty colliders (fixed); reran shift, paint, route, menu and accessibility tests: all pass, console errors 0 |
+
+**What the scan still flags (9.5 km):** buildings at the edges of narrow lanes, where the scan's class-estimate width is
+wider than the built road. Eight samples were checked: none stands on the carriageway.
+
+**Evidence:** `production/qa/evidence/road-repair-r1_2026-12-20/`. It holds:
+- before and after sheets: `before_bld_sheet.png`, `after_bld_sheet.png`, `remaining_sheet.png`;
+- `perf_after/`;
+- `tests_graphics.txt` and `tests_rerun.txt`;
+- the scan rerun.
+
+**Rollback:** the building chunk meshes are in git.

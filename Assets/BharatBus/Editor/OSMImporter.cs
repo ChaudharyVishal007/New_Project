@@ -518,31 +518,9 @@ namespace BharatBus.EditorTools
                     if (!uses.TryGetValue(node, out var l)) uses[node] = l = new List<(RoadDressing.Road, int)>();
                     l.Add((r, i));
                 }
-            var corr = new Dictionary<RoadDressing.Road, float[]>();
-            foreach (var r in roads) corr[r] = new float[r.pts.Count];
-            const float blendLen = 40f;
-            foreach (var kv in uses)
-            {
-                if (kv.Value.Count < 2) continue;
-                float target = 0f;
-                foreach (var (r, i) in kv.Value) target += r.pts[i].y;
-                target /= kv.Value.Count;
-                foreach (var (r, i) in kv.Value)
-                {
-                    r.junctions.Add(i);
-                    float delta = target - r.pts[i].y;
-                    if (Mathf.Abs(delta) < 0.001f) continue;
-                    var c = corr[r];
-                    float sAcc = 0f;
-                    for (int j = i; j < r.pts.Count; j++) { if (j > i) sAcc += Flat(r.pts[j] - r.pts[j - 1]); if (sAcc > blendLen) break; c[j] += delta * (1f - sAcc / blendLen); }
-                    sAcc = 0f;
-                    for (int j = i - 1; j >= 0; j--) { sAcc += Flat(r.pts[j + 1] - r.pts[j]); if (sAcc > blendLen) break; c[j] += delta * (1f - sAcc / blendLen); }
-                }
-            }
+            MatchJunctionHeights(roads, uses);
             foreach (var r in roads)
             {
-                var c = corr[r];
-                for (int i = 0; i < r.pts.Count; i++) r.pts[i] += Vector3.up * c[i];
                 if (r.bridge)
                 {
                     // a straight deck between its two (junction-matched) ends, not following the valley floor
@@ -1207,6 +1185,52 @@ namespace BharatBus.EditorTools
         }
 
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
+        /// <summary>Length of the taper (m) beyond a way's outermost junction.</summary>
+        public const float JunctionBlendLen = 40f;
+
+        /// <summary>
+        /// Makes every road meeting at a junction node pass through the same height there (the mean of their heights).
+        /// Per road, the corrections at its junction points are interpolated by distance BETWEEN consecutive junctions and
+        /// tapered to zero over <see cref="JunctionBlendLen"/> beyond the outermost ones, so each junction point lands
+        /// exactly on its target. (R2, Docs/ROAD_NETWORK_AUDIT.md: the earlier version added a 40 m taper per junction;
+        /// where junctions are closer than 40 m the tapers summed and pushed points off their targets, leaving steps of
+        /// up to 9 m between roads at 71 junctions.)
+        /// </summary>
+        public static void MatchJunctionHeights(List<RoadDressing.Road> roads, Dictionary<long, List<(RoadDressing.Road r, int i)>> uses)
+        {
+            var delta = new Dictionary<RoadDressing.Road, SortedDictionary<int, float>>();
+            foreach (var kv in uses)
+            {
+                if (kv.Value.Count < 2) continue;
+                float target = 0f;
+                foreach (var (r, i) in kv.Value) target += r.pts[i].y;
+                target /= kv.Value.Count;
+                foreach (var (r, i) in kv.Value)
+                {
+                    r.junctions.Add(i);
+                    if (!delta.TryGetValue(r, out var d)) delta[r] = d = new SortedDictionary<int, float>();
+                    d[i] = target - r.pts[i].y;       // a road using the node twice gets the same target both times
+                }
+            }
+            foreach (var kv in delta)
+            {
+                var r = kv.Key; int n = r.pts.Count;
+                var s = new float[n];
+                for (int i = 1; i < n; i++) s[i] = s[i - 1] + Flat(r.pts[i] - r.pts[i - 1]);
+                var idx = kv.Value.Keys.ToList(); var dv = kv.Value.Values.ToList();
+                var c = new float[n];
+                for (int j = 0; j < n; j++)
+                {
+                    if (j <= idx[0]) { float t = 1f - (s[idx[0]] - s[j]) / JunctionBlendLen; c[j] = t > 0f ? dv[0] * t : 0f; continue; }
+                    if (j >= idx[idx.Count - 1]) { float t = 1f - (s[j] - s[idx[idx.Count - 1]]) / JunctionBlendLen; c[j] = t > 0f ? dv[dv.Count - 1] * t : 0f; continue; }
+                    int k = 0; while (idx[k + 1] < j) k++;
+                    float L = s[idx[k + 1]] - s[idx[k]];
+                    c[j] = L < 1e-4f ? dv[k] : Mathf.Lerp(dv[k], dv[k + 1], (s[j] - s[idx[k]]) / L);
+                }
+                for (int j = 0; j < n; j++) r.pts[j] += Vector3.up * c[j];
+            }
+        }
 
         /// <summary>
         /// Real OSM stops within busStopMaxDistance of the route, ordered by distance along the route.

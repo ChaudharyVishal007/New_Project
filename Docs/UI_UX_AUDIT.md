@@ -1,0 +1,125 @@
+# UI/UX Audit and Design Proposal (Premium UI brief, stage 1)
+
+2026-12-20, branch `ui-audit-1`. **Audit and proposal only: no game UI was changed.** Large code changes wait for the
+user's approval of the design direction and the architecture (section 5).
+
+**Evidence:** `production/qa/evidence/ui-audit_2026-12-20/`, 13 real Game view captures at 1920 × 1080 (Editor, Play
+Mode, console errors 0), made with `Tools/Graphics/UiAuditStates.cs`.
+
+**Visual proposal:** the design canvas "Bharat Bus UI Proposal" (claude.ai artifact, private to the user). It has seven
+boards, all on the same tokens:
+- the design system;
+- the main menu;
+- the vehicle showroom;
+- settings;
+- routes and conditions;
+- the driving HUD on a 20:9 phone with safe areas;
+- pause with a confirmation step.
+
+All data shown on the boards comes from the game:
+- vehicle sizes, seats and powertrain;
+- the real route line, stops and elevation profile;
+- the settings that exist;
+- the weather that exists.
+
+## 1. What the UI is built with today (measured)
+
+| Item | Finding |
+|---|---|
+| Framework | **uGUI only.** 23 UI scripts build their hierarchy in code at run time (no UI prefabs, no UXML). UI Toolkit (`com.unity.modules.uielements`) is installed but unused. |
+| Text | TextMeshPro in 7 scripts, legacy `UnityEngine.UI.Text` in the others (MobileDash, PassengerPanel…); one font, `Fonts/NotoSans.ttf` |
+| Canvases | 11 screen-space canvases, each with its own CanvasScaler set up in its own script; `UiScale` (P6-05) rescales all of them for text and touch size |
+| Styling | **No shared style.** 8 separate button factories (`MakeButton`, …), 64 distinct colour literals in UI code, font sizes set per screen |
+| Safe area | **None.** No script reads `Screen.safeArea`: on notched or gesture-bar phones, corner controls can sit under the cut-out |
+| Input | Legacy Input Manager (`activeInputHandler: 0`); `KeyBindings` (P6-05) for keys; `BusInput` holds the mobile states (`mHandbrake`, `mSteerSlider`, …) |
+| Scenes | One scene (HP_Kangra). TitleMenu is an overlay in it. `SceneLoader` (loading screen) exists, but only the old MainMenu / LocationSelect flow uses it, and that flow is not in the build |
+| Settings / save | `SaveData` holds graphics profile, 5 audio volumes, steering mode, units, minimap, nav orientation, nav voice, career, vehicle choice, conditions; `UiScale` and `KeyBindings` use PlayerPrefs |
+| Vehicles | `ModRegistry`: built-in HRTC Himsuta, Hill Ordinary (11 m, 50 seats), Hill Midi (9 m, 32 seats), and offline `.vehiclemod` imports, with size, axles, seats and powertrain per vehicle |
+| Weather / time | `DayNightWeather`: Clear, Rain, Mist; six times (Dawn, Morning, Midday, Golden hour, Sunset, Night) |
+| Camera | `BusCamera.Mode`: Chase, Cabin, Orbit, Door |
+
+## 2. Screen by screen
+
+Classes:
+- **F**: existing and functional.
+- **O**: existing but visually outdated.
+- **P**: partially functional.
+- **M**: missing.
+- **R**: requires redesign.
+- **I**: requires integration.
+
+| Screen / part | Class | Observations (from the captures) |
+|---|---|---|
+| Title (`TitleMenu`) | F, O, R | Works (Drive, Career, Free drive, Garage, Settings, Quit). A flat dark panel over the live scene; no vehicle/route/weather summary; no CONTINUE; plain buttons |
+| HUD cluster (`HUD`, `SystemsGauges`) | F, O | Speed, gear, RPM, AIR/FUEL/TEMP readable; small labels (16–18 px); no indicator, headlight or parking-brake lamps on screen |
+| Navigation card and minimap (`NavigationHUD`, `NavigationMapView`) | F | Good content (distance, manoeuvre, road, ETA, next stop). The minimap overlaps the bottom bar; the full-screen map state was not reachable from the capture script (to check) |
+| Passenger and fare panel (`PassengerPanel`) | F, O | Works. Shows **₹ −68,041** in red: the money balance went negative in Editor test runs (data, not a UI bug); the screen has no explanation for a negative balance |
+| Top bar buttons (GARAGE, II, SHIFTS, SETTINGS) | F, R | Text-only, small, in the top-right corner, under any cut-out on phones; driving-time access to Garage and Shifts is questionable |
+| Pause (`PauseMenu`) | F, O | Resume, Restart duty, Settings, Menu. A plain warning line, no confirmation dialog; no camera or route options |
+| Settings (`GameSettingsPanel`) | F, O, P | 10 working stepper rows. No categories; only the profile for graphics (render scale, shadows, MSAA etc. exist in `MobileQuality` but are not exposed); no Apply/Revert; volume is master only (4 more volumes exist in SaveData without UI) |
+| Key bindings (`KeyBindingsPanel`) | F | Works; desktop only |
+| Shifts (`ShiftSelectPanel`) | F, O | Career and Free-drive tabs work; a plain list with no map, distance, conditions preview or locked-state explanation beyond "Level 4" |
+| Garage (`GarageMenu`) | F, P, R | Vehicle list, paint stepper, service, import and rescan work. **The 3D preview area is empty** (a black rectangle); the panel is see-through, so the HUD shows through and the text overlaps; a long file path is shown to the player |
+| Service (`GarageMenu` service) | F, O | Repair rows work; good data |
+| First-run tips (`FirstRunTips`) | F, O | Works; a large empty panel with two lines of text |
+| Trip results (`PassengerPanel.ShowResult`) | F | Not reached by the capture script (needs a scored trip); captured earlier in `p4-03_2026-12-16/` |
+| Mobile controls (`MobileDash`, `MobileButton`, `SteeringWheelUI`, `MobileControlsLayout`) | F, O, I | Work on phones (B5M5 Android validation); not visible in Editor captures; legacy Text; no safe-area offsets |
+| Loading screen (`SceneLoader`) | P | Exists with real progress, but the build's one-scene flow never shows it |
+| Vehicle showroom, route selection screen, driver profile, toasts, confirmation dialogs | M | — |
+
+## 3. Reference research (licences checked 2026-12-20, GitHub API; nothing imported)
+
+| Reference | Licence | Use |
+|---|---|---|
+| [unitycoder/unity-ui-document-design-system](https://github.com/unitycoder/unity-ui-document-design-system) | MIT | UI Toolkit (UXML/USS) design system for Unity 6: tokens, components, dark theme, touch. Ideas for the token structure; USS cannot be used by uGUI directly. Code may be adapted with the MIT notice |
+| [Tritone1/3ddriving](https://github.com/Tritone1/3ddriving) | **no licence** (all rights reserved) | Study only: garage, vehicle list, mobile HUD layout. No code or assets copied |
+| [NovaUI-Unity/MobileSettingsSample](https://github.com/NovaUI-Unity/MobileSettingsSample) | CC0 | Settings structure (pages, toggles, sliders, dropdowns). It depends on the Nova UI framework (a separate package), so it is a pattern reference, not drop-in code |
+| Unity "Dragon Crashers" UI Toolkit sample | Unity Companion Licence (Asset Store); the GitHub copies are unofficial re-uploads | Study only from Unity's own material: screen manager, modal dialogs, safe areas |
+
+## 4. Architecture recommendation (needs approval: architecture decision)
+
+**Keep uGUI and upgrade it in place. No UI Toolkit migration now.** Why:
+1. Every screen and the mobile controls are uGUI; they work, are tested (MenuTests, AccessibilityTests, …) and were
+   validated on a phone.
+2. UI Toolkit on Unity 6.0 has no world-space UI and would mean rewriting all 23 scripts and their tests at once.
+3. The problems found are missing style and safe areas, not the framework.
+
+**Proposed structure:**
+- **`UiTheme` ScriptableObject:** colour, type, spacing, radius and motion tokens, the one source of style.
+- **`UiKit` (static factory, code-built like today):** primary, secondary, icon and danger buttons; nav item; tabs; stepper; slider;
+  toggle; card; spec card; info panel; modal; toast; progress bar; vehicle preview panel. Each is built from `UiTheme`.
+  The 8 button factories and 64 colour literals are replaced screen by screen, keeping behaviour and tests.
+- **`SafeAreaFitter`** on every root canvas panel (reads `Screen.safeArea`, re-applies on change).
+- **`UiScreens`:** a small screen stack (push, pop, modal) so screens stop opening each other directly.
+  `TitleMenu`, `PauseMenu` and the panels become screens; the gameplay links (`SaveData`, `MobileQuality`,
+  `DayNightWeather`, `TrafficSpawner`, `ModRegistry`, `ShiftSelectPanel` plans) stay where they are.
+- **Showroom preview:** a dedicated camera and a light rig rendering the selected vehicle into a RenderTexture. It is
+  only active while the screen is open, so it costs nothing during driving.
+- **Fonts:** Barlow Condensed (headings, numbers) and Inter (text), SIL Open Font Licence, as TMP font assets, with Noto
+  Sans kept as the fallback. Downloading them is an external call: approval needed.
+
+## 5. Decisions needed before stage 2
+
+1. The visual direction shown on the canvas (tokens, layouts).
+2. The architecture in section 4 (keep uGUI plus UiTheme/UiKit/SafeArea/screen stack).
+3. Downloading the two OFL fonts (Google Fonts, about 1 MB) into `Assets/BharatBus/Fonts/`.
+4. Stage order. Proposed:
+   1. design system and safe areas;
+   2. title/main menu;
+   3. showroom (garage);
+   4. settings (categories, Apply/Revert, the real graphics parameters);
+   5. routes and conditions;
+   6. pause and confirmations;
+   7. HUD and mobile controls;
+   8. motion and polish;
+   9. Android test.
+
+## 6. Honest limits
+
+- Captures are from the Editor at 1920 × 1080. Phone layouts (20:9, notches) are designed on the canvas but not yet
+  tested on a device.
+- Items the brief asks for that the game does not have are not drawn as working. Each comes with its own feature work:
+  - Cloudy and Thunderstorm weather;
+  - interior and accessory customisation;
+  - a driver avatar;
+  - vehicle categories other than buses (cars, trucks and the rest are AI traffic, not drivable).

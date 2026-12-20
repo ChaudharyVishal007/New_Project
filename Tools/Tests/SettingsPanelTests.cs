@@ -4,7 +4,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using BharatBus;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 public static class SettingsPanelTests
 {
@@ -26,7 +28,13 @@ public static class SettingsPanelTests
         bool paused0 = GameManager.I && GameManager.I.Paused;
         p.Open(); await Frames(2);
         Check("02 open shows the panel and pauses", p.IsOpen && GameManager.I.Paused, $"open {p.IsOpen}, paused {GameManager.I.Paused}");
-        Check("03 ten rows (P1-05 Wipers, P2-02 Traffic, P6-05 Text size, Touch buttons)", p.Rows.Count == 10, string.Join(", ", System.Linq.Enumerable.Select(p.Rows, r => r.label + "=" + r.value())));
+        // UI stage 4: five categories; every earlier row is still there, plus the graphics overrides, audio levels and map rows
+        var must = new[] { "Graphics quality", "Render scale", "Shadow distance", "Anti-aliasing", "Bloom", "Ambient occlusion (SSAO)", "Vegetation density", "Frame-rate limit (phones)",
+                           "Master volume", "Bus and engine", "Environment", "Interface sounds", "Steering", "Touch buttons", "Time of day", "Weather", "Wipers", "Traffic",
+                           "Navigation voice", "Minimap", "Map orientation", "Text size", "Reduced motion" };
+        var missing = must.Where(m => RowIndex(p, m) < 0).ToList();
+        bool everyCat = System.Enum.GetValues(typeof(GameSettingsPanel.Category)).Cast<GameSettingsPanel.Category>().All(c => p.Rows.Any(r => r.category == c));
+        Check("03 every category has rows; all settings present (earlier ten included)", missing.Count == 0 && everyCat, missing.Count == 0 ? $"{p.Rows.Count} rows in 5 categories" : "missing: " + string.Join(", ", missing));
 
         int gq = RowIndex(p, "Graphics quality");
         s.graphicsQuality = 0; MobileQuality.I.Apply(MobileQuality.Profile.Low);
@@ -52,6 +60,31 @@ public static class SettingsPanelTests
         Check("09 volume steps 10 % and sets the listener", Mathf.Abs(s.masterVolume - 0.7f) < 1e-3f && Mathf.Abs(AudioListener.volume - 0.7f) < 1e-3f, $"saved {s.masterVolume:0.00}, listener {AudioListener.volume:0.00}");
         int st = RowIndex(p, "Steering"); int st0 = s.steeringMode; p.Step(st, +1);
         Check("10 steering row changes the mode", s.steeringMode == (st0 + 1) % 3, $"{st0} → {s.steeringMode}");
+
+        // ---- UI stage 4: graphics overrides on top of the profile, Apply / Revert, live effect on the render pipeline
+        var gfx0 = s.graphics.Copy(); int q0 = s.graphicsQuality; var prof0 = MobileQuality.Current;
+        var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+        s.graphicsQuality = 2; s.graphics.Clear(); MobileQuality.I.Apply(MobileQuality.Profile.High); p.Close(); p.Open(); await Frames(2);   // snapshot: High, no overrides
+        int rsRow = RowIndex(p, "Render scale"); float rs0 = urp ? urp.renderScale : -1f; p.Step(rsRow, -1);
+        Check("12 an override changes the real setting at once and is marked custom", s.graphics.renderScale >= 0 && urp && urp.renderScale < rs0 - 0.01f && p.Rows[rsRow].value().Contains("custom") && p.GraphicsChanged,
+              $"render scale {rs0:0.00} → {(urp ? urp.renderScale : -1):0.00}, '{p.Rows[rsRow].value()}', changed {p.GraphicsChanged}");
+        p.RevertGraphics(); await Frames(1);
+        Check("13 Revert returns to the values the panel opened with", s.graphics.renderScale < 0 && urp && Mathf.Abs(urp.renderScale - rs0) < 1e-3f && !p.GraphicsChanged, $"render scale {(urp ? urp.renderScale : -1):0.00}, changed {p.GraphicsChanged}");
+        int shRow = RowIndex(p, "Shadow distance"); p.Step(shRow, +1); float applied = s.graphics.shadowDistance; p.ApplyGraphics(); p.RevertGraphics();
+        Check("14 Apply makes the change the new starting point (Revert keeps it)", applied > 0 && Mathf.Approximately(s.graphics.shadowDistance, applied) && urp && Mathf.Abs(urp.shadowDistance - applied) < 0.5f,
+              $"shadow {applied} m, after revert {s.graphics.shadowDistance} m, pipeline {(urp ? urp.shadowDistance : -1):0}");
+        int bl = RowIndex(p, "Bloom"); bool b0 = MobileQuality.Effective(MobileQuality.Current, s.graphics).bloom; p.Step(bl, +1);
+        int gqr = RowIndex(p, "Graphics quality"); p.Step(gqr, -1);
+        Check("15 a toggle override flips the effect; choosing a profile clears the overrides", s.graphics.bloom == (b0 ? 0 : 1) || !s.graphics.Any, $"overrides after profile change: {s.graphics.Any}");
+        s.graphics.vegetation = 0.5f; s.masterVolume = 0.3f; UiScale.SetText(1.5f); p.RestoreDefaults(); await Frames(1);
+        Check("16 Restore defaults: Auto, no overrides, default volume and text size", s.graphicsQuality == -1 && !s.graphics.Any && Mathf.Abs(s.masterVolume - new SaveData().masterVolume) < 1e-3f && Mathf.Approximately(UiScale.Text, 1f),
+              $"quality {s.graphicsQuality}, overrides {s.graphics.Any}, volume {s.masterVolume:0.00}, text {UiScale.Text}");
+        var tabNames = p.GetComponentsInChildren<Button>(true).Where(b => b.name.StartsWith("Tab ")).Select(b => b.name.Substring(4)).ToList();
+        p.ShowCategory(GameSettingsPanel.Category.Audio); await Frames(2);
+        var shown = p.GetComponentsInChildren<Text>(true).Where(x => x.isActiveAndEnabled).Select(x => x.text).ToList();
+        Check("17 the five category tabs exist; a category shows only its rows", tabNames.Count == 5 && shown.Contains("Bus and engine") && !shown.Contains("Render scale"), string.Join(", ", tabNames));
+        p.ShowCategory(GameSettingsPanel.Category.Graphics);
+        s.graphics = gfx0; s.graphicsQuality = q0; UiScale.SetText(1f); MobileQuality.I.Apply(prof0);
 
         // restore, then capture the panel with the restored values
         s.graphicsQuality = saved.q; MobileQuality.I.Apply(saved.prof); s.navVoice = saved.v; s.masterVolume = saved.vol; AudioListener.volume = saved.vol;

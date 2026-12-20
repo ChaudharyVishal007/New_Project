@@ -40,6 +40,19 @@ namespace BharatBus
 
         // settings
         public int graphicsQuality = -1;      // graphics profile 0 Low, 1 Medium, 2 High, 3 Ultra; -1 = auto
+        /// <summary>UI stage 4: individual graphics overrides on top of the profile (added field: older saves load with
+        /// none, i.e. pure profile values). A negative value (or 0 for the frame limit) means "use the profile".</summary>
+        [System.Serializable] public class GraphicsOverrides
+        {
+            public float renderScale = -1f, shadowDistance = -1f;   // 0.5..1.0, metres
+            public int msaa = -1, bloom = -1, ssao = -1;             // 1/2/4 samples; 0 off, 1 on
+            public float vegetation = -1f;                            // forest density 0.4..1.0
+            public int fpsLimit;                                      // 0 = default (60), 30 or 60
+            public bool Any => renderScale >= 0 || shadowDistance >= 0 || msaa >= 0 || bloom >= 0 || ssao >= 0 || vegetation >= 0 || fpsLimit > 0;
+            public void Clear() { renderScale = shadowDistance = vegetation = -1f; msaa = bloom = ssao = -1; fpsLimit = 0; }
+            public GraphicsOverrides Copy() => (GraphicsOverrides)MemberwiseClone();
+        }
+        public GraphicsOverrides graphics = new GraphicsOverrides();
         public float masterVolume = 0.8f;
         public float busVolume = 1f, environmentVolume = 1f, uiVolume = 1f, musicVolume = 0.7f;   // audio categories
         public int steeringMode;               // 0 buttons, 1 tilt, 2 steering wheel slider

@@ -73,6 +73,23 @@ namespace BharatBus
         }
 
         /// <summary>Automatic profile. Heuristic only: memory and GPU memory, not yet calibrated on real phones.</summary>
+        /// <summary>A profile's settings with the player's overrides applied (UI stage 4). Pure: no engine state.</summary>
+        public static Settings Effective(Profile p, SaveData.GraphicsOverrides o)
+        {
+            var s = For(p);
+            if (o == null) return s;
+            if (o.renderScale >= 0) s.renderScale = Mathf.Clamp(o.renderScale, 0.5f, 1f);
+            if (o.shadowDistance >= 0) s.shadowDistance = Mathf.Clamp(o.shadowDistance, 20f, 300f);
+            if (o.msaa >= 0) s.msaa = o.msaa >= 4 ? 4 : o.msaa >= 2 ? 2 : 1;
+            if (o.bloom >= 0) s.bloom = o.bloom > 0;
+            if (o.ssao >= 0) s.ssao = o.ssao > 0;
+            if (o.vegetation >= 0) s.forestScale = Mathf.Clamp(o.vegetation, 0.2f, 1f);
+            return s;
+        }
+
+        /// <summary>The frame-rate target on phones: the override, else 60.</summary>
+        public static int FrameTarget(SaveData.GraphicsOverrides o) => o != null && (o.fpsLimit == 30 || o.fpsLimit == 60) ? o.fpsLimit : 60;
+
         public static Profile AutoProfile()
         {
             if (!Application.isMobilePlatform) return Profile.Ultra;
@@ -112,7 +129,8 @@ namespace BharatBus
         public void Apply(Profile p)
         {
             Current = p;
-            var s = For(p);
+            var s = Effective(p, SaveData.Current.graphics);
+            if (Application.isMobilePlatform || forceInEditor) Application.targetFrameRate = FrameTarget(SaveData.Current.graphics);
 
             urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp)

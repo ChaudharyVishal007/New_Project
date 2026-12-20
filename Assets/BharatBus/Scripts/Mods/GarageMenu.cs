@@ -246,29 +246,9 @@ namespace BharatBus.Mods
             Refresh();
         }
 
-        // the driving HUD (canvases below the menus) and the panels' opener buttons would show through the showroom
-        GameObject opener;
-        readonly List<Canvas> hiddenHud = new List<Canvas>(); readonly List<GameObject> hiddenOpeners = new List<GameObject>();
-        static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
-        void HideHud(bool hide)
-        {
-            if (opener && opener.activeSelf == hide) { opener.SetActive(!hide); }
-            if (hide)
-            {
-                foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-                {
-                    if (c == canvas || !c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
-                    if (c.enabled && c.sortingOrder < 500) { c.enabled = false; hiddenHud.Add(c); }
-                    foreach (var n in Openers) { var o = c.transform.Find(n); if (o && o.gameObject.activeSelf && o.GetComponent<Button>()) { o.gameObject.SetActive(false); hiddenOpeners.Add(o.gameObject); } }
-                }
-            }
-            else
-            {
-                foreach (var c in hiddenHud) if (c) c.enabled = true;
-                foreach (var o in hiddenOpeners) if (o) o.SetActive(true);
-                hiddenHud.Clear(); hiddenOpeners.Clear();
-            }
-        }
+        // the driving HUD and the panels' opener buttons would show through the showroom
+        readonly HudHider hud = new HudHider();
+        void HideHud(bool hide) { if (hide) hud.Hide(canvas); else hud.Restore(); }
 
         // ---------------- UI (UI stage 3: vehicles showroom on the UiKit design system, Docs/UI_UX_AUDIT.md)
         void Refresh()
@@ -368,7 +348,7 @@ namespace BharatBus.Mods
             canvas = UiKit.Canvas(transform, "GarageCanvas", 500, out var safe);
 
             // HUD opener (restyled with the HUD stage); top-right row, left of II
-            var open = MakeButton(canvas.transform, "GARAGE", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f)); opener = open.gameObject;
+            var open = MakeButton(canvas.transform, "GARAGE", Open, new Color(0.06f, 0.09f, 0.08f, 0.8f));
             Place(open.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-508, -16), new Vector2(150, 52));
             open.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
             UiScale.KeepSize(open.GetComponent<RectTransform>());

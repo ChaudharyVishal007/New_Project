@@ -235,3 +235,45 @@ loaded".
 
 **Known:** street lamp posts have no colliders, so one can still stand in front of the bus in a view; free orbit gets
 around it.
+
+### Stage 4: settings (2026-12-20, branch `ui-stage4-settings`): done in the Editor
+
+`GameSettingsPanel` was rebuilt on UiKit with five categories (Graphics, Audio, Controls, Gameplay & navigation,
+Accessibility). The `Rows` / `Step` API and every earlier row are kept. Every row drives the real system.
+
+**Graphics overrides** (approved 2026-12-20; saved in the new `SaveData.graphics` field, and older saves load with no
+overrides):
+- render scale, shadow distance, anti-aliasing (FXAA, MSAA 2× or 4×), bloom, SSAO, vegetation density, and a 30/60 fps
+  limit for phones;
+- `MobileQuality.Effective(profile, overrides)` is pure, so with no overrides the values are exactly the profile's;
+- overrides preview live and are marked "custom";
+- **Apply** saves and makes the values the new starting point; **Revert** returns to the opened or last-applied
+  values; Close keeps and saves;
+- choosing a profile clears the overrides.
+
+**New rows for things that already worked:**
+- **Audio:** bus and engine, environment, and interface volumes. These save fields were already read live by
+  `BusAudioManager`. Music has no source, so it stays hidden.
+- **Gameplay & navigation:** minimap, map orientation (applied to the live minimap).
+- **Accessibility:** reduced motion (UiTheme).
+
+**Restore defaults** asks first and does not touch career, money or vehicles. The keyboard-keys button shows on desktop
+only.
+
+**Shared fixes:**
+- `HudHider` (new) hides the driving HUD and the opener buttons under full-screen menus; settings and the garage both
+  use it.
+- Disabled buttons are grey: alpha alone still read as active in linear colour.
+
+**Tests:** SettingsPanelTests extended from 11 to 17 checks:
+- the earlier "ten rows" count is replaced by a check that every earlier row is present and every category has rows;
+- new checks: overrides change the URP asset at once, Revert, Apply, toggles, profile clearing, Restore defaults, and
+  the category tabs.
+
+Full gate: 29 suites, 0 failing, console errors 0.
+
+**Evidence:** `production/qa/evidence/ui-stage4_2026-12-20/`:
+- `before_settings.png`;
+- `settings_0..4_*.png` (every category) and `settings_0b_Graphics_custom.png`;
+- `settings_2400.png`;
+- `tests_graphics.txt`.

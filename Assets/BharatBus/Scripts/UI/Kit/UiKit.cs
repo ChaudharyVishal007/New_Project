@@ -173,7 +173,7 @@ namespace BharatBus.UI
             if (border.a > 0) { var o = Shape(img.transform, "Border", border, t.radiusControl, 1); Fill(o.rectTransform); }
             var b = img.gameObject.AddComponent<UnityEngine.UI.Button>(); b.targetGraphic = img;
             var cb = b.colors; cb.normalColor = Color.white; cb.highlightedColor = new Color(1.06f, 1.06f, 1.06f); cb.pressedColor = new Color(0.86f, 0.86f, 0.86f);
-            cb.selectedColor = cb.highlightedColor; cb.disabledColor = new Color(1, 1, 1, 0.35f); cb.fadeDuration = t.pressTime * 0.5f; b.colors = cb;
+            cb.selectedColor = cb.highlightedColor; cb.disabledColor = new Color(0.42f, 0.42f, 0.42f, 0.55f);   // grey and faded: alpha alone still reads as active in linear colour cb.fadeDuration = t.pressTime * 0.5f; b.colors = cb;
             if (onClick != null) b.onClick.AddListener(onClick);
             var txt = Label(img.transform, label, ts, fg, TextAnchor.MiddleCenter); Fill(txt.rectTransform, 16, 0, 16, 0);
             if (variant == ButtonVariant.Primary) { txt.text = label.ToUpperInvariant(); }

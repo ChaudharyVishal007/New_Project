@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c276ab6aae4154281bf1ee664d83ed1d, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: 
+  charcoal: {r: 0.05490196, g: 0.06666667, b: 0.07058824, a: 1}
+  graphite: {r: 0.09019608, g: 0.105882354, b: 0.11372549, a: 1}
+  slate: {r: 0.1254902, g: 0.15294118, b: 0.16470589, a: 1}
+  line: {r: 0.18039216, g: 0.21176471, b: 0.22352941, a: 1}
+  lineStrong: {r: 0.24313726, g: 0.28235295, b: 0.29803923, a: 1}
+  text: {r: 0.9490196, g: 0.93333334, b: 0.9019608, a: 1}
+  text2: {r: 0.7058824, g: 0.7254902, b: 0.72156864, a: 1}
+  text3: {r: 0.5529412, g: 0.5803922, b: 0.5764706, a: 1}
+  accent: {r: 0.30980393, g: 0.78039217, b: 0.65882355, a: 1}
+  gold: {r: 0.8392157, g: 0.65882355, b: 0.2901961, a: 1}
+  danger: {r: 0.8784314, g: 0.41568628, b: 0.3529412, a: 1}
+  warning: {r: 0.9098039, g: 0.6392157, b: 0.23921569, a: 1}
+  display: {fileID: 12800000, guid: e17edc9aca7cb4035b1fcf472863e333, type: 3}
+  displayBold: {fileID: 12800000, guid: 4abcff7c5688843a59a7b2e2bee4ccc7, type: 3}
+  body: {fileID: 12800000, guid: 3703f01cc85a143089f54bbca99621e4, type: 3}
+  sizeHero: 84
+  sizeDisplay: 64
+  sizeH1: 40
+  sizeH2: 30
+  sizeH3: 24
+  sizeBody: 20
+  sizeLabel: 17
+  sizeCaption: 16
+  space:
+  - 4
+  - 8
+  - 12
+  - 16
+  - 24
+  - 32
+  - 48
+  - 64
+  radiusControl: 6
+  radiusCard: 10
+  radiusSheet: 16
+  touch: 88
+  controlHeight: 80
+  pressTime: 0.12
+  selectTime: 0.2
+  screenTime: 0.28

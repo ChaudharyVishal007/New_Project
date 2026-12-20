@@ -123,3 +123,41 @@ Classes:
   - interior and accessory customisation;
   - a driver avatar;
   - vehicle categories other than buses (cars, trucks and the rest are AI traffic, not drivable).
+
+## 7. Stage log
+
+### Stage 1: design system (2026-12-20, branch `ui-stage1-kit`): done in the Editor
+
+Approved 2026-12-20: the direction, keeping uGUI, and the font download.
+
+**Fonts.** Barlow Condensed (Medium, SemiBold, Bold) and Inter, OFL. They are in `Assets/BharatBus/Fonts/` with
+`FONTS.md` (sources and sha256) and the OFL texts, and are credited in `Docs/CREDITS.md`. Inter is the variable file;
+Unity uses its Regular instance (bold text uses Unity's font style).
+
+**Code** (`Assets/BharatBus/Scripts/UI/Kit/`):
+- `UiTheme`: tokens in `Resources/UI/UiTheme.asset`, with defaults if the asset is missing. Also a reduced-motion
+  preference.
+- `UiKit`:
+  - canvas with a safe-area root;
+  - layout helpers;
+  - generated 9-slice rounded shapes;
+  - panels and text styles;
+  - primary, secondary, ghost and danger buttons;
+  - stepper, switch, slider, tabs, progress bar, card;
+  - confirmation dialog and toast (topmost overlay, unscaled time, Cancel selected first for keyboard and gamepad);
+  - press feedback.
+- `SafeAreaFitter`: follows `Screen.safeArea`, re-applies on change, and can be simulated for tests.
+- Existing screens are unchanged. Each one moves onto the kit in its own stage.
+
+**Tests:** `Tools/Tests/UiKitTests.cs`, 15/15 (in the gate). Menu 15/15, Accessibility 9/9 and Settings panel 11/11 pass
+unchanged, with 0 console errors.
+
+**Evidence:** in `production/qa/evidence/ui-stage1_2026-12-20/`:
+- the component sheet rendered by the game (`UiKitSheet.cs`) at 1920 × 1080 and 2400 × 1080;
+- the confirmation dialog and toast over it.
+
+Two defects found in those captures were fixed: a stretched slider knob, and the dialog drawn under other canvases.
+
+**Known gaps:**
+- **No localisation system:** UI strings are English literals, as in the existing screens. That needs its own task.
+- **Icons:** icons are text glyphs (‹ › ◀ ▶) until a CC0 or project-made icon set is added.

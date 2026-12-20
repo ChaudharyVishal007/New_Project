@@ -84,34 +84,100 @@ Other inventory figures:
 
   The real roads are steeper in places: the importer caps every way at 12 % (`maxGradePercent`). That cap is APPROXIMATION.
 
-## 3. Kangra district coverage (section 14 of the brief)
+## 3. Kangra district coverage (section 14 of the brief) — measured 2026-12-20
 
-| Item | Value | Source / status |
-|---|---|---|
-| Official district area | 5,739 km² | District administration and Census 2011 figures ([hpkangra.nic.in](https://hpkangra.nic.in/demography/), [Wikipedia](https://en.wikipedia.org/wiki/Kangra_district)) |
-| Official district boundary polygon | **not in the project** | the local OSM file only has boundary ways crossing the box; the polygon needs a download (section 7) |
-| Current game world | 187.6 km² box around Dharamshala – Gaggal – Kangra | measured |
-| **Share of the district covered** | **about 3.3 %** (187.6 / 5,739), assuming the box lies wholly inside the district | to confirm against the polygon |
-| District road network length | **not measured** | needs the district extract (section 7) |
+Data:
+- **Boundary:** the OSM relation Kangra (admin_level 5, Wikidata Q727232), committed as `MapData/district/kangra_district.osm`.
+- **Roads and places:** 12 Overpass tiles over the district bbox in `MapData/district/tiles/` (73 MB, ODbL; not
+  committed — re-downloadable).
+- **Tools:** `Tools/Audit/district_polygon.py` and `Tools/Audit/district_inventory.py`.
+- **Output:** `production/qa/evidence/road-audit_2026-12-19/district_inventory.json`.
 
-Settlements, checked against the brief's list:
+**Licensing and data-quality limits:**
+- OSM is ODbL and needs attribution, which the game already shows.
+- The OSM boundary is not the legal survey boundary. Its area (5,711 km²) is within 0.5 % of the official 5,739 km²
+  ([hpkangra.nic.in](https://hpkangra.nic.in/demography/)).
+- Lane, width and surface tags are sparse (below).
+- Places near the edge depend on the polygon's accuracy: the OSM town nodes Chintpurni and Bagalamukhi fall inside the
+  OSM polygon, although Chintpurni is usually listed under Una district. **To check.**
 
-| Place | In the game world? | District status |
-|---|---|---|
-| Kangra town, Old Kangra | **yes** (OSM `place=town` / `suburb`) | Kangra |
-| Dharamshala (city, with Kotwali Bazaar, Civil Lines, Ram Nagar, Shyam Nagar, Dari, Barol) | **yes** | Kangra |
-| Gaggal and 135 villages and 22 hamlets with OSM place nodes | **yes** | — |
-| McLeod Ganj (~32.243 N) | **no**, about 1.4 km north of the box edge | Kangra |
-| Nagrota Bagwan, Shahpur | no (present in the OSM file only as place nodes outside the box) | Kangra (Shahpur is Census 2011 sub-district 98) |
-| Palampur, Baijnath, Bir, Jaisinghpur, Nurpur, Indora, Fatehpur, Dehra Gopipur, Jawalamukhi, Jawali, Nagrota Surian, Rakkar | no | listed as Kangra tehsils or sub-divisions by Census 2011 and secondary sources (e.g. Jaisinghpur sub-district 110); **each to be confirmed against the boundary polygon** |
-| **Nadaun** | no | **Hamirpur district, not Kangra**: Census 2011 sub-district 141 Nadaun, Hamirpur ([census2011.co.in](https://www.census2011.co.in/data/subdistrict/141-nadaun-hamirpur-himachal-pradesh.html), [hphamirpur.nic.in](https://hphamirpur.nic.in/tourist-place/nadaun/)). Not part of a Kangra-district world unless the user chooses to include it as a neighbouring corridor |
+| Item | District | Game world | Share |
+|---|---|---|---|
+| Area | 5,711 km² (OSM polygon) | 187.6 km² (box lies wholly inside) | **3.3 %** |
+| Drivable road length (OSM) | 6,317.7 km | 455.1 km | **7.2 %** |
+| Settlements (OSM place nodes) | 2 cities, 10 towns, 592 villages, 562 hamlets | 1 city, 1 town, 135 villages, 21 hamlets | villages 23 % |
+| OSM bus stations | 18 named (ISBTs at Dharamshala, McLeod Ganj, Palampur, Baijnath; Kangra, Dehra, Jwalamukhi, Bir, Nagrota Bagwan …) | Dharamshala ISBT, Kangra | |
+| Road graph | 91 connected pieces; the largest holds 98.6 % of road nodes | | |
 
-Tehsil counts for Kangra differ between secondary sources (21, 36, 41: sub-tehsils and blocks are counted
-differently); the official revenue list was not found online in this pass. Recent administrative changes (new
-sub-divisions or districts) are **not verified**; the boundary download in section 7 is the check.
+**Road classes:**
 
-**Honest statement:** the game today covers the Dharamshala – Kangra corridor, about 3 % of the district. It does not
-cover the district.
+| Class | District km | In game world km | Share |
+|---|---|---|---|
+| unclassified | 3164.5 | 144.2 | 5 % |
+| tertiary | 1379.8 | 119.2 | 9 % |
+| secondary | 388.0 | 16.0 | 4 % |
+| residential | 384.5 | 45.6 | 12 % |
+| primary | 291.7 | 26.4 | 9 % |
+| trunk | 289.9 | 30.3 | 10 % |
+| service | 187.3 | 19.0 | 10 % |
+| track | 154.5 | 9.7 | 6 % |
+| living_street | 75.7 | 44.5 | 59 % |
+
+**Lanes** (OSM `lanes` tag; 5,830.2 km untagged — not guessed):
+
+| Lanes | km |
+|---|---|
+| unknown | 5830.2 |
+| two/three-lane | 378.8 |
+| single-lane | 64.7 |
+| dual carriageway side (2+ lanes one-way) | 44.0 |
+
+**Notes on lanes and surfaces:**
+- No OSM way in the district is tagged as a four-lane two-way road.
+- The 44 km of "2+ lanes one-way" are the carriageways of divided sections.
+- The NH154 / NH503 four-laning appears as `highway=construction`: trunk 3.6 km, ? 0.4 km, trunk NH503 8.6 km, trunk NH154 7.8 km.
+- Surface is tagged on 645 km: asphalt 406.1 km; unpaved, ground or dirt about 165 km.
+
+**Numbered roads** (OSM `ref`, km inside the district): NH154 132.7 km, NH503 81.1 km, SH22 80.5 km, NH303 63.5 km, SH27 52.7 km, SH17 50.4 km, SH23 39.1 km, MDR55 27.3 km, SH39 21.1 km, NH44 20.4 km, NH3 16.3 km, SH28 15.0 km, MDR43 14.2 km, MDR45 13.8 km, MDR47 11.9 km, NH20a 5.2 km, MDR48 4.4 km.
+
+**The brief's places** (OSM place nodes, tested against the polygon):
+
+| Place | OSM | Inside the district polygon | In the game world |
+|---|---|---|---|
+| Kangra | OSM place=town (32.1032, 76.2724) | **inside** | **yes** |
+| Dharamshala | OSM place=city (32.2143, 76.3197) | **inside** | **yes** |
+| McLeod Ganj | OSM place=suburb (32.2353, 76.3262) | **inside** | no |
+| Dehra Gopipur | OSM place=town (31.8787, 76.2258) | **inside** | no |
+| Jawalamukhi | OSM place=town (31.8741, 76.3209) | **inside** | no |
+| Nadaun | OSM place=town (31.7819, 76.3435) | **outside** (Hamirpur district: Census 2011 sub-district 141) | no |
+| Palampur | OSM place=city (32.1095, 76.536) | **inside** | no |
+| Baijnath | OSM place=town (32.0498, 76.645) | **inside** | no |
+| Bir | OSM place=village (32.0445, 76.7255) | **inside** | no |
+| Jaisinghpur | OSM place=village (31.8988, 76.599) | **inside** | no |
+| Nurpur | OSM place=town (32.2997, 75.884) | **inside** | no |
+| Indora | OSM place=village (32.1379, 75.6901) | **inside** | no |
+| Fatehpur | OSM place=village (32.1123, 75.9444) | **inside** | no |
+| Nagrota Bagwan | OSM place=town (32.1079, 76.3785) | **inside** | no |
+| Shahpur | OSM place=village (32.2215, 76.1759) | **inside** | no |
+| Jawali | OSM place=village (32.1455, 76.0111) | **inside** | no |
+| Nagrota Surian | OSM place=village (32.0507, 76.0888) | **inside** | no |
+| Rakkar | OSM place=village (31.7817, 76.2437) | **inside** | no |
+| Gaggal | OSM place=village (32.1523, 76.2703) | **inside** | **yes** |
+
+**Major missing connections:**
+- The game world is one corridor. Every road leaving it is cut at the box edge, including:
+  - NH154 east to Nagrota Bagwan – Palampur – Baijnath;
+  - NH154 west to Shahpur – Nurpur;
+  - NH503 south to Ranital – Dehra – Jwalamukhi;
+  - the roads up to McLeod Ganj, 0.6 km beyond the north edge;
+  - SH17 and the MDRs.
+- Inside the district the OSM road graph is nearly whole: 98.6 % of nodes are in one piece. The 90 small pieces are
+  data gaps, private roads or roads that cross the boundary.
+
+**Honest statement:**
+- The game covers 3.3 % of the district's area, 7.2 % of its OSM road length and 2 of its 12 OSM towns/cities (Kangra
+  and Dharamshala), plus Gaggal and 135 villages.
+- It is a Dharamshala – Kangra corridor, not the district.
 
 ## 4. Technical limits for district scale (from measured project numbers)
 
@@ -131,7 +197,7 @@ until the boundary and the district road data are downloaded.
 | Zone | Area | Joined by | Why this order |
 |---|---|---|---|
 | Z0 (today) | Dharamshala – Gaggal – Kangra | — | built |
-| Z1 | McLeod Ganj and upper Dharamshala | Dharamshala – McLeod Ganj roads | 1.4 km beyond the edge; HRTC buses run there; steep hairpins |
+| Z1 | McLeod Ganj and upper Dharamshala | Dharamshala – McLeod Ganj roads | 0.6 km beyond the north edge (OSM place node 32.2353 N); McLeod Ganj ISBT is in OSM; steep hairpins |
 | Z2 | Kangra – Nagrota Bagwan – Palampur | NH154 | main east corridor, HRTC depot towns |
 | Z3 | Palampur – Baijnath – Bir | NH154 | continues Z2 |
 | Z4 | Gaggal – Shahpur – Nurpur | NH154 west (towards Pathankot) | west corridor |
@@ -139,7 +205,7 @@ until the boundary and the district road data are downloaded.
 | Z6 | Kangra – Ranital – Dehra – Jawalamukhi | NH503 south | south corridor |
 | Z7 | Jawali, Jaisinghpur, Rakkar, Nagrota Surian, villages | MDRs between the zones | fills the network |
 
-## 6. Prioritised repair plan (for approval — nothing done yet)
+## 6. Prioritised repair plan (approved 2026-12-20: R1, R5, R2 — results in section 8)
 
 | Priority | Repair | Scope | How | Risk |
 |---|---|---|---|---|
@@ -154,17 +220,12 @@ until the boundary and the district road data are downloaded.
 Suggested order: R1 → R5 → R2 → R3 → R4 → R6, one branch per repair. Each repair needs before/after captures from the
 same camera, this scan re-run (the issue counts must fall), and the full test gate.
 
-## 7. What needs the user's decision before the district part can go further
+## 7. Decisions (status)
 
-1. **Download the official boundary and the district road data** (an external call): the Kangra district relation
-   and all drivable roads, settlements and bridges inside it, from OpenStreetMap through Overpass (ODbL, about tens of
-   MB, kept in `MapData/district/`). No personal data is sent. With it, sections 3 and 5 get measured numbers:
-   - the boundary polygon and the coverage percentage;
-   - road length by class and lanes for the whole district;
-   - settlements inside and outside the polygon;
-   - missing connections between zones.
-2. Which repairs from section 6 to do, and in what order.
-3. Whether streamed zones (section 4) should be designed now (an architecture decision) or after the repairs.
+1. District data download: **approved and done** (2026-12-20). The section 3 numbers are now measured.
+2. Repairs: R1, R5 and R2 approved and done (section 8). R2's scene repair is deferred to the next road/world build, by
+   the user's choice. R3, R4, R6 and R7 are not started.
+3. Streamed zones (section 4) are not started. This needs an architecture decision before any expansion.
 
 ## 8. Repair log
 

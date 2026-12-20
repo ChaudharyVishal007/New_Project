@@ -1,0 +1,372 @@
+{
+ "tiles": 12,
+ "nodes": 718244,
+ "drivable_km": 6317.7,
+ "by_highway_km": {
+  "unclassified": 3164.5,
+  "tertiary": 1379.8,
+  "secondary": 388.0,
+  "residential": 384.5,
+  "primary": 291.7,
+  "trunk": 289.9,
+  "service": 187.3,
+  "track": 154.5,
+  "living_street": 75.7,
+  "tertiary_link": 0.8,
+  "road": 0.4,
+  "primary_link": 0.3,
+  "secondary_link": 0.2,
+  "trunk_link": 0.1
+ },
+ "by_lanes_km": {
+  "unknown": 5830.2,
+  "two/three-lane": 378.8,
+  "single-lane": 64.7,
+  "dual carriageway side (2+ lanes one-way)": 44.0
+ },
+ "by_surface_km": {
+  "unknown": 5672.7,
+  "asphalt": 406.1,
+  "unpaved": 114.9,
+  "ground": 31.1,
+  "paved": 30.2,
+  "concrete": 28.5,
+  "paving_stones": 11.8,
+  "dirt": 10.3,
+  "earth": 8.7,
+  "gravel": 1.5,
+  "rock": 0.5,
+  "compacted": 0.5,
+  "mud": 0.3,
+  "pebblestone": 0.1,
+  "stone": 0.1,
+  "metal": 0.1,
+  "fine_gravel": 0.1,
+  "unhewn_cobblestone": 0.1,
+  "grass": 0.1,
+  "wood": 0.0
+ },
+ "refs_km": {
+  "NH154": 132.7,
+  "NH503": 81.1,
+  "SH22": 80.5,
+  "NH303": 63.5,
+  "SH27": 52.7,
+  "SH17": 50.4,
+  "SH23": 39.1,
+  "MDR55": 27.3,
+  "SH39": 21.1,
+  "NH44": 20.4,
+  "ShahpurSalliRoad": 19.7,
+  "NH3": 16.3,
+  "SH28": 15.0,
+  "MDR43": 14.2,
+  "MDR45": 13.8,
+  "MDR47": 11.9,
+  "BaijnathBirviaBhattu": 6.2,
+  "NH20a": 5.2,
+  "MDR48": 4.4,
+  "UpperMainjhaLowerMainjhaRoad": 4.2,
+  "DharamshalaPalampurRoad": 1.1,
+  "SalliPowerHouseRoad": 0.9,
+  "SH43": 0.0
+ },
+ "under_construction_km": {
+  "trunk": 3.6,
+  "?": 0.4,
+  "trunk NH503": 8.6,
+  "trunk NH154": 7.8
+ },
+ "in_game_world_km": 455.1,
+ "in_game_world_share": 0.072,
+ "in_game_world_by_highway_km": {
+  "unclassified": 144.2,
+  "tertiary": 119.2,
+  "residential": 45.6,
+  "living_street": 44.5,
+  "trunk": 30.3,
+  "primary": 26.4,
+  "service": 19.0,
+  "secondary": 16.0,
+  "track": 9.7,
+  "tertiary_link": 0.0,
+  "trunk_link": 0.0,
+  "primary_link": 0.0,
+  "secondary_link": 0.0,
+  "road": 0.0
+ },
+ "graph_components": 91,
+ "largest_component_nodes_share": 0.986,
+ "places_in_district": {
+  "town": 10,
+  "village": 592,
+  "hamlet": 562,
+  "locality": 18,
+  "county": 1,
+  "suburb": 13,
+  "neighbourhood": 24,
+  "island": 1,
+  "isolated_dwelling": 163,
+  "city": 2
+ },
+ "places_in_game_world": {
+  "town": 1,
+  "county": 1,
+  "village": 135,
+  "suburb": 7,
+  "hamlet": 21,
+  "neighbourhood": 17,
+  "locality": 5,
+  "isolated_dwelling": 7,
+  "city": 1
+ },
+ "towns_and_cities": [
+  {
+   "name": "Bagalamukhi",
+   "kind": "town",
+   "lat": 31.9679,
+   "lon": 76.2049,
+   "in_game_world": false
+  },
+  {
+   "name": "Baijnath",
+   "kind": "town",
+   "lat": 32.0498,
+   "lon": 76.645,
+   "in_game_world": false
+  },
+  {
+   "name": "Baud",
+   "kind": "town",
+   "lat": 32.2851,
+   "lon": 75.8677,
+   "in_game_world": false
+  },
+  {
+   "name": "Chintpurni",
+   "kind": "town",
+   "lat": 31.8068,
+   "lon": 76.106,
+   "in_game_world": false
+  },
+  {
+   "name": "Dehra Gopipur",
+   "kind": "town",
+   "lat": 31.8787,
+   "lon": 76.2258,
+   "in_game_world": false
+  },
+  {
+   "name": "Dharamshala",
+   "kind": "city",
+   "lat": 32.2143,
+   "lon": 76.3197,
+   "in_game_world": true
+  },
+  {
+   "name": "Jassur",
+   "kind": "town",
+   "lat": 32.2816,
+   "lon": 75.8494,
+   "in_game_world": false
+  },
+  {
+   "name": "Jwalamukhi",
+   "kind": "town",
+   "lat": 31.8741,
+   "lon": 76.3209,
+   "in_game_world": false
+  },
+  {
+   "name": "Kangra",
+   "kind": "town",
+   "lat": 32.1032,
+   "lon": 76.2724,
+   "in_game_world": true
+  },
+  {
+   "name": "Nagrota Bagwan",
+   "kind": "town",
+   "lat": 32.1079,
+   "lon": 76.3785,
+   "in_game_world": false
+  },
+  {
+   "name": "Nurpur",
+   "kind": "town",
+   "lat": 32.2997,
+   "lon": 75.884,
+   "in_game_world": false
+  },
+  {
+   "name": "Palampur",
+   "kind": "city",
+   "lat": 32.1095,
+   "lon": 76.536,
+   "in_game_world": false
+  }
+ ],
+ "brief_places": {
+  "Kangra": {
+   "osm_place": "town",
+   "lat": 32.1032,
+   "lon": 76.2724,
+   "inside_district_polygon": true,
+   "in_game_world": true
+  },
+  "Dharamshala": {
+   "osm_place": "city",
+   "lat": 32.2143,
+   "lon": 76.3197,
+   "inside_district_polygon": true,
+   "in_game_world": true
+  },
+  "McLeod Ganj": {
+   "osm_place": "suburb",
+   "lat": 32.2353,
+   "lon": 76.3262,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Dehra Gopipur": {
+   "osm_place": "town",
+   "lat": 31.8787,
+   "lon": 76.2258,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Dehra": {
+   "osm_place": "town",
+   "lat": 31.8787,
+   "lon": 76.2258,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Jawalamukhi": {
+   "osm_place": "town",
+   "lat": 31.8741,
+   "lon": 76.3209,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Nadaun": {
+   "osm_place": "town",
+   "lat": 31.7819,
+   "lon": 76.3435,
+   "inside_district_polygon": false,
+   "in_game_world": false
+  },
+  "Palampur": {
+   "osm_place": "city",
+   "lat": 32.1095,
+   "lon": 76.536,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Baijnath": {
+   "osm_place": "town",
+   "lat": 32.0498,
+   "lon": 76.645,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Bir": {
+   "osm_place": "village",
+   "lat": 32.0445,
+   "lon": 76.7255,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Jaisinghpur": {
+   "osm_place": "village",
+   "lat": 31.8988,
+   "lon": 76.599,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Nurpur": {
+   "osm_place": "town",
+   "lat": 32.2997,
+   "lon": 75.884,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Indora": {
+   "osm_place": "village",
+   "lat": 32.1379,
+   "lon": 75.6901,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Fatehpur": {
+   "osm_place": "village",
+   "lat": 32.1123,
+   "lon": 75.9444,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Nagrota Bagwan": {
+   "osm_place": "town",
+   "lat": 32.1079,
+   "lon": 76.3785,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Shahpur": {
+   "osm_place": "village",
+   "lat": 32.2215,
+   "lon": 76.1759,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Jawali": {
+   "osm_place": "village",
+   "lat": 32.1455,
+   "lon": 76.0111,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Nagrota Surian": {
+   "osm_place": "village",
+   "lat": 32.0507,
+   "lon": 76.0888,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Rakkar": {
+   "osm_place": "village",
+   "lat": 31.7817,
+   "lon": 76.2437,
+   "inside_district_polygon": true,
+   "in_game_world": false
+  },
+  "Gaggal": {
+   "osm_place": "village",
+   "lat": 32.1523,
+   "lon": 76.2703,
+   "inside_district_polygon": true,
+   "in_game_world": true
+  }
+ },
+ "bus_stations_in_district": [
+  "?",
+  "Baijnath ISBT",
+  "Bedi Travels",
+  "Bharmani Travels",
+  "Bir Bus Terminus",
+  "Bus Stand, Nagrota Bhagwa",
+  "Dehra Bus Stand",
+  "Dharamshala ISBT Bus Stand",
+  "Himalayan Nomad Ktc",
+  "Jwalamukhi Bus Depot",
+  "Kangra",
+  "Mcleodganj ISBT Bus stand",
+  "New Bus Stand",
+  "Northern Travels",
+  "Palampur ISBT",
+  "Private Volvo Bus",
+  "Reobus Pro",
+  "Sangrai Parking",
+  "Sat Mahajan Intrastate Bus Stand"
+ ]
+}

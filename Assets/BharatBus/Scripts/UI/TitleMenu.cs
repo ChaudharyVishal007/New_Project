@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using BharatBus.UI;
 using BharatBus.Mods;
 
 namespace BharatBus
@@ -30,20 +31,19 @@ namespace BharatBus
         public IReadOnlyList<string> Buttons => labels;
 
         bool inMenu; float angle;
-        GameObject panel; Text info; Font font; Canvas canvas;
+        GameObject panel; Canvas canvas;
         BusCamera busCam; Camera cam; Transform bus;
         ShiftSelectPanel shifts; GarageMenu garage; GameSettingsPanel settings;
         readonly List<Canvas> hidden = new List<Canvas>();
+        readonly List<GameObject> hiddenOpeners = new List<GameObject>();
+        static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
         readonly List<string> labels = new List<string>();
-        static readonly Color Dark = new Color(0.035f, 0.055f, 0.05f, 1f), Mint = new Color(0.39f, 0.75f, 0.64f), Gold = new Color(0.84f, 0.64f, 0.18f),
-                              Btn = new Color(0.16f, 0.2f, 0.19f), Go = new Color(0.17f, 0.45f, 0.37f);
 
         void Awake() { I = this; }
         void OnDestroy() { if (I == this) I = null; }
 
         void Start()
         {
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             shifts = FindFirstObjectByType<ShiftSelectPanel>(); garage = FindFirstObjectByType<GarageMenu>(); settings = FindFirstObjectByType<GameSettingsPanel>();
             BuildUi();
             panel.SetActive(false);
@@ -65,6 +65,14 @@ namespace BharatBus
             hidden.Clear();
             foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 if (c != canvas && c.isRootCanvas && c.enabled && c.renderMode == RenderMode.ScreenSpaceOverlay && c.sortingOrder < 500) { c.enabled = false; hidden.Add(c); }
+            // the panels' own in-game opener buttons (top bar) would sit over the title: hide them until Drive
+            hiddenOpeners.Clear();
+            foreach (var name in Openers)
+                foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    if (c == canvas || !c.isRootCanvas) continue;
+                    var o = c.transform.Find(name); if (o && o.gameObject.activeSelf && o.GetComponent<Button>()) { o.gameObject.SetActive(false); hiddenOpeners.Add(o.gameObject); }
+                }
             panel.SetActive(true);
             Refresh();
         }
@@ -77,6 +85,8 @@ namespace BharatBus
             panel.SetActive(false);
             foreach (var c in hidden) if (c) c.enabled = true;
             hidden.Clear();
+            foreach (var o in hiddenOpeners) if (o) o.SetActive(true);
+            hiddenOpeners.Clear();
             if (busCam) busCam.enabled = true;
             GameManager.I?.SetPaused(false);
             FirstRunTips.I?.MaybeShow();
@@ -112,74 +122,111 @@ namespace BharatBus
 
         void Refresh()
         {
-            if (!info) return;
+            if (!levelText) return;
             var s = SaveData.Current; int lv = CareerModel.LevelFor(s.careerXp);
-            info.text = $"Level {lv} · {CareerModel.Title(lv)}   ·   {Compat.INR(s.money)}\nNext duty: {ShiftPlan.Current.title}{(ShiftPlan.CareerMode ? "" : " (free drive)")}";
+            levelText.text = $"Level {lv} · {CareerModel.Title(lv)}";
+            xpText.text = $"{s.careerXp:N0} XP · {Compat.INR(s.money)}";
+            xpText.color = s.money < 0 ? Theme.danger : Theme.text2;
+            var plan = ShiftPlan.Current;
+            continueSub.text = $"{plan.title}{(ShiftPlan.CareerMode ? $" · career level {lv}" : " · free drive")}";
+            dutyKicker.text = ShiftPlan.CareerMode ? "NEXT DUTY" : "NEXT DRIVE · FREE";
+            string id = s.selectedVehicleId;
+            var mod = id == Mods.ModSchema.BuiltInId ? null : Mods.ModRegistry.Find(id);
+            dutyVehicle.text = mod != null ? mod.displayName : "HRTC Himsuta";
+            dutyVehicleLine.text = mod != null ? $"{mod.length:0.0} m{(mod.seats > 0 ? $" · {mod.seats} seats" : "")}" : "12.0 m · 6-speed automatic";
+            var route = RoutePath.Main; int stops = FindObjectsByType<BusStop>(FindObjectsSortMode.None).Length;
+            dutyRoute.text = route ? $"{route.Length / 1000f:0.0} km · {stops} stops" : "—";
+            dutyWeather.text = $"{WeatherName(plan.weather)} · {TimeName(plan.hour)}";
+            dutyTitle.text = plan.title;
         }
 
-        // ---------------- UI
+        static string WeatherName(DayNightWeather.Weather w) => w switch { DayNightWeather.Weather.Rain => "Rain", DayNightWeather.Weather.Mist => "Mist", _ => "Clear" };
+        static string TimeName(float hour)
+        {
+            string best = ""; float d = 99f;
+            foreach (var (name, h) in GameSettingsPanel.Times) if (Mathf.Abs(h - hour) < d) { d = Mathf.Abs(h - hour); best = name; }
+            return best.ToLowerInvariant();
+        }
+
+        // ---------------- UI (UI stage 2: built from the UiKit design system, Docs/UI_UX_AUDIT.md)
+        static UiTheme Theme => UiTheme.Current;
+        Text levelText, xpText, continueSub, dutyKicker, dutyTitle, dutyVehicle, dutyVehicleLine, dutyRoute, dutyWeather;
+
         void BuildUi()
         {
-            var cgo = new GameObject("TitleCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            cgo.transform.SetParent(transform, false);
-            canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 540;   // above every panel; hides while one is open
-            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 1f;
+            var t = Theme;
+            canvas = UiKit.Canvas(transform, "TitleCanvas", 540, out var safe);   // above every panel; hides while one is open
+            panel = new GameObject("TitlePanel", typeof(RectTransform)); panel.transform.SetParent(canvas.transform, false);
+            UiKit.Fill((RectTransform)panel.transform);
+            // blocks clicks on the HUD behind; darkens the left for the menu and the bottom for the credits (scene stays visible)
+            var block = UiKit.Shape(panel.transform, "Block", new Color(0, 0, 0, 0.001f)); block.raycastTarget = true; UiKit.Fill(block.rectTransform);
+            var left = UiKit.Shape(panel.transform, "ShadeLeft", t.charcoal); left.sprite = Gradient(true); UiKit.Fill(left.rectTransform);
+            left.rectTransform.anchorMax = new Vector2(0.46f, 1f);
+            var bottom = UiKit.Shape(panel.transform, "ShadeBottom", t.charcoal); bottom.sprite = Gradient(false);
+            bottom.rectTransform.anchorMin = Vector2.zero; bottom.rectTransform.anchorMax = new Vector2(1f, 0f); bottom.rectTransform.offsetMin = Vector2.zero; bottom.rectTransform.offsetMax = new Vector2(0, 200);
+            safe.SetParent(panel.transform, false); UiKit.Fill(safe);
 
-            panel = new GameObject("TitlePanel", typeof(RectTransform)); panel.transform.SetParent(cgo.transform, false);
-            Stretch((RectTransform)panel.transform, 0, 0, 1, 1, 0, 0, 0, 0);
-            var shade = new GameObject("Shade", typeof(Image)).GetComponent<Image>(); shade.transform.SetParent(panel.transform, false);
-            shade.color = new Color(0f, 0f, 0f, 0.25f); shade.raycastTarget = true;   // blocks clicks on the HUD buttons behind
-            Stretch(shade.rectTransform, 0, 0, 1, 1, 0, 0, 0, 0);
-            var col = new GameObject("Column", typeof(Image)).GetComponent<Image>(); col.transform.SetParent(panel.transform, false);
-            col.color = Dark;   // opaque: in linear colour even a little alpha lets the HUD text behind show through
-            Stretch(col.rectTransform, 0, 0, 0.36f, 1, 0, 0, 0, 0);
-
-            var title = MakeText(col.transform, "BHARAT BUS\nSIMULATOR", 64, Gold, TextAnchor.UpperLeft);
-            Stretch(title.rectTransform, 0, 0.76f, 1, 0.95f, 56, 0, -24, 0);
-            title.resizeTextForBestFit = true; title.resizeTextMinSize = 36; title.resizeTextMaxSize = 64;   // P6-05: headings shrink to fit at large text sizes
-            var sub = MakeText(col.transform, "Dharamshala · Kangra · Himachal Pradesh", 26, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperLeft);
-            Stretch(sub.rectTransform, 0, 0.71f, 1, 0.76f, 56, 0, -24, 0);
-            sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 16; sub.resizeTextMaxSize = 26;
-            info = MakeText(col.transform, "", 24, Mint, TextAnchor.UpperLeft);
-            Stretch(info.rectTransform, 0, 0.62f, 1, 0.705f, 56, 0, -24, 0);
-
-            var items = new (string label, UnityEngine.Events.UnityAction act, Color bg)[]
-            {
-                ("DRIVE", Drive, Go), ("Career shifts", Career, Btn), ("Free drive", FreeDrive, Btn),
-                ("Garage", Garage, Btn), ("Settings", Settings, Btn), ("Quit", Quit, Btn),
-            };
-            float y = 0.595f, h = 0.075f, gap = 0.012f;
+            // brand and navigation
+            var col = UiKit.Rect(safe, "Column"); UiKit.Place(col, new Vector2(0, 1), new Vector2(600, 940), new Vector2(96, -72));
+            UiKit.Column(col, 14);
+            var kicker = UiKit.Label(col, "KANGRA · HIMACHAL PRADESH", TextStyle.Label, t.accent); kicker.font = t.DisplayFont; kicker.fontSize = 24;
+            var title = UiKit.Label(col, "BHARAT BUS\nSIMULATOR", TextStyle.Hero); title.lineSpacing = 0.85f; UiKit.Size(title, -1, 170);
+            UiKit.Size(UiKit.Rect(col, "Gap"), -1, 26);
             labels.Clear();
-            foreach (var (label, act, bg) in items)
+            var cont = UiKit.Button(col, "Continue", ButtonVariant.Primary, Drive, "CONTINUE"); UiKit.Size(cont, -1, 112);
+            var cl = UiKit.LabelOf(cont); cl.alignment = TextAnchor.UpperLeft; cl.fontSize = 42; cl.rectTransform.offsetMin = new Vector2(32, 0); cl.rectTransform.offsetMax = new Vector2(-32, -16);
+            continueSub = UiKit.Label(cont.transform, "", TextStyle.Label, t.charcoal, TextAnchor.LowerLeft); UiKit.Fill(continueSub.rectTransform, 32, 16, 32, 0);
+            continueSub.fontStyle = FontStyle.Bold;
+            labels.Add("CONTINUE");
+            foreach (var (label, act) in new (string, UnityEngine.Events.UnityAction)[] { ("Routes & shifts", Career), ("Free drive", FreeDrive), ("Vehicles & garage", Garage), ("Settings", Settings) })
             {
-                var b = MakeButton(col.transform, label, act, bg, label == "DRIVE" ? 36 : 30);
-                Stretch(b.GetComponent<RectTransform>(), 0, y - h, 1, y, 56, 0, -56, 0);
-                labels.Add(label); y -= h + gap;
+                var b = UiKit.Button(col, label, ButtonVariant.Secondary, act); UiKit.Size(b, -1, t.controlHeight);
+                var l = UiKit.LabelOf(b); l.font = t.DisplayFont; l.fontSize = 32; l.alignment = TextAnchor.MiddleLeft; l.rectTransform.offsetMin = new Vector2(28, 0);
+                labels.Add(label);
             }
-            var credits = MakeText(col.transform, "Map data © OpenStreetMap contributors (ODbL) · Buildings © Microsoft (ODbL) · Elevation © DLR/Airbus, Copernicus", 16, new Color(1f, 1f, 1f, 0.45f), TextAnchor.LowerLeft);
-            Stretch(credits.rectTransform, 0, 0.015f, 1, 0.08f, 56, 0, -24, 0);
-            credits.resizeTextForBestFit = true; credits.resizeTextMinSize = 10; credits.resizeTextMaxSize = 16;   // P6-05
+            var quit = UiKit.Button(col, "Quit", ButtonVariant.Ghost, Quit); UiKit.Size(quit, -1, 64);
+            UiKit.LabelOf(quit).alignment = TextAnchor.MiddleLeft; UiKit.LabelOf(quit).rectTransform.offsetMin = new Vector2(28, 0);
+            labels.Add("Quit");
+
+            // driver chip (top right): level, XP, money (real save data)
+            var chip = UiKit.Panel(safe, PanelStyle.Glass, "DriverChip"); UiKit.Place(chip.rectTransform, new Vector2(1, 1), new Vector2(460, 84), new Vector2(-88, -72));
+            var chipEdge = UiKit.Shape(chip.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(chipEdge.rectTransform);
+            var dot = UiKit.Shape(chip.transform, "Gold", t.gold, 7); UiKit.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(14, 14), new Vector2(26, 0));
+            levelText = UiKit.Label(chip.transform, "", TextStyle.Body); levelText.fontStyle = FontStyle.Bold; UiKit.Fill(levelText.rectTransform, 54, 40, 16, 8);
+            xpText = UiKit.Label(chip.transform, "", TextStyle.Label); UiKit.Fill(xpText.rectTransform, 54, 8, 16, 42);
+
+            // next duty card (bottom right): the plan the CONTINUE button starts
+            var card = UiKit.Panel(safe, PanelStyle.Glass, "NextDuty"); UiKit.Place(card.rectTransform, new Vector2(1, 0), new Vector2(680, 236), new Vector2(-88, 72));
+            var cardEdge = UiKit.Shape(card.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(cardEdge.rectTransform);
+            var cc = UiKit.Rect(card.transform, "Content"); UiKit.Fill(cc, 30, 24, 30, 24); UiKit.Column(cc, 8);
+            dutyKicker = UiKit.Label(cc, "NEXT DUTY", TextStyle.Caption); dutyKicker.fontStyle = FontStyle.Bold;
+            dutyTitle = UiKit.Label(cc, "", TextStyle.H1);
+            var vrow = UiKit.Rect(cc, "Vehicle"); UiKit.Row(vrow, 16, null, TextAnchor.LowerLeft); UiKit.Size(vrow, -1, 34);
+            dutyVehicle = UiKit.Label(vrow, "", TextStyle.H3); dutyVehicle.horizontalOverflow = HorizontalWrapMode.Overflow;
+            dutyVehicleLine = UiKit.Label(vrow, "", TextStyle.Label); dutyVehicleLine.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var facts = UiKit.Rect(cc, "Facts"); UiKit.Row(facts, 40, null, TextAnchor.MiddleLeft); UiKit.Size(facts, -1, 32);
+            dutyRoute = UiKit.Label(facts, "", TextStyle.Body); dutyRoute.horizontalOverflow = HorizontalWrapMode.Overflow;
+            dutyWeather = UiKit.Label(facts, "", TextStyle.Body); dutyWeather.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            var credits = UiKit.Label(safe, $"Map data © OpenStreetMap contributors (ODbL) · Buildings © Microsoft (ODbL) · Elevation © DLR/Airbus, Copernicus · version {Application.version} · offline", TextStyle.Caption, Theme.text2);
+            UiKit.Place(credits.rectTransform, new Vector2(0, 0), new Vector2(1100, 28), new Vector2(96, 28));
         }
 
-        Button MakeButton(Transform parent, string label, UnityEngine.Events.UnityAction act, Color bg, int size = 30)
+        /// <summary>A 256 × 1 alpha ramp (opaque at the menu side) used as a sliced-free stretched sprite.</summary>
+        static Sprite Gradient(bool horizontal)
         {
-            var g = new GameObject(label, typeof(Image), typeof(Button)); g.transform.SetParent(parent, false);
-            g.GetComponent<Image>().color = bg;
-            var b = g.GetComponent<Button>(); b.onClick.AddListener(act);
-            var t = MakeText(g.transform, label, size, Color.white, TextAnchor.MiddleCenter);
-            Stretch(t.rectTransform, 0, 0, 1, 1, 6, 0, -6, 0);
-            return b;
+            int n = 256; var tex = new Texture2D(horizontal ? n : 1, horizontal ? 1 : n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int i = 0; i < n; i++)
+            {
+                float x = i / (n - 1f);
+                // smoothstep(0.5, 1, x) (Mathf.SmoothStep interpolates between its first two arguments: not this)
+                float k = Mathf.Clamp01((x - 0.5f) / 0.5f); k = k * k * (3f - 2f * k);
+                float a = horizontal ? 0.94f * (1f - k) : 0.92f * (1f - x);
+                if (horizontal) tex.SetPixel(i, 0, new Color(1, 1, 1, a)); else tex.SetPixel(0, i, new Color(1, 1, 1, a));
+            }
+            tex.Apply(false, true);
+            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f); sp.hideFlags = HideFlags.DontSave;
+            return sp;
         }
-
-        Text MakeText(Transform parent, string s, int size, Color c, TextAnchor a)
-        {
-            var g = new GameObject("Text", typeof(Text)); g.transform.SetParent(parent, false);
-            var t = g.GetComponent<Text>(); t.font = font; t.fontSize = size; t.color = c; t.alignment = a; t.text = s;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false;
-            return t;
-        }
-
-        static void Stretch(RectTransform r, float x0, float y0, float x1, float y1, float l, float b, float rgt, float top)
-        { r.anchorMin = new Vector2(x0, y0); r.anchorMax = new Vector2(x1, y1); r.offsetMin = new Vector2(l, b); r.offsetMax = new Vector2(rgt, top); }
     }
 }

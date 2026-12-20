@@ -161,3 +161,40 @@ Two defects found in those captures were fixed: a stretched slider knob, and the
 **Known gaps:**
 - **No localisation system:** UI strings are English literals, as in the existing screens. That needs its own task.
 - **Icons:** icons are text glyphs (‹ › ◀ ▶) until a CC0 or project-made icon set is added.
+
+### Stage 2: main menu / title (2026-12-20, branch `ui-stage2-title`): done in the Editor
+
+`TitleMenu` keeps its behaviour, API and `TitleCanvas/TitlePanel` names; only its look changed.
+
+**Layout:**
+- **Left column:** the brand, **CONTINUE** (the one mint primary action, with the duty and level under it), Routes &
+  shifts, Free drive, Vehicles & garage, Settings and Quit. There is no Driver profile button, because the game has no
+  such screen yet.
+- **Driver chip (top right):** level, title, XP and money from the save. The money turns red when the balance is
+  negative.
+- **Next-duty card (bottom right):** the shift title, the selected vehicle's name and length (built-in or mod), route
+  length and stop count from the scene, and the plan's weather and time.
+- **Backdrop:** the live 3D scene with the orbiting camera, darkened at the left and bottom. Credits and version
+  (`Application.version`) run along the bottom.
+
+**Fixed while building it:**
+- The panels' own in-game opener buttons (GARAGE, II, SHIFTS, SETTINGS) showed over the title. They now hide while
+  the title shows and come back on Drive.
+- The shading curve used `Mathf.SmoothStep`, which is not GLSL smoothstep.
+
+**Tests:**
+
+| Suite | Result |
+|---|---|
+| `TitleScreenTests` (new, in the gate) | 6/6 |
+| MenuTests | 15/15 |
+| AccessibilityTests (text overflow on the title) | 9/9 |
+| UiKitTests | 15/15 |
+
+Console errors: 0.
+
+**Evidence:** `production/qa/evidence/ui-stage2_2026-12-20/`: `before_title.png`, then
+`title_1920x1080.png`, `title_2400x1080.png` and `title_1280x720.png`.
+
+**Known issue (camera polish stage):** the title's orbit camera passes through station lamp posts
+(`title_1280x720.png`).

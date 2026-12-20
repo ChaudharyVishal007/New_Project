@@ -1,0 +1,4 @@
+== TitleScreenTests.Run: Title screen tests: 6 PASS, 0 FAIL | console errors 0
+== MenuTests.Run: Menu tests: 15 PASS, 0 FAIL | console errors 0
+== AccessibilityTests.Run: Accessibility tests: 9 PASS, 0 FAIL | console errors 0
+== UiKitTests.Run: UiKit tests: 15 PASS, 0 FAIL | console errors 0

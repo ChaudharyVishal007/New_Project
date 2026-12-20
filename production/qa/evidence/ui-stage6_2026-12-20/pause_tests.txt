@@ -1,0 +1,12 @@
+result: Pause screen tests: 7 PASS, 0 FAIL
+        PASS 01 opening pauses the game and hides the HUD and every opener: open True, paused True, HUD 4 → 0, openers 4 → 0
+        PASS 02 the duty and trip panel show the live game numbers: title 'Dharamshala → Kangra', '0 % of the route · 18.2 km to go', 'Next stop · Dharamshala ISBT Bus Stand · 24 m'
+        PASS 03 End duty asks first (Cancel selected by default); Cancel keeps the menu open and paused: asked True, cancel first True, after cancel: confirming False, open True, paused True
+        PASS 04 Restart duty asks first; Esc closes only the dialog: asked True, after Esc: confirming False, open True
+        PASS 05 Settings covers the pause menu and closes back to it (still paused): covered True, back True, paused True
+        PASS 06 touch sizes: RESUME ≥ the touch size, the others ≥ the control height: Resume 112, Settings 80, Restart duty 80, End duty 80
+        PASS 07 Resume unpauses and restores the HUD and openers exactly: open False, paused False, HUD 4/4, openers 4/4
+diagnostics: []
+compileMs: 29995
+executeMs: 736
+assemblyName: PipelineRunScript_PauseScreenTests_f5cd461810594068b19a379731ebc29a

@@ -314,3 +314,31 @@ Console errors: 0. The full gate was not rerun: the change is contained in the r
 
 **Evidence:** `production/qa/evidence/ui-stage5_2026-12-20/`: `before_shifts.png`, `routes_career.png`,
 `routes_free_night.png` (a reverse shift), `routes_2400.png` and `tests_rerun.txt`.
+
+### Stage 6: pause & confirmations (2026-12-20, branch `ui-stage6-pause`): done in the Editor
+
+- `PauseMenu` rebuilt on UiKit. Opening it pauses the simulation and hides the driving HUD and the opener buttons (`HudHider`); Resume puts back exactly what was hidden and unpauses.
+- **Left:** "DUTY PAUSED", the shift title, career / free-drive status, then RESUME (primary, 112 px), Settings, Restart duty, and End duty (danger style).
+- **Right, "Trip so far":** live game data only.
+  - Route progress and km to go, and the next stop with its distance (`NavigationManager`).
+  - Passengers boarded, on board now, fares + tips, stops served and average ride comfort (`PassengerManager`).
+  - Collisions and speeding seconds (`TripRecorder`).
+- **Confirmations:** Restart duty and End duty open `UiKit.Confirm` with Cancel selected by default. The dialog text says what is lost (career: no XP or bonus; money already earned stays). Esc / P while the dialog is up closes only the dialog.
+- **API kept:** `Toggle`, `Resume`, `OpenSettings`, `RestartDuty`, `MainMenuButton`. The last two still act immediately (MenuTests 11/12); the on-screen buttons call `RequestRestart` / `RequestEndDuty`.
+- **Left out on purpose:** camera and route-map buttons from the proposal.
+  - The chase camera smooths with game time, so changing view while paused would show nothing until resume.
+  - The full map lives in the hidden HUD.
+  - Both come back with the HUD stage (7) if they can be made real; no fake controls.
+- **Evidence** (`production/qa/evidence/ui-stage6_2026-12-20/`): `pause_1920.png`, `pause_2400.png`, `pause_confirm_end.png`, `pause_tests.txt`, `tests_rerun.txt`.
+- **Tests (Editor):** console errors 0 for each suite.
+
+  | Suite | Result |
+  |---|---|
+  | New PauseScreenTests (added to `run_all.sh`) | 7/7 |
+  | Menu | 15/15 |
+  | Accessibility (150 % overflow includes the pause screen) | 9/9 |
+  | Showroom | 8/8 |
+  | Title | 6/6 |
+
+  No full gate was run for this stage.
+- **Not tested:** on a phone (stage 9).

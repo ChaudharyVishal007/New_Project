@@ -72,7 +72,7 @@ def fetch(url, out_dir):
         sys.exit(f"no preview on page: {url}")
     data = get(pv[0], binary=True)
     os.makedirs(out_dir, exist_ok=True)
-    sid = re.search(r"/sounds/([0-9]+)/", url).group(1)
+    sid = re.search(r"/(?:sounds|s)/([0-9]+)/", url).group(1)
     path = os.path.join(out_dir, f"fs{sid}{os.path.splitext(pv[0])[1]}")
     with open(path, "wb") as f:
         f.write(data)

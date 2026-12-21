@@ -45,7 +45,7 @@ public static class MenuTests
         await Real(6f); await Frames(5);
     }
     static Button ButtonIn(Component root, string label) =>
-        root.GetComponentsInChildren<Button>(true).FirstOrDefault(b => (b.GetComponentInChildren<Text>(true)?.text ?? "") == label);
+        root.GetComponentsInChildren<Button>(true).FirstOrDefault(b => (b.GetComponentInChildren<Text>(true)?.text ?? "") == label || b.name == label);   // by label, or by name (the pause button is an icon since UI stage 7)
 
     public static async Task<string> Run()
     {

@@ -1,0 +1,2 @@
+== HudTests.Run: HUD tests: 7 PASS, 1 FAIL | console errors 0
+        FAIL 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers False, back True

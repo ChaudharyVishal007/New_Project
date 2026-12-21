@@ -342,3 +342,58 @@ Console errors: 0. The full gate was not rerun: the change is contained in the r
 
   No full gate was run for this stage.
 - **Not tested:** on a phone (stage 9).
+
+### Stage 7: HUD & mobile controls (2026-12-21, branch `ui-stage7-hud`): done in the Editor
+
+Follows the approved HUD proposal (design canvas, "Driving HUD"). The four HUD canvases and the touch canvas now share one look (UiKit glass panels, mint accent, Barlow/Inter) and every element sits inside the safe area.
+
+**Cluster, top left** (`SystemsGauges`, now the whole cluster; the scene's old dash card is hidden, MobileDash keeps its toast):
+- speed, gear (amber in reverse), the posted limit (red when more than 2 km/h over), the RPM bar and the gradient;
+- lamps: retarder, left/right indicators (blink with the bus lights), headlights, parking brake;
+- air / fuel / coolant gauges.
+
+**Navigation, top centre and right column** (`NavigationHUD`):
+- The theme palette replaces the old blue accent; the map keeps its own cartographic colours.
+- The 300 px minimap and the route card (destination, km, ETA, progress) form a column at the right edge of the safe area, 400 units above the bottom so they clear the pedals.
+- The full map is unchanged.
+- The next-stop line moved to the passenger card, so it is no longer shown twice.
+
+**Passenger card, top right** (`PassengerPanel`):
+- passengers / capacity and comfort, with its bar;
+- the next stop with its distance, waiting and getting-off counts;
+- the balance (red, with no invented explanation, when negative).
+- The stop hint moved to the top centre, under the navigation card.
+- The trip summary / results screen is not restyled yet (stage 8).
+
+**Pause button:** an 88 px glass button with two bars. It is the only item left in the top row.
+- GARAGE, SHIFTS and SETTINGS no longer show while driving. The pause menu gained Vehicles & garage, Routes & shifts and Reset to road; Reset asks first because it counts as a collision.
+- The pause menu steps aside while a screen it opened is showing; the garage canvas sits below it.
+- The title, keys and the screens' own APIs are unchanged.
+
+**Touch controls** (`HudTouchLayout`, new): restyles and places the Android builder's scene controls at runtime. Their components and wiring are untouched, and the scene file is not modified.
+- **Bottom left:** the steering wheel (360 px) or the arrows or the tilt hint; next to it ◀ ▶ / HORN / DOORS in an 88 px grid.
+- **Bottom right:** the BRAKE (176 × 220) and ACCEL (148 × 300, mint) pedals, and a grid of LIGHTS / HAZARD / CAMERA / ENGINE / P BRAKE.
+- **Lit state:** switches light up (solid mint, dark text) from the real state: headlights, hazard, indicators (blinking), engine running, doors open, parking brake held.
+- **Removed from the HUD:** RESET, GFX and steering mode. The pause menu and Settings have them.
+
+**Not built, and why:** WIPERS and a D / N / R selector from the proposal have no function in the game (the gearbox is automatic; there are no wipers), so they are left out rather than faked. The proposal's round minimap stays a rounded square: masking the vector map is a separate change.
+
+**Evidence** (`production/qa/evidence/ui-stage7_2026-12-21/`):
+
+| Capture | What it shows |
+|---|---|
+| `before_touch_2400.png` | the old touch layout, with overlaps |
+| `hud_1920.png`, `hud_2400.png` | desktop |
+| `hud_touch_1920.png`, `hud_touch_2400.png` | touch controls on |
+| `hud_touch_cutout_2400_*.png` | simulated 20:9 cut-out and gesture bar, headlights on |
+| `pause_stage7_2400.png` | the pause menu |
+
+**Tests (Editor):**
+- New `HudTests`: 8/8, added to `run_all.sh`. With the touch controls on and a simulated cut-out, all 18 HUD items are inside the safe area, with no overlaps, and every touch target is at least 88 units.
+- `PassengerPanelTests` and `ShowroomTests` were updated for the new card text and the single opener.
+- Full gate (`run_all.sh --graphics`, Editor only, `tests_graphics.txt`): 32 suites, 30 PASS, 2 FAIL, console errors 0.
+  - Menu 08/09 failed: the test found the pause button by its text "II", and the stage 7 button is an icon with no text (09 failed because of 08). `MenuTests.ButtonIn` now also matches the object name. The button itself was working (HudTests 02 presses it).
+  - Navigation "marker matches bus" failed once: max 2.54 px against the 2 px limit, over 12,990 driving frames. The map and marker code were not changed in this stage. On the rerun it passed; the limit was not changed.
+  - Rerun after the fix (`tests_rerun_after_gate.txt`): Menu 15/15, Navigation 30/30, console errors 0.
+  - Open: the navigation marker check may fail on slow Editor frames. Watch it in later gates.
+- Not tested: on a phone (stage 9).

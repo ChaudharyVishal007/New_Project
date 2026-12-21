@@ -12,6 +12,11 @@ All results are from the Unity Editor (6000.0.85f2, macOS). **No phone results y
 | Systems | `Tools/Tests/SystemsTests.cs` | 10 | model behaviour (P3-04); checks 07 and 09 now read the cluster display |
 | Loading screen | `Tools/Tests/LoadingScreenTests.cs` | 4 | check 04 (new): a real scene reload logs no errors (regression for cluster quads that carried MeshColliders) |
 | Regression | Powertrain 9, Coach physics 29, HUD 8, Accessibility 9, Settings 17 | | driving feel and UI unchanged with full air and gear assist on |
+| Lights and wipers | `Tools/Tests/LightsWipersTests.cs` | 7 | switch cycles Off → Parking → Low with real Lights and tail glow; high beam refused without headlights, range ×1.7 and aim up, HIGH lamp; beams reach the road; fog: shorter/wider beams, brighter rear, FOG lamp, cleared with the lights; K/U input and HIGH/FOG/WIPER touch buttons light; wiper stalk order, High faster than Low, Intermittent pauses, Off parks; Auto only in rain |
+| Horns | `Tools/Tests/HornTests.cs` | 9 | three distinct sounds; wheel horn held/released; one instance however often pressed; Electric/Dual-tone setting; separate air horn and source; 3D, air horn carries further; animals hear each with its own reach; air horn needs ≥ 2.5 bar; touch AIR holds it |
+| Mirrors | `Tools/Tests/MirrorTests.cs` | 4 | screens on the glass facing the driver, interior skipped; renders only in the cabin view, alternating; setting turns them off; cost in the cabin view within the change budget (Low and High) |
+| Dash map | `Tools/Tests/DashMapTests.cs` | 4 | on the dash facing the driver; one map at a time; bus marker where the map draws the bus; Show minimap setting still works |
+| HUD (clean view) | `Tools/Tests/HudTests.cs` check 09 | 1 | the HUD button hides the information panels and restores them |
 
 ## Measurements
 
@@ -36,6 +41,14 @@ Air: compressor at idle refills from 3.0 to the 5.0 bar spring-brake reset in ab
 | 2026-12-21 | `cockpit-airbrakes` | Air brakes 7/7 (after check 07 was moved to the flat route: its first version drove off the bus stand unsteered and measured a collision), Systems 10/10, Cockpit 10/10, Coach physics 29/29, Powertrain 9/9 |
 | 2026-12-21 | `cockpit-gears` | Gears 8/8, HUD 8/8, Cockpit 10/10, Settings 17/17, Powertrain 9/9, Coach physics 29/29, Accessibility 9/9, Loading screen 4/4 |
 | 2026-12-21 | `cockpit-gears` full gate | 36 suites, 36 PASS, console errors 0 (`tests_graphics.txt`) |
+
+## Measurements (steps 4-7)
+
+Mirrors, cabin view at the bus stand, Editor (`MirrorTests` 04): Low +1.7 % batches, +3.9 % triangles, −0.02 ms main thread; High +2.2 %, +2.3 %, +0.13 ms. A first version with a 75 m view and the cab interior drawn measured +5.3 % triangles on Low (over budget) and was changed before commit. Both mirrors every frame (prototype): +27 % batches, +2 ms.
+
+High beam: range 85 → 145 m. Wipers in 5 s: Low 4 wipes, High 6; Intermittent ~1 per 5.25 s.
+
+Horn tones (spectrum peaks): dual tone 328 + 416 Hz; electric 420 Hz with odd harmonics; air 220 Hz with a full harmonic series. All three are GENERATED PLACEHOLDERS.
 
 ## Known issues and watch items
 

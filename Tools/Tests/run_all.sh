@@ -128,6 +128,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "lights and wipers tests" Tools/Tests/LightsWipersTests.cs LightsWipersTests.Run
   play_suite "horn tests" Tools/Tests/HornTests.cs HornTests.Run
   play_suite "mirror tests" Tools/Tests/MirrorTests.cs MirrorTests.Run
+  play_suite "dash map tests" Tools/Tests/DashMapTests.cs DashMapTests.Run
   play_suite "loading screen tests" Tools/Tests/LoadingScreenTests.cs LoadingScreenTests.Run   # last: reloads the scene
   [[ $mode != --graphics ]] && play_suite "mod driving tests" Tools/Tests/ModLoaderTests.cs ModLoaderTests.Drive "[\"$EX\"]"
   [[ $mode == --route ]] && SUITE_TIMEOUT=5400 play_suite "full Kangra route" Tools/Tests/RouteDrive.cs RouteDrive.Run '[60, 18150, 60]'

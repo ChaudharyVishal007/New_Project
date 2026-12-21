@@ -64,6 +64,7 @@ namespace BharatBus
             font = BharatBus.UI.UiTheme.Current.BodyFont; cardPos = new Vector2(0, -28); miniSize = 300f; infoSize = new Vector2(miniSize, 100);   // the next stop is on the passenger card
             LayoutColumn();
             BuildCard(); BuildInfo(); BuildMap(); BuildProfile(); BuildControls(); BuildComplete();
+            if (!GetComponent<DashMap>()) gameObject.AddComponent<DashMap>();   // brief 4: the map on the dashboard in the cabin view
             nav.OnTripComplete += ShowComplete;
             SetFull(false);
             ApplyTheme(true);
@@ -215,6 +216,11 @@ namespace BharatBus
         }
 
         // ------------------------------------------------------------------ modes
+        /// <summary>Brief 4: the dashboard map shows the map in the cabin view, so the HUD minimap and its pills step aside
+        /// (one map updates at a time). The full-screen map still opens.</summary>
+        public bool MiniSuppressed { get; private set; }
+        public void SuppressMini(bool on) { if (MiniSuppressed == on) return; MiniSuppressed = on; if (mini) SetFull(FullOpen); }
+
         public void SetFull(bool on)
         {
             FullOpen = on;
@@ -224,7 +230,7 @@ namespace BharatBus
             vp.sizeDelta = on ? fullSize : new Vector2(miniSize, miniSize);
             controls.gameObject.SetActive(on);
             profile.gameObject.SetActive(on);
-            bool showMini = SaveData.Current.showMinimap || on;
+            bool showMini = (SaveData.Current.showMinimap && !MiniSuppressed) || on;
             vp.gameObject.SetActive(showMini);
             elevPill.gameObject.SetActive(showMini); roadPill.gameObject.SetActive(showMini && !on);
             // pills and controls follow the map rect

@@ -1,0 +1,36 @@
+== DashMapTests.Run | console errors 0
+result: Dash map tests: 4 PASS, 0 FAIL
+PASS 01 the dash map is built on the dash left of the wheel, facing the driver: built True, facing 1.00, bus-space position (0.22, 1.56, 5.05)
+PASS 02 one map at a time: cabin view = dash map, HUD minimap and pills hidden; chase view = the reverse: cabin True, chase True
+PASS 03 the dash map's bus marker sits where the map draws the bus: 0.00 canvas px
+PASS 04 the Show minimap setting keeps working with the dash map: off hides True, on shows True
+== NavigationTests.Run | console errors 0
+result: Navigation tests: 30 PASS, 0 FAIL
+== HudTests.Run | console errors 0
+result: HUD tests: 9 PASS, 0 FAIL
+PASS 01 the cluster shows the live speed and gear and replaces the old dash card: cluster '0 | D1 |', expected '0 | D1…', old dash hidden True, gauges 'AIR 7.7 bar | FUEL 70 % | TEMP 61 °C'
+PASS 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers True, back True
+PASS 03 Reset to road asks first (it counts as a collision); Esc backs out: asked True, confirming after Esc False
+PASS 04 the HUD hides under the pause menu and comes back: HUD canvases 4
+PASS 05 every HUD panel and control is inside the safe area, with no overlaps (touch on, 20:9 cut-out): 26 items (19 controls); outside: none; overlaps: none
+PASS 06 every touch target is at least 88 units: 20 targets
+PASS 07 reset, graphics and steering mode left the HUD (pause menu / settings have them): hidden
+PASS 08 the headlight lamp and the LIGHTS button follow the real headlights: on True, off True
+PASS 09 the clean-view button hides the information panels (pause and touch controls stay) and brings them back: button True, hidden True, controls kept True, restored True
+== CockpitTests.Run | console errors 0
+result: Cockpit tests: 10 PASS, 0 FAIL
+PASS 01 the centre display is built between the dials and faces the driver: built True, between True, facing 1.00
+PASS 02 air, fuel and coolant bars show the simulated values: air 7.7 bar → 0.77, fuel 0.70 → 0.70, coolant 61 °C → 0.26
+PASS 03 low air: the AIR bar drops, LOW AIR and STOP light: air 3.8 bar, lit LOW AIR,PARK,STOP
+PASS 04 low fuel: the FUEL bar drops and LOW FUEL lights (no STOP): fuel 0.05, lit LOW FUEL
+PASS 05 overheating: TEMP and STOP light: coolant 109 °C, lit TEMP,STOP
+PASS 06 normal state: no warning lamps while running: lit ''
+PASS 07 the P lamp follows the parking brake: on True, off True
+PASS 08 the tachometer needle shows the engine RPM: rpm 600, needle -72.0° vs -72.0°
+PASS 09 engine off lights OIL and CHARGE; starting runs a lamp check (all lamps, needle sweep); running clears them: off lamps True, check True, max lit 10/10, sweep 1.00, after start ''
+== MirrorTests.Run | console errors 0
+result: Mirror tests: 4 PASS, 0 FAIL
+PASS 01 two mirror screens on the side-mirror glass (left and right), facing the driver; the cab interior is skipped by the mirror cameras: built True, facing True, sides True, interior renderers skipped 48
+PASS 02 no mirror renders in the chase view; in the cabin view both mirrors render, taking turns (one every 4th frame): chase 0; cabin 80 frames: left 10, right 10
+PASS 03 the Graphics setting switches the mirrors off: no renders, plain glass: renders while off 0, plain glass True
+PASS 04 cost in the cabin view within the change budget (+5 % batches, +5 % triangles, +0.3 ms main thread), Low and High (Editor): Low: main 4.29→4.35 ms (+0.06), batches 630→643 (+2.1 %), triangles 1304→1356 k (+4.0 %); High: main 6.26→6.32 ms (+0.06), batches 1013→1027 (+1.4 %), triangles 2263→23

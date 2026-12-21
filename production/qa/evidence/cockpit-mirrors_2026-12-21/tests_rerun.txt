@@ -1,0 +1,28 @@
+== MirrorTests.Run | console errors 0
+result: Mirror tests: 3 PASS, 1 FAIL
+PASS 01 two mirror screens on the side-mirror glass (left and right), facing the driver: built True, facing True, sides True
+PASS 02 no mirror renders in the chase view; in the cabin view both mirrors render, taking turns (one every 4th frame): chase 0; cabin 80 frames: left 10, right 10
+PASS 03 the Graphics setting switches the mirrors off: no renders, plain glass: renders while off 0, plain glass True
+FAIL 04 cost in the cabin view within the change budget (+5 % batches, +5 % triangles, +0.3 ms main thread), Low and High (Editor): Low: main 4.28→4.31 ms (+0.03), batches 627→639 (+2.0 %), triangles 1305→1374 k (+5.3 %); High: main 6.21→6.29 ms (+0.07), batches 1013→1020 (+0.7 %), triangles 2264→23
+== SettingsPanelTests.Run | console errors 0
+result: Settings panel tests: 17 PASS, 0 FAIL
+PASS 01 settings panel in the scene: ok
+PASS 02 open shows the panel and pauses: open True, paused True
+PASS 03 every category has rows; all settings present (earlier ten included): 26 rows in 5 categories
+PASS 04 graphics row applies the profile: saved 1, current Medium
+PASS 05 graphics wraps Ultra → Auto: saved -1, current Ultra
+PASS 06 time row sets DayNightWeather.hour: Morning → Midday, hour 12.5
+PASS 07 weather row changes weather: Clear → Rain
+PASS 08 navigation voice toggles the saved setting: True → False
+PASS 09 volume steps 10 % and sets the listener: saved 0.70, listener 0.70
+== CockpitTests.Run | console errors 0
+result: Cockpit tests: 10 PASS, 0 FAIL
+PASS 01 the centre display is built between the dials and faces the driver: built True, between True, facing 1.00
+PASS 02 air, fuel and coolant bars show the simulated values: air 7.7 bar → 0.77, fuel 0.70 → 0.70, coolant 61 °C → 0.26
+PASS 03 low air: the AIR bar drops, LOW AIR and STOP light: air 3.8 bar, lit LOW AIR,PARK,STOP
+PASS 04 low fuel: the FUEL bar drops and LOW FUEL lights (no STOP): fuel 0.05, lit LOW FUEL
+PASS 05 overheating: TEMP and STOP light: coolant 109 °C, lit TEMP,STOP
+PASS 06 normal state: no warning lamps while running: lit ''
+PASS 07 the P lamp follows the parking brake: on True, off True
+PASS 08 the tachometer needle shows the engine RPM: rpm 600, needle -72.0° vs -72.0°
+PASS 09 engine off lights OIL and CHARGE; starting runs a lamp check (all lamps, needle sweep); running clears them: off lamps True, check True, max lit 10/10, sweep 1.00, after start ''

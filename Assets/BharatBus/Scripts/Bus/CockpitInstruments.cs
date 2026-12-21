@@ -77,6 +77,7 @@ namespace BharatBus
             steerWheels = list.ToArray();
             if (lights) lights.OnBlink += on => { lastBlink = on; };
             if (!GetComponent<ClusterDisplay>()) gameObject.AddComponent<ClusterDisplay>();   // brief 4: centre display with gauges and lamps
+            if (!GetComponent<MirrorViews>()) gameObject.AddComponent<MirrorViews>();         // brief 4: live side mirrors (cabin view)
         }
 
         /// <summary>Clockwise needle angle (deg) from 12 o'clock for a 0..1 value; 0 → -sweep/2.</summary>

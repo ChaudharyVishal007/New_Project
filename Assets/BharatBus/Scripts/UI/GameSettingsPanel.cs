@@ -132,6 +132,7 @@ namespace BharatBus
                 d => { s.graphics.shadowDistance = StepIn(Shadows, Eff.shadowDistance, d); ApplyProfile(); });
             Add(Category.Graphics, "Anti-aliasing", () => (Eff.msaa > 1 ? $"MSAA {Eff.msaa}×" : "FXAA") + Tag(s.graphics.msaa >= 0),
                 d => { int i = Array.IndexOf(Msaa, Eff.msaa); s.graphics.msaa = Msaa[Wrap((i < 0 ? 0 : i) + d, Msaa.Length)]; ApplyProfile(); });
+            AddToggle(Category.Graphics, "Side mirrors (driver's view)", () => MirrorViews.Enabled, v => MirrorViews.Enabled = v);   // brief 4; per device, applies at once
             AddToggle(Category.Graphics, "Bloom", () => Eff.bloom, v => { s.graphics.bloom = v ? 1 : 0; ApplyProfile(); });
             AddToggle(Category.Graphics, "Ambient occlusion (SSAO)", () => Eff.ssao, v => { s.graphics.ssao = v ? 1 : 0; ApplyProfile(); });
             Add(Category.Graphics, "Vegetation density", () => Pct(Eff.forestScale) + Tag(s.graphics.vegetation >= 0),

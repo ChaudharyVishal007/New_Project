@@ -1,6 +1,6 @@
 # Cockpit functionality matrix (brief 4)
 
-Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes, step 3 gears, step 4 lights and wipers, step 5 horns). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
+Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes, step 3 gears, step 4 lights and wipers, step 5 horns, step 6 mirrors). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
 
 ## Instruments (phase 4)
 
@@ -50,7 +50,7 @@ Status from code inspection, 2026-12-21; rows updated as steps land (step 1 clus
 | Doors | FUNCTIONAL | yes | animation, interlock, passengers |
 | Interior lights | FUNCTIONAL | — | emissive, at night with headlights; bright with doors open |
 | HVAC | VISUAL | — | vents only; no climate model |
-| Mirrors (side, interior) | VISUAL | — | geometry; no views |
+| Mirrors (side, interior) | PARTIAL | — | step 6: both side mirrors show a live, flipped view in the cabin camera (192×384, alternating every 4th frame, 60 m, interior skipped); Graphics setting to turn off. Cost (Editor, cabin view): Low +1.7 % batches, +3.9 % triangles, −0.02 ms; High +2.2 %, +2.3 %, +0.13 ms. Not head-tracked (APPROXIMATION). No interior mirror |
 | Cabin camera | FUNCTIONAL | yes | eye 2.12 m, see B2 |
 | Rocker switches (dash) | VISUAL | — | labels only |
 

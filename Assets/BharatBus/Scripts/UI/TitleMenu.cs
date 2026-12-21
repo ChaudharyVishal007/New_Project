@@ -30,7 +30,9 @@ namespace BharatBus
         /// <summary>For tests: the visible button labels, top to bottom.</summary>
         public IReadOnlyList<string> Buttons => labels;
 
-        bool inMenu; float angle;
+        bool inMenu; float angle, orbitScale = 1f;
+        /// <summary>For tests: the last frame's clearance check (true when something stood between the bus and the full orbit).</summary>
+        public bool OrbitBlocked { get; private set; }
         GameObject panel; Canvas canvas;
         BusCamera busCam; Camera cam; Transform bus;
         ShiftSelectPanel shifts; GarageMenu garage; GameSettingsPanel settings;
@@ -114,9 +116,19 @@ namespace BharatBus
             if (GameManager.I && !GameManager.I.Paused) GameManager.I.SetPaused(true);   // a panel closed with its own unpause
             if (cam && bus && !sub)
             {
-                angle += orbitDegPerSec * Time.unscaledDeltaTime;
-                var pos = bus.position + Quaternion.Euler(0f, angle, 0f) * Vector3.back * orbitRadius + Vector3.up * orbitHeight;
-                cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(bus.position + Vector3.up * 1.5f - pos, Vector3.up));
+                // UI stage 8: the orbit pulls in front of poles, roofs and trees (cast from above the bus like the showroom
+                // camera) and eases back out; with reduced motion the camera holds still and jumps instead of easing.
+                float dt = Time.unscaledDeltaTime;
+                if (!UiTheme.ReducedMotion) angle += orbitDegPerSec * dt;
+                Vector3 target = bus.position + Vector3.up * 1.5f, pivot = bus.position + Vector3.up * 2.2f;
+                Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.back * orbitRadius + Vector3.up * (orbitHeight - 2.2f);
+                float full = offset.magnitude, want = 1f;
+                OrbitBlocked = Physics.SphereCast(pivot, 0.6f, offset / full, out var hit, full, ~0, QueryTriggerInteraction.Ignore);
+                if (OrbitBlocked) want = Mathf.Clamp(hit.distance - 0.5f, full * 0.35f, full) / full;
+                // pull in fast (never show the inside of a pole), ease out slowly
+                orbitScale = UiTheme.ReducedMotion || want < orbitScale ? want : Mathf.MoveTowards(orbitScale, want, dt * 0.25f);
+                var pos = pivot + offset * orbitScale;
+                cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(target - pos, Vector3.up));
             }
         }
 

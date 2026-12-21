@@ -1,0 +1,3 @@
+== TitleScreenTests.Run: Title screen tests: 8 PASS, 0 FAIL | console errors 0
+PASS 07 the title orbit keeps the bus in view: the camera pulls in front of poles, roofs and trees: 269 frames over one turn: blocked (pulled in) 50, bus hidden 0, camera inside an object 0, closest 10.0 m
+PASS 08 with reduced motion the title camera holds still: moved 0.000 m in 20 frames

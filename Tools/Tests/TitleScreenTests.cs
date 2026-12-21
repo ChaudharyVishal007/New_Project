@@ -51,6 +51,31 @@ public static class TitleScreenTests
             var money = panel.GetComponentsInChildren<Text>(true).FirstOrDefault(t => t.text.Contains("XP ·"));
             Check("05 a negative balance shows in the warning colour", money && money.color == UiTheme.Current.danger, $"'{money?.text}'");
 
+            // 07/08 (UI stage 8): the orbit camera keeps the bus in view and holds still with reduced motion
+            var cam = Camera.main; var bus = Object.FindFirstObjectByType<BusController>().transform;
+            float speed0 = title.orbitDegPerSec; bool rm0 = UiTheme.ReducedMotion;
+            int frames = 0, hidden = 0, inside = 0, blocked = 0; float minDist = 99f;
+            try
+            {
+                UiTheme.ReducedMotion = false; title.orbitDegPerSec = 90f;   // one full turn in 4 s
+                float t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 4.2f)
+                {
+                    await Frames(1); frames++;
+                    var p = cam.transform.position; var target = bus.position + Vector3.up * 1.5f;
+                    if (title.OrbitBlocked) blocked++;
+                    if (Physics.CheckSphere(p, 0.2f, ~0, QueryTriggerInteraction.Ignore)) inside++;
+                    if (Physics.Linecast(p, target, out var hit, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(bus)) hidden++;
+                    minDist = Mathf.Min(minDist, Vector3.Distance(p, target));
+                }
+                Check("07 the title orbit keeps the bus in view: the camera pulls in front of poles, roofs and trees", frames > 20 && hidden == 0 && inside == 0,
+                      $"{frames} frames over one turn: blocked (pulled in) {blocked}, bus hidden {hidden}, camera inside an object {inside}, closest {minDist:0.0} m");
+                UiTheme.ReducedMotion = true; await Frames(2);
+                var camA = cam.transform.position; await Frames(20); var camB = cam.transform.position;
+                Check("08 with reduced motion the title camera holds still", Vector3.Distance(camA, camB) < 0.01f, $"moved {Vector3.Distance(camA, camB):0.000} m in 20 frames");
+            }
+            finally { title.orbitDegPerSec = speed0; UiTheme.ReducedMotion = rm0; }
+
             title.Drive(); await Frames(2);
             Check("06 Drive restores the opener buttons", AnyOpenerActive() && !title.IsShowing, $"openers {AnyOpenerActive()}, title {title.IsShowing}");
         }

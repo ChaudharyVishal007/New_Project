@@ -263,6 +263,7 @@ namespace BharatBus
             var or = open.GetComponent<RectTransform>(); or.anchorMin = or.anchorMax = new Vector2(1f, 1f); or.pivot = new Vector2(1f, 1f);
             or.anchoredPosition = new Vector2(-24, -16); or.sizeDelta = new Vector2(190, 52);
             UiScale.KeepSize(or);
+            open.gameObject.SetActive(false);   // UI stage 7: the driving HUD keeps only the pause button; this screen opens from the pause menu, the title and its key
 
             panel = new GameObject("SettingsPanel", typeof(RectTransform)); panel.transform.SetParent(canvas.transform, false);
             UiKit.Fill((RectTransform)panel.transform);

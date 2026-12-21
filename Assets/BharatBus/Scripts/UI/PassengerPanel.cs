@@ -5,9 +5,9 @@ namespace BharatBus
 {
     /// <summary>
     /// Passenger card, driving hint and trip summary (P3-03). Built at runtime (uGUI, same style as GameSettingsPanel):
-    ///   Card (top-right, under SETTINGS): passengers aboard / capacity, money (with "+₹45 ticket" popups), comfort bar,
-    ///   next stop's waiting and getting-off counts.
-    ///   Hint (centre, above the navigation card): what to do now at a stop ("Press E to open the doors", "Keep LEFT!").
+    ///   Card (top right, left of the pause button; UI stage 7): passengers aboard / capacity, comfort and its bar, the next
+    ///   stop with its distance, waiting and getting-off counts, and the balance (with "+₹45 ticket" popups).
+    ///   Hint (top centre, under the navigation card): what to do now at a stop ("Press E to open the doors", "Keep LEFT!").
     ///   Trip summary when the bus reaches the destination (RouteArrival.OnArrived): passengers carried, fares, tips,
     ///   stops served, comfort, time and distance; "Continue" closes it (the drive goes on).
     ///   Trip results (P4-04, right half of the summary, from TripRecorder.OnTripScored): stars, score and its four parts,
@@ -66,17 +66,18 @@ namespace BharatBus
             var gm = GameManager.I;
             if (passengers)
             {
-                paxText.text = $"PASSENGERS  {passengers.onboardDest.Count} / {passengers.capacity}";
-                var st = passengers.NextStop;
-                nextText.text = st ? $"{Short(st.stopName)}:  {st.waiting.Count} waiting · {passengers.AlightingAt(st)} getting off" : "End of route";
+                paxText.text = $"Passengers {passengers.onboardDest.Count} / {passengers.capacity}";
+                var st = passengers.NextStop; float d = passengers.NextStopDistance;
+                nextText.text = st ? $"Next stop {Short(st.stopName)} · {(d >= 1000f ? $"{d / 1000f:0.0} km" : $"{d:0} m")} · {st.waiting.Count} waiting · {passengers.AlightingAt(st)} off" : "End of route";
             }
             if (gm)
             {
-                moneyText.text = "₹ " + gm.Money.ToString("N0");
-                moneyText.color = gm.Money < 0 ? new Color(1f, 0.45f, 0.4f) : Gold;
+                var th = BharatBus.UI.UiTheme.Current;
+                moneyText.text = gm.Money < 0 ? $"Balance −₹{-gm.Money:N0}" : $"Balance ₹{gm.Money:N0}";
+                moneyText.color = gm.Money < 0 ? th.danger : th.text3;
                 comfortText.text = $"Comfort {Mathf.RoundToInt(gm.comfort)} %";
-                comfortFill.fillAmount = gm.comfort / 100f;
-                comfortFill.color = gm.comfort > 70f ? Mint : gm.comfort > 40f ? Gold : new Color(0.85f, 0.3f, 0.25f);
+                var cc = gm.comfort > 70f ? th.accent : gm.comfort > 40f ? th.warning : th.danger;
+                comfortFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(gm.comfort / 100f), 1f); comfortFill.color = cc; comfortText.color = cc;
             }
             hintText.text = Hint();
             hintText.transform.parent.gameObject.SetActive(hintText.text.Length > 0);
@@ -187,28 +188,32 @@ namespace BharatBus
         // ---------------- UI
         void Build()
         {
-            var cgo = new GameObject("PassengerCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            cgo.transform.SetParent(transform, false);
-            var canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 120;
-            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 1f;
-
-            // card, top-right under the SETTINGS button
-            var card = Panel(cgo.transform, "PassengerCard", new Vector2(1f, 1f), new Vector2(-24, -84), new Vector2(440, 190), Dark);
-            paxText = Line(card, 0, 40, 34, Color.white, FontStyle.Bold);
-            moneyText = Line(card, 1, 46, 32, Gold, FontStyle.Bold);
-            comfortText = Line(card, 2, 86, 26, Mint, FontStyle.Normal);
-            var barBg = Panel(card, "ComfortBar", new Vector2(0f, 1f), new Vector2(230, -94), new Vector2(190, 18), new Color(1f, 1f, 1f, 0.15f), new Vector2(0f, 1f));
-            comfortFill = Panel(barBg, "Fill", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(190, 18), Mint, new Vector2(0f, 0.5f)).GetComponent<Image>();
-            comfortFill.type = Image.Type.Filled; comfortFill.fillMethod = Image.FillMethod.Horizontal;
-            comfortFill.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
-            nextText = Line(card, 3, 160, 24, new Color(1f, 1f, 1f, 0.8f), FontStyle.Normal);   // below the comfort bar
-            var pr = new GameObject("Popups", typeof(RectTransform)).GetComponent<RectTransform>(); pr.SetParent(cgo.transform, false);
-            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f); pr.anchoredPosition = new Vector2(-30, -284); pr.sizeDelta = new Vector2(380, 200);
+            // UI stage 7: the card and the hint on the UiKit design system, inside the safe area
+            var th = BharatBus.UI.UiTheme.Current;
+            var cv = BharatBus.UI.UiKit.Canvas(transform, "PassengerCanvas", 120, out var safe); var cgo = cv.gameObject;
+            // card, top right, left of the pause button (88 + 12)
+            var cardImg = BharatBus.UI.UiKit.Panel(safe, BharatBus.UI.PanelStyle.Glass, "PassengerCard"); var card = cardImg.rectTransform;
+            BharatBus.UI.UiKit.Place(card, new Vector2(1f, 1f), new Vector2(470, 0), new Vector2(-136, -28));
+            var edge = BharatBus.UI.UiKit.Shape(card, "Border", th.lineStrong, th.radiusSheet, 1); BharatBus.UI.UiKit.Fill(edge.rectTransform); edge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            BharatBus.UI.UiKit.Column(card, 8, new RectOffset(22, 22, 16, 18));
+            var top = BharatBus.UI.UiKit.Rect(card, "Top"); BharatBus.UI.UiKit.Size(top, -1, 30);
+            paxText = BharatBus.UI.UiKit.Label(top, "", BharatBus.UI.TextStyle.H3); BharatBus.UI.UiKit.Fill(paxText.rectTransform);
+            comfortText = BharatBus.UI.UiKit.Label(top, "", BharatBus.UI.TextStyle.Label, th.accent, TextAnchor.MiddleRight); comfortText.fontStyle = FontStyle.Bold; BharatBus.UI.UiKit.Fill(comfortText.rectTransform);
+            var track = BharatBus.UI.UiKit.Shape(card, "ComfortBar", th.lineStrong, 3); BharatBus.UI.UiKit.Size(track, -1, 6);
+            comfortFill = BharatBus.UI.UiKit.Shape(track.transform, "Fill", th.accent, 3); var cfr = comfortFill.rectTransform; cfr.anchorMin = Vector2.zero; cfr.anchorMax = Vector2.one; cfr.offsetMin = cfr.offsetMax = Vector2.zero;
+            nextText = BharatBus.UI.UiKit.Label(card, "", BharatBus.UI.TextStyle.Label);
+            moneyText = BharatBus.UI.UiKit.Label(card, "", BharatBus.UI.TextStyle.Caption);
+            var pr = new GameObject("Popups", typeof(RectTransform)).GetComponent<RectTransform>(); pr.SetParent(safe, false);
+            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f); pr.anchoredPosition = new Vector2(-136, -200); pr.sizeDelta = new Vector2(380, 200);
             popupRoot = pr;
 
-            // hint, centre, above the navigation card
-            var hint = Panel(cgo.transform, "Hint", new Vector2(0.5f, 0f), new Vector2(0, 330), new Vector2(900, 60), new Color(0.06f, 0.09f, 0.08f, 0.7f), new Vector2(0.5f, 0f));
-            hintText = MakeText(hint, "", 32, Color.white, TextAnchor.MiddleCenter); Stretch(hintText.rectTransform);
+            // hint: centre, under the navigation card, in the driver's view only while there is something to do
+            var hintImg = BharatBus.UI.UiKit.Panel(safe, BharatBus.UI.PanelStyle.Glass, "Hint"); var hint = hintImg.rectTransform;
+            BharatBus.UI.UiKit.Place(hint, new Vector2(0.5f, 1f), new Vector2(0, 64), new Vector2(0, -196));
+            hint.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            BharatBus.UI.UiKit.Row(hint, 0, new RectOffset(30, 30, 0, 0), TextAnchor.MiddleCenter);
+            hintText = BharatBus.UI.UiKit.Label(hint, "", BharatBus.UI.TextStyle.H3, null, TextAnchor.MiddleCenter); hintText.horizontalOverflow = HorizontalWrapMode.Overflow; BharatBus.UI.UiKit.Size(hintText, -1, 64);
             hint.gameObject.SetActive(false);
 
             // trip summary

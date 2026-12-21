@@ -22,7 +22,7 @@ public static class PassengerPanelTests
         lines.Clear(); pass = fail = 0; Application.runInBackground = true;
         var panel = Object.FindFirstObjectByType<PassengerPanel>(); var bus = Object.FindFirstObjectByType<BusController>();
         var pm = bus.GetComponent<PassengerManager>(); var door = bus.GetComponent<BusDoor>(); var rb = bus.GetComponent<Rigidbody>();
-        Check("01 passenger card on screen", panel && panel.CardText.StartsWith("PASSENGERS  0 / 42"), panel ? panel.CardText : "panel missing");
+        Check("01 passenger card on screen", panel && panel.CardText.StartsWith("Passengers 0 / 42"), panel ? panel.CardText : "panel missing");
         if (!panel) return Summary();
         int money0 = SaveData.Current.money;
         // the arrival below is scored by TripRecorder (P4-03) and saved: keep the Editor's real save untouched
@@ -41,7 +41,7 @@ public static class PassengerPanelTests
         while (Time.time < t0 + 15f && (st.waiting.Count > 0 || pm.Exchanging)) await Frames(5);
         await Seconds(0.4f);
         var popups = panel.GetComponentsInChildren<Text>().Count(t => t.text.Contains("ticket"));
-        Check("03 card counts the passengers aboard; fare popups appear", panel.CardText.StartsWith($"PASSENGERS  {pm.onboardDest.Count} / 42") && pm.onboardDest.Count == 2 && popups >= 1,
+        Check("03 card counts the passengers aboard; fare popups appear", panel.CardText.StartsWith($"Passengers {pm.onboardDest.Count} / 42") && pm.onboardDest.Count == 2 && popups >= 1,
               $"{panel.CardText.Split('|')[0].Trim()}, {popups} ticket popups");
         door.Toggle(); await Seconds(1.5f);
 

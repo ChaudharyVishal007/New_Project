@@ -37,8 +37,9 @@ namespace BharatBus
         public NavigationMapView Map => map;
 
         // palette
-        static readonly Color Panel = new Color(0.07f, 0.08f, 0.10f, 0.88f), PanelNight = new Color(0.035f, 0.04f, 0.055f, 0.9f);
-        static readonly Color Accent = new Color(0.30f, 0.66f, 1f), Secondary = new Color(0.72f, 0.76f, 0.82f), Warn = new Color(1f, 0.72f, 0.25f), Bad = new Color(1f, 0.42f, 0.38f), Good = new Color(0.45f, 0.9f, 0.55f);
+        // UI stage 7: the UiKit theme (charcoal glass, Himsuta mint); the map keeps its own cartographic palette
+        static readonly Color Panel = new Color(0.055f, 0.067f, 0.071f, 0.80f), PanelNight = new Color(0.035f, 0.04f, 0.045f, 0.88f);
+        static readonly Color Accent = new Color(0.31f, 0.78f, 0.66f), AccentNight = new Color(0.20f, 0.52f, 0.44f), Secondary = new Color(0.72f, 0.76f, 0.82f), Warn = new Color(1f, 0.72f, 0.25f), Bad = new Color(1f, 0.42f, 0.38f), Good = new Color(0.45f, 0.9f, 0.55f);
 
         RectTransform root, card, info, mini, full, complete, controls, profile;
         Image cardBg, iconBg, infoBg, progressFill, elevPill, roadPill, profBg, completeBg;
@@ -59,6 +60,9 @@ namespace BharatBus
             if (!nav || !nav.Ready) { gameObject.SetActive(false); return; }
             dnw = FindFirstObjectByType<DayNightWeather>();
             root = (RectTransform)transform;
+            // UI stage 7: theme fonts; the route card and minimap form one column on the right, under the passenger card
+            font = BharatBus.UI.UiTheme.Current.BodyFont; cardPos = new Vector2(0, -28); miniSize = 300f; infoSize = new Vector2(miniSize, 100);   // the next stop is on the passenger card
+            LayoutColumn();
             BuildCard(); BuildInfo(); BuildMap(); BuildProfile(); BuildControls(); BuildComplete();
             nav.OnTripComplete += ShowComplete;
             SetFull(false);
@@ -119,7 +123,7 @@ namespace BharatBus
             var irt = R("Icon", ib, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cardSize.y - 40, cardSize.y - 40));
             icon = irt.gameObject.AddComponent<NavShape>(); icon.kind = NavShape.Kind.Maneuver; icon.color = Color.white; icon.raycastTarget = false; icon.thickness = 0.2f;
             float x = cardSize.y + 4, w = cardSize.x - x - 16;
-            distText = T(card, "Distance", 42, Color.white, TextAnchor.UpperLeft, new Vector2(x, -6), new Vector2(w, 52), FontStyle.Bold);
+            distText = T(card, "Distance", 46, Color.white, TextAnchor.UpperLeft, new Vector2(x, -4), new Vector2(w, 54), FontStyle.Normal); distText.font = BharatBus.UI.UiTheme.Current.DisplayBoldFont;
             instrText = T(card, "Instruction", 25, Color.white, TextAnchor.UpperLeft, new Vector2(x, -58), new Vector2(w, 34), FontStyle.Bold);
             instrText.resizeTextForBestFit = true; instrText.resizeTextMinSize = 17; instrText.resizeTextMaxSize = 25;
             subText = T(card, "Sub", 19, Secondary, TextAnchor.UpperLeft, new Vector2(x, -94), new Vector2(w, 28));
@@ -130,14 +134,15 @@ namespace BharatBus
             info = R("RouteInfo", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), infoPos, infoSize);
             infoBg = Panel_(info, Panel);
             destText = T(info, "Destination", 24, Color.white, TextAnchor.UpperLeft, new Vector2(16, -10), new Vector2(infoSize.x - 32, 32), FontStyle.Bold);
-            remainText = T(info, "Remaining", 30, Color.white, TextAnchor.UpperLeft, new Vector2(16, -42), new Vector2(200, 40), FontStyle.Bold);
-            etaText = T(info, "ETA", 30, Accent, TextAnchor.UpperRight, new Vector2(infoSize.x - 216, -42), new Vector2(200, 40), FontStyle.Bold);
+            remainText = T(info, "Remaining", 28, Color.white, TextAnchor.UpperLeft, new Vector2(16, -42), new Vector2(200, 40), FontStyle.Bold);
+            etaText = T(info, "ETA", 28, Accent, TextAnchor.UpperRight, new Vector2(infoSize.x - 216, -42), new Vector2(200, 40), FontStyle.Bold);
             var bar = R("Progress", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -84), new Vector2(infoSize.x - 32, 6));
             Panel_(bar, new Color(1, 1, 1, 0.15f)).sprite = null;
             var fill = R("Fill", bar, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, Vector2.zero);
             fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(0, 1); fill.offsetMin = fill.offsetMax = Vector2.zero;
             progressFill = fill.gameObject.AddComponent<Image>(); progressFill.color = Accent; progressFill.raycastTarget = false;
             stopText = T(info, "NextStop", 20, Secondary, TextAnchor.UpperLeft, new Vector2(16, -98), new Vector2(infoSize.x - 32, 30));
+            stopText.gameObject.SetActive(false);   // UI stage 7: the passenger card shows the next stop (text kept for the arrival state)
         }
 
         void BuildMap()
@@ -261,7 +266,7 @@ namespace BharatBus
             CurrentTheme = th;
             var p = th == Theme.Night ? PanelNight : Panel;
             foreach (var im in new[] { cardBg, infoBg, elevPill, roadPill, profBg }) im.color = p;
-            iconBg.color = th == Theme.Night ? new Color(0.16f, 0.42f, 0.78f) : Accent;
+            iconBg.color = th == Theme.Night ? AccentNight : Accent;
             if (th == Theme.Day)
             {
                 map.background = new Color(0.80f, 0.83f, 0.78f); map.reliefTint = Color.white;
@@ -287,8 +292,28 @@ namespace BharatBus
         }
 
         // ------------------------------------------------------------------ update
+        Vector2Int laidOut; Rect laidSafe;
+
+        /// <summary>Places the route card and the minimap in a column at the right edge of the safe area: the card's bottom
+        /// 400 units up (clear of the pedals), the map above it. Positions stay relative to the bottom-centre anchor the
+        /// full map uses.</summary>
+        void LayoutColumn()
+        {
+            var r = root.rect; if (r.width < 1f || Screen.width <= 0) return;   // not laid out yet: Update tries again
+            var sa = BharatBus.UI.SafeAreaFitter.Simulated ?? Screen.safeArea;
+            laidOut = new Vector2Int(Screen.width, Screen.height); laidSafe = sa;
+            float ux = r.width / Screen.width, uy = r.height / Screen.height;
+            float right = (Screen.width - sa.xMax) * ux, bottom = sa.yMin * uy;
+            float x = r.width * 0.5f - right - 36f - miniSize * 0.5f;
+            infoPos = new Vector2(x, bottom + 400f); miniPos = new Vector2(x, infoPos.y + infoSize.y + 12f);
+        }
+
         void Update()
         {
+            if (mini && (laidOut.x != Screen.width || laidOut.y != Screen.height || laidSafe != (BharatBus.UI.SafeAreaFitter.Simulated ?? Screen.safeArea)))
+            {
+                LayoutColumn(); info.anchoredPosition = infoPos; if (!FullOpen) SetFull(false);
+            }
             if (!nav || !nav.Ready) return;
             uiT -= Time.unscaledDeltaTime;
             if (uiT > 0f) return;
@@ -316,7 +341,7 @@ namespace BharatBus
                     case 3: icon.Set(NavShape.Kind.Maneuver, ManeuverType.Straight); iconBg.color = Warn; distText.text = ""; instrText.text = "Return to the route"; subText.text = NavigationManager.FormatDistance(nav.DistanceFromRoute) + " from the route"; break;
                     case 4: icon.Set(NavShape.Kind.Maneuver, ManeuverType.Arrive); iconBg.color = Good; distText.text = ""; instrText.text = "At stop: " + StopName(nav.NextStop); subText.text = nav.NextStop && nav.NextStop.stopType == StopType.BusStop ? "Open the doors for passengers" : "Bus station"; break;
                     default:
-                        iconBg.color = CurrentTheme == Theme.Night ? new Color(0.16f, 0.42f, 0.78f) : Accent;
+                        iconBg.color = CurrentTheme == Theme.Night ? AccentNight : Accent;
                         if (nav.DistanceToManeuver > 2000f && m.type != ManeuverType.Arrive)
                         {
                             icon.Set(NavShape.Kind.Maneuver, ManeuverType.Straight);

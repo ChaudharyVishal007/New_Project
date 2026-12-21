@@ -17,7 +17,7 @@ namespace BharatBus
         public GameObject tiltHint;
         public bool forceOnPC = false;
 
-        void OnEnable() { all.Add(this); Refresh(); }
+        void OnEnable() { all.Add(this); Refresh(); if (!GetComponent<HudTouchLayout>()) gameObject.AddComponent<HudTouchLayout>(); }   // UI stage 7 layout and look
         void OnDisable() { all.Remove(this); }
 
         public static void RefreshAll() { foreach (var m in all) m.Refresh(); }

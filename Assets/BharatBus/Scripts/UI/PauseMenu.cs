@@ -8,8 +8,8 @@ namespace BharatBus
     /// <summary>
     /// Pause menu inside the gameplay scene (P6-01, design/gdd/menus.md §3.4; rebuilt on the UiKit design system in UI
     /// stage 6). Opens with Esc / P (BusInput.OnPause) or the HUD II button and pauses the simulation; the driving HUD is
-    /// hidden while it is open and put back exactly on resume. Left: the duty and its actions (Resume, Settings, Restart
-    /// duty, End duty). Right: the trip so far, read live from the game (route progress, passengers, fares, comfort,
+    /// hidden while it is open and put back exactly on resume. Left: the duty and its actions (Resume; Settings, Vehicles &
+    /// garage, Routes & shifts, Reset to road, Restart duty, End duty: the driving HUD keeps only the pause button, UI stage 7). Right: the trip so far, read live from the game (route progress, passengers, fares, comfort,
     /// incidents); nothing is invented. Restart and End duty ask for confirmation first (Cancel is the default choice),
     /// because leaving a career trip earns nothing (career GDD §3.2); money already earned stays.
     /// <see cref="RestartDuty"/> and <see cref="MainMenuButton"/> act immediately (tests, automation); the on-screen
@@ -22,8 +22,11 @@ namespace BharatBus
         public bool IsOpen => panel && panel.activeSelf;
         /// <summary>True while a Restart / End duty confirmation is showing.</summary>
         public bool Confirming => confirm;
+        /// <summary>True while a screen opened from the pause menu (settings, garage, routes) covers it.</summary>
+        public bool SubScreenOpen => (settings && settings.IsOpen) || (garage && garage.IsOpen) || (shifts && shifts.IsOpen);
 
-        Canvas canvas; GameObject panel, content, confirm; GameSettingsPanel settings; BusInput hooked; Font font;
+        Canvas canvas; GameObject panel, content, confirm; GameSettingsPanel settings; BusInput hooked;
+        BharatBus.Mods.GarageMenu garage; ShiftSelectPanel shifts; MobileDash dash;
         readonly HudHider hud = new HudHider();
         Text dutyTitle, dutyMode, note, progressText, nextStopText; Image progressFill;
         Text boardedV, onboardV, faresV, stopsV, comfortV, incidentsV;
@@ -32,8 +35,8 @@ namespace BharatBus
 
         void Start()
         {
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             settings = FindFirstObjectByType<GameSettingsPanel>();
+            garage = FindFirstObjectByType<BharatBus.Mods.GarageMenu>(); shifts = FindFirstObjectByType<ShiftSelectPanel>(); dash = FindFirstObjectByType<MobileDash>();
             BuildUi();
             panel.SetActive(false);
         }
@@ -43,9 +46,11 @@ namespace BharatBus
             // BusInput may start after this component: hook its pause event once it exists
             if (!hooked && BusInput.I) { hooked = BusInput.I; hooked.OnPause += Toggle; }
             if (!IsOpen) return;
-            // the settings panel opened from here covers this menu and closes back to it
-            bool showContent = !(settings && settings.IsOpen);
-            if (content.activeSelf != showContent) content.SetActive(showContent);
+            // a screen opened from here (settings, garage, routes) covers this menu and closes back to it; the garage
+            // canvas sits below this one, so the whole menu (scrim too) steps aside
+            bool sub = SubScreenOpen;
+            if (content.activeSelf == sub) content.SetActive(!sub);
+            if (canvas.enabled == sub) canvas.enabled = !sub;
             // live numbers (the game is paused, but a resumed-then-paused trip or a late arrival event can change them)
             if ((refreshT -= Time.unscaledDeltaTime) <= 0f) { refreshT = 0.5f; RefreshTrip(); }
         }
@@ -75,12 +80,27 @@ namespace BharatBus
             if (!IsOpen) return;
             if (confirm) { Destroy(confirm); confirm = null; }
             if (settings && settings.IsOpen) settings.Close();
-            panel.SetActive(false);
+            if (garage && garage.IsOpen) garage.Close();
+            if (shifts && shifts.IsOpen) shifts.Close();
+            panel.SetActive(false); canvas.enabled = true;
             hud.Restore();
             GameManager.I?.SetPaused(false);
         }
 
         public void OpenSettings() { settings?.Open(); }
+        /// <summary>The vehicles showroom over the paused drive; closing it comes back here.</summary>
+        public void OpenGarage() { garage?.Open(); }
+        /// <summary>Routes and shifts over the paused drive; choosing one reloads into it, closing comes back here.</summary>
+        public void OpenRoutes() { shifts?.Open(); }
+
+        /// <summary>The Reset to road button: asks first (it counts as a collision in the trip score), then puts the bus
+        /// back upright on the road nearby and resumes.</summary>
+        public void RequestReset()
+        {
+            if (confirm || !dash) return;
+            confirm = UiKit.Confirm("Reset to the road?", "The bus is put back upright on the road nearby, in the left lane when the route is close. It counts as a collision in the trip score.",
+                "Reset", false, () => { confirm = null; Resume(); dash.ResetBus(); }, () => confirm = null);
+        }
 
         /// <summary>The Restart duty button: asks first, then <see cref="RestartDuty"/>.</summary>
         public void RequestRestart()
@@ -164,11 +184,15 @@ namespace BharatBus
             var t = Th;
             canvas = UiKit.Canvas(transform, "PauseCanvas", 505, out var safe);   // above the garage (500), below settings (510)
 
-            // the in-game opener stays in the HUD row (restyled with the HUD in stage 7)
-            var open = MakeOpener(canvas.transform, "II", Toggle);
-            var or = open.GetComponent<RectTransform>(); or.anchorMin = or.anchorMax = new Vector2(1f, 1f); or.pivot = new Vector2(1f, 1f);
-            or.anchoredPosition = new Vector2(-412, -16); or.sizeDelta = new Vector2(80, 52);   // left of SHIFTS (-226, 170 wide)
-            UiScale.KeepSize(or);   // P6-05: the top-right HUD row stays at 100 % beside the navigation banner
+            // the HUD's pause button (UI stage 7): 88 px, top right inside the safe area. "II" stays a direct child of the canvas
+            // (HudHider and the title find it by name) and fills the safe area; only its 88 px face takes touches
+            var ii = new GameObject("II", typeof(RectTransform), typeof(SafeAreaFitter), typeof(Button)); ii.transform.SetParent(canvas.transform, false);
+            UiKit.Fill((RectTransform)ii.transform);
+            var face = UiKit.Panel(ii.transform, PanelStyle.Glass, "Face"); face.raycastTarget = true;
+            UiKit.Place(face.rectTransform, new Vector2(1, 1), new Vector2(t.touch, t.touch), new Vector2(-36, -28));
+            var fe = UiKit.Shape(face.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(fe.rectTransform);
+            for (int i = 0; i < 2; i++) { var bar = UiKit.Shape(face.transform, "Bar", t.text, 2); UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(9, 32), new Vector2(i == 0 ? -9 : 9, 0)); }
+            var open = ii.GetComponent<Button>(); open.targetGraphic = face; open.onClick.AddListener(Toggle); face.gameObject.AddComponent<UiPress>();
 
             // the frozen scene shows behind a dark scrim (the HUD is hidden, so no text bleeds through)
             panel = new GameObject("PauseShade", typeof(RectTransform), typeof(CanvasGroup)); panel.transform.SetParent(canvas.transform, false);
@@ -188,9 +212,15 @@ namespace BharatBus
             dutyMode = UiKit.Label(left, "", TextStyle.Body, t.text2);
             UiKit.Size(UiKit.Rect(left, "Gap"), -1, 20);
             var resume = UiKit.Button(left, "Resume", ButtonVariant.Primary, Resume, "Resume"); UiKit.Size(resume, -1, 112); UiKit.LabelOf(resume).fontSize = 40;
-            UiKit.Size(UiKit.Button(left, "Settings", ButtonVariant.Secondary, OpenSettings, "Settings"), -1, t.controlHeight);
-            UiKit.Size(UiKit.Button(left, "Restart duty", ButtonVariant.Secondary, RequestRestart, "Restart duty"), -1, t.controlHeight);
-            UiKit.Size(UiKit.Button(left, "End duty", ButtonVariant.Danger, RequestEndDuty, "End duty"), -1, t.controlHeight);
+            void Pair(string a, ButtonVariant va, UnityEngine.Events.UnityAction fa, string b, ButtonVariant vb, UnityEngine.Events.UnityAction fb)
+            {
+                var row = UiKit.Rect(left, a + " row"); UiKit.Row(row, 12, null, TextAnchor.MiddleLeft, true); UiKit.Size(row, -1, t.controlHeight);
+                UiKit.Size(UiKit.Button(row, a, va, fa, a), -1, t.controlHeight, 1);
+                UiKit.Size(UiKit.Button(row, b, vb, fb, b), -1, t.controlHeight, 1);
+            }
+            Pair("Settings", ButtonVariant.Secondary, OpenSettings, "Vehicles & garage", ButtonVariant.Secondary, OpenGarage);
+            Pair("Routes & shifts", ButtonVariant.Secondary, OpenRoutes, "Reset to road", ButtonVariant.Secondary, RequestReset);
+            Pair("Restart duty", ButtonVariant.Secondary, RequestRestart, "End duty", ButtonVariant.Danger, RequestEndDuty);
             note = UiKit.Label(left, "", TextStyle.Caption);
 
             // right: the trip so far
@@ -213,17 +243,6 @@ namespace BharatBus
             }
             boardedV = Fact("Passengers boarded"); onboardV = Fact("On board now"); faresV = Fact("Fares and tips");
             stopsV = Fact("Stops served"); comfortV = Fact("Ride comfort (avg)"); incidentsV = Fact("Collisions · speeding");
-        }
-
-        Button MakeOpener(Transform parent, string label, UnityEngine.Events.UnityAction act)
-        {
-            var g = new GameObject(label, typeof(Image), typeof(Button)); g.transform.SetParent(parent, false);
-            g.GetComponent<Image>().color = new Color(0.06f, 0.09f, 0.08f, 0.8f);
-            var b = g.GetComponent<Button>(); b.onClick.AddListener(act);
-            var tg = new GameObject("Text", typeof(Text)); tg.transform.SetParent(g.transform, false);
-            var x = tg.GetComponent<Text>(); x.font = font; x.fontSize = 30; x.color = Color.white; x.alignment = TextAnchor.MiddleCenter; x.text = label; x.raycastTarget = false;
-            var r = x.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = new Vector2(6, 0); r.offsetMax = new Vector2(-6, 0);
-            return b;
         }
     }
 }

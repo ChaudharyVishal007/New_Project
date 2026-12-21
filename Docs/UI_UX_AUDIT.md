@@ -415,4 +415,4 @@ Not done in this stage: the round minimap (deferred), localisation (no system ye
 
 Tests before the gate (Editor, console errors 0): UiKit 16/16, Title 8/8, Routes 8/8, Showroom 8/8, Settings 17/17, Menu 15/15, Accessibility 9/9, Pause 7/7, Trip results 10/10, Passenger panel 6/6, Loading screen 3/3.
 
-Full gate: see below.
+Full gate (`run_all.sh --graphics`, Editor only, `tests_graphics.txt`): 33 suites, 33 PASS, console errors 0. The navigation marker check that failed once in the stage 7 gate passed. Not tested: on a phone (stage 9).

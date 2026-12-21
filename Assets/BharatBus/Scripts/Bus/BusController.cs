@@ -119,6 +119,9 @@ namespace BharatBus
         [NonSerialized] public bool doorsOpen;
         /// <summary>Condition multipliers set by <see cref="BusCondition"/> (P5-03): service brake torque and engine torque. 1 = new.</summary>
         [NonSerialized] public float brakeFactor = 1f, engineFactor = 1f;
+        /// <summary>Brief 4 air brakes (set by BusSystems): service brake effectiveness of the front (secondary circuit) and rear
+        /// (primary circuit) axles, and the spring brakes applied by lost air (0..1, on the rear axle like the parking brake).</summary>
+        [NonSerialized] public float frontServiceAir = 1f, rearServiceAir = 1f, springBrake01 = 0f;
         /// <summary>Service brake input 0–1 this physics step (wear, P5-03).</summary>
         public float Brake01 { get; private set; }
 
@@ -290,11 +293,11 @@ namespace BharatBus
                 a.left.motorTorque = motor;
                 a.right.motorTorque = motor;
 
-                float b = brk * brakeTorque * brakeFactor * (a.steering ? 0.55f : 0.45f);
+                float b = brk * brakeTorque * brakeFactor * (a.steering ? 0.55f * frontServiceAir : 0.45f * rearServiceAir);
                 Brake01 = brk;
                 if (a.motor) b += (engineBrakeAxle + retarderAxle) / motorWheels;
                 if (thr == 0 && brk == 0 && SpeedKmh < 1.5f) b += brakeTorque * 0.25f; // hill-hold
-                if (inp.Handbrake && !a.steering) b += handbrakeTorque;
+                if (!a.steering) b += handbrakeTorque * Mathf.Max(inp.Handbrake ? 1f : 0f, springBrake01);   // parking brake, or spring brakes from lost air
                 a.left.brakeTorque = b;
                 a.right.brakeTorque = b;
 

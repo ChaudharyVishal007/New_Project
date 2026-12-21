@@ -65,8 +65,11 @@ public static class SystemsTests
         // 07 live: systems on the bus, gauges show the model
         var bus = Object.FindFirstObjectByType<BusController>(); var sys = bus.GetComponent<BusSystems>(); var g = Object.FindFirstObjectByType<SystemsGauges>();
         await Seconds(0.5f);
-        bool shows = sys && g && g.Readout.Contains($"AIR {sys.Model.AirBar:0.0} bar") && g.Readout.Contains($"FUEL {sys.Model.Fuel01 * 100f:0} %") && g.cockpitText && g.cockpitText.text.Contains("bar");
-        Check("07 BusSystems on the bus; screen and cockpit gauges show it", shows, g ? $"{g.Readout}; cockpit '{(g.cockpitText ? g.cockpitText.text : "none")}'" : "no gauges");
+        // cockpit: since brief 4 the cluster's centre display (ClusterDisplay) shows it, not SystemsGauges' old text line
+        var cd = bus.GetComponent<ClusterDisplay>();
+        bool cockpit = cd && cd.Built && Mathf.Abs(cd.FuelShown - sys.Model.Fuel01) < 0.02f;
+        bool shows = sys && g && g.Readout.Contains($"AIR {sys.Model.AirBar:0.0} bar") && g.Readout.Contains($"FUEL {sys.Model.Fuel01 * 100f:0} %") && cockpit;
+        Check("07 BusSystems on the bus; screen and cockpit gauges show it", shows, g ? $"{g.Readout}; cockpit display {(cd ? $"fuel {cd.FuelShown:0.00}" : "none")}" : "no gauges");
         if (!sys || !g) return Summary();
 
         // 08 live: the running engine burns fuel; a door movement uses air
@@ -77,8 +80,10 @@ public static class SystemsTests
 
         // 09 live: low air turns the gauge red and the cockpit shows LOW AIR
         sys.Model = new VehicleSystemsModel(new VehicleSystemsConfig { airStart = 4f }); await Seconds(0.6f);
-        bool red = g.AirColor.r > 0.8f && g.AirColor.g < 0.4f; string ck = g.cockpitText.text;
-        Check("09 low air: red on screen, LOW AIR in the cockpit", red && ck.Contains("\nLOW AIR"), $"'{g.Readout.Split('|')[0].Trim()}' colour {g.AirColor}; cockpit '{ck}'");
+        // cockpit: since brief 4 the cluster's LOW AIR lamp (ClusterDisplay), not SystemsGauges' old text line
+        string ck = cd ? string.Join(",", cd.LitLamps) : "no display";
+        bool red = g.AirColor.r > 0.8f && g.AirColor.g < 0.4f;
+        Check("09 low air: red on screen, LOW AIR in the cockpit", red && ck.Contains("LOW AIR"), $"'{g.Readout.Split('|')[0].Trim()}' colour {g.AirColor}; cockpit lamps '{ck}'");
 
         // 10 live: an empty tank stops the engine; refuelled, it restarts
         sys.Model = new VehicleSystemsModel(new VehicleSystemsConfig { fuelStart01 = 0f }); await Seconds(1.5f);

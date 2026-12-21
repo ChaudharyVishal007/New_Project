@@ -17,6 +17,13 @@ namespace BharatBus
         public float brakeFullApplication = 0.35f;
         public float doorCycle = 0.08f, parkingRelease = 0.25f, leakPerSec = 0.002f;
         public float lowAirWarning = 5.5f;
+        [Header("Dual circuit and spring brakes (brief 4; APPROXIMATIONS, North American manuals give 3.8-5.9 bar warnings)")]
+        [Tooltip("service brake force per circuit: none at or below the first value, full at or above the second (bar)")]
+        public float serviceNone = 1.0f, serviceFull = 4.0f;
+        [Tooltip("spring (parking) brakes: start to apply below springRelease, fully applied at springFull (bar), fed by the higher circuit")]
+        public float springRelease = 4.5f, springFull = 2.5f;
+        [Tooltip("once applied at a standstill, the spring brakes stay on until the feeding pressure is back above this (bar)")]
+        public float springResetAbove = 5.0f;
 
         [Header("Fuel (litres)")]
         public float tankLitres = 250f, fuelStart01 = 0.7f;
@@ -47,11 +54,24 @@ namespace BharatBus
         {
             public bool engineRunning;
             public float rpm, load01, speedMs, brake01;
-            public bool handbrake, doorMoved;
+            public bool handbrake, doorMoved, stationary;
         }
 
         public readonly VehicleSystemsConfig cfg;
-        public float AirBar { get; private set; }
+        /// <summary>Primary circuit (rear axle service brakes), bar.</summary>
+        public float PrimaryBar { get; private set; }
+        /// <summary>Secondary circuit (front axle service brakes), bar.</summary>
+        public float SecondaryBar { get; private set; }
+        /// <summary>The lower circuit: what the low-air warning watches (unchanged meaning from P3-04's single reservoir).</summary>
+        public float AirBar => Mathf.Min(PrimaryBar, SecondaryBar);
+        /// <summary>Extra leak per circuit (bar/s), for tests and failures. 0 normally.</summary>
+        public float primaryExtraLeak, secondaryExtraLeak;
+        /// <summary>Service brake effectiveness of each circuit (0..1).</summary>
+        public float RearService01 => Mathf.InverseLerp(cfg.serviceNone, cfg.serviceFull, PrimaryBar);
+        public float FrontService01 => Mathf.InverseLerp(cfg.serviceNone, cfg.serviceFull, SecondaryBar);
+        /// <summary>Spring (parking) brake application from lost air, 0 = held off, 1 = fully applied.</summary>
+        public float Spring01 { get; private set; }
+        public bool SpringApplied => Spring01 > 0.01f;
         public float FuelLitres { get; private set; }
         public float CoolantC { get; private set; }
         public bool Compressing { get; private set; }
@@ -62,12 +82,12 @@ namespace BharatBus
         public bool Overheat => CoolantC > cfg.overheatWarning;
         public bool Empty => FuelLitres <= 0f;
 
-        float lastBrake; bool lastHandbrake;
+        float lastBrake; bool lastHandbrake, springLatched;
 
         public VehicleSystemsModel(VehicleSystemsConfig c)
         {
             cfg = c ?? new VehicleSystemsConfig();
-            AirBar = cfg.airStart; FuelLitres = cfg.tankLitres * cfg.fuelStart01; CoolantC = cfg.coolantStart;
+            PrimaryBar = SecondaryBar = cfg.airStart; FuelLitres = cfg.tankLitres * cfg.fuelStart01; CoolantC = cfg.coolantStart;
             lastHandbrake = true;
         }
 
@@ -83,18 +103,33 @@ namespace BharatBus
             if (dt <= 0f) return;
             bool run = i.engineRunning && !Empty;
 
-            // ---- air: compressor with governor hysteresis; brake applications, door cycles and parking release use air
-            if (AirBar >= cfg.compressorCutOut) Compressing = false;
+            // ---- air, two circuits (brief 4): the compressor (governor on the lower circuit) fills both through the protection
+            // valve; a brake application draws on both; door cycles use the primary (accessories), releasing the parking brake
+            // fills the spring chambers from whichever circuit is higher
+            if (AirBar >= cfg.compressorCutOut || Mathf.Max(PrimaryBar, SecondaryBar) > cfg.compressorCutOut + 0.15f) Compressing = false;
             else if (AirBar <= cfg.compressorCutIn) Compressing = true;
             if (run && Compressing)
-                AirBar += cfg.compressorIdleRate * Mathf.Clamp(i.rpm / Mathf.Max(1f, cfg.idleRpm), 1f, cfg.maxRpmFactor) * dt;
-            float applied = Mathf.Max(0f, Mathf.Clamp01(i.brake01) - lastBrake);
-            AirBar -= applied * cfg.brakeFullApplication;
-            if (i.doorMoved) AirBar -= cfg.doorCycle;
-            if (lastHandbrake && !i.handbrake) AirBar -= cfg.parkingRelease;
-            AirBar -= cfg.leakPerSec * dt;
-            AirBar = Mathf.Clamp(AirBar, 0f, cfg.compressorCutOut + 0.2f);
+            {
+                float fill = cfg.compressorIdleRate * Mathf.Clamp(i.rpm / Mathf.Max(1f, cfg.idleRpm), 1f, cfg.maxRpmFactor) * dt;
+                if (PrimaryBar < cfg.compressorCutOut) PrimaryBar += fill;
+                if (SecondaryBar < cfg.compressorCutOut) SecondaryBar += fill;
+            }
+            float applied = Mathf.Max(0f, Mathf.Clamp01(i.brake01) - lastBrake) * cfg.brakeFullApplication;
+            PrimaryBar -= applied; SecondaryBar -= applied;
+            if (i.doorMoved) PrimaryBar -= cfg.doorCycle;
+            if (lastHandbrake && !i.handbrake) { if (PrimaryBar >= SecondaryBar) PrimaryBar -= cfg.parkingRelease; else SecondaryBar -= cfg.parkingRelease; }
+            PrimaryBar -= (cfg.leakPerSec + primaryExtraLeak) * dt;
+            SecondaryBar -= (cfg.leakPerSec + secondaryExtraLeak) * dt;
+            PrimaryBar = Mathf.Clamp(PrimaryBar, 0f, cfg.compressorCutOut + 0.2f);
+            SecondaryBar = Mathf.Clamp(SecondaryBar, 0f, cfg.compressorCutOut + 0.2f);
             lastBrake = Mathf.Clamp01(i.brake01); lastHandbrake = i.handbrake;
+
+            // ---- spring brakes: held off by the higher circuit; once applied at a standstill they stay until it is refilled
+            float feed = Mathf.Max(PrimaryBar, SecondaryBar);
+            float s = Mathf.InverseLerp(cfg.springRelease, cfg.springFull, feed);
+            if (springLatched && feed >= cfg.springResetAbove) springLatched = false;
+            if (s > 0.01f && i.stationary) springLatched = true;
+            Spring01 = springLatched ? 1f : s;
 
             // ---- fuel
             if (run)

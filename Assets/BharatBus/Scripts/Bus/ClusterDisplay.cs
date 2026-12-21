@@ -6,7 +6,7 @@ namespace BharatBus
     /// <summary>
     /// Brief 4 (cockpit), step 1: the instrument cluster's centre display, built at start between the two dials on the
     /// surface of the existing display box (geometry from Tools/Blender/hrtc_interior.py is unchanged).
-    ///   gear (the existing GearText, moved onto the screen) · bar gauges for air, fuel and coolant · a row of warning lamps.
+    ///   gear (the existing GearText, moved onto the screen) · bar gauges for air circuits 1 and 2, fuel and coolant · warning lamps.
     /// Every value comes from the live simulation: <see cref="BusSystems"/> (VehicleSystemsModel: air, fuel, coolant),
     /// <see cref="BusController"/> (engine state), <see cref="BusInput"/> (parking brake). Nothing has a fixed value.
     /// Lamp check: while the engine cranks every lamp lights and both needles sweep to full scale and back
@@ -29,7 +29,7 @@ namespace BharatBus
         CockpitInstruments ci; BusController bus; BusSystems systems;
         Transform root; Material mat; MaterialPropertyBlock mpb; static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         readonly List<Lamp> lamps = new List<Lamp>();
-        Transform airFill, fuelFill, tempFill; Renderer airR, fuelR, tempR; TextMesh airT, fuelT, tempT;
+        Transform airFill, air2Fill, fuelFill, tempFill; Renderer airR, air2R, fuelR, tempR; TextMesh airT, air2T, fuelT, tempT;
         float startT = -1f, textT; bool built;
 
         static readonly Color Screen = new Color(0.03f, 0.035f, 0.04f), Track = new Color(0.16f, 0.18f, 0.19f), Ok = new Color(0.31f, 0.78f, 0.66f),
@@ -39,6 +39,7 @@ namespace BharatBus
         public IEnumerable<string> LitLamps { get { foreach (var l in lamps) if (l.lit) yield return l.id; } }
         /// <summary>For tests: bar fills 0..1 as shown (air of 10 bar, fuel, coolant 40-120 °C).</summary>
         public float AirShown { get; private set; } = -1f;
+        public float Air2Shown { get; private set; } = -1f;
         public float FuelShown { get; private set; } = -1f;
         public float TempShown { get; private set; } = -1f;
         /// <summary>For tests: true during the start-up lamp check.</summary>
@@ -85,11 +86,11 @@ namespace BharatBus
             Quad("Screen", root, Vector2.zero, size, 0.0006f, Screen);
 
             // gear, top centre (the existing TextMesh keeps being written by CockpitInstruments)
-            g.SetParent(root, false); g.localPosition = new Vector3(0f, h / 2 - 0.022f, -0.0004f); g.localRotation = Quaternion.identity;
+            g.SetParent(root, false); g.localPosition = new Vector3(0f, h / 2 - 0.018f, -0.0004f); g.localRotation = Quaternion.identity;
             ci.gearText.characterSize = 0.0042f;
 
             // three bar gauges
-            float y = h / 2 - 0.048f, bw = w - 0.016f - 0.036f;
+            float y = h / 2 - 0.042f, bw = w - 0.016f - 0.036f;
             (Transform fill, Renderer r, TextMesh t) Bar(string n, string label)
             {
                 Label(n + "Label", root, new Vector2(x0, y + 0.0045f), label, 0.0062f, TextAnchor.LowerLeft, Text);
@@ -98,10 +99,11 @@ namespace BharatBus
                 var f = Quad(n + "Fill", root, new Vector2(x0 + 0.036f, y), new Vector2(bw, 0.0035f), 0f, Ok);
                 var piv = new GameObject(n + "Pivot").transform; piv.SetParent(root, false); piv.localPosition = new Vector3(x0 + 0.036f, y, 0f);
                 f.transform.SetParent(piv, true); f.transform.localPosition = new Vector3(bw / 2, 0f, 0f);
-                y -= 0.016f;
+                y -= 0.0125f;
                 return (piv, f, val);
             }
-            (airFill, airR, airT) = Bar("Air", "AIR");
+            (airFill, airR, airT) = Bar("Air", "AIR 1");
+            (air2Fill, air2R, air2T) = Bar("Air2", "AIR 2");
             (fuelFill, fuelR, fuelT) = Bar("Fuel", "FUEL");
             (tempFill, tempR, tempT) = Bar("Temp", "TEMP");
 
@@ -113,9 +115,9 @@ namespace BharatBus
             lamps.Add(new Lamp { id = "TEMP", label = "TEMP", color = Red, on = () => systems && systems.Model != null && systems.Model.Overheat });
             lamps.Add(new Lamp { id = "OIL", label = "OIL", color = Red, on = EngineStopped });          // no oil model: no pressure while not running
             lamps.Add(new Lamp { id = "CHARGE", label = "BATT", color = Red, on = EngineStopped });      // alternator only charges while running
-            lamps.Add(new Lamp { id = "PARK", label = "P", color = Red, on = () => inp() && inp().Handbrake });
+            lamps.Add(new Lamp { id = "PARK", label = "P", color = Red, on = () => (inp() && inp().Handbrake) || (systems && systems.Model != null && systems.Model.SpringApplied) });   // parking or spring brakes
             lamps.Add(new Lamp { id = "STOP", label = "STOP", color = Red, on = () => systems && systems.Model != null && (systems.Model.LowAir || systems.Model.Overheat) });
-            float lw = (w - 0.016f - 0.006f) / 4f, lh = 0.0095f, ly = -h / 2 + 0.008f + lh / 2 + lh + 0.003f;
+            float lw = (w - 0.016f - 0.006f) / 4f, lh = 0.0095f, ly = -h / 2 + 0.006f + lh / 2 + lh + 0.003f;
             for (int i = 0; i < lamps.Count; i++)
             {
                 int row = i / 4, col = i % 4;
@@ -148,15 +150,17 @@ namespace BharatBus
             var m = systems ? systems.Model : null;
             if (m != null)
             {
-                AirShown = Mathf.Clamp01(m.AirBar / 10f); FuelShown = m.Fuel01; TempShown = Mathf.InverseLerp(40f, 120f, m.CoolantC);
+                AirShown = Mathf.Clamp01(m.PrimaryBar / 10f); Air2Shown = Mathf.Clamp01(m.SecondaryBar / 10f); FuelShown = m.Fuel01; TempShown = Mathf.InverseLerp(40f, 120f, m.CoolantC);
                 airFill.localScale = new Vector3(LampCheck ? 1f : AirShown, 1f, 1f);
+                air2Fill.localScale = new Vector3(LampCheck ? 1f : Air2Shown, 1f, 1f);
                 fuelFill.localScale = new Vector3(LampCheck ? 1f : FuelShown, 1f, 1f);
                 tempFill.localScale = new Vector3(LampCheck ? 1f : TempShown, 1f, 1f);
-                Paint(airR, m.LowAir ? Red : Ok);
+                Paint(airR, m.PrimaryBar < m.cfg.lowAirWarning ? Red : Ok);
+                Paint(air2R, m.SecondaryBar < m.cfg.lowAirWarning ? Red : Ok);
                 Paint(fuelR, m.LowFuel ? Amber : Ok);
                 Paint(tempR, m.Overheat ? Red : m.CoolantC < m.cfg.thermostatOpen - 15f ? Cold : Ok);
                 textT -= Time.unscaledDeltaTime;
-                if (textT <= 0f) { textT = 0.2f; SetText(airT, $"{m.AirBar:0.0} bar"); SetText(fuelT, $"{m.Fuel01 * 100f:0} %"); SetText(tempT, $"{m.CoolantC:0} °C"); }   // 5 Hz: no per-frame strings
+                if (textT <= 0f) { textT = 0.2f; SetText(airT, $"{m.PrimaryBar:0.0} bar"); SetText(air2T, $"{m.SecondaryBar:0.0} bar"); SetText(fuelT, $"{m.Fuel01 * 100f:0} %"); SetText(tempT, $"{m.CoolantC:0} °C"); }   // 5 Hz: no per-frame strings
             }
             for (int i = 0; i < lamps.Count; i++)
             {

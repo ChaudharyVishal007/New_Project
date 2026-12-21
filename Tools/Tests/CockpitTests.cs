@@ -46,7 +46,7 @@ public static class CockpitTests
 
             // 02 bars follow the live model
             var m = sys.Model; await Frames(3);
-            bool live = Mathf.Abs(d.AirShown - m.AirBar / 10f) < 0.02f && Mathf.Abs(d.FuelShown - m.Fuel01) < 0.02f && Mathf.Abs(d.TempShown - Mathf.InverseLerp(40f, 120f, m.CoolantC)) < 0.02f;
+            bool live = Mathf.Abs(d.AirShown - m.PrimaryBar / 10f) < 0.02f && Mathf.Abs(d.Air2Shown - m.SecondaryBar / 10f) < 0.02f && Mathf.Abs(d.FuelShown - m.Fuel01) < 0.02f && Mathf.Abs(d.TempShown - Mathf.InverseLerp(40f, 120f, m.CoolantC)) < 0.02f;
             Check("02 air, fuel and coolant bars show the simulated values", live, $"air {m.AirBar:0.0} bar → {d.AirShown:0.00}, fuel {m.Fuel01:0.00} → {d.FuelShown:0.00}, coolant {m.CoolantC:0} °C → {d.TempShown:0.00}");
 
             // 03-05 warnings from fixed states

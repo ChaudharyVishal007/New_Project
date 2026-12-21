@@ -51,6 +51,10 @@ MonoBehaviour:
   hornVolume: 1
   hornMinDistance: 10
   hornMaxDistance: 350
+  hornElectric: {fileID: 8300000, guid: 9c687c52d4a4848d489ab94cb8635cdd, type: 3}
+  hornAir: {fileID: 8300000, guid: d2d3636f9cf354103a1bda1ed1764467, type: 3}
+  airHornMaxDistance: 600
+  airHornScareRadius: 80
   hornMinHold: 0.22
   hornAttack: 0.025
   hornRelease: 0.12

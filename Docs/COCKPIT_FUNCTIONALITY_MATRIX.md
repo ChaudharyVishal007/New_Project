@@ -1,6 +1,6 @@
 # Cockpit functionality matrix (brief 4)
 
-Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes, step 3 gears, step 4 lights and wipers). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
+Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes, step 3 gears, step 4 lights and wipers, step 5 horns). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
 
 ## Instruments (phase 4)
 
@@ -34,8 +34,8 @@ Status from code inspection, 2026-12-21; rows updated as steps land (step 1 clus
 | Control | Status | Touch | Note |
 |---|---|---|---|
 | Steering wheel rotation | FUNCTIONAL | yes | follows real road-wheel angle × 18 |
-| Steering-wheel horn | PARTIAL | yes | one horn, generated sound |
-| Separate air horn / profiles | MISSING | — | needs sounds (CC0) |
+| Steering-wheel horn | FUNCTIONAL | yes | H / HORN; Electric or Dual tone (Settings → Controls); one looping source, no overlap; 3D (350 m); animals react (40 m). Sounds: GENERATED PLACEHOLDERS |
+| Separate air horn / profiles | FUNCTIONAL | yes | T / AIR (hold); own roof source (600 m), animals react at 80 m; needs ≥ 2.5 bar air. Sound: GENERATED PLACEHOLDER (Tools/Audio/synth_horns.py) until a licensed recording |
 | Accelerator pedal | FUNCTIONAL | yes | moves with input; RPM and audio respond |
 | Brake pedal | FUNCTIONAL | yes | moves; brake lamps; air use per application |
 | Air-brake consequence (low air) | FUNCTIONAL | — | per-axle service brakes fade; spring brakes apply < 4.5 bar, full < 2.5, latched until > 5.0 (AirBrakeTests) |

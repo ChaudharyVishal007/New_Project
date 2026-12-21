@@ -1,0 +1,53 @@
+== HornTests.Run | console errors 0
+result: Horn tests: 9 PASS, 0 FAIL
+PASS 01 three horn profiles with their own sound assets (dual tone, electric, air): Horn, Horn_Electric, Horn_Air
+PASS 02 steering-wheel horn sounds while held and stops after release: on True (Horn), stopped True
+PASS 03 pressing the horn repeatedly plays one instance only: max instances 1, after release 0
+PASS 04 the wheel-horn setting switches between the electric and dual-tone sounds: electric → Horn_Electric, dual → Horn
+PASS 05 the air horn has its own control and source: both can sound, each stops on its own: both True, air released first → air off True
+PASS 06 both horns are 3D sources; the air horn carries further: blend 1.0/1.0, max distance wheel 350 m, air 600 m
+PASS 07 each horn tells the world (animals react) with its own reach: radii heard: 40, 80 m
+PASS 08 the air horn needs air: at 2 bar it does not sound: active False
+PASS 09 the touch AIR button sounds the air horn while held: button True, held True, released True; key T
+== HudTests.Run | console errors 0
+result: HUD tests: 8 PASS, 0 FAIL
+PASS 01 the cluster shows the live speed and gear and replaces the old dash card: cluster '0 | D1 |', expected '0 | D1…', old dash hidden True, gauges 'AIR 7.7 bar | FUEL 70 % | TEMP 61 °C'
+PASS 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers True, back True
+PASS 03 Reset to road asks first (it counts as a collision); Esc backs out: asked True, confirming after Esc False
+PASS 04 the HUD hides under the pause menu and comes back: HUD canvases 4
+PASS 05 every HUD panel and control is inside the safe area, with no overlaps (touch on, 20:9 cut-out): 25 items (19 controls); outside: none; overlaps: none
+PASS 06 every touch target is at least 88 units: 20 targets
+PASS 07 reset, graphics and steering mode left the HUD (pause menu / settings have them): hidden
+PASS 08 the headlight lamp and the LIGHTS button follow the real headlights: on True, off True
+== AccessibilityTests.Run | console errors 0
+result: Accessibility tests: 9 PASS, 0 FAIL
+PASS 01 text 125 %: every UI canvas but the touch controls scales by 1.25: 10 canvases (PauseCanvas, TipsCanvas, SettingsCanvas, LoadingCanvas, PassengerCanvas, GarageCanvas, NavigationUI, TitleCanvas, GaugesCanvas, ShiftCanvas), touch canvas unchanged
+PASS 02 touch 150 %: only the touch controls scale: touch reference (1920.00, 1080.00) → (1280.00, 720.00)
+PASS 03 both sizes persist across a scene reload: text 1.5, touch 1.5, applied ShiftCanvas 1.5, PassengerCanvas 1.5, SettingsCanvas 1.5, LoadingCanvas 1.5, MobileUI 1.5, NavigationUI 1.5, GaugesCanvas 1.5, PauseCanvas 1.5, TipsCanvas 1.5, TitleCanvas 1.5, GarageCanvas 1.5
+PASS 04 150 % text: no text overflows its box (Game view 2433×1226): HUD, settings, keys, pause, title, 6 tips, shifts, garage
+PASS 05 rebind and conflict swap: one key per action: Door H, Horn K
+PASS 06 fixed and non-keyboard keys cannot be bound: Door still H
+PASS 07 bindings persist (read back from the device preferences): SteerLeft=A;SteerRight=D;Accelerate=W;Br…
+PASS 08 the tips show the current keys: 'r T to accelerate, left peda…'
+PASS 09 keys panel: pick, Escape cancels, a key binds, Reset restores the defaults: picking True, cancel True, bind True, reset True
+== SettingsPanelTests.Run | console errors 0
+result: Settings panel tests: 17 PASS, 0 FAIL
+PASS 01 settings panel in the scene: ok
+PASS 02 open shows the panel and pauses: open True, paused True
+PASS 03 every category has rows; all settings present (earlier ten included): 25 rows in 5 categories
+PASS 04 graphics row applies the profile: saved 1, current Medium
+PASS 05 graphics wraps Ultra → Auto: saved -1, current Ultra
+PASS 06 time row sets DayNightWeather.hour: Morning → Midday, hour 12.5
+PASS 07 weather row changes weather: Clear → Rain
+PASS 08 navigation voice toggles the saved setting: True → False
+PASS 09 volume steps 10 % and sets the listener: saved 0.70, listener 0.70
+== AmbienceTests.Run | console errors 0
+result: Ambience tests: 8 PASS, 0 FAIL
+PASS 01 ambience manager with all clips: ok
+PASS 02 birds by day, insects at night: birds 0.35/0.00, insects 0.00/0.25 (day/night)
+PASS 03 rain bed plays in rain (and damps the birds), stops after: rain playing True, after clear False; birds in rain 0.12
+PASS 04 bazaar murmur at the starting bus stand: volume 0.70 at (1638.58, 965.22, 6938.98)
+PASS 05 distant traffic follows the traffic density: off 0.00, normal 0.21
+PASS 06 every traffic vehicle has a horn of its type: 24 of 24
+PASS 07 the cabin muffles outside ambience: birds 0.35 -> 0.16, low-pass 1836 Hz
+PASS 08 ambience reaches the AudioListener: peak RMS 0.00234 at 2 % listener volume

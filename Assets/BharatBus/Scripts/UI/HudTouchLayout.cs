@@ -22,7 +22,7 @@ namespace BharatBus
 
         struct Toggle { public Image bg, border; public Graphic[] fg; public System.Func<bool> on; public bool lit; }
         readonly List<Toggle> toggles = new List<Toggle>();
-        BusController bus; BusLights lights; BusDoor door; BusWipers wipers; bool blinkOn; float refreshT;
+        BusController bus; BusLights lights; BusDoor door; BusWipers wipers; BusAudioManager audioMgr; bool blinkOn; float refreshT;
         static UiTheme Th => UiTheme.Current;
         /// <summary>For tests: the names of the controls that are lit now.</summary>
         public IEnumerable<string> LitNames { get { foreach (var t in toggles) if (t.lit) yield return t.bg.name; } }
@@ -33,7 +33,7 @@ namespace BharatBus
             bus = FindFirstObjectByType<BusController>();
             lights = bus ? bus.GetComponent<BusLights>() : FindFirstObjectByType<BusLights>();
             door = bus ? bus.GetComponent<BusDoor>() : FindFirstObjectByType<BusDoor>();
-            wipers = FindFirstObjectByType<BusWipers>();
+            wipers = FindFirstObjectByType<BusWipers>(); audioMgr = bus ? bus.GetComponent<BusAudioManager>() : null;
             if (lights) lights.OnBlink += Blink;
             Apply();
         }
@@ -99,6 +99,14 @@ namespace BharatBus
             Style(touch, "Wipers", "WIPER", new Vector2(0, 0), Cell(gx, 0, 2), Vector2.one * cell, Chevron.None, () => wipers && wipers.WantSweep);   // lit while the wipers are meant to sweep (Auto: only in rain)
             Make(touch, "HighBeam", () => BusInput.I?.HighBeam());
             Style(touch, "HighBeam", "HIGH", new Vector2(0, 0), Cell(gx, 1, 2), Vector2.one * cell, Chevron.None, () => lights && lights.HighBeam);
+
+            // brief 4 step 5: the separate air horn (hold), above the wiper button
+            if (!touch.Find("AirHorn"))
+            {
+                var ah = new GameObject("AirHorn", typeof(RectTransform), typeof(Image), typeof(MobileButton)); ah.transform.SetParent(touch, false);
+                ah.GetComponent<MobileButton>().action = MobileButton.Action.AirHorn;
+            }
+            Style(touch, "AirHorn", "AIR", new Vector2(0, 0), Cell(gx, 0, 3), Vector2.one * cell, Chevron.None, () => audioMgr && audioMgr.AirHornActive);
 
             // brief 4: the push-button gear selector, D over N over R, beside the grid (left of the driver in a right-hand-drive coach)
             foreach (var (sel, row) in new[] { (BusController.Selector.D, 2), (BusController.Selector.N, 1), (BusController.Selector.R, 0) })

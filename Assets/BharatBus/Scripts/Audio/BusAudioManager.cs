@@ -26,7 +26,25 @@ namespace BharatBus
         // ---- state for the debug overlay / validation
         public float[] LayerWeights { get; } = new float[5];   // idle, low, mid, high, brake
         public float SmoothedLoad { get; private set; }
-        public bool HornActive { get; private set; }
+        public bool HornActive => wheel.active;
+        /// <summary>Brief 4: the separate air horn (T key, AIR touch button), its own source and sound.</summary>
+        public bool AirHornActive => air.active;
+        /// <summary>Horn profiles: the steering-wheel horn is Electric or DualTone (per device setting); Air is the separate horn.</summary>
+        public enum HornProfile { Electric, DualTone, Air }
+        public static HornProfile WheelHorn
+        {
+            get => (HornProfile)Mathf.Clamp(PlayerPrefs.GetInt("bharatbus_wheel_horn", (int)HornProfile.DualTone), 0, 1);
+            set { PlayerPrefs.SetInt("bharatbus_wheel_horn", value == HornProfile.Electric ? 0 : 1); PlayerPrefs.Save(); }
+        }
+        /// <summary>For tests: the clip each horn source plays.</summary>
+        public AudioClip WheelHornClip => wheel.src ? wheel.src.clip : null;
+        public AudioClip AirHornClip => air.src ? air.src.clip : null;
+        public AudioSource WheelHornSource => wheel.src;
+        public AudioSource AirHornSource => air.src;
+
+        /// <summary>One horn: a single looping source (holding never stacks instances), tap = short blast, soft attack/release.</summary>
+        class HornChannel { public AudioSource src; public bool down, active; public float held, vol; }
+        readonly HornChannel wheel = new HornChannel(), air = new HornChannel();
         public BusCamera.Mode CameraMode { get; private set; } = BusCamera.Mode.Chase;
         public int ActiveSources { get; private set; }
 
@@ -36,9 +54,8 @@ namespace BharatBus
         AudioLowPassFilter engineLpf;
         int lastGear = 1;
         bool wasBraking, gravel;
-        float hornHeld, hornVol, engineFade, surfaceT;
+        float engineFade, surfaceT;
         int routeHint = -1;
-        bool hornDown;
 
         void Awake()
         {
@@ -53,7 +70,9 @@ namespace BharatBus
             engineLpf = engineBay.AddComponent<AudioLowPassFilter>(); engineLpf.cutoffFrequency = 22000f; engineLpf.enabled = false;
             retarder = Source(Emitter("RearAxle", new Vector3(0f, 0.7f, -2.7f)), config.retarder, true, 0.8f, 4f, 80f);
             horn = Source(Emitter("FrontHorn", new Vector3(0f, 0.9f, 6.1f)), config.horn, true, 1f, config.hornMinDistance, config.hornMaxDistance);
-            horn.priority = 0;
+            horn.priority = 0; wheel.src = horn;
+            air.src = Source(Emitter("RoofAirHorn", new Vector3(0f, 3.4f, 5.6f)), config.hornAir ? config.hornAir : config.horn, true, 1f, config.hornMinDistance, config.airHornMaxDistance);
+            air.src.priority = 0;
             tyre = Source(Emitter("Tyres", new Vector3(0f, 0.4f, 0f)), config.tyreRoll, true, 0.8f, 5f, 90f);
             wind = Source(Emitter("Wind", new Vector3(0f, 3.0f, 4.5f)), config.wind, true, 0.7f, 5f, 60f);
             var driver = Emitter("Driver", new Vector3(0.7f, 2.2f, 4.5f));
@@ -61,7 +80,7 @@ namespace BharatBus
             reverse = Source(Emitter("ReverseBuzzer", new Vector3(0f, 2.5f, -5.8f)), config.reverseBeep, true, 0.5f, 5f, 60f);
             sfx = Source(driver, null, false, 0.4f, 3f, 60f);
             sfx.volume = 1f;   // one-shots only: PlayOneShot is scaled by the source volume, and Source() starts at 0 (P0-03: every one-shot was silent)
-            others = new[] { start, retarder, horn, tyre, wind, cabin, reverse, sfx };
+            others = new[] { start, retarder, horn, air.src, tyre, wind, cabin, reverse, sfx };
         }
         AudioSource[] others;
 
@@ -94,7 +113,7 @@ namespace BharatBus
             var inp = BusInput.I;
             if (inp)
             {
-                inp.OnHornDown += HornDown; inp.OnHornUp += HornUp;
+                inp.OnHornDown += HornDown; inp.OnHornUp += HornUp; inp.OnAirHornDown += AirHornDown; inp.OnAirHornUp += AirHornUp;
                 inp.OnLights += Click; inp.OnIndicatorLeft += Click; inp.OnIndicatorRight += Click;
                 inp.OnHazard += Click; inp.OnPause += Click; inp.OnEngine += Click;
                 inp.OnCamera += CameraChanged;
@@ -114,7 +133,7 @@ namespace BharatBus
             var inp = BusInput.I;
             if (inp)
             {
-                inp.OnHornDown -= HornDown; inp.OnHornUp -= HornUp;
+                inp.OnHornDown -= HornDown; inp.OnHornUp -= HornUp; inp.OnAirHornDown -= AirHornDown; inp.OnAirHornUp -= AirHornUp;
                 inp.OnLights -= Click; inp.OnIndicatorLeft -= Click; inp.OnIndicatorRight -= Click;
                 inp.OnHazard -= Click; inp.OnPause -= Click; inp.OnEngine -= Click; inp.OnCamera -= CameraChanged;
             }
@@ -174,11 +193,36 @@ namespace BharatBus
 
         void HornDown()
         {
-            hornDown = true; hornHeld = 0f; HornActive = true;
-            if (!horn.isPlaying) { horn.volume = 0f; horn.Play(); }
-            OnHorn?.Invoke(transform.position, hornScareRadius);
+            // the wheel horn's sound follows the profile setting (changed only while silent, never mid-blast)
+            if (!wheel.active) { var c = WheelHorn == HornProfile.Electric && config.hornElectric ? config.hornElectric : config.horn; if (horn.clip != c) horn.clip = c; }
+            Press(wheel, hornScareRadius);
         }
-        void HornUp() { hornDown = false; }
+        void HornUp() => wheel.down = false;
+        void AirHornDown()
+        {
+            // a pneumatic horn runs on the brake air: below 2.5 bar it cannot sound (APPROXIMATION)
+            var sys = GetComponent<BusSystems>();
+            if (sys && sys.Model != null && sys.Model.AirBar < 2.5f) { GameManager.I?.Message("Not enough air for the air horn", MsgKind.Warn); return; }
+            Press(air, config.airHornScareRadius);
+        }
+        void AirHornUp() => air.down = false;
+
+        void Press(HornChannel h, float scareRadius)
+        {
+            h.down = true; h.held = 0f; h.active = true;
+            if (!h.src.isPlaying) { h.src.volume = 0f; h.src.Play(); }   // one source per horn: a held or repeated press never adds an instance
+            OnHorn?.Invoke(transform.position, scareRadius);
+        }
+
+        void StepHorn(HornChannel h, float dt)
+        {
+            if (!h.active) return;
+            h.held += dt;
+            bool sustain = h.down || h.held < config.hornMinHold;
+            h.vol = Mathf.MoveTowards(h.vol, sustain ? 1f : 0f, dt / (sustain ? config.hornAttack : config.hornRelease));
+            h.src.volume = h.vol * config.hornVolume * Bus;
+            if (!sustain && h.vol <= 0f) { h.src.Stop(); h.active = false; }
+        }
 
         // ---------------------------------------------------------------- per frame
         float Bus => SaveData.Current.busVolume;
@@ -267,15 +311,8 @@ namespace BharatBus
             if (bus.Reverse && state == BusController.EngineState.Running) { if (!reverse.isPlaying) reverse.Play(); reverse.volume = config.reverseVolume * Bus; }
             else if (reverse.isPlaying) reverse.Stop();
 
-            // ---- horn: tap = short blast, hold = continuous; soft attack/release
-            if (HornActive)
-            {
-                hornHeld += dt;
-                bool sustain = hornDown || hornHeld < config.hornMinHold;
-                hornVol = Mathf.MoveTowards(hornVol, sustain ? 1f : 0f, dt / (sustain ? config.hornAttack : config.hornRelease));
-                horn.volume = hornVol * config.hornVolume * Bus;
-                if (!sustain && hornVol <= 0f) { horn.Stop(); HornActive = false; }
-            }
+            // ---- horns: tap = short blast, hold = continuous; soft attack/release (wheel horn and air horn independently)
+            StepHorn(wheel, dt); StepHorn(air, dt);
 
             int active = 0; foreach (var l in layers) if (l.isPlaying) active++;
             foreach (var s2 in others) if (s2.isPlaying) active++;

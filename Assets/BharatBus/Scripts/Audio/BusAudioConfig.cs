@@ -41,6 +41,9 @@ namespace BharatBus
         [Header("Horn")]
         public float hornVolume = 1f;
         public float hornMinDistance = 10f, hornMaxDistance = 350f;
+        [Tooltip("Brief 4 horn profiles: the steering-wheel horn plays 'horn' (dual tone) or 'hornElectric'; the separate air horn plays 'hornAir'.")]
+        public AudioClip hornElectric, hornAir;
+        public float airHornMaxDistance = 600f, airHornScareRadius = 80f;
         [Tooltip("A tap still sounds this long (s).")]
         public float hornMinHold = 0.22f;
         public float hornAttack = 0.025f, hornRelease = 0.12f;

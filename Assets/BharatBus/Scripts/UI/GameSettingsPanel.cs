@@ -156,6 +156,8 @@ namespace BharatBus
                 MobileControlsLayout.RefreshAll();
             });
             AddToggle(Category.Controls, "Gear assist (auto D, hold brake for R)", () => BusController.GearAssist, v => BusController.GearAssist = v);   // brief 4; off = manual D/N/R with interlocks
+            Add(Category.Controls, "Steering-wheel horn", () => BusAudioManager.WheelHorn == BusAudioManager.HornProfile.Electric ? "Electric" : "Dual tone",
+                d => BusAudioManager.WheelHorn = BusAudioManager.WheelHorn == BusAudioManager.HornProfile.Electric ? BusAudioManager.HornProfile.DualTone : BusAudioManager.HornProfile.Electric);   // brief 4; the air horn is separate (T / AIR)
             Add(Category.Controls, "Touch buttons", () => Mathf.RoundToInt(UiScale.Touch * 100f) + " %", d => UiScale.SetTouch(UiScale.Steps[Wrap(StepIndex(UiScale.Touch) + d, UiScale.Steps.Length)]));
 
             // ---- Gameplay & navigation

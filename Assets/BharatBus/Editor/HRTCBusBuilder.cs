@@ -494,6 +494,7 @@ namespace BharatBus.EditorTools
             cfg.doorOpen = C("Door_Open"); cfg.doorClose = C("Door_Close"); cfg.indicatorTick = C("Indicator_Tick");
             cfg.switchClick = C("Switch_Click"); cfg.reverseBeep = C("Reverse_Beep"); cfg.tyreRoll = C("Tyre_Roll");
             cfg.tyreGravel = C("Tyre_Gravel"); cfg.wind = C("Wind"); cfg.cabinAmbience = C("Cabin_Ambience");
+            cfg.hornElectric = C("Horn_Electric"); cfg.hornAir = C("Horn_Air");   // brief 4 horn profiles (Tools/Audio/synth_horns.py placeholders)
             EditorUtility.SetDirty(cfg); AssetDatabase.SaveAssets();
             return cfg;
         }

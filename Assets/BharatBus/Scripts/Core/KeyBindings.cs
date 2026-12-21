@@ -10,7 +10,7 @@ namespace BharatBus
         SteerLeft, SteerRight, Accelerate, Brake, Handbrake, Door, Horn, Camera, Lights, Weather,
         IndicatorLeft, IndicatorRight, Hazard, Engine, Pause, Wipers, Garage, Shifts, Settings, TimeOfDay,
         SelectorUp, SelectorDown,  // brief 4: push-button selector toward D / toward R (appended: saved bindings are by name)
-        HighBeam, FogLights
+        HighBeam, FogLights, AirHorn
     }
 
     /// <summary>
@@ -28,13 +28,13 @@ namespace BharatBus
         {
             KeyCode.A, KeyCode.D, KeyCode.W, KeyCode.S, KeyCode.Space, KeyCode.E, KeyCode.H, KeyCode.C, KeyCode.L, KeyCode.R,
             KeyCode.Q, KeyCode.Z, KeyCode.X, KeyCode.I, KeyCode.P, KeyCode.V, KeyCode.G, KeyCode.J, KeyCode.O, KeyCode.N,
-            KeyCode.F, KeyCode.B, KeyCode.K, KeyCode.U
+            KeyCode.F, KeyCode.B, KeyCode.K, KeyCode.U, KeyCode.T
         };
         static readonly string[] Labels =
         {
             "Steer left", "Steer right", "Accelerate", "Brake / reverse", "Handbrake", "Doors", "Horn", "Camera", "Lights", "Weather",
             "Indicator left", "Indicator right", "Hazard lights", "Engine on / off", "Pause", "Wipers", "Garage", "Shifts", "Settings", "Time of day",
-            "Gear selector toward D", "Gear selector toward R", "High beam", "Fog lamps"
+            "Gear selector toward D", "Gear selector toward R", "High beam", "Fog lamps", "Air horn"
         };
         static KeyCode[] keys;
 

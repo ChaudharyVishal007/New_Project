@@ -9,7 +9,7 @@ namespace BharatBus
     /// </summary>
     public class MobileButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        public enum Action { SteerLeft, SteerRight, Accelerate, Brake, Handbrake, Horn }
+        public enum Action { SteerLeft, SteerRight, Accelerate, Brake, Handbrake, Horn, AirHorn }   // AirHorn appended (brief 4): scene values are by index
         public Action action;
         public float pressedScale = 0.92f;
 
@@ -34,6 +34,7 @@ namespace BharatBus
                 case Action.Brake: i.mBrake = on; break;
                 case Action.Handbrake: i.mHandbrake = on; break;
                 case Action.Horn: if (on) i.HornDown(); else i.HornUp(); break;
+                case Action.AirHorn: if (on) i.AirHornDown(); else i.AirHornUp(); break;
             }
         }
     }

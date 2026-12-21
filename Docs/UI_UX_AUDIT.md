@@ -397,3 +397,22 @@ Follows the approved HUD proposal (design canvas, "Driving HUD"). The four HUD c
   - Rerun after the fix (`tests_rerun_after_gate.txt`): Menu 15/15, Navigation 30/30, console errors 0.
   - Open: the navigation marker check may fail on slow Editor frames. Watch it in later gates.
 - Not tested: on a phone (stage 9).
+
+## Stage 8 log: motion and polish (2026-12-21, branch `ui-stage8-polish`)
+
+Editor only. Evidence: `production/qa/evidence/ui-stage8_2026-12-21/`.
+
+1. **Title orbit camera** (`TitleMenu.Update`). It used to pass through poles, roofs and trees. It now sphere-casts from above the bus, pulls in at once when something is in the way and eases back out. With reduced motion it holds still. `TitleScreenTests` 07/08: over one full turn, 50 of 269 frames pulled in, the bus was never hidden, the camera was never inside an object.
+   - Limit: a pole near the camera can still cross the edge of the picture; the check only covers the line to the bus.
+2. **Trip summary and results** (`PassengerPanel.BuildSummary`). Rebuilt on UiKit: a sheet over a scrim, route as the title, distance and time under it, "Your trip" and "Score" columns, gold for progression, "Continue driving" and "Next shift" at 88 units. The sheet fits the safe area (narrower on 4:3). It fades in. Same data, test hooks and button names. Money popups use the theme font.
+   - Screenshots `summary_*.png` show the screen opened without a real trip (zeros on the left) with the fixed test results from `TripResultsTests`.
+3. **Loading screen** (`SceneLoader`). The scene had no loader, so restart duty and shift changes froze the last frame during the reload. The loader now builds itself in code after the first scene loads (sort order 3000, DontDestroyOnLoad), fades in before the load and out after, and shows the title, the real load progress and a tip.
+   - Tips only describe things the game does. The cows-and-monkeys tip was dropped: `AnimalAI` exists but no animals are placed in the Kangra scene.
+   - `LoadingScreenTests` (new, 3 checks) does a real reload of the scene.
+4. **Screen fades** (`UiFade.Open`). Routes, settings, garage and the title fade in on open (screen time 0.28 s, unscaled, instant with reduced motion). Closing stays instant so the next screen and the HUD come back at once. `UiKitTests` 16.
+
+Not done in this stage: the round minimap (deferred), localisation (no system yet; strings are English and hard-coded).
+
+Tests before the gate (Editor, console errors 0): UiKit 16/16, Title 8/8, Routes 8/8, Showroom 8/8, Settings 17/17, Menu 15/15, Accessibility 9/9, Pause 7/7, Trip results 10/10, Passenger panel 6/6, Loading screen 3/3.
+
+Full gate: see below.

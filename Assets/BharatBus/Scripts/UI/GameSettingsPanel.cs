@@ -67,7 +67,7 @@ namespace BharatBus
             GameManager.I?.SetPaused(true);
             if (DayNightWeather.I) timeIndex = Nearest(DayNightWeather.I.hour);   // the hour may have changed elsewhere (N key, tests)
             snapQuality = SaveData.Current.graphicsQuality; snapGfx = SaveData.Current.graphics.Copy();
-            panel.SetActive(true);
+            panel.SetActive(true); UiFade.Open(panel);
             hud.Hide(canvas);
             ShowCategory(Shown);
         }

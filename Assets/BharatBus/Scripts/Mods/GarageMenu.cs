@@ -65,7 +65,7 @@ namespace BharatBus.Mods
             selectedId = host.ActiveId;
             paint?.Reload();   // player paint files added since
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            panel.SetActive(true);
+            panel.SetActive(true); BharatBus.UI.UiFade.Open(panel);
             HideHud(true);
             Refresh();
             if (showroom) { showroom.Begin(); viewTabs?.Select((int)showroom.Current, false); }

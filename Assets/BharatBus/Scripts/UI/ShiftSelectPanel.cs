@@ -55,7 +55,7 @@ namespace BharatBus
             GameManager.I?.SetPaused(true);
             CareerTab = ShiftPlan.CareerMode;
             selected = Mathf.Max(0, ShiftPlan.Catalog.FindIndex(p => p.id == ShiftPlan.Current.id));
-            panel.SetActive(true);
+            panel.SetActive(true); UiFade.Open(panel);
             hud.Hide(canvas);
             BuildRoute();
             Refresh();

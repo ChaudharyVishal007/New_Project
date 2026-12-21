@@ -103,6 +103,18 @@ public static class UiKitTests
             var texts = root.GetComponentsInChildren<Text>(true);
             int small = texts.Count(x => x.fontSize < t.sizeCaption);
             Check("15 no text below the caption size", small == 0, $"{texts.Length} texts, {small} below {t.sizeCaption}");
+
+            // 16 (UI stage 8): screens fade in on open (paused, unscaled time); instant with reduced motion
+            var scr = UiKit.Rect(safe, "FadeScreen").gameObject; scr.SetActive(false);
+            UiTheme.ReducedMotion = false; Time.timeScale = 0f;
+            scr.SetActive(true); UiFade.Open(scr); await Frames(1);
+            float a0 = scr.GetComponent<CanvasGroup>().alpha;
+            float tw = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - tw < t.screenTime + 0.15f) await Frames(1);
+            float a1 = scr.GetComponent<CanvasGroup>().alpha;
+            UiTheme.ReducedMotion = true; scr.SetActive(false); scr.SetActive(true); UiFade.Open(scr);
+            float a2 = scr.GetComponent<CanvasGroup>().alpha; Time.timeScale = ts0;
+            Check("16 a screen fades in on open while paused (and is fully shown after), instantly with reduced motion", a0 < 0.9f && Mathf.Approximately(a1, 1f) && Mathf.Approximately(a2, 1f),
+                  $"alpha after 1 frame {a0:0.00}, after {t.screenTime + 0.15f:0.00} s {a1:0.00}, reduced motion {a2:0.00}");
         }
         finally
         {

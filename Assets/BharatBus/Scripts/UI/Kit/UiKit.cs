@@ -388,7 +388,16 @@ namespace BharatBus.UI
         public static void In(CanvasGroup g, float d) { if (!g) return; if (UiTheme.ReducedMotion || d <= 0) { g.alpha = 1; return; } g.alpha = 0; Runner(g).StartCoroutine(Run(g, 0, 1, d, 0, false)); }
         public static void OutAfter(CanvasGroup g, float wait, float d, bool destroy) { if (!g) return; Runner(g).StartCoroutine(Run(g, 1, 0, UiTheme.ReducedMotion ? 0 : d, wait, destroy)); }
 
-        static MonoBehaviour Runner(CanvasGroup g) => g.GetComponent<UiFade>() ?? g.gameObject.AddComponent<UiFade>();
+        /// <summary>UI stage 8: a screen fades in when it opens (screen time, ease-out; instant with reduced motion). Closing stays
+        /// instant so the next screen and the HUD come back at once. Adds a CanvasGroup to the panel if it has none.</summary>
+        public static void Open(GameObject panel)
+        {
+            if (!panel) return;
+            if (!panel.TryGetComponent(out CanvasGroup g)) g = panel.AddComponent<CanvasGroup>();
+            In(g, UiTheme.Current.screenTime);
+        }
+
+        static MonoBehaviour Runner(CanvasGroup g) => g.TryGetComponent(out UiFade f) ? f : g.gameObject.AddComponent<UiFade>();
         static IEnumerator Run(CanvasGroup g, float a, float b, float d, float wait, bool destroy)
         {
             float t0 = Time.unscaledTime; while (Time.unscaledTime - t0 < wait) yield return null;

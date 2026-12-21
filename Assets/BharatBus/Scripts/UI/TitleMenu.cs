@@ -75,7 +75,7 @@ namespace BharatBus
                     if (c == canvas || !c.isRootCanvas) continue;
                     var o = c.transform.Find(name); if (o && o.gameObject.activeSelf && o.GetComponent<Button>()) { o.gameObject.SetActive(false); hiddenOpeners.Add(o.gameObject); }
                 }
-            panel.SetActive(true);
+            panel.SetActive(true); UiFade.Open(panel);
             Refresh();
         }
 
@@ -112,7 +112,7 @@ namespace BharatBus
         {
             if (!inMenu) return;
             bool sub = (shifts && shifts.IsOpen) || (garage && garage.IsOpen) || (settings && settings.IsOpen);
-            if (panel.activeSelf == sub) { panel.SetActive(!sub); if (!sub) Refresh(); }
+            if (panel.activeSelf == sub) { panel.SetActive(!sub); if (!sub) { Refresh(); UiFade.Open(panel); } }
             if (GameManager.I && !GameManager.I.Paused) GameManager.I.SetPaused(true);   // a panel closed with its own unpause
             if (cam && bus && !sub)
             {

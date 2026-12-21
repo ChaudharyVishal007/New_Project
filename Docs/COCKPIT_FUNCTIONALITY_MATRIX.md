@@ -1,6 +1,6 @@
 # Cockpit functionality matrix (brief 4)
 
-Status from code inspection, 2026-12-21 (before any cockpit change). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
+Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
 
 ## Instruments (phase 4)
 
@@ -9,24 +9,24 @@ Status from code inspection, 2026-12-21 (before any cockpit change). FUNCTIONAL 
 | Speedometer | FUNCTIONAL | `BusController.SpeedKmh` | n/a | 3D needle, 0–120 |
 | Tachometer | FUNCTIONAL | `BusController.Rpm`, 0 when engine off | n/a | 0–3000, red > 2250 |
 | Gear position | FUNCTIONAL | `Gear` / `Reverse`, N while shifting | n/a | centre display |
-| Fuel level | PARTIAL | `VehicleSystemsModel.FuelLitres` | n/a | simulated; HUD only, not on 3D cluster |
-| Coolant temperature | PARTIAL | `CoolantC` | n/a | HUD only |
-| Primary air pressure | PARTIAL | `AirBar` (one reservoir) | n/a | HUD only; no second circuit |
-| Secondary air pressure | MISSING | — | — | needs a second circuit in the model |
-| Battery / charging lamp | PARTIAL | engine not running | n/a | shown as "engine" lamp |
+| Fuel level | FUNCTIONAL | `VehicleSystemsModel.FuelLitres` | n/a | cluster bar + HUD (step 1) |
+| Coolant temperature | FUNCTIONAL | `CoolantC` | n/a | cluster bar + HUD |
+| Primary air pressure | FUNCTIONAL | `PrimaryBar` (rear axle circuit) | n/a | cluster AIR 1 (step 2) |
+| Secondary air pressure | FUNCTIONAL | `SecondaryBar` (front axle circuit) | n/a | cluster AIR 2 |
+| Battery / charging lamp | PARTIAL | engine not running (no electrical model) | n/a | cluster BATT lamp |
 | Engine warning | MISSING | — | — | no fault model |
-| Oil-pressure warning | MISSING | — | — | could be derived: engine off/starting |
+| Oil-pressure warning | PARTIAL | engine not running (no oil model) | n/a | cluster OIL lamp |
 | Parking-brake lamp | FUNCTIONAL | `BusInput.Handbrake` | yes | |
 | ABS warning | MISSING | — | — | ABS not modelled separately |
 | Indicators L/R | FUNCTIONAL | `BusLights` blink event | yes | synced with audio tick |
 | High-beam lamp | MISSING | — | — | no high beam |
 | Fog-light lamp | MISSING | — | — | no fog lights |
 | Door-open warning | FUNCTIONAL | `BusDoor` | yes | |
-| Low-fuel warning | PARTIAL | `LowFuel` | n/a | HUD lamp + toast, not on 3D cluster |
-| Over-temperature warning | PARTIAL | `Overheat` | n/a | HUD + toast |
-| Low-air warning | PARTIAL | `LowAir` | n/a | HUD + toast; no consequence |
+| Low-fuel warning | FUNCTIONAL | `LowFuel` | n/a | cluster lamp + HUD + toast |
+| Over-temperature warning | FUNCTIONAL | `Overheat` | n/a | cluster TEMP + STOP lamps |
+| Low-air warning | FUNCTIONAL | `LowAir` (lower circuit) | n/a | cluster LOW AIR + STOP; spring brakes act (step 2) |
 | Retarder lamp | FUNCTIONAL | `RetarderOn` | n/a | automatic retarder |
-| Startup / shutdown sequence | MISSING | — | — | needles drop to 0 only |
+| Startup / shutdown sequence | FUNCTIONAL | `EngineState` | — | lamp check + needle sweep while cranking; OIL/BATT lamps with the engine stopped |
 | Dial backlight | FUNCTIONAL | headlights on | — | |
 
 ## Controls (phases 5–10)
@@ -38,7 +38,7 @@ Status from code inspection, 2026-12-21 (before any cockpit change). FUNCTIONAL 
 | Separate air horn / profiles | MISSING | — | needs sounds (CC0) |
 | Accelerator pedal | FUNCTIONAL | yes | moves with input; RPM and audio respond |
 | Brake pedal | FUNCTIONAL | yes | moves; brake lamps; air use per application |
-| Air-brake consequence (low air) | MISSING | — | warning only by design (B3) |
+| Air-brake consequence (low air) | FUNCTIONAL | — | per-axle service brakes fade; spring brakes apply < 4.5 bar, full < 2.5, latched until > 5.0 (AirBrakeTests) |
 | Parking brake | FUNCTIONAL | yes | held input (Space / P BRAKE) |
 | Gear selector D/N/R | VISUAL | no | reverse = hold brake at standstill |
 | Engine start/stop | FUNCTIONAL | yes | states Off/Starting/Running/Stopping |

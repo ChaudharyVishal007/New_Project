@@ -16,8 +16,15 @@ namespace BharatBus
     /// </summary>
     public class BusWipers : MonoBehaviour
     {
-        public enum Mode { Auto, On, Off }
-        public static readonly string[] ModeNames = { "Auto", "On", "Off" };
+        /// <summary>Brief 4: stalk positions Off, Intermittent, Low, High, plus Auto (Low while it rains: the weather has no
+        /// rain intensity to scale with). <c>On</c> is the old name for Low.</summary>
+        public enum Mode { Off, Intermittent, Low, High, Auto, On = Low }
+        public static readonly string[] ModeNames = { "Off", "Intermittent", "Low", "High", "Auto" };
+        [Tooltip("Seconds per wipe at High, and the pause between wipes in Intermittent (real coaches: ~0.8 s high, 2-6 s pause).")]
+        public float highPeriod = 0.8f, intermittentPause = 4f;
+        float pauseUntil;
+        /// <summary>Seconds per full wipe in the current mode (0 = parked).</summary>
+        public float CurrentPeriod => CurrentMode == Mode.High ? highPeriod : WantSweep ? period : 0f;
         /// <summary>Session-wide mode (Auto at start).</summary>
         public static Mode CurrentMode = Mode.Auto;
 
@@ -52,6 +59,7 @@ namespace BharatBus
         void Start()
         {
             if (!bodyMesh) { enabled = false; return; }
+            if (BusInput.I) { BusInput.I.OnWipers += CycleFromInput; subscribed = true; }   // after every Awake (BusInput.I is set)
             if (!busCamera) busCamera = FindFirstObjectByType<BusCamera>();
             right = Vector3.right;
             up = new Vector3(0f, Rake, -1f).normalized;                 // along the glass, upward
@@ -64,7 +72,9 @@ namespace BharatBus
             Pose();
         }
 
-        void OnDestroy() { if (filmInstance) Destroy(filmInstance); }
+        static void CycleFromInput() => CycleMode();
+        void OnDestroy() { if (filmInstance) Destroy(filmInstance); if (subscribed && BusInput.I) BusInput.I.OnWipers -= CycleFromInput; }
+        bool subscribed;
 
         /// <summary>Point on the glass plane (mesh space) at x and height h, pushed out by the standoff.</summary>
         Vector3 OnGlass(float x, float h) => new Vector3(x, GlassY0 + Rake * (h - GlassH0), -h) + normal * Standoff;
@@ -137,22 +147,24 @@ namespace BharatBus
         /// <summary>Cycle Auto → On → Off (key V, settings panel).</summary>
         public static void CycleMode(int dir = 1)
         {
-            CurrentMode = (Mode)((((int)CurrentMode + dir) % 3 + 3) % 3);
+            CurrentMode = (Mode)((((int)CurrentMode + dir) % 5 + 5) % 5);
             GameManager.I?.Message("Wipers: " + ModeNames[(int)CurrentMode], MsgKind.Info);
         }
 
         static bool Raining => DayNightWeather.I && DayNightWeather.I.weather == DayNightWeather.Weather.Rain;
-        public bool WantSweep => CurrentMode == Mode.On || (CurrentMode == Mode.Auto && Raining);
+        public bool WantSweep => CurrentMode == Mode.Low || CurrentMode == Mode.High || CurrentMode == Mode.Intermittent || (CurrentMode == Mode.Auto && Raining);
 
         void Update()
         {
             if ((!KeyBindingsPanel.I || !KeyBindingsPanel.I.IsOpen) && KeyBindings.Down(GameKey.Wipers)) CycleMode();
             float dt = Time.deltaTime;
-            bool want = WantSweep;
+            bool want = WantSweep && (CurrentMode != Mode.Intermittent || Time.time >= pauseUntil || Phase > 0f);
+            float per = CurrentMode == Mode.High ? highPeriod : period;
             if (want || Phase > 0f)
             {
-                float next = Phase + dt / Mathf.Max(0.3f, period);
-                if (!want && next >= 1f) { Phase = 0f; Sweeping = false; stoppedAt = Time.time; }   // finish the stroke, park
+                float next = Phase + dt / Mathf.Max(0.3f, per);
+                bool parkNow = next >= 1f && (!want || CurrentMode == Mode.Intermittent);
+                if (parkNow) { Phase = 0f; Sweeping = false; stoppedAt = Time.time; if (CurrentMode == Mode.Intermittent) pauseUntil = Time.time + intermittentPause; }   // finish the stroke, park (intermittent: pause)
                 else { Phase = Mathf.Repeat(next, 1f); Sweeping = true; }
             }
             Pose();

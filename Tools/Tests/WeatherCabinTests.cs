@@ -93,8 +93,9 @@ public static class WeatherCabinTests
 
         var panel = Object.FindFirstObjectByType<GameSettingsPanel>();
         int row = panel ? panel.Rows.ToList().FindIndex(r => r.label == "Wipers") : -1;
+        BusWipers.CurrentMode = BusWipers.Mode.Off;   // brief 4: stalk order Off → Intermittent → Low → High → Auto
         if (row >= 0) { panel.Step(row, +1); }
-        Check("12 settings row cycles the wiper mode", row >= 0 && BusWipers.CurrentMode == BusWipers.Mode.On, $"row {row}, mode {BusWipers.CurrentMode}");
+        Check("12 settings row cycles the wiper mode", row >= 0 && BusWipers.CurrentMode == BusWipers.Mode.Intermittent, $"row {row}, mode {BusWipers.CurrentMode}");
         BusWipers.CurrentMode = BusWipers.Mode.Auto;
 
         // P1-09: night cockpit, headlights, probes

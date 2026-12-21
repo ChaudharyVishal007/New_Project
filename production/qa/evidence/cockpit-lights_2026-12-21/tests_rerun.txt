@@ -1,0 +1,56 @@
+== LightsWipersTests.Run | console errors 0
+result: Lights and wipers tests: 7 PASS, 0 FAIL
+PASS 01 L cycles Off → Parking (tail lamps, no beams) → Low (beams) → Off: Parking beams False tail 1.2; Low beams True; Off beams False
+PASS 02 high beam: refused without headlights; on, the beams reach ~1.7× further and aim higher; HIGH lamp lit: refused True, range 85 → 145 m, pitch 6.0° → 3.5° (negative = up), lamps SIDE,HIGH
+PASS 03 the headlight beams reach the road ahead within their range: 2 beams, range 145 m
+PASS 04 fog lamps: shorter, wider beams, brighter rear lamps, FOG lamp; switching the lights off clears fog and high beam: range 85 → fog shape True, tail 1.2 → 3.0, lamp True, after off fog False
+PASS 05 K / U (input events) switch high beam and fog; HIGH, FOG and WIPER touch buttons exist and light: input True, buttons True, lit HighBeam,SelectD,Lights,Fog,Engine
+PASS 06 wipers: stalk order Off → Int → Low → High → Auto; High faster than Low; Intermittent pauses; Off parks: order Intermittent>Low>High>Auto>Off; wipes in 5 s: low 4, high 6; intermittent 2 in 10 s; parked True
+PASS 07 Auto wipes only while it rains: clear sweeping False, rain sweeping True
+== WeatherCabinTests.Run | console errors 0
+
+== BusVisualTests.Run | console errors 0
+result: Bus visual tests: 32 PASS, 0 FAIL
+== CockpitTests.Run | console errors 0
+result: Cockpit tests: 10 PASS, 0 FAIL
+PASS 01 the centre display is built between the dials and faces the driver: built True, between True, facing 1.00
+PASS 02 air, fuel and coolant bars show the simulated values: air 7.7 bar → 0.77, fuel 0.70 → 0.70, coolant 61 °C → 0.26
+PASS 03 low air: the AIR bar drops, LOW AIR and STOP light: air 3.8 bar, lit LOW AIR,PARK,STOP
+PASS 04 low fuel: the FUEL bar drops and LOW FUEL lights (no STOP): fuel 0.05, lit LOW FUEL
+PASS 05 overheating: TEMP and STOP light: coolant 109 °C, lit TEMP,STOP
+PASS 06 normal state: no warning lamps while running: lit ''
+PASS 07 the P lamp follows the parking brake: on True, off True
+PASS 08 the tachometer needle shows the engine RPM: rpm 600, needle -72.0° vs -72.0°
+PASS 09 engine off lights OIL and CHARGE; starting runs a lamp check (all lamps, needle sweep); running clears them: off lamps True, check True, max lit 10/10, sweep 1.00, after start ''
+== HudTests.Run | console errors 0
+result: HUD tests: 8 PASS, 0 FAIL
+PASS 01 the cluster shows the live speed and gear and replaces the old dash card: cluster '0 | D1 |', expected '0 | D1…', old dash hidden True, gauges 'AIR 7.7 bar | FUEL 70 % | TEMP 61 °C'
+PASS 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers True, back True
+PASS 03 Reset to road asks first (it counts as a collision); Esc backs out: asked True, confirming after Esc False
+PASS 04 the HUD hides under the pause menu and comes back: HUD canvases 4
+PASS 05 every HUD panel and control is inside the safe area, with no overlaps (touch on, 20:9 cut-out): 24 items (18 controls); outside: none; overlaps: none
+PASS 06 every touch target is at least 88 units: 19 targets
+PASS 07 reset, graphics and steering mode left the HUD (pause menu / settings have them): hidden
+PASS 08 the headlight lamp and the LIGHTS button follow the real headlights: on True, off True
+== AccessibilityTests.Run | console errors 0
+result: Accessibility tests: 9 PASS, 0 FAIL
+PASS 01 text 125 %: every UI canvas but the touch controls scales by 1.25: 10 canvases (GarageCanvas, TipsCanvas, GaugesCanvas, SettingsCanvas, NavigationUI, TitleCanvas, PauseCanvas, PassengerCanvas, ShiftCanvas, LoadingCanvas), touch canvas unchanged
+PASS 02 touch 150 %: only the touch controls scale: touch reference (1920.00, 1080.00) → (1280.00, 720.00)
+PASS 03 both sizes persist across a scene reload: text 1.5, touch 1.5, applied PassengerCanvas 1.5, SettingsCanvas 1.5, GaugesCanvas 1.5, MobileUI 1.5, NavigationUI 1.5, TipsCanvas 1.5, TitleCanvas 1.5, GarageCanvas 1.5, PauseCanvas 1.5, ShiftCanvas 1.5, LoadingCanvas 1.5
+PASS 04 150 % text: no text overflows its box (Game view 2433×1226): HUD, settings, keys, pause, title, 6 tips, shifts, garage
+PASS 05 rebind and conflict swap: one key per action: Door H, Horn K
+PASS 06 fixed and non-keyboard keys cannot be bound: Door still H
+PASS 07 bindings persist (read back from the device preferences): SteerLeft=A;SteerRight=D;Accelerate=W;Br…
+PASS 08 the tips show the current keys: 'r T to accelerate, left peda…'
+PASS 09 keys panel: pick, Escape cancels, a key binds, Reset restores the defaults: picking True, cancel True, bind True, reset True
+== SettingsPanelTests.Run | console errors 0
+result: Settings panel tests: 17 PASS, 0 FAIL
+PASS 01 settings panel in the scene: ok
+PASS 02 open shows the panel and pauses: open True, paused True
+PASS 03 every category has rows; all settings present (earlier ten included): 24 rows in 5 categories
+PASS 04 graphics row applies the profile: saved 1, current Medium
+PASS 05 graphics wraps Ultra → Auto: saved -1, current Ultra
+PASS 06 time row sets DayNightWeather.hour: Morning → Midday, hour 12.5
+PASS 07 weather row changes weather: Clear → Rain
+PASS 08 navigation voice toggles the saved setting: True → False
+PASS 09 volume steps 10 % and sets the listener: saved 0.70, listener 0.70

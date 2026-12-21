@@ -35,7 +35,7 @@ namespace BharatBus
         static readonly Color Screen = new Color(0.03f, 0.035f, 0.04f), Track = new Color(0.16f, 0.18f, 0.19f), Ok = new Color(0.31f, 0.78f, 0.66f),
             Amber = new Color(1f, 0.62f, 0.1f), Red = new Color(1f, 0.16f, 0.1f), Cold = new Color(0.4f, 0.62f, 1f), Text = new Color(0.86f, 0.88f, 0.86f), Dim = new Color(0.10f, 0.11f, 0.11f);
 
-        /// <summary>For tests: the lamps that are lit now, by id (LOW AIR, LOW FUEL, TEMP, OIL, CHARGE, PARK, STOP).</summary>
+        /// <summary>For tests: the lamps that are lit now, by id (LOW AIR, LOW FUEL, TEMP, OIL, CHARGE, PARK, STOP, SIDE, HIGH, FOG).</summary>
         public IEnumerable<string> LitLamps { get { foreach (var l in lamps) if (l.lit) yield return l.id; } }
         /// <summary>For tests: bar fills 0..1 as shown (air of 10 bar, fuel, coolant 40-120 °C).</summary>
         public float AirShown { get; private set; } = -1f;
@@ -44,6 +44,8 @@ namespace BharatBus
         public float TempShown { get; private set; } = -1f;
         /// <summary>For tests: true during the start-up lamp check.</summary>
         public bool LampCheck { get; private set; }
+        /// <summary>For tests: how many warning lamps the display has.</summary>
+        public int LampCount => lamps.Count;
         public bool Built => built;
 
         void Start()
@@ -134,10 +136,15 @@ namespace BharatBus
             lamps.Add(new Lamp { id = "CHARGE", label = "BATT", color = Red, on = EngineStopped });      // alternator only charges while running
             lamps.Add(new Lamp { id = "PARK", label = "P", color = Red, on = () => (inp() && inp().Handbrake) || (systems && systems.Model != null && systems.Model.SpringApplied) });   // parking or spring brakes
             lamps.Add(new Lamp { id = "STOP", label = "STOP", color = Red, on = () => systems && systems.Model != null && (systems.Model.LowAir || systems.Model.Overheat) });
-            float lw = (w - 0.016f - 0.006f) / 4f, lh = 0.0095f, ly = -h / 2 + 0.006f + lh / 2 + lh + 0.003f;
+            var bl = GetComponent<BusLights>();   // brief 4 step 4: light switches
+            lamps.Add(new Lamp { id = "SIDE", label = "SIDE", color = new Color(0.25f, 0.85f, 0.35f), on = () => bl && bl.SideLamps });
+            lamps.Add(new Lamp { id = "HIGH", label = "HIGH", color = new Color(0.2f, 0.45f, 1f), on = () => bl && bl.HighBeam });
+            lamps.Add(new Lamp { id = "FOG", label = "FOG", color = new Color(0.25f, 0.85f, 0.35f), on = () => bl && bl.FogLights });
+            const int perRow = 5;
+            float lw = (w - 0.016f - 0.002f * (perRow - 1)) / perRow, lh = 0.0095f, ly = -h / 2 + 0.006f + lh / 2 + lh + 0.003f;
             for (int i = 0; i < lamps.Count; i++)
             {
-                int row = i / 4, col = i % 4;
+                int row = i / perRow, col = i % perRow;
                 var c = new Vector2(x0 + lw / 2 + col * (lw + 0.002f), ly - row * (lh + 0.003f));
                 var l = lamps[i];
                 l.r = Quad("Lamp_" + l.id, root, c, new Vector2(lw, lh), 0.0002f, Dim);

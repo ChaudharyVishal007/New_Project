@@ -74,6 +74,8 @@ namespace BharatBus
             if (KeyBindings.Down(GameKey.Engine)) OnEngine?.Invoke();
             if (KeyBindings.Down(GameKey.SelectorUp)) OnSelectorStep?.Invoke(1);
             if (KeyBindings.Down(GameKey.SelectorDown)) OnSelectorStep?.Invoke(-1);
+            if (KeyBindings.Down(GameKey.HighBeam)) OnHighBeam?.Invoke();
+            if (KeyBindings.Down(GameKey.FogLights)) OnFogLights?.Invoke();
             if (Input.GetKeyDown(KeyCode.Escape) || KeyBindings.Down(GameKey.Pause)) Pause();
         }
 
@@ -94,5 +96,10 @@ namespace BharatBus
         public event Action<BusController.Selector> OnSelectorPick;
         public void SelectorStep(int dir) => OnSelectorStep?.Invoke(dir);
         public void SelectorPick(BusController.Selector s) => OnSelectorPick?.Invoke(s);
+        /// <summary>Brief 4: high beam (K) and fog lamps (U) switches; wipers cycle (V, touch WIPER).</summary>
+        public event Action OnHighBeam, OnFogLights, OnWipers;
+        public void HighBeam() => OnHighBeam?.Invoke();
+        public void FogLights() => OnFogLights?.Invoke();
+        public void Wipers() => OnWipers?.Invoke();
     }
 }

@@ -22,7 +22,7 @@ namespace BharatBus
 
         struct Toggle { public Image bg, border; public Graphic[] fg; public System.Func<bool> on; public bool lit; }
         readonly List<Toggle> toggles = new List<Toggle>();
-        BusController bus; BusLights lights; BusDoor door; bool blinkOn; float refreshT;
+        BusController bus; BusLights lights; BusDoor door; BusWipers wipers; bool blinkOn; float refreshT;
         static UiTheme Th => UiTheme.Current;
         /// <summary>For tests: the names of the controls that are lit now.</summary>
         public IEnumerable<string> LitNames { get { foreach (var t in toggles) if (t.lit) yield return t.bg.name; } }
@@ -33,6 +33,7 @@ namespace BharatBus
             bus = FindFirstObjectByType<BusController>();
             lights = bus ? bus.GetComponent<BusLights>() : FindFirstObjectByType<BusLights>();
             door = bus ? bus.GetComponent<BusDoor>() : FindFirstObjectByType<BusDoor>();
+            wipers = FindFirstObjectByType<BusWipers>();
             if (lights) lights.OnBlink += Blink;
             Apply();
         }
@@ -94,15 +95,16 @@ namespace BharatBus
             Style(touch, "Horn", "HORN", new Vector2(0, 0), Cell(gx, 0, 0), Vector2.one * cell);
             Style(touch, "Door", "DOORS", new Vector2(0, 0), Cell(gx, 1, 0), Vector2.one * cell, Chevron.None, () => door && door.IsOpenCommanded);
 
+            Make(touch, "Wipers", () => BusInput.I?.Wipers());
+            Style(touch, "Wipers", "WIPER", new Vector2(0, 0), Cell(gx, 0, 2), Vector2.one * cell, Chevron.None, () => wipers && wipers.WantSweep);   // lit while the wipers are meant to sweep (Auto: only in rain)
+            Make(touch, "HighBeam", () => BusInput.I?.HighBeam());
+            Style(touch, "HighBeam", "HIGH", new Vector2(0, 0), Cell(gx, 1, 2), Vector2.one * cell, Chevron.None, () => lights && lights.HighBeam);
+
             // brief 4: the push-button gear selector, D over N over R, beside the grid (left of the driver in a right-hand-drive coach)
             foreach (var (sel, row) in new[] { (BusController.Selector.D, 2), (BusController.Selector.N, 1), (BusController.Selector.R, 0) })
             {
                 string n = "Select" + sel;
-                if (!touch.Find(n))
-                {
-                    var go = new GameObject(n, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(touch, false);
-                    var s = sel; go.GetComponent<Button>().onClick.AddListener(() => { if (BusInput.I) BusInput.I.SelectorPick(s); });
-                }
+                var s = sel; Make(touch, n, () => { if (BusInput.I) BusInput.I.SelectorPick(s); });
                 Style(touch, n, sel.ToString(), new Vector2(0, 0), Cell(gx, 2, row), Vector2.one * cell, Chevron.None, () => bus && bus.Selected == sel);
             }
 
@@ -111,7 +113,10 @@ namespace BharatBus
             Pedal(touch, "Brake", "BRAKE", new Vector2(-(200 + 88), 32 + 110), new Vector2(176, 220), false);
             float rx = 416;
             Vector2 RCell(int col, int row) => new Vector2(-(rx + (2 - col) * (cell + gap) + cell / 2), 32 + row * (cell + gap) + cell / 2);
-            Style(touch, "Lights", "LIGHTS", new Vector2(1, 0), RCell(0, 1), Vector2.one * cell, Chevron.None, () => lights && lights.HeadlightsOn);
+            Style(touch, "Lights", "LIGHTS", new Vector2(1, 0), RCell(0, 1), Vector2.one * cell, Chevron.None, () => lights && lights.Mode != BusLights.LightMode.Off);
+            // brief 4 step 4: fog lamps in the free right-grid cell; wipers and high beam in the free left-grid row (below)
+            Make(touch, "Fog", () => BusInput.I?.FogLights());
+            Style(touch, "Fog", "FOG", new Vector2(1, 0), RCell(2, 0), Vector2.one * cell, Chevron.None, () => lights && lights.FogLights);
             Style(touch, "Hazard", "HAZARD", new Vector2(1, 0), RCell(1, 1), Vector2.one * cell, Chevron.None, () => lights && lights.Hazard);
             Style(touch, "Camera", "CAMERA", new Vector2(1, 0), RCell(2, 1), Vector2.one * cell);
             Style(touch, "Engine", "ENGINE", new Vector2(1, 0), RCell(0, 0), Vector2.one * cell, Chevron.None, () => bus && bus.Engine == BusController.EngineState.Running);
@@ -133,6 +138,14 @@ namespace BharatBus
         bool Ind(int side) => lights && ((lights.Indicator == side || lights.Hazard) && blinkOn);
 
         enum Chevron { None, Left, Right }
+
+        /// <summary>Creates a touch button the Android builder did not put in the scene (brief 4), if it is missing.</summary>
+        static void Make(Transform touch, string name, UnityEngine.Events.UnityAction onClick)
+        {
+            if (touch.Find(name)) return;
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(touch, false);
+            go.GetComponent<Button>().onClick.AddListener(onClick);
+        }
 
         static Transform Find(Transform parent, string name) => parent.Find(name);
 

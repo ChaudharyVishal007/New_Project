@@ -80,7 +80,7 @@ public static class CockpitTests
             await Frames(10);
             bool after = !d.LitLamps.Contains("OIL") && !d.LitLamps.Contains("CHARGE") && ci.needleSweep01 < 0f;
             Check("09 engine off lights OIL and CHARGE; starting runs a lamp check (all lamps, needle sweep); running clears them",
-                  offLamps && check && maxLit == 7 && maxSweep > 0.9f && after, $"off lamps {offLamps}, check {check}, max lit {maxLit}/7, sweep {maxSweep:0.00}, after start '{Lit(d)}'");
+                  offLamps && check && maxLit == d.LampCount && maxSweep > 0.9f && after, $"off lamps {offLamps}, check {check}, max lit {maxLit}/{d.LampCount}, sweep {maxSweep:0.00}, after start '{Lit(d)}'");
 
             // 10 old text line gone; dials backlit by day
             var sg = Object.FindFirstObjectByType<SystemsGauges>();

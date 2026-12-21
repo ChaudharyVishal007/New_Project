@@ -1,6 +1,6 @@
 # Cockpit functionality matrix (brief 4)
 
-Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
+Status from code inspection, 2026-12-21; rows updated as steps land (step 1 cluster, step 2 air brakes, step 3 gears, step 4 lights and wipers). FUNCTIONAL = drives or shows real simulation state; PARTIAL = works with limits noted; VISUAL = geometry only; MISSING = no geometry and no system. "Touch" = reachable on Android today.
 
 ## Instruments (phase 4)
 
@@ -19,8 +19,8 @@ Status from code inspection, 2026-12-21; rows updated as steps land (step 1 clus
 | Parking-brake lamp | FUNCTIONAL | `BusInput.Handbrake` | yes | |
 | ABS warning | MISSING | — | — | ABS not modelled separately |
 | Indicators L/R | FUNCTIONAL | `BusLights` blink event | yes | synced with audio tick |
-| High-beam lamp | MISSING | — | — | no high beam |
-| Fog-light lamp | MISSING | — | — | no fog lights |
+| High-beam lamp | FUNCTIONAL | `BusLights.HighBeam` | yes | cluster HIGH (blue), step 4 |
+| Fog-light lamp | FUNCTIONAL | `BusLights.FogLights` | yes | cluster FOG; also SIDE lamp for parking/side lamps |
 | Door-open warning | FUNCTIONAL | `BusDoor` | yes | |
 | Low-fuel warning | FUNCTIONAL | `LowFuel` | n/a | cluster lamp + HUD + toast |
 | Over-temperature warning | FUNCTIONAL | `Overheat` | n/a | cluster TEMP + STOP lamps |
@@ -42,11 +42,11 @@ Status from code inspection, 2026-12-21; rows updated as steps land (step 1 clus
 | Parking brake | FUNCTIONAL | yes | held input (Space / P BRAKE) |
 | Gear selector D/N/R | FUNCTIONAL | yes | step 3: real D/N/R with interlocks (R and D↔R at standstill, D/R need the engine, starter only in N); keys F/B; touch D/N/R column; gear assist (default) keeps auto-D and hold-brake-for-R. The 3D console buttons do not light (baked mesh) |
 | Engine start/stop | FUNCTIONAL | yes | states Off/Starting/Running/Stopping |
-| Headlights | FUNCTIONAL | yes | on/off, real lights on the road |
-| High beam / fog / parking lights | MISSING | — | |
+| Headlights | FUNCTIONAL | yes | L / LIGHTS: Off → Parking (side + tail) → Low beam; real Lights on the road |
+| High beam / fog / parking lights | FUNCTIONAL | yes | K / HIGH: range ×1.7, aim +2.5°; U / FOG: shorter, wider, lower beams + brighter rear lamps (APPROXIMATION: no separate fog lamp lights, for mobile cost) |
 | Indicators, hazard | FUNCTIONAL | yes | |
 | Brake / reverse lamps | FUNCTIONAL | — | |
-| Wipers | PARTIAL | settings only | Auto/On/Off; no intermittent/low/high; V key |
+| Wipers | FUNCTIONAL | yes | V / WIPER: Off → Intermittent (4 s pause) → Low (1.25 s) → High (0.8 s) → Auto (Low in rain; no rain-intensity data) |
 | Doors | FUNCTIONAL | yes | animation, interlock, passengers |
 | Interior lights | FUNCTIONAL | — | emissive, at night with headlights; bright with doors open |
 | HVAC | VISUAL | — | vents only; no climate model |

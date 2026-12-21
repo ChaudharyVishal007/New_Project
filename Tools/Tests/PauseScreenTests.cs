@@ -16,7 +16,7 @@ public static class PauseScreenTests
     static readonly List<string> lines = new List<string>(); static int pass, fail;
     static void Check(string name, bool ok, string detail) { if (ok) pass++; else fail++; lines.Add($"{(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
     static async Task Frames(int n) { for (int i = 0; i < n; i++) { int f = Time.frameCount; while (Time.frameCount == f) await Task.Yield(); } }
-    static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
+    static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II", "CleanView" };
     static int OpenersActive() => Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Count(b => Openers.Contains(b.name) && b.gameObject.activeInHierarchy);
     static int HudOn() => Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Count(c => c.isRootCanvas && c.enabled && c.renderMode == RenderMode.ScreenSpaceOverlay && c.sortingOrder < 500);
     static List<string> Texts(Component root) => root.GetComponentsInChildren<Text>(true).Where(t => t.isActiveAndEnabled).Select(t => t.text).ToList();

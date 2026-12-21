@@ -78,7 +78,9 @@ public static class HudTests
             var touch = Named("Touch");
             var controls = touch ? touch.GetComponentsInChildren<RectTransform>(false).Where(r => r.parent && (r.parent == touch || r.parent.name == "Arrows") && (r.GetComponent<Selectable>() || r.GetComponent<MobileButton>() || r.GetComponent<SteeringWheelUI>())).Select(r => (n: r.name, r: r)).ToList() : new List<(string n, RectTransform r)>();
             var face = ii ? ii.transform.Find("Face") as RectTransform : null;
-            var all = panels.Select(p => (n: p.n, r: p.r)).Concat(controls).ToList(); if (face) all.Add((n: "Pause", r: face));
+            var cvb = Object.FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == "CleanView" && b.gameObject.activeInHierarchy);
+            var cface = cvb ? cvb.transform.Find("Face") as RectTransform : null;
+            var all = panels.Select(p => (n: p.n, r: p.r)).Concat(controls).ToList(); if (face) all.Add((n: "Pause", r: face)); if (cface) all.Add((n: "CleanView", r: cface));
             var outside = all.Where(p => { var s = ScreenRect(p.r); return s.xMin < sa.xMin - 1 || s.yMin < sa.yMin - 1 || s.xMax > sa.xMax + 1 || s.yMax > sa.yMax + 1; }).Select(p => p.n).ToList();
             var overlaps = new List<string>();
             for (int i = 0; i < all.Count; i++) for (int j = i + 1; j < all.Count; j++)
@@ -87,7 +89,7 @@ public static class HudTests
                   $"{all.Count} items ({controls.Count} controls); outside: {(outside.Count == 0 ? "none" : string.Join(", ", outside))}; overlaps: {(overlaps.Count == 0 ? "none" : string.Join(", ", overlaps))}");
 
             // 06 touch targets, in reference units (the canvas scaler's 1080-high space)
-            var small = all.Where(p => p.r == face || controls.Contains(p)).Where(p => Mathf.Min(p.r.rect.width, p.r.rect.height) < UiTheme.Current.touch - 0.5f).Select(p => $"{p.n} {p.r.rect.width:0}×{p.r.rect.height:0}").ToList();
+            var small = all.Where(p => p.r == face || p.r == cface || controls.Contains(p)).Where(p => Mathf.Min(p.r.rect.width, p.r.rect.height) < UiTheme.Current.touch - 0.5f).Select(p => $"{p.n} {p.r.rect.width:0}×{p.r.rect.height:0}").ToList();
             Check("06 every touch target is at least 88 units", small.Count == 0, small.Count == 0 ? $"{controls.Count + 1} targets" : string.Join(", ", small));
             var gone = HudTouchLayout.Removed.Where(n => touch && touch.Find(n) && touch.Find(n).gameObject.activeSelf).ToList();
             Check("07 reset, graphics and steering mode left the HUD (pause menu / settings have them)", gone.Count == 0, gone.Count == 0 ? "hidden" : string.Join(", ", gone));
@@ -102,9 +104,21 @@ public static class HudTests
                 Check("08 the headlight lamp and the LIGHTS button follow the real headlights", on && off, $"on {on}, off {off}");
             }
             else Check("08 the headlight lamp and the LIGHTS button follow the real headlights", false, "no BusLights");
+
+            // 09 (brief 4) clean view: the HUD button hides the information panels; pause and touch controls stay; again restores
+            var cv = Object.FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == "CleanView" && b.gameObject.activeInHierarchy);
+            float Alpha(string n) { var rt = Named(n); var g = rt ? rt.GetComponent<CanvasGroup>() : null; return rt ? (g ? g.alpha : 1f) : -1f; }
+            cv?.onClick.Invoke(); await Frames(2);
+            bool hidden = BharatBus.UI.HudPanels.Hidden && Alpha("Cluster") == 0f && Alpha("PassengerCard") == 0f && Alpha("NavMap") <= 0f;
+            bool kept = ii && ii.gameObject.activeInHierarchy && touch && touch.gameObject.activeInHierarchy;
+            cv?.onClick.Invoke(); await Frames(2);
+            bool restored = !BharatBus.UI.HudPanels.Hidden && Alpha("Cluster") == 1f && Alpha("PassengerCard") == 1f;
+            Check("09 the clean-view button hides the information panels (pause and touch controls stay) and brings them back", cv && hidden && kept && restored,
+                  $"button {(bool)cv}, hidden {hidden}, controls kept {kept}, restored {restored}");
         }
         finally
         {
+            BharatBus.UI.HudPanels.Set(false);
             if (pm.Confirming) pm.Toggle();
             if (pm.IsOpen) pm.Resume();
             if (lights) lights.SetHeadlights(beam0);

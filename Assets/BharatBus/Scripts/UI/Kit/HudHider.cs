@@ -11,7 +11,7 @@ namespace BharatBus.UI
     /// </summary>
     public sealed class HudHider
     {
-        public static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
+        public static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II", "CleanView" };
         readonly List<Canvas> canvases = new List<Canvas>(); readonly List<GameObject> openers = new List<GameObject>();
         public bool Hiding { get; private set; }
 

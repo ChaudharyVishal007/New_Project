@@ -13,7 +13,7 @@ public static class TitleScreenTests
     static readonly List<string> lines = new List<string>(); static int pass, fail;
     static void Check(string name, bool ok, string detail) { if (ok) pass++; else fail++; lines.Add($"{(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
     static async Task Frames(int n) { for (int i = 0; i < n; i++) { int f = Time.frameCount; while (Time.frameCount == f) await Task.Yield(); } }
-    static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
+    static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II", "CleanView" };
     static bool AnyOpenerActive() => Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Any(b => Openers.Contains(b.name) && b.gameObject.activeInHierarchy);
     static string TextOf(Transform root, string path) { var t = root.Find(path); return t ? t.GetComponent<Text>()?.text : null; }
 

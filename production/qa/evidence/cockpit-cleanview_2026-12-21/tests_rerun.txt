@@ -1,0 +1,70 @@
+== HudTests.Run | console errors 0
+result: HUD tests: 9 PASS, 0 FAIL
+PASS 01 the cluster shows the live speed and gear and replaces the old dash card: cluster '0 | D1 |', expected '0 | D1…', old dash hidden True, gauges 'AIR 7.7 bar | FUEL 70 % | TEMP 61 °C'
+PASS 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers True, back True
+PASS 03 Reset to road asks first (it counts as a collision); Esc backs out: asked True, confirming after Esc False
+PASS 04 the HUD hides under the pause menu and comes back: HUD canvases 4
+PASS 05 every HUD panel and control is inside the safe area, with no overlaps (touch on, 20:9 cut-out): 26 items (19 controls); outside: none; overlaps: none
+PASS 06 every touch target is at least 88 units: 20 targets
+PASS 07 reset, graphics and steering mode left the HUD (pause menu / settings have them): hidden
+PASS 08 the headlight lamp and the LIGHTS button follow the real headlights: on True, off True
+PASS 09 the clean-view button hides the information panels (pause and touch controls stay) and brings them back: button True, hidden True, controls kept True, restored True
+== PauseScreenTests.Run | console errors 0
+result: Pause screen tests: 7 PASS, 0 FAIL
+PASS 01 opening pauses the game and hides the HUD and every opener: open True, paused True, HUD 4 → 0, openers 2 → 0
+PASS 02 the duty and trip panel show the live game numbers: title 'Dharamshala → Kangra', '0 % of the route · 18.2 km to go', 'Next stop · Dharamshala ISBT Bus Stand · 24 m'
+PASS 03 End duty asks first (Cancel selected by default); Cancel keeps the menu open and paused: asked True, cancel first True, after cancel: confirming False, open True, paused True
+PASS 04 Restart duty asks first; Esc closes only the dialog: asked True, after Esc: confirming False, open True
+PASS 05 Settings covers the pause menu and closes back to it (still paused): covered True, back True, paused True
+PASS 06 touch sizes: RESUME ≥ the touch size, the others ≥ the control height: Resume 112, Settings 80, Restart duty 80, End duty 80
+PASS 07 Resume unpauses and restores the HUD and openers exactly: open False, paused False, HUD 4/4, openers 2/2
+== TitleScreenTests.Run | console errors 0
+result: Title screen tests: 8 PASS, 0 FAIL
+PASS 01 the in-game opener buttons hide while the title shows: before True, during False
+PASS 02 the next-duty card shows the real plan and route: plan 'Dharamshala → Kangra', route '18.2 km · 15 stops' (expected 18.2 km)
+PASS 03 the driver chip shows the real level: level 3
+PASS 04 CONTINUE is the one primary (mint) action and is ≥ 88 tall: buttons: CONTINUE, Routes & shifts, Free drive, Vehicles & garage, Settings, Quit
+PASS 05 a negative balance shows in the warning colour: '431 XP · -₹500'
+PASS 07 the title orbit keeps the bus in view: the camera pulls in front of poles, roofs and trees: 278 frames over one turn: blocked (pulled in) 54, bus hidden 0, camera inside an object 0, closest 10.0 m
+PASS 08 with reduced motion the title camera holds still: moved 0.000 m in 20 frames
+PASS 06 Drive restores the opener buttons: openers True, title False
+== ShowroomTests.Run | console errors 0
+result: Showroom tests: 7 PASS, 1 FAIL
+FAIL 01 opening hides the driving HUD and the pause button (the only opener left in the HUD, UI stage 7): HUD canvases 4 → 0, openers 2 → 0
+PASS 02 the showroom camera takes over (bus camera off) and frames the bus: active True, bus camera False, distance 16.3 m
+PASS 03 the bus sits in the free left part of the screen, in front of the camera: viewport 0.33, 0.49, z 14.9
+PASS 04 drag orbits and zoom moves closer (unscaled time, game paused): moved 17.0 m, distance 12.4 → 11.6 m, paused True
+PASS 05 the cockpit view uses the bus camera's cabin; leaving it hands the camera back to the showroom: cockpit True, after: enabled False, mode Chase
+PASS 06 details are the real vehicle data: name, size and powertrain as spec cards, condition line: specs 3, details '<b>HRTC Himsuta</b>'
+PASS 07 the drive button: DRIVING NOW (off) for the loaded bus, DRIVE THIS BUS for another; selecting does not load it: loaded state True, other 'DRIVE THIS BUS', active id hrtc_himsuta
+PASS 08 closing restores the HUD, the opener buttons and the bus camera exactly: HUD 4/4, openers 2/2, bus camera True/True, mode Chase/Chase
+== MenuTests.Run | console errors 0
+result: Menu tests: 15 PASS, 0 FAIL
+PASS 01 app start shows the title, paused, orbit camera, HUD hidden: showing True, paused True, bus camera enabled False, buttons CONTINUE / Routes & shifts / Free drive / Vehicles & garage / Settings / Quit
+PASS 02 the title camera orbits in unscaled time while paused: moved 2.9 m in 1.5 s, timeScale 0
+PASS 03 Career / Free drive open the SHIFTS panel on that tab; closing returns to the title: career True, free True, title back True, paused True
+PASS 04 Garage and Settings open from the title and return to it, still paused: garage True, settings True, title back True, paused True
+PASS 05 Drive closes the title, restores camera and HUD; the tips start (paused): title False, camera True, tips True card 0, paused True
+PASS 06 six cards, the last one finishes: tips seen, game resumes: showing False, seen True, paused False
+PASS 07 tips do not come back once seen: showing False
+PASS 08 Esc / P (pause event) and the II button open and close the pause menu: event opens True, again resumes True, II opens True
+PASS 09 Settings from the pause menu, closing returns to the pause menu (still paused): settings True, pause open True, paused True
+== PassengerPanelTests.Run | console errors 0
+result: Passenger panel tests: 6 PASS, 0 FAIL
+PASS 01 passenger card on screen: Passengers 0 / 42 | Balance −₹71,651 | Comfort 100 % | Next stop Dharamshala ISBT Bus Stand · 24 m · 0 waiting · 0 off
+PASS 02 hint at the stop tells the driver what to do: 'Press E to open the doors'
+PASS 03 card counts the passengers aboard; fare popups appear: Passengers 2 / 42, 1 ticket popups
+PASS 04 arriving at Kangra shows the trip summary: Dharamshala ISBT Bus Stand → Kangra / Distance / Time / Stops served / Passengers carried / Reached their stop / Fares / Tips / Comfort (average / lowest) / 18.2 km / 0 min 00 s / 1 of 13 / 2
+PASS 05 summary reports this trip's passengers and fares: boarded 2, fares ₹40
+PASS 06 Continue closes the summary (driving goes on): shown False
+== AccessibilityTests.Run | console errors 0
+result: Accessibility tests: 9 PASS, 0 FAIL
+PASS 01 text 125 %: every UI canvas but the touch controls scales by 1.25: 10 canvases (NavigationUI, TitleCanvas, PassengerCanvas, GarageCanvas, TipsCanvas, LoadingCanvas, PauseCanvas, GaugesCanvas, ShiftCanvas, SettingsCanvas), touch canvas unchanged
+PASS 02 touch 150 %: only the touch controls scale: touch reference (1920.00, 1080.00) → (1280.00, 720.00)
+PASS 03 both sizes persist across a scene reload: text 1.5, touch 1.5, applied NavigationUI 1.5, TipsCanvas 1.5, MobileUI 1.5, ShiftCanvas 1.5, LoadingCanvas 1.5, PauseCanvas 1.5, TitleCanvas 1.5, GarageCanvas 1.5, PassengerCanvas 1.5, SettingsCanvas 1.5, GaugesCanvas 1.5
+PASS 04 150 % text: no text overflows its box (Game view 2433×1226): HUD, settings, keys, pause, title, 6 tips, shifts, garage
+PASS 05 rebind and conflict swap: one key per action: Door H, Horn K
+PASS 06 fixed and non-keyboard keys cannot be bound: Door still H
+PASS 07 bindings persist (read back from the device preferences): SteerLeft=A;SteerRight=D;Accelerate=W;Br…
+PASS 08 the tips show the current keys: 'r T to accelerate, left peda…'
+PASS 09 keys panel: pick, Escape cancels, a key binds, Reset restores the defaults: picking True, cancel True, bind True, reset True

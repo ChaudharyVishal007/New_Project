@@ -18,7 +18,7 @@ public static class ShowroomTests
     static void Check(string name, bool ok, string detail) { if (ok) pass++; else fail++; lines.Add($"{(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
     static async Task Real(float s) { float t = Time.unscaledTime + s; while (Time.unscaledTime < t) await Task.Yield(); }
     static async Task Frames(int n) { for (int i = 0; i < n; i++) { int f = Time.frameCount; while (Time.frameCount == f) await Task.Yield(); } }
-    static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
+    static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II", "CleanView" };
     static int OpenersActive() => Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Count(b => Openers.Contains(b.name) && b.gameObject.activeInHierarchy);
     static int HudOn() => Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Count(c => c.isRootCanvas && c.enabled && c.renderMode == RenderMode.ScreenSpaceOverlay && c.sortingOrder < 500);
 
@@ -35,7 +35,7 @@ public static class ShowroomTests
         {
             g.Open(); await Real(0.8f);
             var sr = ShowroomCamera.I;
-            Check("01 opening hides the driving HUD and the pause button (the only opener left in the HUD, UI stage 7)", hud0 > 0 && op0 == 1 && HudOn() == 0 && OpenersActive() == 0, $"HUD canvases {hud0} → {HudOn()}, openers {op0} → {OpenersActive()}");
+            Check("01 opening hides the driving HUD and the pause button (the HUD buttons left: pause and clean view, UI stage 7 + brief 4)", hud0 > 0 && op0 == 2 && HudOn() == 0 && OpenersActive() == 0, $"HUD canvases {hud0} → {HudOn()}, openers {op0} → {OpenersActive()}");
             Check("02 the showroom camera takes over (bus camera off) and frames the bus", sr && sr.Active && !bc.enabled
                   && Vector3.Distance(cam.transform.position, bus.position) is float d && d > 4f && d < 40f,
                   $"active {sr?.Active}, bus camera {bc.enabled}, distance {Vector3.Distance(cam.transform.position, bus.position):0.0} m");

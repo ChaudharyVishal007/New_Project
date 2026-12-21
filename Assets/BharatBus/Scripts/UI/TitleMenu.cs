@@ -38,7 +38,7 @@ namespace BharatBus
         ShiftSelectPanel shifts; GarageMenu garage; GameSettingsPanel settings;
         readonly List<Canvas> hidden = new List<Canvas>();
         readonly List<GameObject> hiddenOpeners = new List<GameObject>();
-        static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II" };
+        static readonly string[] Openers = { "GARAGE", "SHIFTS", "SETTINGS", "II", "CleanView" };
         readonly List<string> labels = new List<string>();
 
         void Awake() { I = this; }

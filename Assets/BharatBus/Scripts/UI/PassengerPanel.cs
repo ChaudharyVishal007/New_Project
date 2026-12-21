@@ -196,7 +196,7 @@ namespace BharatBus
             var cv = BharatBus.UI.UiKit.Canvas(transform, "PassengerCanvas", 120, out var safe); var cgo = cv.gameObject;
             // card, top right, left of the pause button (88 + 12)
             var cardImg = BharatBus.UI.UiKit.Panel(safe, BharatBus.UI.PanelStyle.Glass, "PassengerCard"); var card = cardImg.rectTransform;
-            BharatBus.UI.UiKit.Place(card, new Vector2(1f, 1f), new Vector2(470, 0), new Vector2(-136, -28));
+            BharatBus.UI.UiKit.Place(card, new Vector2(1f, 1f), new Vector2(470, 0), new Vector2(-236, -28));   // left of the pause and clean-view buttons
             var edge = BharatBus.UI.UiKit.Shape(card, "Border", th.lineStrong, th.radiusSheet, 1); BharatBus.UI.UiKit.Fill(edge.rectTransform); edge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             BharatBus.UI.UiKit.Column(card, 8, new RectOffset(22, 22, 16, 18));
@@ -208,7 +208,7 @@ namespace BharatBus
             nextText = BharatBus.UI.UiKit.Label(card, "", BharatBus.UI.TextStyle.Label);
             moneyText = BharatBus.UI.UiKit.Label(card, "", BharatBus.UI.TextStyle.Caption);
             var pr = new GameObject("Popups", typeof(RectTransform)).GetComponent<RectTransform>(); pr.SetParent(safe, false);
-            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f); pr.anchoredPosition = new Vector2(-136, -200); pr.sizeDelta = new Vector2(380, 200);
+            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f); pr.anchoredPosition = new Vector2(-236, -200); pr.sizeDelta = new Vector2(380, 200);
             popupRoot = pr;
 
             // hint: centre, under the navigation card, in the driver's view only while there is something to do

@@ -57,6 +57,7 @@ namespace BharatBus
 
         void OnDestroy()
         {
+            if (cleanPaint != null) HudPanels.OnChanged -= cleanPaint;
             if (hooked) hooked.OnPause -= Toggle;
             if (confirm) Destroy(confirm);
         }
@@ -194,6 +195,18 @@ namespace BharatBus
             for (int i = 0; i < 2; i++) { var bar = UiKit.Shape(face.transform, "Bar", t.text, 2); UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(9, 32), new Vector2(i == 0 ? -9 : 9, 0)); }
             var open = ii.GetComponent<Button>(); open.targetGraphic = face; open.onClick.AddListener(Toggle); face.gameObject.AddComponent<UiPress>();
 
+            // brief 4: clean-view button left of the pause button (same pattern: full safe area, only the 88 px face takes touches)
+            var cv = new GameObject("CleanView", typeof(RectTransform), typeof(SafeAreaFitter), typeof(Button)); cv.transform.SetParent(canvas.transform, false);
+            UiKit.Fill((RectTransform)cv.transform);
+            var cface = UiKit.Panel(cv.transform, PanelStyle.Glass, "Face"); cface.raycastTarget = true;
+            UiKit.Place(cface.rectTransform, new Vector2(1, 1), new Vector2(t.touch, t.touch), new Vector2(-36 - t.touch - 12, -28));
+            var ce = UiKit.Shape(cface.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(ce.rectTransform);
+            var cl = UiKit.Label(cface.transform, "HUD", TextStyle.Label, t.text, TextAnchor.MiddleCenter); cl.fontStyle = FontStyle.Bold; UiKit.Fill(cl.rectTransform);
+            var cvb = cv.GetComponent<Button>(); cvb.targetGraphic = cface; cvb.onClick.AddListener(HudPanels.Toggle); cface.gameObject.AddComponent<UiPress>();
+            cleanPaint = h => { if (cface) { cface.color = h ? t.accent : new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.82f); cl.color = h ? t.charcoal : t.text; } };
+            HudPanels.OnChanged += cleanPaint;
+            HudPanels.Set(false);   // a new scene starts with the panels shown
+
             // the frozen scene shows behind a dark scrim (the HUD is hidden, so no text bleeds through)
             panel = new GameObject("PauseShade", typeof(RectTransform), typeof(CanvasGroup)); panel.transform.SetParent(canvas.transform, false);
             UiKit.Fill((RectTransform)panel.transform);
@@ -244,5 +257,6 @@ namespace BharatBus
             boardedV = Fact("Passengers boarded"); onboardV = Fact("On board now"); faresV = Fact("Fares and tips");
             stopsV = Fact("Stops served"); comfortV = Fact("Ride comfort (avg)"); incidentsV = Fact("Collisions · speeding");
         }
+        System.Action<bool> cleanPaint;
     }
 }

@@ -416,3 +416,11 @@ Not done in this stage: the round minimap (deferred), localisation (no system ye
 Tests before the gate (Editor, console errors 0): UiKit 16/16, Title 8/8, Routes 8/8, Showroom 8/8, Settings 17/17, Menu 15/15, Accessibility 9/9, Pause 7/7, Trip results 10/10, Passenger panel 6/6, Loading screen 3/3.
 
 Full gate (`run_all.sh --graphics`, Editor only, `tests_graphics.txt`): 33 suites, 33 PASS, console errors 0. The navigation marker check that failed once in the stage 7 gate passed. Not tested: on a phone (stage 9).
+
+## Stage 9 log: Android build (2026-12-21, branch `ui-stage9-android`), PARTIAL
+
+- APK built with `AndroidBuilder.BuildMenu` (IL2CPP ARM64): `~/Downloads/BharatBusSimulator.apk`, 452,198,413 bytes (the 2026-12-14 build, before the UI work, was 440,205,831 bytes and is kept as `BharatBusSimulator_2026-12-14.apk`).
+- `aapt dump permissions`: only `com.bharatbus.simulator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (added by Android itself). **No INTERNET permission.**
+- Builder bug found and fixed: `ApplyAndroidTextureSettings` raised `road_wear_v2.png` from its deliberate Android cap of 1024 (P1-06) to 2048 on every build. It now keeps a smaller Android cap that is already set. Rebuilt; the cap stays 1024.
+- The build prepared the scene again (touch controls rebuilt, 22 texture overrides: traffic textures that were uncompressed on Android are now ASTC 6×6; reflection probes get Android overrides). UI suites on the prepared scene (Editor, console errors 0): HUD 8/8, Menu 15/15, Accessibility 9/9, Title 8/8, Pause 7/7, Passenger panel 6/6, Loading screen 3/3.
+- **Not done: on a phone.** No Android device was connected (`adb devices` empty). HUD and touch controls on a real screen, safe areas around a real cut-out, touch comfort, loading time and frame rate are UNMEASURED.

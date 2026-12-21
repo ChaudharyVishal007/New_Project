@@ -1,0 +1,7 @@
+== HudTests.Run: HUD tests: 8 PASS, 0 FAIL | console errors 0
+== MenuTests.Run: Menu tests: 15 PASS, 0 FAIL | console errors 0
+== AccessibilityTests.Run: Accessibility tests: 9 PASS, 0 FAIL | console errors 0
+== TitleScreenTests.Run: Title screen tests: 8 PASS, 0 FAIL | console errors 0
+== PauseScreenTests.Run: Pause screen tests: 7 PASS, 0 FAIL | console errors 0
+== PassengerPanelTests.Run: Passenger panel tests: 6 PASS, 0 FAIL | console errors 0
+== LoadingScreenTests.Run: Loading screen tests: 3 PASS, 0 FAIL | console errors 0

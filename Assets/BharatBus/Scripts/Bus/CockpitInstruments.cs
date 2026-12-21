@@ -35,6 +35,8 @@ namespace BharatBus
 
         [Header("Scales")]
         public float speedMaxKmh = 120f, rpmMax = 3000f, sweepDeg = 240f;
+        /// <summary>Brief 4: the start-up needle sweep (0..1 of full scale) set by <see cref="ClusterDisplay"/>; -1 = show the real values.</summary>
+        [System.NonSerialized] public float needleSweep01 = -1f;
         [Tooltip("Steering-wheel turns per road-wheel degree (coach steering ratio ≈ 18:1). Visual only.")]
         public float steeringRatio = 18f;
         public float pedalTravelDeg = 16f;
@@ -74,6 +76,7 @@ namespace BharatBus
             if (bus && bus.axles != null) foreach (var a in bus.axles) if (a.steering) { if (a.left) list.Add(a.left); if (a.right) list.Add(a.right); }
             steerWheels = list.ToArray();
             if (lights) lights.OnBlink += on => { lastBlink = on; };
+            if (!GetComponent<ClusterDisplay>()) gameObject.AddComponent<ClusterDisplay>();   // brief 4: centre display with gauges and lamps
         }
 
         /// <summary>Clockwise needle angle (deg) from 12 o'clock for a 0..1 value; 0 → -sweep/2.</summary>
@@ -87,8 +90,8 @@ namespace BharatBus
             spdShown = Mathf.Lerp(spdShown, bus.SpeedKmh, 1f - Mathf.Exp(-dt * 12f));
             float rpmTarget = bus.Engine == BusController.EngineState.Off ? 0f : bus.Rpm;
             rpmShown = Mathf.Lerp(rpmShown, rpmTarget, 1f - Mathf.Exp(-dt * 10f));
-            SpeedNeedleDeg = NeedleAngle(spdShown / speedMaxKmh);
-            RpmNeedleDeg = NeedleAngle(rpmShown / rpmMax);
+            SpeedNeedleDeg = NeedleAngle(needleSweep01 >= 0f ? needleSweep01 : spdShown / speedMaxKmh);
+            RpmNeedleDeg = NeedleAngle(needleSweep01 >= 0f ? needleSweep01 : rpmShown / rpmMax);
             // clockwise as seen from the driver = negative rotation about the axis that points at the driver
             if (speedNeedle) speedNeedle.localRotation = Quaternion.AngleAxis(-SpeedNeedleDeg, spdAxis) * spd0;
             if (rpmNeedle) rpmNeedle.localRotation = Quaternion.AngleAxis(-RpmNeedleDeg, rpmAxis) * rpm0;
@@ -117,9 +120,11 @@ namespace BharatBus
             Paint(tellPark, inp && inp.Handbrake ? new Color(1f, 0.1f, 0.08f) * 3f : Color.black);
             Paint(tellDoor, door && (door.IsOpenCommanded || door.OpenAmount > 0.02f) ? new Color(1f, 0.6f, 0.1f) * 3f : Color.black);
             Paint(tellEngine, bus.Engine != BusController.EngineState.Running ? new Color(1f, 0.1f, 0.08f) * 3f : Color.black);
-            Paint(dialPrint, head ? new Color(1f, 0.95f, 0.85f) * 1.5f : Color.black);   // P1-09: readable at night (was 0.6)
-            Paint(speedNeedleR, head ? new Color(1f, 0.45f, 0.1f) * 1.4f : Color.black);  // backlit needles
-            Paint(rpmNeedleR, head ? new Color(1f, 0.45f, 0.1f) * 1.4f : Color.black);
+            // brief 4: backlit whenever the ignition is on (day too: the cluster sits deep in the dash shade), brighter at night
+            float back = head ? 1.5f : 0.9f;
+            Paint(dialPrint, new Color(1f, 0.95f, 0.85f) * back);   // P1-09: readable at night (was 0.6)
+            Paint(speedNeedleR, new Color(1f, 0.45f, 0.1f) * (head ? 1.4f : 1.1f));  // backlit needles
+            Paint(rpmNeedleR, new Color(1f, 0.45f, 0.1f) * (head ? 1.4f : 1.1f));
             if (dashFill && dashFill.enabled != head) dashFill.enabled = head;
             bool doorOpen = door && door.OpenAmount > 0.05f;
             Paint(cabinLights, head ? (doorOpen ? new Color(1f, 0.97f, 0.9f) * 2.2f : new Color(0.25f, 0.4f, 1f) * 0.5f) : Color.black);

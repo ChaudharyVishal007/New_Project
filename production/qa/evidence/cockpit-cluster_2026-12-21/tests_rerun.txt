@@ -1,0 +1,11 @@
+== CockpitTests.Run: Cockpit tests: 10 PASS, 0 FAIL | console errors 0
+PASS 01 the centre display is built between the dials and faces the driver: built True, between True, facing 1.00
+PASS 02 air, fuel and coolant bars show the simulated values: air 7.7 bar → 0.77, fuel 0.70 → 0.70, coolant 61 °C → 0.26
+PASS 03 low air: the AIR bar drops, LOW AIR and STOP light: air 3.8 bar, lit LOW AIR,STOP
+PASS 04 low fuel: the FUEL bar drops and LOW FUEL lights (no STOP): fuel 0.05, lit LOW FUEL
+PASS 05 overheating: TEMP and STOP light: coolant 109 °C, lit TEMP,STOP
+PASS 06 normal state: no warning lamps while running: lit ''
+PASS 07 the P lamp follows the parking brake: on True, off True
+PASS 08 the tachometer needle shows the engine RPM: rpm 600, needle -72.0° vs -72.0°
+PASS 09 engine off lights OIL and CHARGE; starting runs a lamp check (all lamps, needle sweep); running clears them: off lamps True, check True, max lit 7/7, sweep 1.00, after start ''
+PASS 10 the old text line is gone and the dials are backlit (also by day): old line False, backlight 0.90 (headlights False)

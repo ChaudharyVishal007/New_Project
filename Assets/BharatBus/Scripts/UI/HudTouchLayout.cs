@@ -8,7 +8,7 @@ namespace BharatBus
     /// <summary>
     /// UI stage 7: lays out and restyles the touch controls that the Android builder puts in the scene (canvas
     /// <c>MobileUI</c>) on the UiKit design system, inside the safe area, following the approved HUD proposal:
-    /// steering bottom left with the indicators, horn and doors beside it; brake and accelerator bottom right with a
+    /// steering bottom left with the indicators, horn and doors beside it, and the D / N / R selector (brief 4); brake and accelerator bottom right with a
     /// grid of lights, hazard, camera, engine and parking brake. The controls keep their own components and wiring
     /// (MobileButton, SteeringWheelUI, Button events): only their place, size and look change, so the scene is untouched.
     /// Reset, graphics and steering mode leave the HUD (pause menu and settings have them). Buttons that switch
@@ -94,6 +94,18 @@ namespace BharatBus
             Style(touch, "Horn", "HORN", new Vector2(0, 0), Cell(gx, 0, 0), Vector2.one * cell);
             Style(touch, "Door", "DOORS", new Vector2(0, 0), Cell(gx, 1, 0), Vector2.one * cell, Chevron.None, () => door && door.IsOpenCommanded);
 
+            // brief 4: the push-button gear selector, D over N over R, beside the grid (left of the driver in a right-hand-drive coach)
+            foreach (var (sel, row) in new[] { (BusController.Selector.D, 2), (BusController.Selector.N, 1), (BusController.Selector.R, 0) })
+            {
+                string n = "Select" + sel;
+                if (!touch.Find(n))
+                {
+                    var go = new GameObject(n, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(touch, false);
+                    var s = sel; go.GetComponent<Button>().onClick.AddListener(() => { if (BusInput.I) BusInput.I.SelectorPick(s); });
+                }
+                Style(touch, n, sel.ToString(), new Vector2(0, 0), Cell(gx, 2, row), Vector2.one * cell, Chevron.None, () => bus && bus.Selected == sel);
+            }
+
             // ---- bottom right: accelerator, brake, then the switch grid
             Pedal(touch, "Accelerator", "ACCEL", new Vector2(-(32 + 74), 32 + 150), new Vector2(148, 300), true);
             Pedal(touch, "Brake", "BRAKE", new Vector2(-(200 + 88), 32 + 110), new Vector2(176, 220), false);
@@ -150,7 +162,7 @@ namespace BharatBus
             else if (label != null)
             {
                 var tx = old ? old : UiKit.Label(c, "", TextStyle.Label);
-                tx.text = label; tx.font = t.BodyFont; tx.fontSize = label.Length > 6 ? 15 : 17; tx.fontStyle = FontStyle.Bold; tx.color = t.text; tx.alignment = TextAnchor.MiddleCenter;
+                tx.text = label; tx.font = t.BodyFont; tx.fontSize = label.Length == 1 ? 34 : label.Length > 6 ? 15 : 17; tx.fontStyle = FontStyle.Bold; tx.color = t.text; tx.alignment = TextAnchor.MiddleCenter;
                 tx.horizontalOverflow = HorizontalWrapMode.Overflow; tx.raycastTarget = false; UiKit.Fill(tx.rectTransform, 4, 0, 4, 0);
                 fg.Add(tx);
             }

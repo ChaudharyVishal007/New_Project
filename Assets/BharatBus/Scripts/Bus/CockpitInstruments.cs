@@ -107,7 +107,7 @@ namespace BharatBus
             if (pedalAccel) pedalAccel.localRotation = Quaternion.AngleAxis(thr * pedalTravelDeg, accAxis) * acc0;
             if (pedalBrake) pedalBrake.localRotation = Quaternion.AngleAxis(brk * pedalTravelDeg, brkAxis) * brk0;
 
-            string g = bus.Engine == BusController.EngineState.Off ? "" : bus.Reverse ? "R" : bus.Gear == 0 ? "N" : "D" + bus.Gear;
+            string g = bus.Engine == BusController.EngineState.Off ? "" : bus.Neutral ? "N" : bus.Reverse ? "R" : bus.Gear == 0 ? "N" : "D" + bus.Gear;
             if (g != GearString) { GearString = g; if (gearText) gearText.text = g; }
 
             // tell-tales (only states the simulation actually has)

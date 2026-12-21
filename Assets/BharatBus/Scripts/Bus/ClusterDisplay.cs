@@ -58,8 +58,9 @@ namespace BharatBus
 
         Renderer Quad(string n, Transform parent, Vector2 centre, Vector2 sz, float z, Color c)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = n;
-            Destroy(go.GetComponent<Collider>());
+            // no CreatePrimitive: its MeshCollider would sit, for a frame, inside the bus's dynamic Rigidbody (PhysX error, and a
+            // compound-collider change); a shared quad mesh with no collider instead
+            var go = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); go.GetComponent<MeshFilter>().sharedMesh = QuadMesh;
             go.transform.SetParent(parent, false); go.transform.localPosition = new Vector3(centre.x, centre.y, z); go.transform.localScale = new Vector3(sz.x, sz.y, 1f);
             var r = go.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             Paint(r, c); return r;
@@ -71,6 +72,22 @@ namespace BharatBus
             var t = go.AddComponent<TextMesh>(); t.font = ci.gearText.font; t.GetComponent<MeshRenderer>().sharedMaterial = ci.gearText.GetComponent<MeshRenderer>().sharedMaterial;
             t.fontSize = 64; t.characterSize = height / 6.4f; t.anchor = anchor; t.alignment = TextAlignment.Left; t.text = s; t.color = c;
             return t;
+        }
+
+        static Mesh quadMesh;
+        /// <summary>1×1 quad in the XY plane facing -Z (as Unity's built-in quad), shared by every cluster element.</summary>
+        static Mesh QuadMesh
+        {
+            get
+            {
+                if (quadMesh) return quadMesh;
+                quadMesh = new Mesh { name = "ClusterQuad" };
+                quadMesh.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f) };
+                quadMesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
+                quadMesh.triangles = new[] { 0, 3, 1, 3, 0, 2 };
+                quadMesh.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+                quadMesh.RecalculateBounds(); return quadMesh;
+            }
         }
 
         void Paint(Renderer r, Color c) { r.GetPropertyBlock(mpb); mpb.SetColor(BaseColor, c); r.SetPropertyBlock(mpb); }

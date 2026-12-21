@@ -98,6 +98,20 @@ namespace BharatBus
 
         // ---- state (read by HUD / audio / passengers) ----
         public bool Reverse { get; private set; }
+        /// <summary>Brief 4: the push-button selector. N = no drive, engine free to rev; D = automatic forward gears; R = reverse.</summary>
+        public enum Selector { D, N, R }
+        public bool Neutral { get; private set; }
+        public Selector Selected => Neutral ? Selector.N : Reverse ? Selector.R : Selector.D;
+        /// <summary>Gear assist (default on, per device): D is chosen after the engine starts and when the accelerator is
+        /// pressed in N, and holding the brake at a standstill selects R (the pedals swap in R). Off = manual selector with all
+        /// interlocks: the engine cranks only in N; D and R only below <see cref="selectMaxKmh"/>; the accelerator drives in R.</summary>
+        public static bool GearAssist
+        {
+            get => PlayerPrefs.GetInt("bharatbus_gear_assist", 1) == 1;
+            set { PlayerPrefs.SetInt("bharatbus_gear_assist", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        public float selectMaxKmh = 3f;
+        public event Action<Selector> OnSelectorChanged;
         public int Gear { get; private set; } = 1;   // 1..n, 0 while shifting
         public float Rpm { get; private set; } = 600f;
         public float Rpm01 { get; private set; }
@@ -133,18 +147,57 @@ namespace BharatBus
         float engineT;
         Vector3 lastVel;
 
-        public void StartEngine() { if (Engine == EngineState.Off || Engine == EngineState.Stopping) { engineT = 0f; SetEngine(EngineState.Starting); } }
+        public void StartEngine()
+        {
+            if (Engine != EngineState.Off && Engine != EngineState.Stopping) return;
+            if (!Neutral)
+            {
+                if (GearAssist) SetSelector(Selector.N);
+                else { GameManager.I?.Message("Select N to start the engine", MsgKind.Warn); return; }   // starter interlock
+            }
+            engineT = 0f; SetEngine(EngineState.Starting);
+        }
+
+        /// <summary>Selects D, N or R with the interlocks (true when accepted). N always; D and R need a running engine; R needs a
+        /// standstill (below selectMaxKmh); D from R also needs a standstill. A refused request says why.</summary>
+        public bool Select(Selector s)
+        {
+            if (s == Selected) return true;
+            if (s != Selector.N && Engine != EngineState.Running) { GameManager.I?.Message("Start the engine first", MsgKind.Warn); return false; }
+            bool needStop = s == Selector.R || (s == Selector.D && Reverse);
+            if (needStop && SpeedKmh > selectMaxKmh) { GameManager.I?.Message("Stop the bus before changing direction", MsgKind.Warn); return false; }
+            SetSelector(s); return true;
+        }
+
+        /// <summary>Moves the selector one step toward D (+1) or toward R (-1): R → N → D.</summary>
+        public bool StepSelector(int dir) => Select(dir > 0 ? (Selected == Selector.R ? Selector.N : Selector.D) : (Selected == Selector.D ? Selector.N : Selector.R));
+
+        void SetSelector(Selector s)
+        {
+            bool wasN = Neutral; Neutral = s == Selector.N;
+            if ((s == Selector.R) != Reverse) SetReverse(s == Selector.R);
+            else if (wasN != Neutral) { Gear = 1; pendingGear = 1; shiftTimer = 0; }
+            OnSelectorChanged?.Invoke(s);
+        }
         public void StopEngine() { if (Engine == EngineState.Running || Engine == EngineState.Starting) { engineT = 0f; SetEngine(EngineState.Stopping); } }
         public void ToggleEngine() { if (Engine == EngineState.Running || Engine == EngineState.Starting) StopEngine(); else StartEngine(); }
-        void SetEngine(EngineState e) { if (Engine == e) return; Engine = e; OnEngineStateChanged?.Invoke(e); }
+        void SetEngine(EngineState e)
+        {
+            if (Engine == e) return; Engine = e;
+            if (e == EngineState.Off && !Neutral) SetSelector(Selector.N);                       // the selector resets to N with the engine off
+            if (e == EngineState.Running && Neutral && GearAssist) SetSelector(Selector.D);      // assist: ready to drive
+            OnEngineStateChanged?.Invoke(e);
+        }
 
         void Start()
         {
-            if (BusInput.I) BusInput.I.OnEngine += ToggleEngine;
+            if (BusInput.I) { BusInput.I.OnEngine += ToggleEngine; BusInput.I.OnSelectorStep += StepFromInput; BusInput.I.OnSelectorPick += PickFromInput; }
             if (autoStart && Application.isPlaying) Invoke(nameof(StartEngine), 0.6f);
         }
 
-        void OnDestroy() { if (BusInput.I) BusInput.I.OnEngine -= ToggleEngine; }
+        void OnDestroy() { if (BusInput.I) { BusInput.I.OnEngine -= ToggleEngine; BusInput.I.OnSelectorStep -= StepFromInput; BusInput.I.OnSelectorPick -= PickFromInput; } }
+        void StepFromInput(int d) => StepSelector(d);
+        void PickFromInput(Selector s) => Select(s);
 
         void UpdateEngineState(float dt)
         {
@@ -195,17 +248,22 @@ namespace BharatBus
             SaveData.Current.kmDriven += Mathf.Abs(ForwardSpeed) * dt / 1000f;
             float thr = inp.Throttle, brk = inp.Brake;
 
-            // --- automatic reverse: hold brake while stopped ---
-            if (!Reverse)
+            bool assist = GearAssist;
+            if (assist && Neutral && thr > 0 && Engine == EngineState.Running) SetSelector(Selector.D);   // assist: N → D on the accelerator
+            // --- automatic reverse (gear assist): hold brake while stopped ---
+            if (assist && !Neutral)
             {
-                if (brk > 0 && thr == 0 && SpeedKmh < 1f) { reverseTimer += dt; if (reverseTimer > 0.45f) SetReverse(true); }
-                else reverseTimer = 0;
-            }
-            else
-            {
-                if (thr > 0 && brk == 0 && SpeedKmh < 1f) { reverseTimer += dt; if (reverseTimer > 0.2f) SetReverse(false); }
-                else reverseTimer = 0;
-                (thr, brk) = (brk, thr); // in reverse the pedals swap roles
+                if (!Reverse)
+                {
+                    if (brk > 0 && thr == 0 && SpeedKmh < 1f) { reverseTimer += dt; if (reverseTimer > 0.45f) SetSelector(Selector.R); }
+                    else reverseTimer = 0;
+                }
+                else
+                {
+                    if (thr > 0 && brk == 0 && SpeedKmh < 1f) { reverseTimer += dt; if (reverseTimer > 0.2f) SetSelector(Selector.D); }
+                    else reverseTimer = 0;
+                    (thr, brk) = (brk, thr); // in reverse the pedals swap roles
+                }
             }
 
             doorWarnTimer -= dt;
@@ -229,15 +287,16 @@ namespace BharatBus
                 if (a.motor) { wheelRadius = a.left.radius; wheelRadSec += a.left.rpm + a.right.rpm; n += 2; }
             wheelRadSec = n > 0 ? wheelRadSec / n * Mathf.PI / 30f * dir : ForwardSpeed / wheelRadius;
 
-            UpdateGear(dt, thr, wheelRadSec);
+            if (!Neutral) UpdateGear(dt, thr, wheelRadSec);
             float ratio = (Reverse ? reverseRatio : gearRatios[Mathf.Max(1, Gear == 0 ? pendingGear : Gear) - 1]) * finalDrive;
             float turbineRpm = Mathf.Max(0f, wheelRadSec * ratio * 30f / Mathf.PI);
 
             bool shifting = Gear == 0;
-            bool lockup = !Reverse && !shifting && Gear >= 2 && turbineRpm > idleRpm * 1.6f;
+            bool lockup = !Neutral && !Reverse && !shifting && Gear >= 2 && turbineRpm > idleRpm * 1.6f;
             float targetRpm;
             float tqMult = 1f;
-            if (lockup) targetRpm = turbineRpm;
+            if (Neutral) { targetRpm = Mathf.Lerp(idleRpm, maxRpm, thr); tqMult = 0f; lockup = false; }   // N: no drive, free revs
+            else if (lockup) targetRpm = turbineRpm;
             else
             {
                 // torque converter: engine runs toward stall under load, turbine follows the wheels

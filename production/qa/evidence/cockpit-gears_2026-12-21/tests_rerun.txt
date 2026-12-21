@@ -1,0 +1,66 @@
+== GearTests.Run | console errors 0
+result: Gear tests: 8 PASS, 0 FAIL
+PASS 01 gear assist: the selector drops to N with the engine off and picks D once it runs: off N, running D
+PASS 02 manual: D is refused with the engine off; it starts in N, and throttle in N revs the engine without moving the bus: refused True, selected N, 0.0 km/h at 2200 rpm
+PASS 03 manual: D drives forward; R is refused while moving; at a standstill R drives backward on the accelerator: D True → 22.7 km/h; R while moving refused True; R True → -15.0 km/h
+PASS 04 N is allowed while moving and cuts the drive: the bus does not accelerate with the pedal held: N True: 22.7 → 20.9 km/h with full throttle
+PASS 05 the selector keys step D ← N → R in order: N +1 D, -1 N, -1 R, +1 N
+PASS 06 the touch D button selects D, lights it, and the cluster shows a D gear: button True, selected D, lit SelectD,Engine, cluster 'D1'
+PASS 07 in N the cluster shows N: cluster 'N'
+PASS 08 gear assist keeps hold-brake-for-reverse and accelerator-for-drive: held R, then D
+== HudTests.Run | console errors 0
+result: HUD tests: 8 PASS, 0 FAIL
+PASS 01 the cluster shows the live speed and gear and replaces the old dash card: cluster '0 | D1 |', expected '0 | D1…', old dash hidden True, gauges 'AIR 7.7 bar | FUEL 70 % | TEMP 61 °C'
+PASS 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers True, back True
+PASS 03 Reset to road asks first (it counts as a collision); Esc backs out: asked True, confirming after Esc False
+PASS 04 the HUD hides under the pause menu and comes back: HUD canvases 4
+PASS 05 every HUD panel and control is inside the safe area, with no overlaps (touch on, 20:9 cut-out): 21 items (15 controls); outside: none; overlaps: none
+PASS 06 every touch target is at least 88 units: 16 targets
+PASS 07 reset, graphics and steering mode left the HUD (pause menu / settings have them): hidden
+PASS 08 the headlight lamp and the LIGHTS button follow the real headlights: on True, off True
+== AccessibilityTests.Run | console errors 16
+result: Accessibility tests: 9 PASS, 0 FAIL
+PASS 01 text 125 %: every UI canvas but the touch controls scales by 1.25: 10 canvases (NavigationUI, GarageCanvas, PassengerCanvas, ShiftCanvas, LoadingCanvas, SettingsCanvas, PauseCanvas, TitleCanvas, TipsCanvas, GaugesCanvas), touch canvas unchanged
+PASS 02 touch 150 %: only the touch controls scale: touch reference (1920.00, 1080.00) → (1280.00, 720.00)
+PASS 03 both sizes persist across a scene reload: text 1.5, touch 1.5, applied ShiftCanvas 1.5, LoadingCanvas 1.5, PauseCanvas 1.5, TipsCanvas 1.5, TitleCanvas 1.5, MobileUI 1.5, GaugesCanvas 1.5, GarageCanvas 1.5, PassengerCanvas 1.5, NavigationUI 1.5, SettingsCanvas 1.5
+PASS 04 150 % text: no text overflows its box (Game view 2433×1226): HUD, settings, keys, pause, title, 6 tips, shifts, garage
+PASS 05 rebind and conflict swap: one key per action: Door H, Horn K
+PASS 06 fixed and non-keyboard keys cannot be bound: Door still H
+PASS 07 bindings persist (read back from the device preferences): SteerLeft=A;SteerRight=D;Accelerate=W;Br…
+PASS 08 the tips show the current keys: 'r T to accelerate, left peda…'
+PASS 09 keys panel: pick, Escape cancels, a key binds, Reset restores the defaults: picking True, cancel True, bind True, reset True
+== CockpitTests.Run | console errors 0
+result: Cockpit tests: 10 PASS, 0 FAIL
+PASS 01 the centre display is built between the dials and faces the driver: built True, between True, facing 1.00
+PASS 02 air, fuel and coolant bars show the simulated values: air 7.7 bar → 0.77, fuel 0.70 → 0.70, coolant 61 °C → 0.26
+PASS 03 low air: the AIR bar drops, LOW AIR and STOP light: air 3.8 bar, lit LOW AIR,PARK,STOP
+PASS 04 low fuel: the FUEL bar drops and LOW FUEL lights (no STOP): fuel 0.05, lit LOW FUEL
+PASS 05 overheating: TEMP and STOP light: coolant 109 °C, lit TEMP,STOP
+PASS 06 normal state: no warning lamps while running: lit ''
+PASS 07 the P lamp follows the parking brake: on True, off True
+PASS 08 the tachometer needle shows the engine RPM: rpm 600, needle -72.0° vs -72.0°
+PASS 09 engine off lights OIL and CHARGE; starting runs a lamp check (all lamps, needle sweep); running clears them: off lamps True, check True, max lit 7/7, sweep 1.00, after start ''
+== SettingsPanelTests.Run | console errors 0
+result: Settings panel tests: 17 PASS, 0 FAIL
+PASS 01 settings panel in the scene: ok
+PASS 02 open shows the panel and pauses: open True, paused True
+PASS 03 every category has rows; all settings present (earlier ten included): 24 rows in 5 categories
+PASS 04 graphics row applies the profile: saved 1, current Medium
+PASS 05 graphics wraps Ultra → Auto: saved -1, current Ultra
+PASS 06 time row sets DayNightWeather.hour: Morning → Midday, hour 12.5
+PASS 07 weather row changes weather: Clear → Rain
+PASS 08 navigation voice toggles the saved setting: True → False
+PASS 09 volume steps 10 % and sets the listener: saved 0.70, listener 0.70
+== PowertrainTests.Run | console errors 0
+result: Powertrain tests: 9 PASS, 0 FAIL
+PASS 01 'powertrain' parses; a vehicle without it has none; each bad value is refused: plain errors 0; good errors ; ratios not decreasing: refused (vehicle.json powertrain: gear ratios must decrease from 1s | 3 gears: refused (vehicle.json powertrain: the automatic gearbox needs 4–8 forward ratios.
+PASS 02 a partial powertrain keeps the HRTC values for what it leaves out: brake 15000, fd 5.29 (HRTC 5.29), gears 6, peak 1400 Nm, retarder 2400
+PASS 03 each built-in bus gets its powertrain; the HRTC bus gets its own back: midi 640 Nm, 5 gears, fd 6.2, retarder 0, brake 13400; ordinary 820 Nm, 5 gears, fd 6.2, retarder 0, brake 19900; HRTC 1400 Nm, 6 gears, fd 5.29, retarder 2400, brake 17200
+PASS 04 a mod without 'powertrain' drives with the HRTC powertrain: example_midi_coach selected True: 1400 Nm, 6 gears, fd 5.29, retarder 2400, brake 17200
+PASS 05 full-pedal stop 40 → 5 km/h on the flat: every bus 6.0–7.0 m/s²: hrtc_himsuta 6.39 m/s², hill_midi 6.31 m/s², hill_ordinary 6.27 m/s²
+PASS 06 0–40 km/h on the flat: the midi is quicker than the ordinary bus: hrtc_himsuta 7.9 s, hill_midi 8.3 s, hill_ordinary 9.7 s
+PASS 07 each bus reaches 60 km/h on the flat (700 m): hrtc_himsuta top 80 km/h, hill_midi top 77 km/h, hill_ordinary top 75 km/h
+PASS 08 each bus climbs the steepest 300 m of the route (5.3 %) from a standstill: hrtc_himsuta made it in 28 s, min 36 km/h, end 41 km/h; hill_midi made it in 31 s, min 30 km/h, end 34 km/h; hill_ordinary made it in 33 s, min 24 km/h, end 31 km/h
+PASS 09 garage shows each bus's engine and gearbox: '<b>HRTC Himsuta</b> / Built-in · Bharat Bus Simulator / 12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase / 1,400 Nm · 6-speed automatic · retarder / Always available. Paint: built-in schemes or your own PNG.' | '<b>Hill Midi</b> / Built-in · Bharat
+== CoachPhysicsTests.Run | console errors 0
+result: Coach physics tests: 29 PASS, 0 FAIL

@@ -72,6 +72,8 @@ namespace BharatBus
             if (KeyBindings.Down(GameKey.IndicatorRight)) OnIndicatorRight?.Invoke();
             if (KeyBindings.Down(GameKey.Hazard)) OnHazard?.Invoke();
             if (KeyBindings.Down(GameKey.Engine)) OnEngine?.Invoke();
+            if (KeyBindings.Down(GameKey.SelectorUp)) OnSelectorStep?.Invoke(1);
+            if (KeyBindings.Down(GameKey.SelectorDown)) OnSelectorStep?.Invoke(-1);
             if (Input.GetKeyDown(KeyCode.Escape) || KeyBindings.Down(GameKey.Pause)) Pause();
         }
 
@@ -87,5 +89,10 @@ namespace BharatBus
         public void IndicatorRight() => OnIndicatorRight?.Invoke();
         public void Hazard() => OnHazard?.Invoke();
         public void Engine() => OnEngine?.Invoke();
+        /// <summary>Brief 4: gear selector requests (keys F / B step it; touch buttons pick D, N or R). BusController applies them with its interlocks.</summary>
+        public event Action<int> OnSelectorStep;
+        public event Action<BusController.Selector> OnSelectorPick;
+        public void SelectorStep(int dir) => OnSelectorStep?.Invoke(dir);
+        public void SelectorPick(BusController.Selector s) => OnSelectorPick?.Invoke(s);
     }
 }

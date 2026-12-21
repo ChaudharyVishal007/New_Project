@@ -8,7 +8,8 @@ namespace BharatBus
     public enum GameKey
     {
         SteerLeft, SteerRight, Accelerate, Brake, Handbrake, Door, Horn, Camera, Lights, Weather,
-        IndicatorLeft, IndicatorRight, Hazard, Engine, Pause, Wipers, Garage, Shifts, Settings, TimeOfDay
+        IndicatorLeft, IndicatorRight, Hazard, Engine, Pause, Wipers, Garage, Shifts, Settings, TimeOfDay,
+        SelectorUp, SelectorDown   // brief 4: push-button selector toward D / toward R (appended: saved bindings are by name)
     }
 
     /// <summary>
@@ -25,12 +26,14 @@ namespace BharatBus
         static readonly KeyCode[] Defaults =
         {
             KeyCode.A, KeyCode.D, KeyCode.W, KeyCode.S, KeyCode.Space, KeyCode.E, KeyCode.H, KeyCode.C, KeyCode.L, KeyCode.R,
-            KeyCode.Q, KeyCode.Z, KeyCode.X, KeyCode.I, KeyCode.P, KeyCode.V, KeyCode.G, KeyCode.J, KeyCode.O, KeyCode.N
+            KeyCode.Q, KeyCode.Z, KeyCode.X, KeyCode.I, KeyCode.P, KeyCode.V, KeyCode.G, KeyCode.J, KeyCode.O, KeyCode.N,
+            KeyCode.F, KeyCode.B
         };
         static readonly string[] Labels =
         {
             "Steer left", "Steer right", "Accelerate", "Brake / reverse", "Handbrake", "Doors", "Horn", "Camera", "Lights", "Weather",
-            "Indicator left", "Indicator right", "Hazard lights", "Engine on / off", "Pause", "Wipers", "Garage", "Shifts", "Settings", "Time of day"
+            "Indicator left", "Indicator right", "Hazard lights", "Engine on / off", "Pause", "Wipers", "Garage", "Shifts", "Settings", "Time of day",
+            "Gear selector toward D", "Gear selector toward R"
         };
         static KeyCode[] keys;
 

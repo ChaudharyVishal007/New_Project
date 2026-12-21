@@ -32,6 +32,9 @@ public static class LoadingScreenTests
 
         // a real reload of the active scene
         string scene = SceneManager.GetActiveScene().name; var oldBus = Object.FindFirstObjectByType<BusController>();
+        var errors = new List<string>();
+        void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) errors.Add(msg.Split('\n')[0]); }
+        Application.logMessageReceived += OnLog;
         SceneLoader.Load(scene, "Restarting duty");
         bool coveredDuringLoad = false; float t0 = Time.realtimeSinceStartup;
         while (Time.realtimeSinceStartup - t0 < 180f)
@@ -45,6 +48,10 @@ public static class LoadingScreenTests
         Check("03 a real reload: covered while the old scene unloads, gone afterwards, bus back, not paused",
               coveredDuringLoad && !l.Loading && !l.Showing && bus && bus != oldBus && GameManager.I && !GameManager.I.Paused && SceneLoader.I == l,
               $"covered {coveredDuringLoad}, loading {l.Loading}, showing {l.Showing}, new bus {(bool)bus && bus != oldBus}, paused {GameManager.I?.Paused}, {Time.realtimeSinceStartup - t0:0.0} s");
+        Application.logMessageReceived -= OnLog;
+        // regression (brief 4): the cluster display's quads once came with MeshColliders inside the bus Rigidbody → PhysX errors on reload
+        Check("04 the reload logs no errors (cluster quads carry no colliders)", errors.Count == 0,
+              errors.Count == 0 ? "none" : $"{errors.Count}: {string.Join(" | ", errors.Distinct().Take(2))}");
         return $"Loading screen tests: {pass} PASS, {fail} FAIL\n" + string.Join("\n", lines);
     }
 }

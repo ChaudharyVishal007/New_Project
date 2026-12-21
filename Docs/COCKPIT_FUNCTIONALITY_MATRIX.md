@@ -40,7 +40,7 @@ Status from code inspection, 2026-12-21; rows updated as steps land (step 1 clus
 | Brake pedal | FUNCTIONAL | yes | moves; brake lamps; air use per application |
 | Air-brake consequence (low air) | FUNCTIONAL | — | per-axle service brakes fade; spring brakes apply < 4.5 bar, full < 2.5, latched until > 5.0 (AirBrakeTests) |
 | Parking brake | FUNCTIONAL | yes | held input (Space / P BRAKE) |
-| Gear selector D/N/R | VISUAL | no | reverse = hold brake at standstill |
+| Gear selector D/N/R | FUNCTIONAL | yes | step 3: real D/N/R with interlocks (R and D↔R at standstill, D/R need the engine, starter only in N); keys F/B; touch D/N/R column; gear assist (default) keeps auto-D and hold-brake-for-R. The 3D console buttons do not light (baked mesh) |
 | Engine start/stop | FUNCTIONAL | yes | states Off/Starting/Running/Stopping |
 | Headlights | FUNCTIONAL | yes | on/off, real lights on the road |
 | High beam / fog / parking lights | MISSING | — | |

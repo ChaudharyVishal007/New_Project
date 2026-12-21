@@ -63,7 +63,7 @@ namespace BharatBus
             if (bus)
             {
                 speedText.text = Mathf.RoundToInt(bus.SpeedKmh).ToString();
-                gearText.text = bus.Reverse ? "R" : bus.Gear == 0 ? "N" : "D" + bus.Gear;
+                gearText.text = bus.Neutral ? "N" : bus.Reverse ? "R" : bus.Gear == 0 ? "N" : "D" + bus.Gear;
                 gearText.color = bus.Reverse ? t.warning : t.accent;
                 rpmText.text = $"{Mathf.RoundToInt(bus.Rpm):N0} rpm";
                 float g = bus.SlopePercent;

@@ -183,6 +183,7 @@ namespace BharatBus.EditorTools
                         : p.Contains("/Art/UI/") ? 512 : p.Contains("/Art/Signs/") ? 1024 : 2048;
                 max = Mathf.Min(max, ti.maxTextureSize);
                 var ps = ti.GetPlatformTextureSettings("Android");
+                if (ps.overridden) max = Mathf.Min(max, ps.maxTextureSize);   // keep a smaller Android cap set on purpose (e.g. road_wear_v2 at 1024, P1-06)
                 bool hdr = p.EndsWith(".hdr") || p.EndsWith(".exr");
                 var fmt = hdr ? TextureImporterFormat.Automatic : TextureImporterFormat.ASTC_6x6;
                 if (ps.overridden && ps.maxTextureSize == max && ps.format == fmt) continue;

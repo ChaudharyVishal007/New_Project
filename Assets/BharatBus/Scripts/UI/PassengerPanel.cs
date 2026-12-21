@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using BharatBus.UI;
 
 namespace BharatBus
 {
@@ -9,7 +10,8 @@ namespace BharatBus
     ///   stop with its distance, waiting and getting-off counts, and the balance (with "+₹45 ticket" popups).
     ///   Hint (top centre, under the navigation card): what to do now at a stop ("Press E to open the doors", "Keep LEFT!").
     ///   Trip summary when the bus reaches the destination (RouteArrival.OnArrived): passengers carried, fares, tips,
-    ///   stops served, comfort, time and distance; "Continue" closes it (the drive goes on).
+    ///   stops served, comfort, time and distance; "Continue" closes it (the drive goes on). UI stage 8: a UiKit sheet over a
+    ///   scrim, fitted to the safe area (narrower on 4:3), fading in (instant with reduced motion).
     ///   Trip results (P4-04, right half of the summary, from TripRecorder.OnTripScored): stars, score and its four parts,
     ///   then for a career drive XP earned (with the shift multiplier), the completion bonus, reputation before → after,
     ///   level with progress to the next, a level-up banner, a new best and new achievements; free drives show the score
@@ -26,10 +28,10 @@ namespace BharatBus
         GameObject summary; Text summaryBody, summaryValues; float refreshT;
         Text resultScore, resultParts, resultBody, resultValues, resultBanner; Image[] stars; Image xpFill; GameObject xpBar;
         static Sprite starSprite;
-        static readonly Color Dark = new Color(0.06f, 0.09f, 0.08f, 0.82f), Mint = new Color(0.39f, 0.75f, 0.64f), Gold = new Color(0.95f, 0.75f, 0.25f);
+        static readonly Color Gold = new Color(0.95f, 0.75f, 0.25f);
 
         public bool SummaryShown => summary && summary.activeSelf;
-        public string SummaryText => summaryBody ? summaryBody.text + "\n" + summaryValues.text : "";
+        public string SummaryText => summaryBody ? summaryTitle.text + "\n" + summaryBody.text + "\n" + summaryValues.text : "";
         public string CardText => paxText ? $"{paxText.text} | {moneyText.text} | {comfortText.text} | {nextText.text}" : "";
         public string HintText => hintText ? hintText.text : "";
         /// <summary>For tests: the results column as text (score, parts, career lines, banner).</summary>
@@ -44,7 +46,7 @@ namespace BharatBus
             if (!bus) bus = FindFirstObjectByType<BusController>();
             if (!passengers && bus) passengers = bus.GetComponent<PassengerManager>();
             if (!door && bus) door = bus.GetComponent<BusDoor>();
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = UiTheme.Current.BodyFont;   // money popups
             Build();
             if (GameManager.I) GameManager.I.OnMoneyChanged += Popup;
             RouteArrival.OnArrived += ShowSummary;
@@ -122,11 +124,12 @@ namespace BharatBus
             var pm = passengers;
             int min = Mathf.FloorToInt(a.ElapsedSeconds / 60f), sec = Mathf.RoundToInt(a.ElapsedSeconds % 60f);
             string route = a.routeName;
-            summaryBody.text = $"{route}\n\nDistance\nTime\nStops served\nPassengers carried\nReached their stop\nFares\nTips\nComfort (average / lowest)";
-            summaryValues.text = $"\n\n{a.routeLengthM / 1000f:0.0} km\n{min} min {sec:00} s\n{(pm ? pm.TripStopsServed : a.StopsServed)} of {a.StopsTotal}\n" +
+            summaryTitle.text = route; summarySub.text = $"{a.routeLengthM / 1000f:0.0} km · {min} min {sec:00} s";
+            summaryBody.text = "Distance\nTime\nStops served\nPassengers carried\nReached their stop\nFares\nTips\nComfort (average / lowest)";
+            summaryValues.text = $"{a.routeLengthM / 1000f:0.0} km\n{min} min {sec:00} s\n{(pm ? pm.TripStopsServed : a.StopsServed)} of {a.StopsTotal}\n" +
                                  $"{(pm ? pm.TripBoarded : 0)}\n{(pm ? pm.TripAlighted : 0)}\n₹ {(pm ? pm.TripFares : 0):N0}\n₹ {(pm ? pm.TripTips : 0):N0}\n" +
                                  $"{(pm ? pm.TripComfortAvg : 100f):0} % / {(pm ? pm.TripComfortMin : 100f):0} %";
-            summary.SetActive(true);
+            OpenSummary();
         }
 
         /// <summary>Fills the results column from a scored trip (display only; the save was already updated by TripRecorder).</summary>
@@ -134,12 +137,12 @@ namespace BharatBus
         {
             if (!resultScore || r == null) return;
             StarsLit = r.stars;
-            for (int i = 0; i < stars.Length; i++) stars[i].color = i < r.stars ? Gold : new Color(1f, 1f, 1f, 0.15f);
+            for (int i = 0; i < stars.Length; i++) stars[i].color = i < r.stars ? UiTheme.Current.gold : StarOff;
             resultScore.text = $"{r.score} / 100";
             resultParts.text = $"Comfort {r.comfort:0}   Safety {r.safety:0}   Stops {r.service:0}   Speed limits {r.lawful:0}";
             if (!r.career)
             {
-                resultBody.text = "Free drive: scored only.\nCareer XP, bonus and reputation\nare not changed.";
+                resultBody.text = "Free drive: scored only.\nCareer XP, bonus and reputation are not changed.";
                 resultValues.text = ""; resultBanner.text = ""; xpBar.SetActive(false);
                 return;
             }
@@ -216,82 +219,86 @@ namespace BharatBus
             hintText = BharatBus.UI.UiKit.Label(hint, "", BharatBus.UI.TextStyle.H3, null, TextAnchor.MiddleCenter); hintText.horizontalOverflow = HorizontalWrapMode.Overflow; BharatBus.UI.UiKit.Size(hintText, -1, 64);
             hint.gameObject.SetActive(false);
 
-            // trip summary
-            var scgo = new GameObject("SummaryCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); scgo.transform.SetParent(transform, false);
-            var scv = scgo.GetComponent<Canvas>(); scv.renderMode = RenderMode.ScreenSpaceOverlay; scv.sortingOrder = 520;   // own root: above toasts (10), garage (500), settings (510)
-            var ssc = scgo.GetComponent<CanvasScaler>(); ssc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; ssc.referenceResolution = new Vector2(1920, 1080); ssc.matchWidthOrHeight = 1f;
-            var s = Panel(scgo.transform, "TripSummary", new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(1640, 680), new Color(0.05f, 0.07f, 0.07f, 1f), new Vector2(0.5f, 0.5f));   // opaque (linear blending shows the scene through 0.96); below the arrival toast
-            var title = MakeText(s, "TRIP COMPLETE", 46, Gold, TextAnchor.UpperCenter); title.fontStyle = FontStyle.Bold;
-            var tr = title.rectTransform; tr.anchorMin = new Vector2(0, 1); tr.anchorMax = new Vector2(1, 1); tr.pivot = new Vector2(0.5f, 1); tr.anchoredPosition = new Vector2(0, -30); tr.sizeDelta = new Vector2(0, 60);
-            summaryBody = MakeText(s, "", 30, Color.white, TextAnchor.UpperLeft);
-            var br = summaryBody.rectTransform; br.anchorMin = new Vector2(0, 0); br.anchorMax = new Vector2(0.5f, 1); br.offsetMin = new Vector2(60, 120); br.offsetMax = new Vector2(-20, -110);
-            summaryValues = MakeText(s, "", 30, Gold, TextAnchor.UpperRight);            // right column, aligned values
-            var vr = summaryValues.rectTransform; vr.anchorMin = new Vector2(0, 0); vr.anchorMax = new Vector2(0.5f, 1); vr.offsetMin = new Vector2(60, 120); vr.offsetMax = new Vector2(-40, -110);
-            BuildResults(s);
-            var btn = new GameObject("Continue", typeof(Image), typeof(Button)); btn.transform.SetParent(s, false);
-            btn.GetComponent<Image>().color = new Color(0.2f, 0.24f, 0.23f);
-            var bt = btn.GetComponent<RectTransform>(); bt.anchorMin = bt.anchorMax = new Vector2(0.5f, 0f); bt.pivot = new Vector2(0.5f, 0f); bt.anchoredPosition = new Vector2(-170, 36); bt.sizeDelta = new Vector2(300, 70);
-            var bl = MakeText(bt, "CONTINUE", 32, Color.white, TextAnchor.MiddleCenter); Stretch(bl.rectTransform);
-            btn.GetComponent<Button>().onClick.AddListener(() => summary.SetActive(false));
-            var nb = new GameObject("NextShift", typeof(Image), typeof(Button)); nb.transform.SetParent(s, false);
-            nb.GetComponent<Image>().color = new Color(0.25f, 0.45f, 0.38f);
-            var nr = nb.GetComponent<RectTransform>(); nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 0f); nr.pivot = new Vector2(0.5f, 0f); nr.anchoredPosition = new Vector2(170, 36); nr.sizeDelta = new Vector2(300, 70);
-            var nl = MakeText(nr, "NEXT SHIFT", 32, Color.white, TextAnchor.MiddleCenter); Stretch(nl.rectTransform);
-            nb.GetComponent<Button>().onClick.AddListener(() => FindFirstObjectByType<ShiftSelectPanel>()?.Open());   // the SHIFTS panel (order 530) opens above the summary
-            summary = scgo; summary.SetActive(false);
+            BuildSummary();
+        }
+
+        // ---------------- trip summary and results (UI stage 8: UiKit sheet, safe area, fade in)
+        RectTransform sheet, summarySafe; CanvasGroup sheetGroup; Text summaryTitle, summarySub;
+
+        void BuildSummary()
+        {
+            var th = UiTheme.Current;
+            var scv = UiKit.Canvas(transform, "SummaryCanvas", 520, out var safe);   // own root: above toasts (10), garage (500), settings (510); SHIFTS (530) opens above it
+            summarySafe = safe;
+            var scrim = UiKit.Panel(scv.transform, PanelStyle.Scrim, "Scrim"); UiKit.Fill(scrim.rectTransform); scrim.transform.SetAsFirstSibling();
+            var sh = UiKit.Panel(safe, PanelStyle.Surface, "TripSummary"); sheet = sh.rectTransform;
+            UiKit.Place(sheet, new Vector2(0.5f, 0.5f), new Vector2(1640, 780), Vector2.zero);
+            var edge = UiKit.Shape(sheet, "Border", th.lineStrong, th.radiusSheet, 1); UiKit.Fill(edge.rectTransform);
+            sheetGroup = sheet.gameObject.AddComponent<CanvasGroup>();
+
+            // header: kicker, the route, distance and time
+            var kick = UiKit.Label(sheet, "TRIP COMPLETE", TextStyle.Label, th.accent); kick.fontStyle = FontStyle.Bold; Top(kick.rectTransform, 56, 40, 26);
+            summaryTitle = UiKit.Label(sheet, "", TextStyle.H1); Top(summaryTitle.rectTransform, 56, 72, 50);
+            summarySub = UiKit.Label(sheet, "", TextStyle.Body, th.text2); Top(summarySub.rectTransform, 56, 128, 30);
+            var rule = UiKit.Shape(sheet, "Rule", th.line); Top(rule.rectTransform, 56, 178, 1);
+
+            // left: the trip in label / value rows (one Text per column keeps the rows aligned)
+            var left = UiKit.Rect(sheet, "Trip"); left.anchorMin = new Vector2(0, 0); left.anchorMax = new Vector2(0.5f, 1); left.offsetMin = new Vector2(56, 140); left.offsetMax = new Vector2(-40, -206);
+            var lk = UiKit.Label(left, "YOUR TRIP", TextStyle.Caption); lk.fontStyle = FontStyle.Bold; Top(lk.rectTransform, 0, 0, 24);
+            summaryBody = UiKit.Label(left, "", TextStyle.Body, th.text2, TextAnchor.UpperLeft); Top(summaryBody.rectTransform, 0, 40, 340); summaryBody.lineSpacing = 1.45f;
+            summaryValues = UiKit.Label(left, "", TextStyle.Body, th.text, TextAnchor.UpperRight); Top(summaryValues.rectTransform, 0, 40, 340); summaryValues.lineSpacing = 1.45f; summaryValues.fontStyle = FontStyle.Bold;
+            var div = UiKit.Shape(sheet, "Divider", th.line); var dr = div.rectTransform; dr.anchorMin = new Vector2(0.5f, 0); dr.anchorMax = new Vector2(0.5f, 1); dr.offsetMin = new Vector2(0, 150); dr.offsetMax = new Vector2(1, -206);
+
+            BuildResults(sheet);
+
+            // actions: Continue (secondary), Next shift (primary), bottom right; ≥ 88 tall
+            var row = UiKit.Rect(sheet, "Actions"); row.anchorMin = new Vector2(1, 0); row.anchorMax = new Vector2(1, 0); row.pivot = new Vector2(1, 0); row.anchoredPosition = new Vector2(-56, 40); row.sizeDelta = new Vector2(700, th.touch);
+            UiKit.Row(row, 16, null, TextAnchor.MiddleRight);
+            var cont = UiKit.Button(row, "Continue driving", ButtonVariant.Secondary, () => summary.SetActive(false), "Continue"); UiKit.Size(cont, 300, th.touch);
+            var next = UiKit.Button(row, "Next shift", ButtonVariant.Primary, () => FindFirstObjectByType<ShiftSelectPanel>()?.Open(), "NextShift"); UiKit.Size(next, 300, th.touch);   // the SHIFTS panel (order 530) opens above the summary
+            summary = scv.gameObject; summary.SetActive(false);
+        }
+
+        /// <summary>Anchors a child to the top of its parent: left inset, distance from the top, height.</summary>
+        static void Top(RectTransform r, float left, float top, float height)
+        { r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1); r.offsetMin = new Vector2(left, -top - height); r.offsetMax = new Vector2(left > 0 ? -left : 0, -top); }
+
+        void OpenSummary()
+        {
+            // fit the sheet to the safe area (4:3 tablets are narrower than the 1640 design width)
+            float w = summarySafe.rect.width > 1f ? Mathf.Min(1640f, summarySafe.rect.width - 64f) : 1640f;
+            float h = summarySafe.rect.height > 1f ? Mathf.Min(780f, summarySafe.rect.height - 48f) : 780f;
+            sheet.sizeDelta = new Vector2(w, h);
+            summary.SetActive(true);
+            UiFade.In(sheetGroup, UiTheme.Current.screenTime);
         }
 
         void BuildResults(RectTransform s)
         {
-            var col = new GameObject("Results", typeof(RectTransform)).GetComponent<RectTransform>(); col.SetParent(s, false);
-            col.anchorMin = new Vector2(0.5f, 0f); col.anchorMax = new Vector2(1f, 1f); col.offsetMin = new Vector2(30, 120); col.offsetMax = new Vector2(-60, -110);
-            var div = Panel(s, "Divider", new Vector2(0.5f, 0.5f), new Vector2(0, 5), new Vector2(2, 400), new Color(1f, 1f, 1f, 0.12f));
+            var th = UiTheme.Current;
+            var col = UiKit.Rect(s, "Results"); col.anchorMin = new Vector2(0.5f, 0f); col.anchorMax = new Vector2(1f, 1f); col.offsetMin = new Vector2(40, 140); col.offsetMax = new Vector2(-56, -206);
+            var rk = UiKit.Label(col, "SCORE", TextStyle.Caption); rk.fontStyle = FontStyle.Bold; Top(rk.rectTransform, 0, 0, 24);
             stars = new Image[5];
             for (int i = 0; i < 5; i++)
             {
-                var st = Panel(col, "Star", new Vector2(0f, 1f), new Vector2(i * 62f, 0), new Vector2(56, 56), Color.white, new Vector2(0f, 1f)).GetComponent<Image>();
+                var st = UiKit.Shape(col, "Star", Color.white); var sr = st.rectTransform;
+                sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 1f); sr.anchoredPosition = new Vector2(i * 54f, -40); sr.sizeDelta = new Vector2(48, 48);
                 st.sprite = StarSprite(); stars[i] = st;
             }
-            resultScore = MakeText(col, "", 46, Color.white, TextAnchor.UpperRight); resultScore.fontStyle = FontStyle.Bold;
-            Place(resultScore.rectTransform, 0, 60);
-            resultParts = MakeText(col, "", 22, Mint, TextAnchor.UpperLeft);
-            Place(resultParts.rectTransform, 72, 30);
-            resultBody = MakeText(col, "", 30, Color.white, TextAnchor.UpperLeft);
-            Place(resultBody.rectTransform, 118, 160);
-            resultValues = MakeText(col, "", 30, Gold, TextAnchor.UpperRight);
-            Place(resultValues.rectTransform, 118, 160);
-            xpBar = Panel(col, "XpBar", new Vector2(0f, 1f), new Vector2(0, -282), new Vector2(0, 12), new Color(1f, 1f, 1f, 0.15f), new Vector2(0f, 1f)).gameObject;
-            var xr = xpBar.GetComponent<RectTransform>(); xr.anchorMax = new Vector2(1f, 1f); xr.sizeDelta = new Vector2(0, 12);
-            xpFill = Panel(xr, "Fill", new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, Mint, new Vector2(0f, 0.5f)).GetComponent<Image>();
-            var fr = xpFill.rectTransform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.offsetMin = fr.offsetMax = Vector2.zero;
+            resultScore = UiKit.Label(col, "", TextStyle.Display, th.text, TextAnchor.UpperRight); Top(resultScore.rectTransform, 0, 28, 70);
+            resultParts = UiKit.Label(col, "", TextStyle.Label, th.text2); Top(resultParts.rectTransform, 0, 104, 28);
+            resultBody = UiKit.Label(col, "", TextStyle.Body, th.text2, TextAnchor.UpperLeft); Top(resultBody.rectTransform, 0, 148, 150); resultBody.lineSpacing = 1.45f;
+            resultValues = UiKit.Label(col, "", TextStyle.Body, th.text, TextAnchor.UpperRight); Top(resultValues.rectTransform, 0, 148, 150); resultValues.lineSpacing = 1.45f; resultValues.fontStyle = FontStyle.Bold;
+            var track = UiKit.Shape(col, "XpBar", th.lineStrong, 3); Top(track.rectTransform, 0, 300, 8); xpBar = track.gameObject;
+            xpFill = UiKit.Shape(track.transform, "Fill", th.gold); UiKit.Fill(xpFill.rectTransform);
             xpFill.type = Image.Type.Filled; xpFill.fillMethod = Image.FillMethod.Horizontal;
             xpFill.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
-            resultBanner = MakeText(col, "", 25, Gold, TextAnchor.UpperLeft);
-            Place(resultBanner.rectTransform, 304, 120);
+            resultBanner = UiKit.Label(col, "", TextStyle.Label, th.gold, TextAnchor.UpperLeft); Top(resultBanner.rectTransform, 0, 320, 110); resultBanner.lineSpacing = 1.3f;
             xpBar.SetActive(false);
-            for (int i = 0; i < 5; i++) stars[i].color = new Color(1f, 1f, 1f, 0.15f);
+            for (int i = 0; i < 5; i++) stars[i].color = StarOff;
         }
 
-        static void Place(RectTransform r, float top, float height)
-        { r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1); r.anchoredPosition = new Vector2(0, -top); r.sizeDelta = new Vector2(0, height); }
-
-        RectTransform Panel(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, Color c, Vector2? pivot = null)
-        {
-            var g = new GameObject(name, typeof(Image)); g.transform.SetParent(parent, false);
-            g.GetComponent<Image>().color = c; g.GetComponent<Image>().raycastTarget = false;
-            var r = g.GetComponent<RectTransform>(); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? anchor; r.anchoredPosition = pos; r.sizeDelta = size;
-            return r;
-        }
-
-        Text Line(RectTransform card, int row, float y, int size, Color c, FontStyle style)
-        {
-            var t = MakeText(card, "", size, c, TextAnchor.MiddleLeft); t.fontStyle = style;
-            var r = t.rectTransform; r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0, 1);
-            r.anchoredPosition = new Vector2(22, -y + 26); r.sizeDelta = new Vector2(-30, 40);
-            if (row == 1) { r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(0, 1); r.sizeDelta = new Vector2(200, 40); r.anchoredPosition = new Vector2(22, -66); }
-            if (row == 2) { r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(0, 1); r.sizeDelta = new Vector2(200, 34); r.anchoredPosition = new Vector2(230, -62); }
-            return t;
-        }
+        static Color StarOff => new Color(1f, 1f, 1f, 0.12f);
 
         Text MakeText(Transform parent, string s, int size, Color c, TextAnchor a)
         {
@@ -301,6 +308,5 @@ namespace BharatBus
             return t;
         }
 
-        static void Stretch(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = Vector2.zero; r.offsetMax = Vector2.zero; }
     }
 }

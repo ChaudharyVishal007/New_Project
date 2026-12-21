@@ -1,0 +1,14 @@
+{
+ "_about": "Brief 3 (audio), CC0 only. Cuts from Freesound CC0 previews into game clips (build_clips.py). Sources and SHA-256 are in Docs/AUDIO_LICENSE_REGISTER.md. Times in seconds of the source preview. 'pitch' != 1 = DERIVED (resampled).",
+ "Engine_Idle":  {"src": "fs418436.mp3", "start": 72.0, "end": 80.25, "loop": true, "xfade": 0.25, "note": "inside the back of a bus (rear engine), steady 600 rpm (30 Hz firing, measured)"},
+ "Engine_Low":   {"src": "fs846043.mp3", "start": 84.0, "end": 92.25, "loop": true, "xfade": 0.25, "pitch": 0.64, "note": "Volvo B8R coach cruise, measured 39 Hz (780 or 1560 rpm, octave uncertain), resampled down; DERIVED"},
+ "Engine_Mid":   {"src": "fs846043.mp3", "start": 84.0, "end": 92.25, "loop": true, "xfade": 0.25, "note": "Volvo B8R coach cruise, interior, unchanged"},
+ "Engine_High":  {"src": "fs846043.mp3", "start": 84.0, "end": 92.25, "loop": true, "xfade": 0.25, "pitch": 1.31, "note": "Volvo B8R coach cruise, resampled up; DERIVED"},
+ "Engine_Start": {"src": "fs379386.mp3", "start": 0.3, "end": 6.9, "fade_in": 0.05, "fade_out": 0.6, "note": "bus engine starting, recorded inside"},
+ "Horn":         {"src": "fs174819.mp3", "start": 2.9, "end": 4.25, "loop": true, "xfade": 0.2, "note": "truck air horn, close, single tone ~314 Hz with harmonics; the held part, looped"},
+ "Brake_Air":    {"src": "fs504865.mp3", "start": 0.0, "end": 1.6, "fade_out": 0.35, "note": "truck air brakes released, engine idling behind"},
+ "Door_Open":    {"src": "fs396811.mp3", "start": 4.6, "end": 8.1, "fade_in": 0.05, "fade_out": 0.3, "note": "old bus doors from inside: pneumatic hiss then the clunk"},
+ "Door_Close":   {"src": "fs379373.mp3", "start": 9.35, "end": 10.6, "fade_in": 0.05, "fade_out": 0.3, "note": "bus door closing thump at a stop"},
+ "Indicator_Tick": {"src": "fs544640.mp3", "start": 2.45, "end": 2.68, "fade_out": 0.05, "note": "car indicator relay tick (one tick; the game plays it lower for the off beat)"},
+ "Gear_Shift":   {"src": "fs165168.mp3", "start": 13.25, "end": 14.25, "fade_in": 0.03, "fade_out": 0.25, "note": "tractor-trailer shifting, from inside: air puff of the shift"}
+}

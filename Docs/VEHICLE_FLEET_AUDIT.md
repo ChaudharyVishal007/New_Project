@@ -5,6 +5,8 @@
 (`…/views/`, 17 vehicles × front, rear, left, right, top, front ¾, rear ¾, wireframe; contact sheets `sheet_traffic_*.png`).
 **No vehicle was changed.** Phone performance: not measured (no device test; deferred by the user).
 
+**Correction:** the *degenerate* column below counts triangles with an edge under 1 mm (the weld tolerance), not zero-area triangles; see H4.
+
 **How to read the mesh checks.** *Open edges* count edges used by one triangle after welding vertices within 1 mm. Game
 meshes built from separate panels (and open underneath) have many, so open edges are not holes by themselves: the views
 decide. *Inward-facing* is the share of faces whose normal points toward the mesh centre: right for interiors and inner
@@ -59,7 +61,7 @@ Reference: Volvo 9600 12.2 m (`Docs/VEHICLE_REFERENCE_RESEARCH.md` §2: 12,200 �
 | H1 | **Rear-left dual wheels stick out 33.5 cm beyond the body side** (x −1.610 … −0.915 m against a body half-width of 1.275; the rear-right pair is flush at 0.590 … 1.285). The left rear wheel mesh is placed outward instead of mirrored. Visible in play. | measured in Edit and Play mode; `defect_rear_left_wheel_play.png`, front and rear views | **high** (visible, simple fix) |
 | H2 | **Body design follows the B5 "JB3-inspired" brief**, not the Volvo 9600: the front has twin round lamps on a teal panel and a flat lower face; the 9600 has a large raked one-piece screen over a black mask with narrow angular LED lamps and a slim bumper with fog lamps | front, front ¾ views vs B4 photo study | high (identity) |
 | H3 | **Smaller than the reference**: 12.0 × 2.55 × 3.6 m, wheelbase 6.00 m against 12.2 × 2.6 × 3.8 m, 6.2 m. **Not to be changed without approval** (brief; physics and colliders depend on it) | §1.1, vehicle profile | medium (decision) |
-| H4 | 1,607 degenerate (zero-area) triangles in the body LOD0, 553 / 547 in LOD1 / LOD2: boolean leftovers from the build script | `fleet_audit_raw.txt` | low (waste, possible shading specks) |
+| H4 | ~~1,607 degenerate triangles~~ **Corrected 2026-12-22:** the audit welded vertices within 1 mm, so it counted thin slivers with an edge under 1 mm. A strict check (area < 0.01 mm² or two corners within 0.1 mm) finds **0** degenerate triangles in all three body LODs. The slivers are valid geometry from bevels; no defect | strict check run in Play mode | none (cleanup optional) |
 | H5 | LOD0 is 150 k triangles, of which ~85 k are the interior and steering wheel; the interior is drawn at LOD0 even from outside | §1.1 | medium (Android cost in chase view) |
 | H6 | Rear design unverified: no usable 9600 rear photo was found (B4); the current rear (HRTC lettering, three round lamps per side, grille) is an APPROXIMATION | rear view | medium |
 | H7 | Side mirrors on arms, luggage doors, door details simplified; no side indicator repeaters | side, front views | low |

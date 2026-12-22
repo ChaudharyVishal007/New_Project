@@ -43,8 +43,8 @@ vehicles are **original project-owned models** made by Blender scripts, as the H
 
 | Order | Item | Size | Risk |
 |---|---|---|---|
-| 1 | **H1** mirror the rear-left dual wheel (and add a wheel-symmetry check to BusVisualTests, seen failing first) | small | low |
-| 2 | **H4** remove degenerate triangles in the bus build script (weld / dissolve after booleans) | small | low (visual-only) |
+| 1 | **H1** mirror the rear-left dual wheel (and add a wheel-symmetry check to BusVisualTests, seen failing first): **done 2026-12-22** (e646d304) | small | low |
+| 2 | ~~H4 degenerate triangles~~: dropped after a strict check found none (audit H4 corrected) | — | — |
 | 3 | **H5** move the interior to its own LOD that is hidden when the camera is outside (LOD0 exterior only) | medium | medium (LOD switching) |
 | 4 | **T2** snap traffic indicator lamps onto the body surface | small | low |
 | 5 | **T3** replace block riders with a simple original rider mesh | medium | low |

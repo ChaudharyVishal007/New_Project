@@ -89,3 +89,5 @@ Sources: trucksbuses.com and motorfloor.com pages for "Tata LPO 1613/58" (search
 | Dashboard shape, dials, switches, engine cover, gear lever position | ESTIMATED: no usable photo of a Tata 1613 cockpit was found |
 | Floor 0.95 m, front platform 1.10 m, ceiling 2.79 m | ESTIMATED from the window sill, tyre and roof heights |
 | 27 seats | DERIVED from the layout (2+2, two left doors, rear bench of five); the real count is not known |
+
+Overlap check (`Tools/Blender/check_shell_poke.py`, rays from 36 outside positions): 4 of 475,668 rays reach an interior part first, all floor-level parts seen from low angles; the first interior version failed it (15,948 of 1,311,156 in a denser scan) and was corrected.

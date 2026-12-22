@@ -60,7 +60,7 @@ def win_open(s):
     st = (2.30 + 1.20) / 4; return p + [(-1.20 + st * k + .045, -1.20 + st * (k + 1) - .035, 1.92, 2.64) for k in range(4)] + [(3.08, 3.60, 1.92, 2.64)]
 WELL = [(-1.94, -1.20), (2.30, 3.02)]
 def inner_wall(s):
-    op = win_open(s); lo = lambda y: SILL if s > 0 and any(a < y < b for a, b in WELL) else FL; ys = sorted(set([-3.60, YR - .10] + [c for o in op for c in o[:2]] + ([c for w in WELL for c in w] if s > 0 else []))); zs = sorted(set([SILL, FL, 1.60, 2.70] + [c for o in op for c in o[2:]]))
+    op = win_open(s); lo = lambda y: SILL + .04 if s > 0 and any(a < y < b for a, b in WELL) else 1.095 if min(abs(y - AXF), abs(y - AXR)) < .62 else FL; ys = sorted(set([-3.60, YR - .19] + [a + d for a in (AXF, AXR) for d in (-.62, .62)] + [c for o in op for c in o[:2]] + ([c for w in WELL for c in w] if s > 0 else []))); zs = sorted(set([SILL + .04, FL, 1.095, 1.60, 2.70] + [c for o in op for c in o[2:]]))
     ref = lambda a, m: [a[i] + (a[i + 1] - a[i]) * k / n for i in range(len(a) - 1) for n in [max(1, math.ceil((a[i + 1] - a[i]) / m))] for k in range(n)] + [a[-1]]; ys, zs = ref(ys, .4), ref(zs, .3); bm = bmesh.new(); V = {}; vt = lambda i, j, off: V.setdefault((i, j, off), bm.verts.new(shell_pt(s, ys[i], zs[j], off))); solid = set(); mid = lambda i, j: ((ys[i] + ys[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2)
     hole = lambda y, z: any(a < y < b and c < z < d for a, b, c, d in op)
     for i in range(len(ys) - 1):
@@ -72,7 +72,7 @@ def inner_wall(s):
         for j in range(len(zs) - 1):
             if not hole(*mid(i, j)): continue
             for a, b, nb in (((i, j), (i + 1, j), (i, j - 1)), ((i, j + 1), (i + 1, j + 1), (i, j + 1)), ((i, j), (i, j + 1), (i - 1, j)), ((i + 1, j), (i + 1, j + 1), (i + 1, j))):
-                if nb in solid: bm.faces.new((vt(*a, .045), vt(*b, .045), vt(*b, .006), vt(*a, .006))).material_index = 1
+                if nb in solid: bm.faces.new((vt(*a, .045), vt(*b, .045), vt(*b, .016), vt(*a, .016))).material_index = 1
     bm.normal_update()
     for f in bm.faces:
         c = f.calc_center_median()
@@ -85,7 +85,7 @@ for s in (1, -1):
         if d - c < .73 and b - a < 1.0 or b - a > 1.0:
             if c > 1.9: rod("WinRail", [(s * (hw(2.40) + .02), a, 2.40), (s * (hw(2.40) + .02), b, 2.40)], .013, "Alu", 6); rod("WinMid", [(s * (hw(2.15) + .02), (a + b) / 2, c), (s * (hw(2.35) + .02), (a + b) / 2, 2.40)], .010, "Alu", 6)
 rod("DrvWinMid", [(-(hw(1.68) + .02), (win_open(-1)[0][0] - 2.60) / 2, 1.68), (-(hw(2.38) + .02), (win_open(-1)[0][0] - 2.60) / 2, 2.38)], .011, "Rubber", 6)
-ceil_z = lambda x: CEIL - .11 * max(0, (abs(x) - .75) / .43) ** 2; bm = bmesh.new(); cx = [1.17 - .13 * k for k in range(19)]; cy = [-3.62 + .5 * k for k in range(15)] + [3.78]; vv = [[bm.verts.new((x, y, ceil_z(x) - (.06 * smooth(-3.2, -3.62, -(-y)) if y < -3.2 else 0))) for x in cx] for y in cy]
+ceil_z = lambda x: CEIL - .11 * max(0, (abs(x) - .75) / .43) ** 2; bm = bmesh.new(); cx = [1.116 - .124 * k for k in range(19)]; cy = [-3.60 + .5 * k for k in range(15)] + [3.72]; vv = [[bm.verts.new((x, y, ceil_z(x) - (.06 * smooth(-3.2, -3.62, -(-y)) if y < -3.2 else 0))) for x in cx] for y in cy]
 for a, b in zip(vv, vv[1:]):
     for k in range(18): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
 mesh_of("Ceiling", bm, ["Laminate"])
@@ -93,19 +93,22 @@ for k in range(8): y = -2.7 + .88 * k; rod("CeilStrip", [(x, y, ceil_z(x) - .004
 for x in (-.72, .72): rod("CeilStripL", [(x, -3.4, CEIL - .004), (x, 3.75, CEIL - .004)], .008, "Alu", 6)
 for y in (-2.26, -.5, 1.26, 3.0): tag(disc_at("CeilLamp", Vector((0, y, CEIL - .004)), Vector((0, 0, -1)), .085, "LampWarm", .03, 24)); tag(disc_at("CeilLampRing", Vector((0, y, CEIL - .002)), Vector((0, 0, -1)), .105, "Alu", .012, 24))
 # front header with notice, green sun strip on the top of the screen; rear bulkhead with the rear window opening
-ext("Header", [(yfront(0, 2.62) + .03, 2.60), (yfront(0, 2.62) + .03, 2.80), (-3.28, 2.80), (-3.40, 2.60)], -1.15, 1.15, "Laminate", .015); decal_quad("HeaderText", "nosmoke", .42, .06, frame((.45, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal"); decal_quad("HeaderHRTC", "hrtc", .84, .07, frame((-.35, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal")
-bm = bmesh.new(); xs_ = [1.10 - .22 * k for k in range(11)]; vv = [[bm.verts.new((x, yfront(x, z) + .02, z)) for x in xs_] for z in (2.47, 2.60)]; [bm.faces.new((vv[0][k], vv[0][k + 1], vv[1][k + 1], vv[1][k])) for k in range(10)]; mesh_of("SunStrip", bm, ["PostGreen"], 0)
-for s in (1, -1): slab("APillar", [((s * (hw(z) - .025), yfront(1.15, z) + .10, z), .035, .10, X, (0, 1, 0)) for z in (1.58, 1.9, 2.3, 2.70)], "PostGreen", 12, 4)
-yb = YR - .10; [ibox("RearWall", lo, hi, "PanelLam", .003, 1) for lo, hi in (((-1.18, yb, FL), (1.18, yb + .03, 1.87)), ((-1.16, yb, 2.47), (1.16, yb + .03, 2.80)), ((-1.18, yb, 1.87), (-.965, yb + .03, 2.47)), ((.965, yb, 1.87), (1.18, yb + .03, 2.47)), ((-.035, yb, 1.87), (.035, yb + .03, 2.47)))]
+bm = bmesh.new(); hv = [[bm.verts.new((x, y, z)) for y, z in ((-3.28, 2.80), (-3.40, 2.60), (yfront(x, 2.60) + .05 + .10 * max(0, abs(x) - .9), 2.60))] for x in [1.10 - .11 * k for k in range(21)]]      # follows the curved screen
+for a, b in zip(hv, hv[1:]): [bm.faces.new((a[k], b[k], b[k + 1], a[k + 1])) for k in range(2)]
+mesh_of("Header", bm, ["Laminate"]); decal_quad("HeaderText", "nosmoke", .42, .06, frame((.45, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal"); decal_quad("HeaderHRTC", "hrtc", .84, .07, frame((-.35, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal")
+bm = bmesh.new(); xs_ = [1.00 - .20 * k for k in range(11)]; vv = [[bm.verts.new((x, yfront(x, z) + .02, z)) for x in xs_] for z in (2.47, 2.60)]; [bm.faces.new((vv[0][k], vv[0][k + 1], vv[1][k + 1], vv[1][k])) for k in range(10)]; mesh_of("SunStrip", bm, ["PostGreen"], 0)
+for s in (1, -1): slab("APillar", [((s * (hw(z) - .045), yfront(1.10, z) + .16, z), .035, .10, X, (0, 1, 0)) for z in (1.58, 1.9, 2.3, 2.70)], "PostGreen", 12, 4)
+yb = YR - .19; [ibox("RearWall", lo, hi, "PanelLam", .003, 1) for lo, hi in (((-1.18, yb, FL), (1.18, yb + .03, 1.87)), ((-1.12, yb, 2.47), (1.12, yb + .02, 2.70)), ((-.98, yb, 2.70), (.98, yb + .02, 2.79)), ((-1.15, yb, 1.87), (-.965, yb + .02, 2.47)), ((.965, yb, 1.87), (1.15, yb + .02, 2.47)), ((-.035, yb, 1.87), (.035, yb + .03, 2.47)))]
 decal_quad("ExitSign", "exit", .42, .087, frame((-(hw(2.63) - .012), 2.77, 2.64), (0, -1, 0), (0, 0, 1)), "decal")
 # floors, step to the front platform, stepwells, wheel boxes
-ibox("Floor", (-1.21, -2.12, FL - .03), (.70, 3.82, FL), "FloorSteel", .002, 1); [ibox("FloorL", (.70, a, FL - .03), (1.21, b, FL), "FloorSteel", .002, 1) for a, b in ((-2.12, -1.94), (-1.20, 2.30), (3.02, 3.82))]; ibox("Platform", (-1.21, -3.64, FF - .03), (1.21, -2.12, FF), "FloorSteel", .002, 1); ibox("PlatformRiser", (-1.21, -2.14, FL), (1.21, -2.10, FF), "PostGreen", .003, 1); ibox("PlatformNose", (-.42, -2.15, FF - .006), (1.21, -2.09, FF + .004), "Alu", .002, 1)
+WB0, WB1, WX = AXR - .62, AXR + .62, .53; ibox("Floor", (-WX, -2.12, FL - .03), (WX, 3.78, FL), "FloorSteel", .002, 1); [ibox("FloorS", (min(x0, x1), a, FL - .03), (max(x0, x1), b, FL), "FloorSteel", .002, 1) for x0, x1, a, b in ((-1.20, -WX, -2.0, WB0), (-1.20, -WX, WB1, 3.74), (WX, .70, -2.12, WB0), (WX, .70, WB1, 3.74), (.70, 1.20, -2.0, -1.94), (.70, 1.20, -1.20, WB0), (.70, 1.20, WB1, 2.30), (.70, 1.20, 3.02, 3.74))]; ibox("Platform", (-1.20, -3.60, FF - .02), (1.21, -2.12, FF), "FloorSteel", .002, 1); ibox("PlatformRiser", (-1.21, -2.14, FL), (1.21, -2.10, FF), "PostGreen", .003, 1); ibox("PlatformNose", (-.42, -2.15, FF - .006), (1.21, -2.09, FF + .004), "Alu", .002, 1)
 for k in range(9): x = -.30 + .075 * k; ibox("FloorRib", (x - .006, -2.05, FL), (x + .006, 3.0, FL + .004), "Alu", 0, 1)
 for a, b in WELL:
-    ibox("Step1", (.96, a, SILL - .02), (1.21, b, SILL + .02), "FloorSteel", .002, 1); ibox("Step2", (.70, a, .65), (.98, b, .68), "FloorSteel", .002, 1); [ibox("StepNose", (x - .012, a, z - .02), (x + .012, b, z + .003), "Yellow", .002, 1) for x, z in ((.97, .68), (.70, FL))]; ibox("Riser1", (.955, a, SILL), (.965, b, .66), "PanelLam", 0, 1); ibox("Riser2", (.69, a, .66), (.70, b, FL - .02), "PanelLam", 0, 1); [ibox("WellSide", (.70, y - .006, SILL), (1.21, y + .006, FL - .001), "PanelLam", 0, 1) for y in (a, b)]
-for s in (1, -1): ibox("WheelBox", (min(s * .80, s * 1.2), AXR - .60, FL), (max(s * .80, s * 1.2), AXR + .60, 1.09), "FloorSteel", .02)
+    ibox("Step1", (.96, a, SILL + .035), (1.19, b, SILL + .06), "FloorSteel", .002, 1); ibox("Step2", (.70, a, .65), (.98, b, .68), "FloorSteel", .002, 1); [ibox("StepNose", (x - .012, a, z - .02), (x + .012, b, z + .003), "Yellow", .002, 1) for x, z in ((.97, .68), (.70, FL))]; ibox("Riser1", (.955, a, SILL + .04), (.965, b, .66), "PanelLam", 0, 1); ibox("Riser2", (.69, a, .66), (.70, b, FL - .02), "PanelLam", 0, 1); [ibox("WellSide", (.70, y - .006, SILL + .04), (1.19, y + .006, FL - .001), "PanelLam", 0, 1) for y in (a, b)]
+for s in (1, -1):      # hollow: top plate and three sides, clear of the arch
+    for lo, hi in (((WX, WB0, 1.085), (1.20, WB1, 1.10)), ((WX - .01, WB0, FL), (WX + .005, WB1, 1.10)), ((WX, WB0 - .01, FL), (1.20, WB0 + .003, 1.10)), ((WX, WB1 - .003, FL), (1.20, WB1 + .01, 1.10))): ibox("WheelBox", (min(s * lo[0], s * hi[0]), lo[1], lo[2]), (max(s * lo[0], s * hi[0]), hi[1], hi[2]), "FloorSteel", .002, 1)
 # partition behind the driver, guard rail, poles, grab rails, racks
-YP = -2.10; ibox("PartLower", (-1.19, YP - .012, FF), (-.47, YP + .012, 1.72), "PanelLam", .004, 1); [ibox("PartFrame", lo, hi, "PostGreen", .010) for lo, hi in (((-1.19, YP - .02, 1.70), (-.45, YP + .02, 1.75)), ((-1.16, YP - .02, 2.52), (-.45, YP + .02, 2.58)), ((-.50, YP - .02, FF), (-.45, YP + .02, CEIL)), ((-1.19, YP - .02, 1.70), (-1.14, YP + .02, 2.6)))]; ibox("PartGlass", (-1.15, YP - .003, 1.74), (-.49, YP + .003, 2.53), "ClearGlass", 0, 1)
+YP = -2.10; ibox("PartLower", (-1.19, YP - .012, FF), (-.47, YP + .012, 1.72), "PanelLam", .004, 1); [ibox("PartFrame", lo, hi, "PostGreen", .010) for lo, hi in (((-1.18, YP - .02, 1.70), (-.45, YP + .02, 1.75)), ((-1.13, YP - .02, 2.52), (-.45, YP + .02, 2.58)), ((-.50, YP - .02, FF), (-.45, YP + .02, CEIL)), ((-1.18, YP - .02, 1.70), (-1.13, YP + .02, 2.53)))]; ibox("PartGlass", (-1.15, YP - .003, 1.74), (-.49, YP + .003, 2.53), "ClearGlass", 0, 1)
 rod("GuardTop", [(-.47, YP, 1.72), (.18, YP, 1.72), (.20, YP, 1.70), (.20, YP, FL)], .016, "PanelBlack", 10); [rod("GuardMid", [(-.47, YP, z), (.20, YP, z)], .011, "PanelBlack", 8) for z in (1.42,)]; rod("GuardMid", [(-.13, YP, 1.42), (-.13, YP, 1.72)], .011, "PanelBlack", 8)
 for x, y in ((.24, -1.12), (-.24, .20), (.24, 2.24), (.68, -2.02)): rod("Pole", [(x, y, FL if y > -2.1 else FF), (x, y, CEIL)], .017, "PanelBlack", 12); tag(disc_at("PoleFoot", Vector((x, y, FL)), Vector((0, 0, 1)), .04, "PanelBlack", .01, 14))
 for x in (-.30, .30):
@@ -127,8 +130,13 @@ def seat_pair():
     nw = [o for o in bpy.data.objects if o not in p0]; bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in nw]; bpy.context.view_layer.objects.active = nw[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.data.transform(o.matrix_world); o.matrix_world = Matrix(); o.name = "SeatPair"; return o
 bpy.context.view_layer.update(); proto = seat_pair(); ns = 0
 def put(x, y, z=FL): global ns; o = proto.copy(); SC.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)); tag(o, "cabin"); ns += 2
+def trim(o, z):      # the seats over the wheel boxes stand on the box: shorten the legs, keep the seat height
+    o.data = o.data.copy()
+    for v in o.data.vertices: v.co.z = max(v.co.z, z)
 for r in range(6): put(-.735, -1.90 + .70 * r)
 for r in range(4): put(.735, -1.02 + .78 * r)
+bpy.context.view_layer.update()
+for o in [o for o in SC.objects if o.name.startswith("SeatPair") and o != proto and WB0 - .4 < o.location.y < WB1 - .05]: trim(o, 1.103 - FL)
 put(.735, -2.95, FF); put(-.735, 3.12); put(.735, 3.12); one = proto.copy(); one.data = proto.data.copy(); SC.collection.objects.link(one); bm = bmesh.new(); bm.from_mesh(one.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x > -.003], context="VERTS"); bm.to_mesh(one.data); bm.free(); one.matrix_world = Matrix.Translation((.225, 3.12, FL)); tag(one, "cabin"); ns += 1
 print("SEATS", ns, "tris per pair", sum(len(p.vertices) - 2 for p in proto.data.polygons)); bpy.data.objects.remove(proto)
 for k, v in MARK.items(): e = bpy.data.objects.new(k, None); e.location = v; e.empty_display_size = .04; SC.collection.objects.link(e)

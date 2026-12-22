@@ -113,7 +113,8 @@ Not modelled: maker name and badge (plain parts mark the places). Hindi letterin
 
 ### Ashok Leyland cockpit and saloon (2026-12-22, Blender only)
 
-**Status:** exterior approved by the user; interior shown for approval. Not in the game.
+**Status:** exterior and interior approved by the user on 2026-12-22; game package built (Tools/Vehicles/packages), not installed in the game yet.
 - From photos of other HRTC ordinary buses: seats, black rack tubes, metal ceiling with ribs, green window posts, steel poles, green metal boxes, steel front rail, route board, sun strip read backwards from inside.
 - **Estimated:** the whole dashboard (no usable photo of a Leyland dashboard was found), dial scales, engine box, floor heights, 29 passenger seats. The game's real physics limits, not the dial scale, will set the speed.
-- Outside ray check (`check_shell_poke.py`): 292 hits at first (front platform inside the wheel arches), a few dozen of 475,668 after the fix; see the commit for the final count.
+- Outside ray check (`check_shell_poke.py`): 0 of 475,668 rays reach an interior part (292 at first; causes: front platform inside the wheel arches, then a 15 mm slit behind the arch lip).
+- Game package: 123,797 triangles, 31 draws, 14,452 and 12,697 triangles at distance (before wheels, doors and lamps), 3.1 MB. Torque and power are one dealer site's listing for the 160 hp Cheetah (550 Nm, 158 hp); that site does not list a 4,200 mm wheelbase. **Estimated:** gear ratios, final drive, 87 km/h top speed, 9,400 kg mass.

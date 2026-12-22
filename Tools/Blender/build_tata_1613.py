@@ -176,7 +176,7 @@ if "--interior" in A: exec(compile(open(os.path.join(HERE, "tata_1613_interior.p
 bpy.context.view_layer.update(); mesh = [o for o in SC.objects if o.type == "MESH"]
 def bb(obs): c = [o.matrix_world @ v.co for o in obs for v in o.data.vertices]; return [round(max(p[i] for p in c) - min(p[i] for p in c), 3) for i in range(3)]
 print("SIZE_NO_MIRRORS (W,L,H with carrier)", bb([o for o in mesh if not o.name.startswith(("Mirror", "Grab", "Guard"))]), "TRIS", sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons))
-if "--export" in A: exec(compile(open(os.path.join(HERE, "export_tata_1613.py")).read(), "export_tata_1613.py", "exec")); sys.exit(0)
+if "--export" in A: exec(compile(open(os.path.join(HERE, "export_hill_bus.py")).read(), "export_hill_bus.py", "exec")); sys.exit(0)
 if "--save" in A: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "tata_1613_acgl.blend"))
 # ---------------------------------------------------------------- studio
 SC.render.engine = "BLENDER_EEVEE"; SC.eevee.taa_render_samples = 32; SC.view_settings.view_transform = "AgX"; SC.view_settings.look = "AgX - High Contrast"

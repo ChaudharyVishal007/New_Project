@@ -133,7 +133,7 @@ for a, tr in ((AXF, TRACK_F), (AXR, TRACK_R)):
     boxy("AxleBeam", (-tr / 2, a - .06, WR - .09), (tr / 2, a + .06, WR + .05), "Hub", .02)
     for s in (1, -1):
         for d in range(4): boxy("LeafSpring", (s * .48 - .04, a - .62 + d * .09, WR + .06 - d * .014), (s * .48 + .04, a + .62 - d * .09, WR + .072 - d * .014), "Hub")
-        pts = [(u * 1.003, max(w, -.12)) for u, w in ARCH_SHAPE]; bm = bmesh.new(); v = [[bm.verts.new((x, a + u, WR + .005 + w * 1.003)) for u, w in pts] for x in (s * 1.247, s * .55)]
+        pts = [(u * 1.003, max(w, -.12)) for u, w in ARCH_SHAPE]; bm = bmesh.new(); v = [[bm.verts.new((x, a + u, WR + .005 + w * 1.003)) for u, w in pts] for x in (s * 1.261, s * .55)]
         for k in range(len(pts) - 1): bm.faces.new([v[0][k], v[0][k + 1], v[1][k + 1], v[1][k]])
         bm.faces.new(v[1]); bm.normal_update(); hub = Vector((s * 1.6, a, WR)); bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.dot(hub - f.calc_center_median()) < 0]); me = bpy.data.meshes.new("Well"); bm.to_mesh(me); bm.free(); me.materials.append(MAT["Rubber"]); link(me, "WheelWell")
         boxy("Mudflap", (min(s * .82, s * 1.2), a + .64, .20), (max(s * .82, s * 1.2), a + .652, .52), "Rubber")
@@ -142,6 +142,12 @@ for n, loc in (("Brand_Front", on(0, 1.13, .03)[0]), ("Brand_FrontName", on(0, 1
 if "--interior" in A: exec(compile(open(os.path.join(HERE, "ashok_leyland_interior.py")).read(), "ashok_leyland_interior.py", "exec"))
 bpy.context.view_layer.update(); mesh = [o for o in SC.objects if o.type == "MESH"]
 print("SIZE_NO_MIRRORS (W,L,H with carrier)", bb([o for o in mesh if not o.name.startswith("Mirror")]), "TRIS", sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons))
+if "--export" in A:      # torque and power: listing of the 160 hp Cheetah; gear ratios, final drive, top speed, mass: ESTIMATED
+    EXPORT_CFG = dict(id="shimla_ordinary", name="Shimla Ordinary", version="1.0.0", root="ShimlaOrdinary", script="build_ashok_leyland.py", decals="livery_al", seats=29, mass=9400, brake=15600, ztop=2.70, beam=.855,
+        head=("LampBowl", "LampGlass", "Bulb", "LensRib"), far=("DestBox", "DestFace", "Spare", "MirrorHead", "Underbody", "WheelWell", "PlateF", "PlateR", "Mudflap", "RearFlap", "CarrierBoard"), strips=DEC.STRIPS, doors={"DoorFront": WELL[0], "DoorRear": WELL[1]}, collider=([0, 1.72, -.025], [2.46, 2.52, 7.85]),
+        engine={"torqueCurve": [[600, 330], [900, 450], [1200, 550], [1900, 550], [2400, 469], [2600, 0]], "idleRpm": 600, "maxRpm": 2400, "engineBrakeNm": 230}, ratios=[6.4, 3.6, 2.2, 1.45, 1.0], reverse=5.9, final=5.11, vmax=87,
+        text="HRTC ordinary bus with a flat split-screen front, 4.2 m wheelbase, front engine, 29 seats, two doors, roof carrier. Modelled from photographs; some dimensions are estimated.")
+    exec(compile(open(os.path.join(HERE, "export_hill_bus.py")).read(), "export_hill_bus.py", "exec")); sys.exit(0)
 if "--save" in A: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "ashok_leyland_hrtc.blend"))
 EXTRA = {"cockpit": ((-.70, -2.70, 2.27), (-.60, -3.45, 1.80), 18), "cockpit_side": ((.34, -2.30, 2.40), (-.62, -3.25, 1.62), 21), "cabin_front": ((.1, -.9, 2.3), (-.1, -3.4, 1.75), 21), "saloon": ((0, -2.0, 2.45), (0, 2.5, 1.85), 19), "saloon_rear": ((0, 3.2, 2.45), (0, -2.5, 1.90), 20), "front_close": ((1.6, -8.4, 1.55), (.0, -3.9, 1.62), 48), "ref_shimla": ((3.105, YF - 8.17, 1.34), (3.105 - math.tan(.35), YF - 7.17, 1.34 + math.tan(.063) / math.cos(.35)), 48.8)}
 src = open(os.path.join(HERE, "build_tata_1613.py")).read(); src = src[src.index("SC.render.engine = "):].replace("for v in opt(", "VIEWS.update(EXTRA)\nfor v in opt(").replace('v == "ref_rohru"', 'v == "ref_shimla"'); exec(compile(src, "build_tata_1613.py (studio)", "exec"))

@@ -47,7 +47,7 @@ vehicles are **original project-owned models** made by Blender scripts, as the H
 | 2 | ~~H4 degenerate triangles~~: dropped after a strict check found none (audit H4 corrected) | — | — |
 | 3 | **H5** skip the interior in the chase view while driving: **done 2026-12-22** (`InteriorVisibility`; captures identical; Editor −5.8 % triangles Low, −3.4 % High; cabin, orbit, showroom and title keep it) | small | low |
 | 4 | **T2** snap traffic indicator lamps onto the body surface: **done 2026-12-22** (ray cast onto the body in `convert_tevy_traffic.py`; all 16 re-converted; TrafficLampTests fails 10/16 on the old models, worst 101.8 cm, passes 16/16 on the new, worst 1.0 cm) | small | low |
-| 5 | **T3** replace block riders with a simple original rider mesh | medium | low |
+| 5 | **T3** replace block riders with a simple original rider mesh: **done 2026-12-22** (cause: the riders' UVs were lost when merged into the body, so all faces sampled a dark palette corner; now a shaped figure, 524 triangles, hands on the fork grips where found; TrafficRiderTests fails 9/9 on the old models, passes 9/9 on the new; Editor cost with 10 bikes in view +0.04 % triangles Low, +0.06 % High) | medium | low |
 | 6 | **H2 / H6** Volvo 9600-direction front and rear remodel of the HRTC body (design proposal with renders first) | large | medium (identity; keep livery, dimensions, physics) |
 | 7 | Replace CityBus with an HRTC-ordinary traffic bus | medium | low |
 | 8 | New auto-rickshaw, Indian cab-over lorry, Alto-class hatch | large | low |

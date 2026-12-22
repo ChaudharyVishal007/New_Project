@@ -1,0 +1,20 @@
+Fleet repair 5 (two-wheeler riders): frame cost, Unity Editor 6000.0.85f2, 2026-12-22. NOT a device measurement.
+Method: AgentScripts/RiderCost.cs (scratch). Play mode, HP_Kangra at the start stand, title dismissed, traffic Off, chase camera;
+10 bikes (4 Scooter, 3 SportBike, 3 Cruiser) placed 8-26 m ahead of the bus, scripts disabled; medians of 240 frames per row.
+Same camera and placement; only the three bike FBXs differ (old = commit 58b2fb8d, new = this commit).
+
+[old] result: Low empty: triangles median 1379782 | batches median 713 | main thread median 4.69 ms (240 frames)
+[old]         Low placed: triangles median 1386650 | batches median 729 | main thread median 4.73 ms (240 frames)
+[old]         High empty: triangles median 2394336 | batches median 1159 | main thread median 6.72 ms (240 frames)
+[old]         High placed: triangles median 2430930 | batches median 1209 | main thread median 6.78 ms (240 frames)
+[old] console: "consoleErrors":0
+[new] result: Low empty: triangles median 1379782 | batches median 712 | main thread median 4.69 ms (240 frames)
+[new]         Low placed: triangles median 1387188 | batches median 730 | main thread median 4.72 ms (240 frames)
+[new]         High empty: triangles median 2394336 | batches median 1156 | main thread median 6.69 ms (240 frames)
+[new]         High placed: triangles median 2432504 | batches median 1206 | main thread median 6.72 ms (240 frames)
+[new] console: "consoleErrors":0
+
+Delta with 10 bikes in view: Low +538 triangles (+0.04 %), High +1,574 (+0.06 %); batches and main thread within noise.
+Per bike at LOD0: +428 triangles (rider 524 vs 96; LOD1 +~160, LOD2 +~50). No new materials, submeshes or shadow casters.
+Typical-traffic count (traffic Normal, bus stationary at the stand, 60 s): 0 two-wheelers came within 60 m; not representative of driving.
+Note: 'new' was measured after the visor move and before two position-only tweaks (hands on the fork grips, head 4 cm lower); LOD0 triangle counts are identical (Scooter 3090, SportBike 3642, Cruiser 4275), LOD1 within 4 triangles.

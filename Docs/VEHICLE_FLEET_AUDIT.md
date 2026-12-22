@@ -66,6 +66,7 @@ Reference: Volvo 9600 12.2 m (`Docs/VEHICLE_REFERENCE_RESEARCH.md` §2: 12,200 �
 | H6 | Rear design unverified: no usable 9600 rear photo was found (B4); the current rear (HRTC lettering, three round lamps per side, grille) is an APPROXIMATION | rear view | medium |
 | H7 | Side mirrors on arms, luggage doors, door details simplified; no side indicator repeaters | side, front views | low |
 | H8 | Engine torque 1,400 Nm in the profile vs 1,200 Nm for the 9600's D8K (`Volvo` spec). Physics, not geometry: listed for the cockpit/physics owner, not changed here | profile vs §2 | low (decision) |
+| H9 | **Front plate lettering half-buried** (found 2026-12-22 during the H2 design pass): the plate follows the skin, which leans forward toward the plate's top, while the flat lettering is set at the skin depth of one height, so the top half of the letters sits behind the plate. Same build code places the rear plate, not yet checked | zoomed Blender preview of the shipped B5 front | low (visible close up) |
 
 Working and verified (not defects): front steering, wheel rotation, suspension (B3), headlights / tail / brake / reverse /
 indicators / hazard (BusLights), doors (BusDoor), wipers (BusWipers), live mirrors and cluster (brief 4), colliders
@@ -76,8 +77,8 @@ separate from the visual mesh (BoxCollider + WheelColliders).
 | # | Finding | Evidence | Severity |
 |---|---|---|---|
 | T1 | **Fleet is Western, not Indian** (US pickup and bonneted dump truck, UK ambulance, red European city bus, US-style taxi) | contact sheets | high (authenticity) |
-| T2 | **Indicator lamps float** just outside the bodywork at the corners on several cars (added at DERIVED positions in the conversion) | front ¾ / rear ¾ sheets | medium |
-| T3 | Two-wheeler riders are black block placeholders | sheets | medium |
+| T2 | **Indicator lamps float** just outside the bodywork at the corners on several cars (added at DERIVED positions in the conversion). **Fixed 2026-12-22:** measured 6–102 cm off the body on 10 of 16 vehicles; now ray-cast onto the body, worst 1.0 cm (TrafficLampTests) | front ¾ / rear ¾ sheets; `lamps_before_after.png` | medium |
+| T3 | Two-wheeler riders are black block placeholders. **Fixed 2026-12-22:** the boxes rendered black because their UVs were lost in the merge with the body (all 192 vertices at UV 0,0); replaced by a shaped, coloured figure (TrafficRiderTests) | sheets; `riders_before_after.png` | medium |
 | T4 | Car widths of 2.03–2.21 m (with mirrors) are wide for Indian roads; bodies are longer than the Indian small cars they stand in for | §1.2 | low–medium |
 | T5 | Geometry is otherwise clean (few open edges on trucks and bikes, no degenerate triangles on most); LODs and draw cost are sensible (≤ 8 k triangles LOD0, 1 shadow caster each) | §1.2 | — |
 

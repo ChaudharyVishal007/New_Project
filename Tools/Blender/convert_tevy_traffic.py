@@ -332,24 +332,61 @@ def convert(slug):
         axis_empty.location = c + ax * 0.2
 
     # ---- rider for two-wheelers (project palette; APPROXIMATION of a seated rider with a helmet)
+    # Fleet audit T3 (2026-12-22): the rider was 12 boxes and rendered black: its UVs were written to the rider mesh's own
+    # UV layer, which the join dropped (the body's layer has another name), so every face sampled the palette corner.
+    # Now: the body's UV layer name, and a shaped figure (tapered torso, round helmet with visor, jointed arms to the
+    # handlebar, bent legs to the foot rests, hands, shoes), 524 triangles (the old boxes: 96). Original geometry, project palette.
     rider = None
     if two_wheeler:
-        rb = bmesh.new(); ruv = rb.loops.layers.uv.verify()
+        from mathutils import Matrix
+        rb = bmesh.new(); uvname = body.data.uv_layers.active.name if body.data.uv_layers.active else "UVMap"
+        ruv = rb.loops.layers.uv.get(uvname) or rb.loops.layers.uv.new(uvname)
         seat_z = 0.78 if slug != "motor-scooter" else 0.74
         lean = 0.35 if slug == "sport-motorcycle" else 0.08
-        def box(c, s, part):
-            r = bmesh.ops.create_cube(rb, size=1.0)
-            for v in r["verts"]: v.co = Vector((c[0] + v.co.x * s[0], c[1] + v.co.y * s[1], c[2] + v.co.z * s[2]))
-            for f in {f for v in r["verts"] for f in v.link_faces}:
+        def paint(geom_verts, part):
+            for f in {f for v in geom_verts for f in v.link_faces}:
                 f.material_index = 1
                 for l in f.loops: l[ruv].uv = cell_uv(part)
-        yc = (yfront + yrear) / 2 + 0.12
-        box((0, yc - lean * 0.4, seat_z + 0.32), (0.36, 0.26, 0.58), "shirt")
-        box((0, yc - lean * 0.75, seat_z + 0.74), (0.24, 0.26, 0.26), "helmet")
+        def limb(a, b, r1, r2, part, seg=8):
+            a, b = Vector(a), Vector(b); d = b - a
+            rot = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+            m = Matrix.Translation((a + b) / 2) @ rot
+            res = bmesh.ops.create_cone(rb, cap_ends=True, segments=seg, radius1=r1, radius2=r2, depth=d.length, matrix=m)
+            paint(res["verts"], part)
+        def ball(c, r, part, sx=1.0, sy=1.0, sz=1.0, u=10, v=6):
+            m = Matrix.Translation(Vector(c)) @ Matrix.Diagonal((sx, sy, sz, 1.0))
+            res = bmesh.ops.create_uvsphere(rb, u_segments=u, v_segments=v, radius=r, matrix=m)
+            paint(res["verts"], part)
+        def block(c, sz, part):
+            res = bmesh.ops.create_cube(rb, size=1.0)
+            for v in res["verts"]: v.co = Vector((c[0] + v.co.x * sz[0], c[1] + v.co.y * sz[1], c[2] + v.co.z * sz[2]))
+            paint(res["verts"], part)
+        yc = (yfront + yrear) / 2 + 0.12                        # seat (front is -Y)
+        hip = (0.0, yc + 0.02, seat_z + 0.06)
+        sh = (0.0, yc - 0.10 - lean * 0.55, seat_z + 0.62 - lean * 0.12)   # shoulders
+        bar_y, bar_z = yfront + (0.42 if slug != "motor-scooter" else 0.38), seat_z + 0.24 + (0.0 if slug != "sport-motorcycle" else -0.08)
+        bar_x = 0.29
+        if fork:   # grips: the outermost fork vertices near its top (the handlebar is part of the fork), if they look like one
+            bpy.context.view_layer.update(); fv = [fork.matrix_world @ v.co for v in fork.data.vertices]; ftop = max(v.z for v in fv)
+            grips = [v for v in fv if v.z > ftop - 0.12 and abs(v.x) > 0.18]
+            if grips:
+                gx = sum(abs(v.x) for v in grips) / len(grips); gy = sum(v.y for v in grips) / len(grips); gz = sum(v.z for v in grips) / len(grips)
+                print(f"RIDER {slug}: grips x {gx:.2f} y {gy - yfront:.2f} from front z {gz:.2f} (default 0.29 / {bar_y - yfront:.2f} / {bar_z:.2f})")
+                if 0.18 < gx < 0.45 and seat_z < gz < seat_z + 0.5: bar_x, bar_y, bar_z = gx - 0.02, gy, gz
+        limb(hip, sh, 0.15, 0.19, "shirt", seg=10)                     # torso, wider at the shoulders
+        head = (0.0, sh[1] - 0.05 - lean * 0.25, sh[2] + 0.20)
+        limb(sh, (0.0, head[1], head[2] - 0.12), 0.05, 0.05, "skin", seg=6)   # neck
+        ball(head, 0.14, "helmet", 0.95, 1.05, 1.0)                    # helmet
+        ball((0.0, head[1] - 0.118, head[2] - 0.01), 0.075, "glass", 1.2, 0.5, 0.75, u=8, v=4)   # visor, proud of the helmet front (0.147)
         for s in (1, -1):
-            box((s * 0.15, yc - 0.22, seat_z - 0.02), (0.13, 0.48, 0.14), "pants")
-            box((s * 0.12, yc - 0.42, seat_z - 0.3), (0.11, 0.12, 0.42), "pants")
-            box((s * 0.2, yc - 0.3 - lean * 0.6, seat_z + 0.32), (0.1, 0.5, 0.1), "shirt")
+            shoulder = (s * 0.19, sh[1], sh[2] - 0.03); hand = (s * bar_x, bar_y, bar_z)
+            elbow = ((shoulder[0] + hand[0]) / 2 + s * 0.04, (shoulder[1] + hand[1]) / 2, (shoulder[2] + hand[2]) / 2 - 0.07)
+            limb(shoulder, elbow, 0.055, 0.05, "shirt"); limb(elbow, hand, 0.045, 0.04, "shirt")
+            ball(hand, 0.045, "skin", u=6, v=4)
+            hipj = (s * 0.11, hip[1], hip[2]); knee = (s * 0.17, yc - 0.34, seat_z + 0.04)
+            foot = (s * 0.15, yc - 0.38 + (0.06 if slug == "motor-scooter" else 0.0), 0.30 if slug != "motor-scooter" else 0.26)
+            limb(hipj, knee, 0.075, 0.06, "pants"); limb(knee, foot, 0.055, 0.045, "pants")
+            block((foot[0], foot[1] - 0.06, foot[2] - 0.04), (0.09, 0.22, 0.08), "seat")   # shoe
         rider = bpy.data.objects.new("Rider", bpy.data.meshes.new("Rider")); bpy.context.scene.collection.objects.link(rider)
         rider.data.materials.append(PAINT); rider.data.materials.append(DETAIL); rider.data.materials.append(TEX); rb.to_mesh(rider.data); rb.free()
 

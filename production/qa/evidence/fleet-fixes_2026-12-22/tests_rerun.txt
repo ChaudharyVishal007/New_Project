@@ -22,3 +22,29 @@ PASS 08 Low profile defaults to Light traffic (budget), others Normal: Low Light
 PASS 09 turning round at the route end waits for a clear lane (regression): smallest gap after the turn 10.1 m (A s 253.0, B s 277.2)
 == TrafficLampTests.Run | console errors 0
 result: Traffic lamp tests: 16 PASS, 0 FAIL (worst 1.0 cm)
+== LivingTrafficTests.Run | console errors 0
+result: Living traffic tests: 11 PASS, 0 FAIL
+PASS 01 traffic is the new vehicle set: lamps, wheels, 3 LODs: 24 vehicles, 12 types: HeavyTruck 4, Suv 4, Bike 2, Pickup 2, Bus 2, Van 2, Car 4, Taxi 2, Scooter 2
+PASS 02 left-hand traffic: vehicles keep left of their own direction: 12394/12394 samples on the left
+PASS 03 two-way traffic: 16 towards Kangra, 8 towards Dharamshala
+PASS 04 wheels rotate with speed: 23/24 vehicles' wheels turned
+PASS 05 brake lights light up when a vehicle brakes or stands: seen
+PASS 06 steering wheels / forks turn on bends; two-wheelers lean: steer True, lean True
+PASS 07 overtaking on the right with indicators, back into lane: 1 overtakes in 120 s, indicators seen True, return seen True
+PASS 08 safe gaps: no two vehicles closer than 1 m bumper to bumper in the same lane: smallest 1.5 m (Traffic_SportBike(Clone) / Traffic_Hatchback2(Clone) at s 250), 518 samples
+PASS 09 nothing touches the player's bus: closest 1.00 m
+== TrafficTests.Run | console errors 0
+result: Traffic tests: 10 PASS, 0 FAIL
+PASS 01 traffic spawner in the scene: ok
+PASS 02 spawned vehicles do not overlap in a lane: smallest same-lane gap 24.3 m (Traffic_SUV(Clone) s=369 / Traffic_Scooter(Clone) s=397), 24 vehicles
+PASS 03 density Off / Light / Normal: off 0, light 12, normal 24 of 24
+PASS 04 traffic stays out of both bus stations: s range 302..1103 m of 18217 (margin 250 m)
+PASS 05 vehicles sit on the road surface: 24/24
+PASS 06 traffic moves and keeps its gaps: average 109 m in 15 s (26 km/h), smallest gap 4.4 m (Traffic_CityBus(Clone) s=740 / Traffic_SportBike(Clone) s=752)
+PASS 07 traffic stops behind a stopped bus without touching it: gap 3.7 m, car speed 0.3 km/h, bus moved 0.11 m
+PASS 08 Low profile defaults to Light traffic (budget), others Normal: Low Light, Medium Normal
+PASS 09 turning round at the route end waits for a clear lane (regression): smallest gap after the turn 10.0 m (A s 252.4, B s 275.8)
+== TrafficLampTests.Run | console errors 0
+result: Traffic lamp tests: 16 PASS, 0 FAIL (worst 1.0 cm)
+== TrafficRiderTests.Run | console errors 0
+result: Traffic rider tests: 9 PASS, 0 FAIL

@@ -1,0 +1,63 @@
+{
+  "id": "offroad_short_a",
+  "unity_name": "OffroadShortA",
+  "name": "Short-wheelbase off-roader (Gypsy-class), original design",
+  "category": "suv",
+  "builder": "vehicle_car",
+  "provenance": "Original project geometry. Overall size, wheelbase, track and ground clearance from the class's published figures (Maruti Gypsy King hard top: 4,010 x 1,540 x 1,845 mm, wheelbase 2,375 mm, track 1,300/1,310 mm, GC 210 mm; secondary sources, Docs/VEHICLE_REFERENCE_RESEARCH.md section 5). Overhangs, tyre size and every shape are APPROXIMATIONS. No badges, names or brand shapes.",
+  "dimensions": {"length": 4.01, "width": 1.54, "height": 1.845, "wheelbase": 2.375, "front_overhang": 0.62, "ground_clearance": 0.21},
+  "wheels": {"radius": 0.334, "width": 0.205, "track_front": 1.30, "track_rear": 1.31, "style": "steel"},
+  "body": {
+    "station_step": 0.30,
+    "extra_stations": [-1.995, -1.97, 1.99, 1.998],
+    "top": [[-2.005, 0.78], [-1.995, 0.95], [-1.95, 1.04], [-1.20, 1.08], [-0.80, 1.10], [-0.76, 1.12], [-0.62, 1.62], [-0.55, 1.82], [1.90, 1.845], [1.98, 1.82], [1.998, 1.60], [2.005, 0.85]],
+    "bottom_centre": [[-2.005, 0.50], [-1.95, 0.32], [-1.60, 0.26], [1.60, 0.26], [1.95, 0.34], [2.005, 0.52]],
+    "bottom_side": [[-2.005, 0.52], [-1.90, 0.40], [-1.60, 0.37], [1.60, 0.37], [1.95, 0.42], [2.005, 0.54]],
+    "half_width": [[-2.005, 0.70], [-1.995, 0.74], [-1.90, 0.765], [1.90, 0.77], [2.005, 0.74]],
+    "belt": [[-2.005, 1.04], [-0.80, 1.10], [2.005, 1.12]],
+    "shoulder": [[-2.005, 1.00], [2.005, 1.00]],
+    "roof_half_width": [[-0.80, 0.73], [2.0, 0.73]],
+    "glazing": {"windscreen": [-0.75, -0.62], "rear": [9, 9],
+                "side": [[-0.58, 0.40], [0.52, 1.88]], "black_pillars": [[0.40, 0.52]]},
+    "cap_crease": 0.8,
+    "arch_gap": 0.06, "arch_flare": 0.035, "lod2_ratio": 0.42,
+    "crease_belt": 0.95, "crease_roof": 0.85, "crease_sill": 0.7, "crease_shoulder": 0.6
+  },
+  "details": {
+    "grille": [{"outline": [[-0.40, 0.74], [0.40, 0.74], [0.40, 0.98], [-0.40, 0.98]]}],
+    "chrome_front": [{"path": [[-0.30, 0.76], [-0.30, 0.96]], "width": 0.02}, {"path": [[-0.15, 0.76], [-0.15, 0.96]], "width": 0.02},
+                     {"path": [[0.0, 0.76], [0.0, 0.96]], "width": 0.02}, {"path": [[0.15, 0.76], [0.15, 0.96]], "width": 0.02},
+                     {"path": [[0.30, 0.76], [0.30, 0.96]], "width": 0.02}],
+    "plates": [{"end": "front", "outline": [[-0.22, 0.55], [0.22, 0.55], [0.22, 0.65], [-0.22, 0.65]]},
+               {"end": "rear", "outline": [[-0.22, 0.62], [0.22, 0.62], [0.22, 0.72], [-0.22, 0.72]]}],
+    "windows": [{"end": "rear", "outline": [[-0.56, 1.46], [0.56, 1.46], [0.56, 1.74], [-0.56, 1.74]]}],
+    "panel_gaps": [[[-0.72, 0.42], [-0.72, 1.10]], [[0.40, 0.42], [0.40, 1.12]], [[-0.72, 0.42], [0.40, 0.42]]],
+    "handles": [[-0.28, 1.02]],
+    "bumper_lower": [{"end": "front", "outline": [[-0.76, 0.50], [0.76, 0.50], [0.76, 0.66], [-0.76, 0.66]]},
+                     {"end": "rear", "outline": [[-0.74, 0.52], [0.74, 0.52], [0.74, 0.60], [-0.74, 0.60]]}],
+    "spare": {"z": 1.10, "r": 0.334, "w": 0.20},
+    "mirror": {"y": -0.70, "z": 1.20, "w": 0.12, "h": 0.12, "what": "trim"},
+    "wipers": {"y": -0.79, "spans": [[-0.60, -0.04], [0.04, 0.60]], "rise": 0.02}
+  },
+  "lights": {
+    "bezel": 0.18,
+    "head": [{"circle": [0.56, 0.86, 0.085, 14]}],
+    "ind_front": [[[0.60, 0.70], [0.70, 0.70], [0.70, 0.74], [0.60, 0.74]]],
+    "tail": [[[0.62, 0.74], [0.72, 0.74], [0.72, 0.92], [0.62, 0.92]]],
+    "ind_rear": [[[0.62, 0.93], [0.72, 0.93], [0.72, 0.99], [0.62, 0.99]]],
+    "side_repeater": [[-1.70, 0.92]]
+  },
+  "interior": {
+    "floor": 0.50, "eye": [-0.34, 0.02, 1.48],
+    "front_seats": [[0.34, -0.05], [-0.34, -0.05]],
+    "rear_bench": {"y": 0.95, "half_width": 0.55},
+    "dash": {"half_width": 0.68, "y0": -0.74, "y1": -0.52, "z0": 0.88, "z1": 1.10},
+    "steering": {"c": [-0.34, -0.46, 1.12], "tilt": 30},
+    "driver": {"hip": [-0.34, -0.02, 0.82], "hands": [0.15, -0.46, 1.14], "floor": 0.52}
+  },
+  "lod_budget": {"lod0": 8000, "lod1": 3000, "lod2": 900, "source": "existing living traffic within the measured +5 % budget (Docs/TRAFFIC_PERFORMANCE_REPORT.md)"},
+  "traffic": {"kind": "Suv", "cruise_kmh": 42, "curve_caution": 1.2, "accel": 1.6, "brake": 6.5, "comfort_brake": 4.5, "can_overtake": false,
+              "paints": [["White", 4], ["Silver", 1.5], ["Black", 1], ["Red", 1]]},
+  "audio": {"profile": "petrol_small", "note": "CC0 recordings only, labelled by class, never by make"},
+  "preview": {"paint": [0.82, 0.82, 0.80]}
+}

@@ -59,3 +59,28 @@ Overall length × width × height and wheelbase, mm. Variants differ; the figure
 - **Verified:** the licences in §1 (read on each source), the Volvo 9600, Alto K10, WagonR, Grand i10 Nios and Tata Ace figures.
 - **Secondary:** the other dimensions in §2 (press and listing sites; good enough for class proportions, to be confirmed before an accurate remodel).
 - **Unknown:** HRTC ordinary body dimensions, classic Bolero and Thar, most trucks, two-wheelers, Indian ambulance and police vehicle dimensions, the 9600's rear design.
+
+## 5. Pilot fleet dimensions (vehicle pipeline brief, 2026-12-22)
+
+Class figures for the 12-vehicle pilot fleet. The models are **original designs of the class**: no badges, names or
+copied shapes. **Official** = the maker's own page or brochure, **secondary** = press or listing sites (two or more agree),
+**unknown** = not found, so the spec marks it APPROXIMATION.
+
+| Pilot vehicle (original design) | Class figures used | L × W × H (mm) | Wheelbase | Other | Source | Status |
+|---|---|---|---|---|---|---|
+| Entry hatchback | Maruti Suzuki Alto K10 (the 2010–12 "Type 3" figures were not found) | 3,530 × 1,490 × 1,520 | 2,380 | — | [Maruti Suzuki](https://marutisuzuki.com/alto-k10/alto-k10-vxi-cng) | official (current K10) |
+| Boxy 7-seat SUV | Mahindra Scorpio Classic | 4,456 × 1,820 (no mirrors) × 1,995 | 2,680 | GC 209 | [Mahindra brochure](https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dwf2ec18d1/brochure/Scorpio%20Classic%20Brochure.pdf), [Autocar India](https://www.autocarindia.com/cars/mahindra/scorpio-classic/specifications) | official |
+| Short off-roader | Maruti Gypsy King | 4,010 × 1,540 × 1,845 (hard top) / 1,875 (soft top) | 2,375 | GC 210, track 1,300 / 1,310 | [Wikipedia](https://en.wikipedia.org/wiki/Maruti_Suzuki_Gypsy), [CarDekho](https://www.cardekho.com/overview/Maruti_Gypsy/Maruti_Gypsy_King_HT_BSIV.htm) | secondary |
+| Premium body-on-frame SUV | Toyota Fortuner | 4,795 × 1,855 × 1,835 | 2,745 | GC 216–225 | [Autocar India](https://www.autocarindia.com/cars/toyota/fortuner/specifications), [V3Cars](https://www.v3cars.com/toyota-cars/fortuner/dimensions) | secondary |
+| Mid-size sedan | Honda City (5th generation) | 4,549 × 1,748 × 1,489 | 2,600 | — | [Autocar India](https://autocarindia.com/car-news/india-spec-new-honda-city-dimensions-engine-details-revealed-416539) | secondary |
+| Luxury coach | Volvo 9600 12.2 m | 12,200 × 2,600 × 3,800 | 6,200 | — | §2 | official |
+| Second coach | Scania Metrolink HD 12 m | 12 m × 2.6 m × 3.7 m | **unknown** | 45 seats, 4×2 | [Motor India](https://www.motorindiaonline.in/scania-metrolink-new-entrant-in-premium-inter-city-coach-segment-packs-a-punch/), [Commercial Vehicle](https://commercialvehicle.in/scania-metrolink-adding-a-new-dimension-to-luxury-travel/) | secondary; wheelbase unknown |
+| Front-engine intercity bus | BharatBenz 1624 bus chassis | chassis 11,765 long, 2,530 wide; body height **unknown** (body builder) | 5,950 | front / rear overhang 2,305 / 3,510, tyres 295/80 R22.5 | [BharatBenz](https://bharatbenz.com/buses/heavy-duty-bus-chassis/1624) | official (chassis) |
+| Heavy container truck | Tata Signa 48xx multi-axle class | **unknown** | 6,750 / 6,800 (4825.TK cab variants) | — | [Truck Junction](https://trucks.tractorjunction.com/en/tata-truck/signa-4825tk-cab6750/specifications) | secondary; overall size unknown |
+| Commuter motorcycle | Hero Splendor Plus | 2,000 × 720 × 1,052 | 1,236 | seat 785, wheels 18 in | [ZigWheels](https://zigwheels.com/hero-bikes/splendor-plus/specifications) | secondary |
+| Scooter | Honda Activa 6G | 1,833 × 697 × 1,156 | 1,260 | — | [Honda brochure](https://www.honda2wheelersindia.com/assets/pdf/E-Brochure_Activa.pdf) | official |
+| Auto-rickshaw | Bajaj RE | 2,635 × 1,300 × 1,700 | 2,000 | GC 170, turning radius ~2,880 | [Bajaj Auto](https://bajajauto.com/three-wheelers/re/specifications) | official |
+
+Shapes come from studying photographs, which are kept privately in `Reference/` and never shipped or traced. Everything
+not in this table (overhangs, tracks, tyre sizes, body details) is APPROXIMATION in each vehicle's spec
+(`Tools/Vehicles/specs/<id>.json`, field `provenance`).

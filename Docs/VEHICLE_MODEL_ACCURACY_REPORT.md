@@ -1,0 +1,53 @@
+# Vehicle model accuracy report
+
+Real vehicles only. Each entry separates what the maker publishes, what was measured from photos, and what is estimated.
+
+## 1. Volvo 9600 12.2 m 4x2 seater (HRTC Himsuta) — exterior master, 2026-12-22
+
+Status: Blender exterior built; **not in the game yet**. Interior, cockpit, LODs, bake and physics profile are still to do.
+Builder `Tools/Blender/build_volvo_9600.py`, master `Tools/Vehicles/blend/volvo_9600_12m.blend`,
+livery `Tools/Blender/hrtc_livery_9600_122.py`, renders `production/qa/evidence/volvo-9600-12m_2026-12-22/`.
+
+| Item | Maker figure | Model | Basis |
+|---|---|---|---|
+| Length | 12.200 m | 12.232 m (lamps and strips proud of the skin) | VERIFIED [1] |
+| Width | 2.600 m | 2.632 m including door visor and marker lamps | VERIFIED [1] |
+| Height | 3.800 m | 3.800 m | VERIFIED [1] |
+| Wheelbase | 6.200 m | 6.200 m | VERIFIED [1] |
+| Tyres | 295/80 R22.5 | radius 0.522 m, width 0.295 m | VERIFIED size [1]; radius calculated |
+| Track front / rear | not published for the 9600 | 2.054 / 1.837 m | 9400 B8R 12 m datasheet [2] |
+| Overhang front / rear | not published | 2.645 / 3.355 m | ESTIMATED: photo ratio scaled to the official length |
+
+Scale check of the side photo: using only the 6.2 m wheelbase it gives 3.78 m height (official 3.80) and about 11.97 m
+length (official 12.20; the ends lie further from the lens than the wheels).
+
+**Measured from photos:** side panels, window line, hatches, arches, grilles, driver window, emergency door (12.2 m photo);
+windscreen, mask, bar, headlamps, fog lamps, intake (15 m photo, the upper screen reduced to the 12.2 m height);
+passenger door (13.5 m photo); engine lid, slots, tail lamps, bumper (private 13.5 m and 15 m photos).
+
+**Estimated:** plan curvature of nose and tail; the left window line of the 12.2 m (mirrored from the right side); roof plan;
+livery colours and layout. No photo of the left side, rear or roof of the 12.2 m itself was found.
+
+**Operator:** sources agree that HRTC runs the 9600, but the June/July 2025 batch of 24 at 12.2 m comes from one uncited page.
+The exact HRTC length still needs a primary source.
+
+**Branding:** no maker badge or lettering is modelled; `Brand_*` empties mark the places. "HRTC", "Himsuta" and the corporation
+name are in the livery art and need permission before commercial release. The roundel is a placeholder.
+
+## Physics data found for the retune (not applied yet)
+
+| Item | Value | Source |
+|---|---|---|
+| Engine | D8K, 7.7 l, 6 cyl; 221 kW at 2200 rpm; 1200 Nm at 1200–1600 rpm | [1], [2] |
+| Gearbox | 6F + 1R synchromesh **manual**, hydrodynamic retarder (integrated, available) | [1], [2] |
+| GVW; axle loads front / rear | 18,000 kg [1]; 6,500 / 11,500 kg | [2] for axles |
+| Ground clearance; turning radius | 0.209 m; 10.25 m | [2], 9400 12 m |
+| Gradeability | 14.5 degrees | [2] |
+| Suspension | electronic air: 2 bellows front, 4 rear, anti-roll bars both axles | [2] |
+| Brakes | discs front and rear, EBS, ABS, EVSC, hill start aid | [1], [2] |
+| Not found | gear and axle ratios, kerb weight, spring and damper rates, centre of gravity | to be estimated and labelled |
+
+The game's Himsuta currently has an automatic gearbox; the published 12.2 m specification is manual.
+
+[1] https://www.volvobuses.com/in/coaches/products/volvo-9600/specifications.html (read 2026-12-22)
+[2] https://www.volvobuses.com/content/dam/volvo-buses/markets/india/Datasheet%20-coach-BS6_V3.pdf (9400 B8R 12.0 m, BS VI)

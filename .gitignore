@@ -44,3 +44,8 @@ production/session-logs/
 *.blend1
 /Tools/Vehicles/blend/work/
 __pycache__/
+
+# Private vehicle study references (third-party copyright): never commit or ship; the catalogue CSV is tracked
+/production/references/vehicles/**
+!/production/references/vehicles/**/
+!/production/references/vehicles/catalogue.csv

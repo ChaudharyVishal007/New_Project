@@ -1,0 +1,36 @@
+{
+  "id": "truck_container_a",
+  "unity_name": "TruckContainerA",
+  "name": "Heavy container truck, 6x2 rigid with a modern cab-over cab (Signa-class), original design",
+  "category": "truck",
+  "builder": "vehicle_truck",
+  "provenance": "Original project geometry. The class's overall size was not found (Docs/VEHICLE_REFERENCE_RESEARCH.md section 5: only multi-axle wheelbases of 6,750/6,800 mm); length 11.0 m, width 2.55 m, height 3.95 m, axle positions (front to tandem centre 6.675 m), tyres (10.00 R20 class) and every shape are APPROXIMATIONS. No badges, names or brand shapes.",
+  "dimensions": {"length": 11.0, "width": 2.55, "height": 3.95, "wheelbase": 6.675, "front_overhang": 1.40, "ground_clearance": 0.28},
+  "axles": [-4.10, 1.90, 3.25],
+  "wheels": {"radius": 0.527, "width_front": 0.28, "width_rear": 0.56, "track_front": 2.04, "track_rear": 1.84},
+  "cab": {"width": 2.45, "depth": 2.15, "height": 3.30, "floor": 1.02, "belt": 2.00, "side_window": [-5.10, -3.85],
+          "tumble": 0.08, "cap_crease": 0.85, "what": "plate", "mirror": true,
+          "windows_front": [[[-1.05, 2.06], [1.05, 2.06], [1.02, 2.95], [-1.02, 2.95]]]},
+  "cargo": {"type": "container", "y0": -3.20, "y1": 5.42, "deck": 1.30, "top": 3.95, "half_width": 1.25, "what": "paint"},
+  "details": {
+    "end_patches": [{"end": "front", "outline": [[-0.85, 1.30], [0.85, 1.30], [0.85, 1.78], [-0.85, 1.78]], "what": "grille"},
+                    {"end": "front", "outline": [[-1.10, 2.99], [1.10, 2.99], [1.10, 3.12], [-1.10, 3.12]], "what": "trim"},
+                    {"end": "front", "outline": [[-0.26, 0.45], [0.26, 0.45], [0.26, 0.56], [-0.26, 0.56]], "what": "plate", "proud": 0.010, "grid": 2},
+                    {"end": "rear", "outline": [[-0.26, 0.56], [0.26, 0.56], [0.26, 0.68], [-0.26, 0.68]], "what": "plate", "proud": 0.010, "grid": 2}],
+    "chrome_front": [{"path": [[-0.80, 1.42], [0.80, 1.42]], "width": 0.03}, {"path": [[-0.80, 1.58], [0.80, 1.58]], "width": 0.03}]
+  },
+  "lights": {
+    "head": [[[0.72, 0.50], [1.08, 0.50], [1.08, 0.64], [0.72, 0.64]]],
+    "ind_front": [[[1.10, 0.50], [1.19, 0.50], [1.19, 0.64], [1.10, 0.64]]],
+    "tail": [[[0.80, 0.57], [1.06, 0.57], [1.06, 0.68], [0.80, 0.68]]],
+    "ind_rear": [[[1.08, 0.57], [1.22, 0.57], [1.22, 0.68], [1.08, 0.68]]],
+    "side_markers": [[-2.5, 1.45], [0.0, 1.45], [2.5, 1.45], [5.0, 1.45]]
+  },
+  "interior": {"driver": {"hip": [-0.60, -4.65, 1.55], "hands": [0.22, -5.05, 1.95], "floor": 1.10},
+               "steering": {"c": [-0.60, -5.05, 1.92], "tilt": 55}},
+  "lod_budget": {"lod0": 10000, "lod1": 3500, "lod2": 1000, "source": "heavy vehicles: at most one per direction in the mix; re-measured before joining it"},
+  "traffic": {"kind": "HeavyTruck", "cruise_kmh": 35, "curve_caution": 1.6, "accel": 0.6, "brake": 4.5, "comfort_brake": 3.0, "can_overtake": false,
+              "paints": [["Blue", 2], ["Red", 2], ["Green", 1], ["Orange", 1], ["Grey", 1]]},
+  "audio": {"profile": "truck_diesel_heavy", "note": "CC0 recordings only, labelled by class, never by make"},
+  "preview": {"paint": [0.08, 0.22, 0.50]}
+}

@@ -1,0 +1,17 @@
+{
+  "id": "scooter_a",
+  "unity_name": "ScooterA",
+  "name": "Automatic scooter (Activa-class), original design",
+  "category": "two_wheeler",
+  "builder": "vehicle_bike",
+  "provenance": "Original project geometry. Overall size and wheelbase from the class's published figures (Honda Activa 6G: 1,833 x 697 x 1,156 mm, wheelbase 1,260 mm; Honda brochure, Docs/VEHICLE_REFERENCE_RESEARCH.md section 5). Tyre sizes (12-inch front, 10-inch rear class), rider and every shape are APPROXIMATIONS. No badges, names or brand shapes.",
+  "dimensions": {"length": 1.833, "width": 0.697, "height": 1.156, "wheelbase": 1.26, "front_overhang": 0.30, "ground_clearance": 0.16},
+  "wheels": {"radius": 0.235, "radius_rear": 0.22, "width": 0.09, "track_front": 0.0, "track_rear": 0.0, "style": "alloy", "rear_width_scale": 1.1},
+  "bike": {"type": "scooter", "steer_head": [0.0, -0.46, 0.90], "bar_half": 0.33, "front_extra": 0.05},
+  "lights": {},
+  "lod_budget": {"lod0": 6000, "lod1": 2500, "lod2": 400, "source": "existing two-wheelers within the measured budget: LOD0 5.3-7.0k (Docs/VEHICLE_FLEET_AUDIT.md)"},
+  "traffic": {"kind": "Scooter", "cruise_kmh": 36, "curve_caution": 0.9, "accel": 2.0, "brake": 6.0, "comfort_brake": 4.5, "can_overtake": false,
+              "paints": [["White", 2], ["Red", 2], ["Blue", 2], ["Grey", 2], ["Black", 1]]},
+  "audio": {"profile": "scooter_cvt", "note": "CC0 recordings only, labelled by class, never by make"},
+  "preview": {"paint": [0.85, 0.85, 0.85]}
+}

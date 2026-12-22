@@ -1,0 +1,17 @@
+{
+  "id": "moto_commuter_a",
+  "unity_name": "MotoCommuterA",
+  "name": "Commuter motorcycle (Splendor-class), original design",
+  "category": "two_wheeler",
+  "builder": "vehicle_bike",
+  "provenance": "Original project geometry. Overall size and wheelbase from the class's published figures (Hero Splendor Plus: 2,000 x 720 x 1,052 mm, wheelbase 1,236 mm, 18-inch wheels; secondary sources, Docs/VEHICLE_REFERENCE_RESEARCH.md section 5). Tyre size, rider and every shape are APPROXIMATIONS. No badges, names or brand shapes.",
+  "dimensions": {"length": 2.0, "width": 0.72, "height": 1.052, "wheelbase": 1.236, "front_overhang": 0.38, "ground_clearance": 0.165},
+  "wheels": {"radius": 0.30, "width": 0.075, "track_front": 0.0, "track_rear": 0.0, "style": "alloy", "rear_width_scale": 1.2},
+  "bike": {"type": "motorcycle", "steer_head": [0.0, -0.42, 0.86], "bar_half": 0.34, "front_extra": 0.06},
+  "lights": {},
+  "lod_budget": {"lod0": 6000, "lod1": 2500, "lod2": 400, "source": "existing two-wheelers within the measured budget: LOD0 5.3-7.0k (Docs/VEHICLE_FLEET_AUDIT.md)"},
+  "traffic": {"kind": "Bike", "cruise_kmh": 42, "curve_caution": 0.9, "accel": 2.4, "brake": 6.5, "comfort_brake": 5.0, "can_overtake": true,
+              "paints": [["Black", 3], ["Red", 2], ["Blue", 2], ["Silver", 1]]},
+  "audio": {"profile": "single_cylinder_motorcycle", "note": "CC0 recordings only, labelled by class, never by make"},
+  "preview": {"paint": [0.55, 0.03, 0.03]}
+}

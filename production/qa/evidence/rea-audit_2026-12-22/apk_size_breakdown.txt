@@ -1,0 +1,18 @@
+REA inspect-artifact (rea-agents 6.6.0, provider rea-artifact-graph v1) on ~/Downloads/BharatBusSimulator.apk
+sha256 075873d8f46970f5d577f963b9007c5315a9f4cab3539989d414c8f3446a2ab6, 452.2 MB, 1421 file entries
+uncompressed MB | stored MB | path
+   1032.0 |     427.0 | assets/bin/Data
+     72.2 |      22.2 | lib/arm64-v8a
+      6.4 |       2.4 | classes.dex
+      0.2 |       0.2 | resources.arsc
+      0.0 |       0.0 | res/FN.png
+      0.0 |       0.0 | res/oj.png
+      0.0 |       0.0 | res/De.png
+      0.0 |       0.0 | res/Iw.png
+      0.0 |       0.0 | kotlin/kotlin.kotlin_builtins
+      0.0 |       0.0 | AndroidManifest.xml
+      0.0 |       0.0 | res/H-.png
+      0.0 |       0.0 | res/l4.png
+      0.0 |       0.0 | res/color
+      0.0 |       0.0 | res/color-v23
+   1111.2 |     452.0 | total

@@ -45,7 +45,30 @@ def materials():
 
 # ------------------------------------------------------------------ curves
 def curve(knots):
-    """(y, v) knots -> f(y): smoothstep blend between knots, clamped at the ends (no overshoot, smooth joins)."""
+    """(y, v) knots -> f(y): shape-preserving monotone cubic (Fritsch-Carlson PCHIP) through every knot, clamped at the
+    ends. It passes exactly through measured points without overshoot, and unlike a smoothstep blend it does not flatten
+    every knot into a plateau (which gave bodies bulges and flat spots)."""
+    ks = sorted(knots); xs = [k[0] for k in ks]; ys = [k[1] for k in ks]; n = len(ks)
+    if n < 3: return lin(knots)
+    h = [xs[i + 1] - xs[i] for i in range(n - 1)]; dl = [(ys[i + 1] - ys[i]) / h[i] if h[i] > 0 else 0.0 for i in range(n - 1)]
+    m = [dl[0]] + [0.0] * (n - 2) + [dl[-1]]
+    for i in range(1, n - 1):
+        if dl[i - 1] * dl[i] <= 0: m[i] = 0.0
+        else:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i])
+    def f(y):
+        if y <= xs[0]: return ys[0]
+        if y >= xs[-1]: return ys[-1]
+        for i in range(n - 1):
+            if xs[i] <= y <= xs[i + 1]:
+                hh = h[i]; t = (y - xs[i]) / hh if hh > 0 else 0.0
+                h00, h10, h01, h11 = 2*t**3 - 3*t**2 + 1, t**3 - 2*t**2 + t, -2*t**3 + 3*t**2, t**3 - t**2
+                return h00 * ys[i] + h10 * hh * m[i] + h01 * ys[i + 1] + h11 * hh * m[i + 1]
+    return f
+
+def curve_smoothstep(knots):
+    """(y, v) knots -> f(y): smoothstep blend between knots (the earlier interpolation, kept for reference)."""
     ks = sorted(knots)
     def f(y):
         if y <= ks[0][0]: return ks[0][1]
@@ -147,7 +170,7 @@ class Mesh:
         return o
 
 # ------------------------------------------------------------------ loft
-def loft(stations_y, section, zone, creases=(), end_caps=True, cap_crease=0.0, ring_creases=None):
+def loft(stations_y, section, zone, creases=(), end_caps=True, cap_crease=0.0, ring_creases=None, cap_what="paint"):
     """Body cage: section(y) -> half cross-section [(x, z)] from the bottom centre (x = 0) to the top centre (x = 0),
     the same point count at every station; zone(y_mid, k, side) -> 'paint' / 'glass' / palette cell for the face between
     two stations on profile segment k. creases: {k: weight} for the edges running along the length at profile point k.
@@ -177,7 +200,7 @@ def loft(stations_y, section, zone, creases=(), end_caps=True, cap_crease=0.0, r
             cv = bm.verts.new(c)
             for j in range(N):
                 f = bm.faces.new((ring[j], ring[(j + 1) % N], cv) if ysgn > 0 else (ring[(j + 1) % N], ring[j], cv))
-                slot, cell = m.part("paint"); m.paint([f], slot, cell)        # end caps: body colour (bumper faces)
+                slot, cell = m.part(cap_what); m.paint([f], slot, cell)       # end caps: body colour (bumper faces)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if creases or cap_crease or ring_creases:
         cl = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
@@ -219,10 +242,10 @@ class Surface:
     def __init__(self, o):
         dg = bpy.context.evaluated_depsgraph_get(); self.bvh = BVHTree.FromObject(o, dg); self.o = o
     def hit(self, origin, direction):
-        loc, nrm, idx, d = self.bvh.ray_cast(Vector(origin), Vector(direction).normalized(), 20.0)
+        loc, nrm, idx, d = self.bvh.ray_cast(Vector(origin), Vector(direction).normalized(), 60.0)
         return (loc, nrm) if loc is not None else (None, None)
 
-def patch(m, surf, outline, direction, what, proud=0.004, depth=0.0, grid=4, from_dist=3.0):
+def patch(m, surf, outline, direction, what, proud=0.004, depth=0.0, grid=4, from_dist=20.0):
     """A patch of the body surface: outline [(u, w)] in the plane perpendicular to `direction` ((u, w) are the two other
     axes: x and z for a front/rear direction, y and z for a side direction), filled with a small grid, every vertex
     ray-cast onto the body and lifted `proud` along the hit normal (plus `depth` extra for a raised part with sides).
@@ -265,16 +288,78 @@ def patch(m, surf, outline, direction, what, proud=0.004, depth=0.0, grid=4, fro
         moved = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)]
         for v in moved: v.co += -d * depth
     vs = [v for row in grid_v for v in row]
-    bmesh.ops.recalc_face_normals(bm, faces=list({f for v in vs for f in v.link_faces}))
+    _face_out(list({f for v in vs for f in v.link_faces}), d, depth > 0, bm)
     slot, cell = m.part(what); m.paint(vs if depth == 0 else list({v for f in {f for v in vs for f in v.link_faces} for v in f.verts}), slot, cell)
     return vs
+
+def _face_out(faces, d, closed, bm):
+    """Open patches: every face looks back toward the ray origin (-d); recalc_face_normals picks an arbitrary side on an
+    open surface and once flipped a vehicle's tail lamps. Closed (extruded) parts: consistent outward normals."""
+    if closed:
+        bmesh.ops.recalc_face_normals(bm, faces=faces); return
+    for f in faces:
+        f.normal_update()
+        if f.normal.dot(-d) < 0: f.normal_flip()
+
+def patch_radial(m, surf, axis_xy, outline_tz, what, proud=0.006, grid=6, slot=None):
+    """A patch that wraps round a corner: outline [(theta_deg, z)] around a vertical axis at axis_xy inside the body
+    (theta 0 = +X, -90 = front (-Y), +90 = rear (+Y)); every grid point is ray-cast horizontally from 3 m out toward the
+    axis and lifted `proud` along the hit normal. Faces look away from the axis. Returns the verts ([] on a miss)."""
+    ts = [p[0] for p in outline_tz]; zs = [p[1] for p in outline_tz]
+    def span(z):
+        xs = []
+        for (t0, z0), (t1, z1) in zip(outline_tz, outline_tz[1:] + outline_tz[:1]):
+            if (z0 <= z <= z1) or (z1 <= z <= z0):
+                xs += [t0, t1] if abs(z1 - z0) < 1e-9 else [t0 + (t1 - t0) * (z - z0) / (z1 - z0)]
+        return (min(xs), max(xs)) if xs else None
+    zmin, zmax = min(zs), max(zs); rows = []
+    for r in range(grid + 1):
+        z = min(max(zmin + (zmax - zmin) * r / grid, zmin + 1e-4), zmax - 1e-4); sp = span(z)
+        if not sp: continue
+        rows.append([(sp[0] + (sp[1] - sp[0]) * c / grid, z) for c in range(grid + 1)])
+    ax = Vector((axis_xy[0], axis_xy[1], 0.0)); pts = []
+    for row in rows:
+        pr = []
+        for t, z in row:
+            dvec = Vector((math.cos(math.radians(t)), math.sin(math.radians(t)), 0.0))
+            o = ax + dvec * 3.0; o.z = z
+            loc, nrm = surf.hit(o, -dvec)
+            if loc is None: return []
+            pr.append(loc + nrm * proud)
+        pts.append(pr)
+    bm = m.bm; gv = [[bm.verts.new(p) for p in row] for row in pts]; faces = []
+    for a, b in zip(gv, gv[1:]):
+        for c in range(len(a) - 1): faces.append(bm.faces.new((a[c], a[c + 1], b[c + 1], b[c])))
+    for f in faces:
+        f.normal_update(); c = f.calc_center_median(); out = Vector((c.x - ax.x, c.y - ax.y, 0.0))
+        if f.normal.dot(out) < 0: f.normal_flip()
+    vs = [v for row in gv for v in row]
+    sl, cell = m.part(what); m.paint(vs, sl if slot is None else slot, cell); return vs
+
+def cut_and_zone(o, cuts, regions):
+    """Exact boundaries on a finished body: bisect it with planes (cuts: [{"axis": "x"|"y"|"z", "value": v}]), then give
+    faces inside a region the region's part (regions: [{"what": cell or "paint"/"glass", "y_lt"/"y_gt"/"z_lt"/"z_gt"/
+    "x_abs_lt": v}]). Used for black bumpers, cladding and similar parts that end on crisp lines."""
+    bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv.verify()
+    for c in cuts:
+        n = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}[c["axis"]]; co = [0.0, 0.0, 0.0]; co["xyz".index(c["axis"])] = c["value"]
+        bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=co, plane_no=n)
+    tmp = Mesh(); tmp.bm.free(); tmp.bm = bm; tmp.uv = uv
+    for f in bm.faces:
+        c = f.calc_center_median()
+        for r in regions:
+            if all(((k == "y_lt" and c.y < v) or (k == "y_gt" and c.y > v) or (k == "z_lt" and c.z < v) or (k == "z_gt" and c.z > v) or
+                    (k == "x_abs_lt" and abs(c.x) < v) or (k == "x_abs_gt" and abs(c.x) > v) or k in ("what", "only_paint")) for k, v in r.items()):
+                if r.get("only_paint", True) and f.material_index != PAINT: break
+                sl, cell = tmp.part(r["what"]); tmp.paint([f], sl, cell); break
+    bm.to_mesh(o.data); bm.free(); return o
 
 def strip(m, surf, path, direction, width, what, proud=0.0015):
     """A thin ribbon (panel gap, trim line, chrome strip) along a path [(u, w)] projected onto the body."""
     d = Vector(direction).normalized(); axis = max(range(3), key=lambda i: abs(d[i])); others = [i for i in range(3) if i != axis]
     pts = []
     for u, w in path:
-        o = [0.0, 0.0, 0.0]; o[others[0]] = u; o[others[1]] = w; o[axis] = -d[axis] * 3.0
+        o = [0.0, 0.0, 0.0]; o[others[0]] = u; o[others[1]] = w; o[axis] = -d[axis] * 20.0   # from well outside any vehicle
         loc, nrm = surf.hit(o, d)
         if loc is not None: pts.append((loc, nrm))
     if len(pts) < 2: return []
@@ -286,7 +371,7 @@ def strip(m, surf, path, direction, width, what, proud=0.0015):
     for i in range(len(pts) - 1):
         bm.faces.new((left[i], left[i + 1], right[i + 1], right[i]))
     vs = left + right
-    bmesh.ops.recalc_face_normals(bm, faces=list({f for v in vs for f in v.link_faces}))
+    _face_out(list({f for v in vs for f in v.link_faces}), d, False, bm)
     slot, cell = m.part(what); m.paint(vs, slot, cell); return vs
 
 # ------------------------------------------------------------------ wheels
@@ -323,6 +408,14 @@ def wheel(name, x, y, radius, width, mats, style="alloy", spokes=5, seg=16):
             p1 = Vector((out + side * 0.002, rim_r * 0.95 * math.cos(a), rim_r * 0.95 * math.sin(a)))
             m.tube(p0, p1, rim_r * 0.075, "rim", seg=4, r2=rim_r * 0.10)
         m.tube((out - side * 0.004, 0, 0), (out - side * 0.002, 0, 0), rim_r * 0.94, "trim", seg=16)   # dark disc behind spokes
+    elif style == "hubcap":     # pressed-steel wheel under a full plastic cover with radial slots (entry cars)
+        m.tube((out - side * 0.02, 0, 0), (out, 0, 0), rim_r * 1.02, "rim", seg=16, caps=False)
+        m.tube((out, 0, 0), (out + side * 0.016, 0, 0), rim_r * 0.97, "chrome", seg=16, r2=rim_r * 0.82)
+        for s_ in range(8):
+            a = 2 * math.pi * s_ / 8; c0 = Vector((out + side * 0.017, rim_r * 0.55 * math.cos(a), rim_r * 0.55 * math.sin(a)))
+            c1 = Vector((out + side * 0.017, rim_r * 0.88 * math.cos(a), rim_r * 0.88 * math.sin(a)))
+            m.tube(c0, c1, rim_r * 0.045, "trim", seg=4)
+        m.tube((out + side * 0.016, 0, 0), (out + side * 0.026, 0, 0), rim_r * 0.24, "rim", seg=8)
     elif style == "steel_cover":
         m.tube((out - side * 0.02, 0, 0), (out, 0, 0), rim_r * 1.02, "rim", seg=16, caps=False)
         cover = m.tube((out, 0, 0), (out + side * 0.018, 0, 0), rim_r * 0.96, "chrome", seg=16, r2=rim_r * 0.75)

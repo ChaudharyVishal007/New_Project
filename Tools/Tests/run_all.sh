@@ -5,6 +5,8 @@
 #   bash Tools/Tests/run_all.sh --route         ... plus the full 18.15 km Kangra route autopilot (~30 min)
 #   bash Tools/Tests/run_all.sh --smoke         fast subset: visual + mod package tests, console errors
 #   bash Tools/Tests/run_all.sh --graphics      subset without the driving suites: mod package, visual, coach physics, navigation, nav audio, settings
+#   bash Tools/Tests/run_all.sh --traffic       after a traffic vehicle or traffic material change: vehicle pipeline + the four traffic suites
+#   bash Tools/Tests/run_all.sh --only 'name|file|Class.Entry|[json args]' ...   named Play suites only, each in a fresh Play Mode, with the save guard
 #   bash Tools/Tests/run_all.sh --build-android AndroidBuilder build + APK permission and content checks
 # Exit 0 only when every suite that ran reported 0 failures (a suite that could not run counts as a failure).
 set -u
@@ -61,6 +63,7 @@ if [[ $mode == --build-android ]]; then
   log "PASS build: no INTERNET / storage permission"; exit 0
 fi
 
+if [[ $mode != --only ]]; then
 $U command console clear >/dev/null 2>&1
 $U command script run --file Tools/Tests/ModLoaderTests.cs --entry ModLoaderTests.Run --args "[\"$EX\"]" --timeout 900 >/tmp/bbs_mod_run.txt 2>&1
 res=$(grep -m1 "^result:" /tmp/bbs_mod_run.txt | cut -c9-); ran=$((ran+1))
@@ -68,6 +71,9 @@ if [[ $res == *" 0 failed"* ]]; then log "PASS     mod package tests (Edit Mode)
 $U command script run --file Tools/Tests/JunctionHeightTests.cs --entry JunctionHeightTests.Run --timeout 300 >/tmp/bbs_jh_run.txt 2>&1
 res=$(grep -m1 "^result:" /tmp/bbs_jh_run.txt | cut -c9-); ran=$((ran+1))
 if [[ $res == *" 0 FAIL"* ]]; then log "PASS     junction height tests (Edit Mode): $res"; else log "FAIL     junction height tests: ${res:-not run}"; grep "FAIL " /tmp/bbs_jh_run.txt | head; fail=$((fail+1)); fi
+
+suite "vehicle pipeline tests (Edit Mode)" Tools/Tests/VehiclePipelineTests.cs VehiclePipelineTests.Run
+fi
 
 # Save guard: suites that complete a trip are scored by TripRecorder and saved (P4-03). Snapshot the Editor's real save
 # before the Play suites and restore it at the end; name any suite after which the career part of the save changed.
@@ -91,8 +97,18 @@ play_suite() {
   fi
 }
 $U command editor.playmode stop >/dev/null 2>&1; wait_state ready 90; [[ $(save_snapshot) == ok ]] && career0=$(save_career) || log "         save snapshot failed: the Editor save is not protected in this run"
-play_suite "bus visual tests" Tools/Tests/BusVisualTests.cs BusVisualTests.Run
-if [[ $mode != --smoke ]]; then
+if [[ $mode == --only ]]; then
+  shift; for spec in "$@"; do IFS="|" read -r n f e a <<< "$spec"; play_suite "$n" "$f" "$e" "$a"; done
+elif [[ $mode == --traffic ]]; then
+  play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
+  play_suite "living traffic tests" Tools/Tests/LivingTrafficTests.cs LivingTrafficTests.Run
+  play_suite "traffic lamp tests" Tools/Tests/TrafficLampTests.cs TrafficLampTests.Run
+  play_suite "traffic rider tests" Tools/Tests/TrafficRiderTests.cs TrafficRiderTests.Run
+  fresh_play && $U command script run --file Tools/Graphics/VehiclePerfAB.cs --entry VehiclePerfAB.Run --args '["Hatchback2","HatchSmallA"]' --timeout 200 2>&1 | grep -E "EDITOR|batches|NOT RUN|rror"
+else
+  play_suite "bus visual tests" Tools/Tests/BusVisualTests.cs BusVisualTests.Run
+fi
+if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "coach physics tests" Tools/Tests/CoachPhysicsTests.cs CoachPhysicsTests.Run
   play_suite "navigation tests" Tools/Tests/NavigationTests.cs NavigationTests.Run '[3]'
   play_suite "navigation audio tests" Tools/Tests/NavAudioTests.cs NavAudioTests.Run

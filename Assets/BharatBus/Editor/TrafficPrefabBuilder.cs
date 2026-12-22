@@ -20,8 +20,8 @@ namespace BharatBus.EditorTools
 
         static readonly (string name, Color c)[] Colours =
         {
-            ("White", new Color(0.86f, 0.86f, 0.84f)), ("Silver", new Color(0.62f, 0.63f, 0.64f)), ("Grey", new Color(0.32f, 0.33f, 0.34f)),
-            ("Black", new Color(0.05f, 0.05f, 0.06f)), ("Red", new Color(0.55f, 0.07f, 0.06f)), ("Blue", new Color(0.10f, 0.20f, 0.45f)),
+            ("White", new Color(0.80f, 0.80f, 0.78f)), ("Silver", new Color(0.62f, 0.63f, 0.64f)), ("Grey", new Color(0.32f, 0.33f, 0.34f)),
+            ("Black", new Color(0.05f, 0.05f, 0.06f)), ("Red", new Color(0.55f, 0.07f, 0.06f)), ("Blue", new Color(0.10f, 0.24f, 0.56f)),
             ("Yellow", new Color(0.85f, 0.62f, 0.08f)), ("Orange", new Color(0.80f, 0.35f, 0.08f)), ("Green", new Color(0.12f, 0.35f, 0.20f)),
         };
 
@@ -46,6 +46,7 @@ namespace BharatBus.EditorTools
             if (!AssetDatabase.IsValidFolder(Dir + "/Materials")) AssetDatabase.CreateFolder(Dir, "Materials");
             var detail = Mat("M_TrafficDetail", Color.white, 0.35f, AssetDatabase.LoadAssetAtPath<Texture2D>(palPath));
             var paints = Colours.ToDictionary(c => c.name, c => Mat("M_TrafficPaint_" + c.name, c.c, 0.62f, null));
+            ApplyLook();
 
             var layer = LayerMask.NameToLayer("Vehicles");
             foreach (var spec in Specs)
@@ -94,6 +95,32 @@ namespace BharatBus.EditorTools
             }
             AssetDatabase.SaveAssets();
             return log.ToString();
+        }
+
+        // glossy car paint: solid colours are non-metals under clear coat, flake colours are partly metallic (APPROXIMATION)
+        static readonly Dictionary<string, (float metallic, float smooth)> PaintLook = new Dictionary<string, (float, float)>
+        {
+            { "Silver", (0.65f, 0.80f) }, { "Grey", (0.55f, 0.82f) }, { "Blue", (0.45f, 0.86f) }, { "Green", (0.35f, 0.86f) }, { "Black", (0.25f, 0.90f) },
+        };
+
+        /// <summary>Car-paint gloss on the shared paints, and the palette mask (metallic R, smoothness A per cell) on the
+        /// shared detail material, so chrome, rubber, plastic and lamps differ. Changes materials only, no prefabs.</summary>
+        public static string ApplyLook()
+        {
+            foreach (var g in AssetDatabase.FindAssets("M_TrafficPaint_ t:Material", new[] { Dir + "/Materials" }))
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
+                var look = PaintLook.TryGetValue(m.name.Replace("M_TrafficPaint_", ""), out var l) ? l : (0f, 0.86f);
+                m.SetFloat("_Metallic", look.Item1); m.SetFloat("_Smoothness", look.Item2);
+                foreach (var c in Colours) if (m.name == "M_TrafficPaint_" + c.name) m.SetColor("_BaseColor", c.c); EditorUtility.SetDirty(m);
+            }
+            string mask = Dir + "/traffic_palette_mask.png"; AssetDatabase.ImportAsset(mask);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(mask); if (ti == null) return "palette mask missing";
+            ti.sRGBTexture = false; ti.alphaSource = TextureImporterAlphaSource.FromInput; ti.alphaIsTransparency = false; ti.filterMode = FilterMode.Point; ti.mipmapEnabled = false;
+            ti.wrapMode = TextureWrapMode.Clamp; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.SaveAndReimport();
+            var d = AssetDatabase.LoadAssetAtPath<Material>(Dir + "/Materials/M_TrafficDetail.mat");
+            d.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(mask)); d.EnableKeyword("_METALLICSPECGLOSSMAP"); d.SetFloat("_Smoothness", 1f);
+            EditorUtility.SetDirty(d); AssetDatabase.SaveAssets(); return "look applied";
         }
 
         static Material Mat(string name, Color c, float smooth, Texture2D tex)

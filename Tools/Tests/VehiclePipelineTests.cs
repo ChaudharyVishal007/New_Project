@@ -10,6 +10,7 @@
 //   P5 triangles within the spec's LOD0 / LOD1 / LOD2 budgets (wheels counted in LOD0 and LOD1, lamps in LOD0)
 //   P6 lamps: 4 submeshes; head lamps in the front half, tail lamps in the rear half (prefab space, +Z forward)
 //   P7 materials: body slot 0 is a shared traffic paint, the glass slot is transparent, paint variants present
+//   P8 wheel tyre treads face outward
 // No sidecars at all is a FAIL (nothing was integrated).
 using System.Collections.Generic;
 using System.IO;
@@ -85,6 +86,21 @@ public static class VehiclePipelineTests
             var tp = prefab.GetComponent<TrafficPaint>();
             Check(paint0 && transparent && tp && tp.paints.Length == sc.paintNames.Length,
                   $"P7 {n}: slot 0 {(mats.Length > 0 && mats[0] ? mats[0].name : "-")}, glass {(glass ? (transparent ? "transparent" : "OPAQUE") : "missing")}, paints {(tp ? tp.paints.Length : 0)}/{sc.paintNames.Length}");
+            // P8: tyres face outward (a mirrored wheel once came out inside out; Blender draws both sides and hides it)
+            var badW = new List<string>();
+            foreach (var w in prefab.GetComponentsInChildren<MeshFilter>(true).Where(x => x.name.StartsWith("Wheel_")))
+            {
+                var vs = w.sharedMesh.vertices; var ts = w.sharedMesh.triangles; float outA = 0f, inA = 0f; float r = sc.wheelRadius;
+                for (int t = 0; t < ts.Length; t += 3)
+                {
+                    Vector3 P(int k) => prefab.transform.InverseTransformVector(w.transform.TransformVector(vs[ts[t + k]]));
+                    Vector3 a = P(0), b = P(1), c = P(2), m = (a + b + c) / 3f, cr = Vector3.Cross(b - a, c - a); m.x = 0f;
+                    if (m.magnitude < r * 0.93f) continue;                       // tread only
+                    float d = Vector3.Dot(cr, m.normalized) * 0.5f; if (d > 0) outA += d; else inA -= d;
+                }
+                if (outA <= 0f || inA > outA * 0.05f) badW.Add($"{w.name} out {outA:0.000} in {inA:0.000} m2");
+            }
+            Check(badW.Count == 0, $"P8 {n}: tyre treads face outward{(badW.Count > 0 ? ": " + string.Join(", ", badW) : "")}");
         }
         return $"Vehicle pipeline tests: {pass} PASS, {fail} FAIL\n" + string.Join("\n", lines);
     }

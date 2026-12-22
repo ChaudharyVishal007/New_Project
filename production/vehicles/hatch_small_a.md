@@ -1,5 +1,14 @@
 # hatch_small_a: entry hatchback, Maruti Suzuki Alto (2010-2013) class, benchmark vehicle
-Status: G5 visual QA (shape), first independent review pending | Branch: vehicle-pipeline | Owner now: auto-visual-qa
+Status: **v8 approved by the user for traffic (2026-12-22)** and in the spawn mix (replaces Hatchback2) | Branch: vehicle-pipeline
+
+## v8 results (2026-12-22, Unity Editor only)
+- Triangles 13,902 / 3,948 / 666. Suites with the v8 car: vehicle pipeline 9/9, traffic 10/10, living traffic 11/11, lamps 17/17, riders 9/9, console errors 0.
+- Independent visual review: v6 REJECT, v7 PASS WITH NOTES as a traffic car. **v8 has not been independently reviewed.**
+- Side outline overlap: v6 0.9747; not re-scored for v7 or v8.
+- Open notes: bonnet line stops short of the headlamp, A-pillar and shoulder reflections, basic interior, LOD1 uses full wheels.
+- Evidence: `production/qa/evidence/hatch_small_a/` (`renders_v8`, `unity_v8`, `paint_lamps`).
+
+The gate table below is the history up to v2.
 
 ## Gates
 | Gate | State | Evidence | Date |

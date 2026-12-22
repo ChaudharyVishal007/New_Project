@@ -326855,7 +326855,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   vehicles:
-  - prefab: {fileID: 8046392109228260700, guid: f5a4e241c13b447468134c0740fc80cd, type: 3}
+  - prefab: {fileID: 8216854228042942467, guid: e19493423fa4b42679231e3f1cb843fa, type: 3}
     perDirection: 1
   - prefab: {fileID: 563849445385525711, guid: 0466324c2b0584f009e9cd0a58eae467, type: 3}
     perDirection: 1

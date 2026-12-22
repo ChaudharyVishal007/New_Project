@@ -33,9 +33,14 @@ Per vehicle, from the existing living traffic that was measured inside the +5 % 
 
 | LOD | Triangles (incl. wheels and lamps) | Notes |
 |---|---|---|
-| LOD0 | ≤ 8,000 | close range only; transparent glass with interior |
-| LOD1 | ≤ 3,000 | the wheels count here as well; glass opaque |
+| LOD0 | ≤ 8,000 (measured benchmark cars: ≤ 14,000) | close range only; transparent glass with interior |
+| LOD1 | ≤ 3,000 (measured benchmark cars: ≤ 4,000) | the wheels count here as well; glass opaque |
 | LOD2 | ≤ 900 | one merged mesh, one draw call |
+
+The higher limit is for photo-measured vehicles (Alto-class v8: 13,902 / 3,948 / 666). Measured 2026-12-22, Unity Editor, Ultra,
+8 cars in view (`Tools/Graphics/VehiclePerfAB.cs`): replacing Hatchback2 added 0.5 % batches (3,063 to 3,079) and 2.2 % triangles
+(9.98 M to 10.20 M). Main-thread time was too noisy to compare (22.5 to 23.9 ms, and 23.0 ms with no cars at all). Not measured on
+Low to High, nor on a phone.
 
 Each vehicle is still measured in the game (`GraphicsBaseline`, traffic Off against Normal) before it joins the spawn mix.
 The budget is unchanged: +5 % batches and +5 % triangles per profile at any route point.

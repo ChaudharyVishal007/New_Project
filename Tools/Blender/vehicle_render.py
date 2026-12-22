@@ -45,6 +45,11 @@ def materials(spec, night, clay=False, inside=False):
         elif n.startswith("TrafficGlass"):
             nt, b = _nodes(m); _set(b, "Base Color", (0.55, 0.62, 0.62, 1)); _set(b, "Transmission Weight", 1.0)
             _set(b, "Roughness", 0.02); _set(b, "IOR", 1.0 if inside else 1.5)   # single-sheet glass totally reflects when seen from inside
+        elif n.startswith("TrafficLens"):                    # thin clear cover: see-through with a glossy Fresnel reflection
+            nt, b = _nodes(m); out = next(x for x in nt.nodes if x.type == "OUTPUT_MATERIAL"); nt.nodes.remove(b)
+            tr, gl, fr, mx = (nt.nodes.new("ShaderNode" + k) for k in ("BsdfTransparent", "BsdfGlossy", "Fresnel", "MixShader"))
+            gl.inputs["Roughness"].default_value = 0.02; fr.inputs[0].default_value = 1.45
+            nt.links.new(fr.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
         elif n.startswith("Lamp"):
             col = {"LampHead": (1, 0.96, 0.85), "LampTail": (0.75, 0.02, 0.02), "LampIndL": (1, 0.42, 0.02), "LampIndR": (1, 0.42, 0.02)}.get(n[:8], (1, 1, 1))
             nt, b = _nodes(m); _set(b, "Base Color", (*col, 1)); _set(b, "Roughness", 0.15)

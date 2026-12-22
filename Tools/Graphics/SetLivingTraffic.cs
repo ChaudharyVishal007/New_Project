@@ -1,5 +1,5 @@
 // Living traffic step 1: sets the scene's TrafficSpawner to the Living prefabs (EDIT MODE) and saves the scene.
-// The old procedural P2-01 prefabs stay in the project (not spawned). Counts are per direction at Normal density.
+// HatchSmallA (own pipeline, approved 2026-12-22) replaces Hatchback2. The old procedural P2-01 prefabs stay in the project (not spawned). Counts are per direction at Normal density.
 //   unity command script run --file Tools/Graphics/SetLivingTraffic.cs --entry SetLivingTraffic.Run
 using BharatBus;
 using UnityEditor;
@@ -11,7 +11,7 @@ public static class SetLivingTraffic
     static readonly (string name, int perDir)[] Mix =
     {
         // 12 per direction (24 at Normal): measured within the +5 % batch budget on every profile (Docs/TRAFFIC_PERFORMANCE_REPORT.md)
-        ("Hatchback2", 1), ("Estate", 1), ("SUV", 1), ("Offroad", 1), ("Taxi", 1), ("Pickup", 1), ("MiniVan", 1),
+        ("HatchSmallA", 1), ("Estate", 1), ("SUV", 1), ("Offroad", 1), ("Taxi", 1), ("Pickup", 1), ("MiniVan", 1),
         ("SportBike", 1), ("Scooter", 1), ("DumpTruck", 1), ("Tanker", 1), ("CityBus", 1),
     };
 

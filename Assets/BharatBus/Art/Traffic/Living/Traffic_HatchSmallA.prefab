@@ -46,7 +46,7 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1336936550792162622}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: 0.0000009536743, y: 0.7345148, z: 0.0028972626}
+  m_LocalReferencePoint: {x: -0.0000009536743, y: 0.73451483, z: 0.0028972626}
   m_Size: 3.5243692
   m_FadeMode: 0
   m_AnimateCrossFading: 0
@@ -842,6 +842,7 @@ MeshRenderer:
   - {fileID: 2100000, guid: fb2d9ea73db7a4d2c8f94233af756049, type: 2}
   - {fileID: 2100000, guid: e8517a1d22901496aa51a23b03605955, type: 2}
   - {fileID: 2100000, guid: b62848ad2a17548d0aa5573383d9c694, type: 2}
+  - {fileID: 2100000, guid: 783ee25ac45d54f24b316f11daa7c2fc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

@@ -37,3 +37,10 @@ production/session-logs/
 
 # third-party dev tools evaluated locally (not shipped, not committed)
 /Tools/External/
+
+# CC0 texture downloads: refetch with Tools/fetch_polyhaven.py
+/Tools/Materials/polyhaven/*/
+# Blender working copies
+*.blend1
+/Tools/Vehicles/blend/work/
+__pycache__/

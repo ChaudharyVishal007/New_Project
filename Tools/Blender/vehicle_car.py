@@ -138,13 +138,17 @@ def build(spec, mats, lampmats):
             polys.insert(0, {"view": "side", "what": "hole", "x_min": B.get("well_x", 0.45),
                              "pts": [(yw + Ra * math.cos(2 * math.pi * k / 28), R + Ra * math.sin(2 * math.pi * k / 28)) for k in range(28)]})
     zoned = K.copy_obj(cage, "ZonedCage")                    # low-poly body with the same openings: LOD1 and the inner trim
-    if polys: K.cut_polys(zoned, [dict(q, proud=0.0) for q in polys if not q.get("lod0_only")])
+    if polys: K.cut_polys(zoned, [dict(q, proud=0.0, round=0.0) for q in polys if not q.get("lod0_only")])
     body = K.copy_obj(cage, "BodyShell")
     K.subdivide(body, 1); K.smooth_shading(body, 35)
+    smooth_src = K.copy_obj(body, "SmoothSource") if polys else None
+    lm = K.Mesh()
     if B.get("cuts") or B.get("regions"):                     # crisp part boundaries (black bumpers, cladding)
         K.cut_and_zone(body, B.get("cuts", []), B.get("regions", []))
     if polys: K.cut_polys(body, polys, B.get("dissolve_deg", 0.0), B.get("dissolve_y", (-99, 99)))
     if B.get("weighted_normals"): K.smooth_shading(body, B.get("smooth_angle", 35)); K.weighted_normals(body)
+    if smooth_src is not None:
+        K.transfer_normals(body, smooth_src); bpy.data.objects.remove(smooth_src, do_unlink=True)
     surf = K.Surface(body)
 
     # ---- details ON the body (one mesh, joined into the body)
@@ -186,7 +190,7 @@ def build(spec, mats, lampmats):
         for path in Dt.get("panel_gaps", []):
             K.strip(m, surf, K.resample(path), (sx, 0, 0), Dt.get("gap_width", 0.005), "tyre", proud=0.002)
         for path in Dt.get("top_gaps", []):                          # shut lines seen from above (bonnet): [[x, y], ...]
-            K.strip(m, surf, K.resample([(side * x, y) for x, y in path]), (0, 0, -1), Dt.get("gap_width", 0.005), "tyre", proud=0.002)
+            K.strip(m, surf, K.resample([(side * x, y) for x, y in path]), (0, 0, -1), Dt.get("gap_width", 0.005), "tyre", proud=0.0035)
         for y, z in Dt.get("pull_handles", []):                      # dark recess in the door skin with a black pull bar
             ol = [(y - 0.085, z - 0.022), (y - 0.07, z - 0.034), (y + 0.07, z - 0.034), (y + 0.085, z - 0.022),
                   (y + 0.085, z + 0.02), (y + 0.07, z + 0.03), (y - 0.07, z + 0.03), (y - 0.085, z + 0.02)]
@@ -243,7 +247,7 @@ def build(spec, mats, lampmats):
             K.strip(m, surf, g_["path"], (-1 if side > 0 else 1, 0, 0), g_.get("width", 0.008), g_.get("what", "trim"), proud=0.0015)
     # slats and trim lines on the ends: {"end", "path": [[x, z], ...], "width", "what", "proud"}
     for q in Dt.get("end_strips", []):
-        K.strip(m, surf, K.resample(q["path"], 0.12), (0, 1 if q["end"] == "front" else -1, 0), q["width"], q.get("what", "trim"), proud=q.get("proud", 0.012))
+        K.strip(m, surf, K.resample(q["path"], q.get("step", 0.12)), (0, 1 if q["end"] == "front" else -1, 0), q["width"], q.get("what", "trim"), proud=q.get("proud", 0.012))
     # generic patches on the front / rear faces (destination boards, lower grilles, reflectors)
     for p_ in Dt.get("end_patches", []):
         if not K.patch(m, surf, p_["outline"], (0, 1 if p_["end"] == "front" else -1, 0), p_.get("what", "trim"), proud=p_.get("proud", 0.006), grid=p_.get("grid", 3)):
@@ -353,12 +357,13 @@ def build(spec, mats, lampmats):
         mi_.tube(tuple(gl["base"]), tuple(gl["top"]), 0.008, "trim", seg=5); mi_.ball(tuple(gl["top"]), 0.025, "trim", u=6, v=4)
     dr = I.get("driver")
     if dr:
-        K.seated_person(mi_, tuple(dr["hip"]), tuple(dr["hands"]), dr.get("floor", fl), shirt=dr.get("shirt", "shirt"))
+        K.seated_person(mi_, tuple(dr["hip"]), tuple(dr["hands"]), dr.get("floor", fl), shirt=dr.get("shirt", "shirt"), long_sleeves=dr.get("long_sleeves", False))
     # inner trim: the cage's faces below the beltline and the roof, turned inward (stops the view through the far side)
     inner = K.copy_obj(zoned, "Inner")
     import bmesh
     bm = bmesh.new(); bm.from_mesh(inner.data)
-    kill = [f for f in bm.faces if f.material_index == K.GLASS or f.calc_center_median().z < fl + 0.1]
+    yi0, yi1 = I.get("inner_y", (-99, 99))                  # cabin only: ahead of the dash it would sit in the lamp housings
+    kill = [f for f in bm.faces if f.material_index == K.GLASS or f.calc_center_median().z < fl + 0.1 or max(v.co.y for v in f.verts) < yi0 or min(v.co.y for v in f.verts) > yi1]
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     for v in bm.verts: v.co = Vector((v.co.x * 0.965, v.co.y * 0.985, fl + (v.co.z - fl) * 0.975))
     bmesh.ops.reverse_faces(bm, faces=bm.faces)
@@ -371,7 +376,9 @@ def build(spec, mats, lampmats):
     interior = mi_.obj("Interior", mats)
 
     # ---- lamps (four slots) ON the body: head 0, tail/brake 1, indicator left 2, right 3; bezels as chrome details
-    lm = K.Mesh(); bz = K.Mesh(); Lg = spec["lights"]
+    bz = K.Mesh(); Lg = spec["lights"]
+    if Lg.get("cut_rear"):                                 # tail lamps cut into the body become the lamp mesh itself
+        K.take_faces(body, ("tail", "amber"), 1.3, lm, lambda c, x: 1 if c == "tail" else (2 if x > 0 else 3))
     def lamp_patch(mesh, outline, end, what, proud, grid=3, side_dir=None):
         d = side_dir or (0, 1 if end == "front" else -1, 0)
         vs = K.patch(mesh, surf, outline, d, what, proud=proud, grid=grid)
@@ -404,6 +411,10 @@ def build(spec, mats, lampmats):
             if rl.get("lens"):
                 if not K.patch_radial(bz, surf, ax, ol, "glass", proud=rl.get("proud", 0.006) + 0.010, grid=rl.get("grid", 6)):
                     print("WARNING lamp lens missed")
+        for bw in Lg.get("bowls", []):                                # {"slot", "at": [x, y, z], "theta": ray angle, "r", "depth"}
+            th = math.radians(bw["theta"]); dv = Vector((side * math.cos(th), math.sin(th), 0.0))
+            at_ = Vector((side * bw["at"][0], bw["at"][1], bw["at"][2]))
+            K.lamp_bowl(bz, lm, surf, at_ + dv * 3.0, -dv, bw["r"], bw["depth"], {"head": 0, "ind": ind}[bw["slot"]], bulb_r=bw.get("bulb_r", 0.3))
         for y, z in Lg.get("side_repeater", []):
             vs = K.patch(lm, surf, [(y - 0.03, z - 0.006), (y - 0.02, z - 0.014), (y + 0.02, z - 0.014), (y + 0.03, z - 0.006), (y + 0.03, z + 0.006), (y + 0.02, z + 0.014), (y - 0.02, z + 0.014), (y - 0.03, z + 0.006)], ((-1 if side > 0 else 1), 0, 0), "amber", proud=0.004, grid=3)
             for f in {f for v in vs for f in v.link_faces}: f.material_index = ind
@@ -434,7 +445,16 @@ def build(spec, mats, lampmats):
     cage.name = "Master_Cage"; mod = cage.modifiers.new("master_subd", "SUBSURF"); mod.levels = 2; mod.render_levels = 2; mod.use_creases = True
     mod.uv_smooth = "NONE"; cage.hide_render = True; K.smooth_shading(cage, 35)
     K.smooth_shading(lod1, 35); K.smooth_shading(lod2, 35)
+    for o in (lod0, lod1, lod2): _drop_loose(o)
     return dict(body=lod0, lod1=lod1, lod2=lod2, lamps=lamps, wheels=wheels, yfront=yF, size=(L, W, H))
+
+def _drop_loose(o):
+    """Remove edges and vertices that no face uses (left behind by the arch and window cuts)."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context="EDGES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_edges], context="VERTS")
+    bm.to_mesh(o.data); bm.free()
 
 def _glass_to_cell(o):
     """Faces moved from the glass slot to the detail slot get the palette's glass cell."""

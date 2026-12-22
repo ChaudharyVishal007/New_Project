@@ -82,7 +82,9 @@ public static class GearTests
 
             // 08 assist: hold the brake at a standstill → R, accelerator → D (the old behaviour)
             BusController.GearAssist = true; bus.Select(BusController.Selector.D);
-            inp.mBrake = true; await Seconds(1.0f); var held = bus.Selected; inp.mBrake = false; inp.mAccel = true; await Seconds(0.6f); var back = bus.Selected; inp.mAccel = false;
+            inp.mBrake = true; await Until(() => bus.Selected == BusController.Selector.R, 3f); var held = bus.Selected; inp.mBrake = false;
+            // in R (assist) the pedals swap, so the accelerator first stops any roll-back, then D engages at a standstill
+            inp.mAccel = true; await Until(() => bus.Selected == BusController.Selector.D, 4f); var back = bus.Selected; inp.mAccel = false;
             await Stop();
             Check("08 gear assist keeps hold-brake-for-reverse and accelerator-for-drive", held == BusController.Selector.R && back == BusController.Selector.D, $"held {held}, then {back}");
         }

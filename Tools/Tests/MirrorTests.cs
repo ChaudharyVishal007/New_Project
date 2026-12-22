@@ -61,11 +61,19 @@ public static class MirrorTests
             foreach (var prof in new[] { MobileQuality.Profile.Low, MobileQuality.Profile.High })
             {
                 MobileQuality.I.Apply(prof); To(BusCamera.Mode.Cabin);
-                MirrorViews.Enabled = false; var off = await Measure();
-                MirrorViews.Enabled = true; var on = await Measure();
-                double dMs = (on[0] - off[0]) / 1e6, dB = (on[1] - off[1]) / off[1] * 100, dT = (on[2] - off[2]) / off[2] * 100;
+                // three alternating off/on pairs, median of each difference: one pass is at the mercy of Editor noise (a gate run
+                // once measured the mirrors-off baseline 1.2 ms higher than a quiet run)
+                var dMsL = new List<double>(); var dBL = new List<double>(); var dTL = new List<double>(); double[] off = null, on = null;
+                for (int rep = 0; rep < 3; rep++)
+                {
+                    MirrorViews.Enabled = false; off = await Measure();
+                    MirrorViews.Enabled = true; on = await Measure();
+                    dMsL.Add((on[0] - off[0]) / 1e6); dBL.Add((on[1] - off[1]) / off[1] * 100); dTL.Add((on[2] - off[2]) / off[2] * 100);
+                }
+                double Med(List<double> l) { var s = l.OrderBy(x => x).ToList(); return s[s.Count / 2]; }
+                double dMs = Med(dMsL), dB = Med(dBL), dT = Med(dTL);
                 within &= dB <= 5.0 && dT <= 5.0 && dMs <= 0.3;
-                detail.Add($"{prof}: main {off[0] / 1e6:0.00}→{on[0] / 1e6:0.00} ms ({dMs:+0.00;-0.00}), batches {off[1]:0}→{on[1]:0} ({dB:+0.0;-0.0} %), triangles {off[2] / 1e3:0}→{on[2] / 1e3:0} k ({dT:+0.0;-0.0} %)");
+                detail.Add($"{prof} (median of 3 pairs): main {off[0] / 1e6:0.00}→{on[0] / 1e6:0.00} ms ({dMs:+0.00;-0.00}; pairs {string.Join(" ", dMsL.Select(x => x.ToString("+0.00;-0.00")))}), batches {off[1]:0}→{on[1]:0} ({dB:+0.0;-0.0} %), triangles {off[2] / 1e3:0}→{on[2] / 1e3:0} k ({dT:+0.0;-0.0} %)");
             }
             foreach (var rec in recs.Values) rec.Dispose();
             Check("04 cost in the cabin view within the change budget (+5 % batches, +5 % triangles, +0.3 ms main thread), Low and High (Editor)", within, string.Join("; ", detail));

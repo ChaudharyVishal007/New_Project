@@ -34,3 +34,20 @@ PASS 01 two mirror screens on the side-mirror glass (left and right), facing the
 PASS 02 no mirror renders in the chase view; in the cabin view both mirrors render, taking turns (one every 4th frame): chase 0; cabin 80 frames: left 10, right 10
 PASS 03 the Graphics setting switches the mirrors off: no renders, plain glass: renders while off 0, plain glass True
 PASS 04 cost in the cabin view within the change budget (+5 % batches, +5 % triangles, +0.3 ms main thread), Low and High (Editor): Low: main 4.29→4.35 ms (+0.06), batches 630→643 (+2.1 %), triangles 1304→1356 k (+4.0 %); High: main 6.26→6.32 ms (+0.06), batches 1013→1027 (+1.4 %), triangles 2263→23
+--- after gate 10:28
+== GearTests.Run | console errors 0
+result: Gear tests: 8 PASS, 0 FAIL
+PASS 01 gear assist: the selector drops to N with the engine off and picks D once it runs: off N, running D
+PASS 02 manual: D is refused with the engine off; it starts in N, and throttle in N revs the engine without moving the bus: refused True, selected N, 0.0 km/h at 2200 rpm
+PASS 03 manual: D drives forward; R is refused while moving; at a standstill R drives backward on the accelerator: D True → 22.6 km/h; R while moving refused True; R True → -15.0 km/h
+PASS 04 N is allowed while moving and cuts the drive: the bus does not accelerate with the pedal held: N True: 22.7 → 20.9 km/h with full throttle
+PASS 05 the selector keys step D ← N → R in order: N +1 D, -1 N, -1 R, +1 N
+PASS 06 the touch D button selects D, lights it, and the cluster shows a D gear: button True, selected D, lit SelectD,Engine, cluster 'D1'
+PASS 07 in N the cluster shows N: cluster 'N'
+PASS 08 gear assist keeps hold-brake-for-reverse and accelerator-for-drive: held R, then D
+== MirrorTests.Run | console errors 0
+result: Mirror tests: 4 PASS, 0 FAIL
+PASS 01 two mirror screens on the side-mirror glass (left and right), facing the driver; the cab interior is skipped by the mirror cameras: built True, facing True, sides True, interior renderers skipped 48
+PASS 02 no mirror renders in the chase view; in the cabin view both mirrors render, taking turns (one every 4th frame): chase 0; cabin 80 frames: left 10, right 10
+PASS 03 the Graphics setting switches the mirrors off: no renders, plain glass: renders while off 0, plain glass True
+PASS 04 cost in the cabin view within the change budget (+5 % batches, +5 % triangles, +0.3 ms main thread), Low and High (Editor): Low (median of 3 pairs): main 4.35→4.36 ms (+0.01; pairs +0.07 -0.03 +0.01), batches 621→645 (+2.5 %), triangles 1303→1356 k (+4.0 %); High (median of 3 pairs): main 6.

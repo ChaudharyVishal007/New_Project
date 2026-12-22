@@ -63,3 +63,10 @@ Horn tones (spectrum peaks): dual tone 328 + 416 Hz; electric 420 Hz with odd ha
 ## Full gate
 
 `run_all.sh --graphics`, Editor only, 2026-12-21: **36 suites run, 0 failing, console errors 0**, Editor save restored. Includes the new cockpit (10), air brake (7) and gear (8) suites, the systems suite with the cluster-display checks, and the loading-screen reload with the no-errors check. Powertrain 9/9 (the HRTC stop measured in range).
+
+### Full gate for steps 4-7 (2026-12-22)
+
+`run_all.sh --graphics`, Editor only: **40 suites, 38 PASS, 2 FAIL, console errors 0** (`cockpit-dashmap_2026-12-22/tests_graphics.txt`).
+- Gears 08 failed: the test allowed 0.6 s for gear assist to return R → D; in R the bus had begun rolling back (the brake pedal is the reverse throttle in assist), and in the slower gate run the accelerator (brake in R) had not stopped it yet. Behaviour unchanged; the test now waits up to 4 s for D.
+- Mirrors 04 failed on Low main thread +0.43 ms (limit 0.3) while its mirrors-off baseline read 5.48 ms against 4.27 ms in a quiet run. The test now takes the median of three alternating off/on pairs; the limit is unchanged.
+- Reruns: Gears 8/8; Mirrors 4/4 (Low pairs +0.07 / −0.03 / +0.01 ms, median +0.01; batches +2.5 %, triangles +4.0 %).

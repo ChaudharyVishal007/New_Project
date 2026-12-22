@@ -1,0 +1,53 @@
+PASS     mod package tests (Edit Mode): 51 passed, 0 failed
+PASS     junction height tests (Edit Mode): Junction height tests: 6 PASS, 0 FAIL
+PASS     bus visual tests: Bus visual tests: 32 PASS, 0 FAIL
+PASS     coach physics tests: Coach physics tests: 29 PASS, 0 FAIL
+PASS     navigation tests: Navigation tests: 30 PASS, 0 FAIL
+PASS     navigation audio tests: Nav audio tests: 4 PASS, 0 FAIL
+PASS     settings panel tests: Settings panel tests: 17 PASS, 0 FAIL
+PASS     weather cabin tests: Weather cabin tests: 15 PASS, 0 FAIL
+PASS     vegetation tests: Vegetation tests: 5 PASS, 0 FAIL
+PASS     traffic tests: Traffic tests: 10 PASS, 0 FAIL
+PASS     people tests: People tests: 6 PASS, 0 FAIL
+PASS     ambience tests: Ambience tests: 8 PASS, 0 FAIL
+PASS     passenger tests: Passenger tests: 7 PASS, 0 FAIL
+PASS     passenger panel tests: Passenger panel tests: 6 PASS, 0 FAIL
+PASS     systems tests: Systems tests: 10 PASS, 0 FAIL
+PASS     shift tests: Shift tests: 14 PASS, 0 FAIL
+PASS     career tests: Career tests: 15 PASS, 0 FAIL
+PASS     trip results tests: Trip results tests: 10 PASS, 0 FAIL
+PASS     paint tests: Paint tests: 14 PASS, 0 FAIL
+PASS     built-in bus tests: Built-in bus tests: 13 PASS, 0 FAIL
+PASS     condition tests: Condition tests: 15 PASS, 0 FAIL
+PASS     powertrain tests: Powertrain tests: 9 PASS, 0 FAIL
+PASS     route tests: Route tests: 10 PASS, 0 FAIL
+PASS     menu tests: Menu tests: 15 PASS, 0 FAIL
+PASS     accessibility tests: Accessibility tests: 9 PASS, 0 FAIL
+PASS     living traffic tests: Living traffic tests: 11 PASS, 0 FAIL
+PASS     ui kit tests: UiKit tests: 16 PASS, 0 FAIL
+PASS     title screen tests: Title screen tests: 8 PASS, 0 FAIL
+PASS     showroom tests: Showroom tests: 8 PASS, 0 FAIL
+PASS     routes screen tests: Routes screen tests: 8 PASS, 0 FAIL
+PASS     pause screen tests: Pause screen tests: 7 PASS, 0 FAIL
+PASS     HUD tests: HUD tests: 9 PASS, 0 FAIL
+PASS     cockpit tests: Cockpit tests: 10 PASS, 0 FAIL
+PASS     air brake tests: Air brake tests: 7 PASS, 0 FAIL
+FAIL     gear tests: Gear tests: 7 PASS, 1 FAIL
+                 FAIL 08 gear assist keeps hold-brake-for-reverse and accelerator-for-drive: held R, then R
+         diagnostics: []
+         compileMs: 13831
+         executeMs: 24073
+         assemblyName: PipelineRunScript_GearTests_fdfa674ae55d401c82e3b377de58c690
+PASS     lights and wipers tests: Lights and wipers tests: 7 PASS, 0 FAIL
+PASS     horn tests: Horn tests: 9 PASS, 0 FAIL
+FAIL     mirror tests: Mirror tests: 3 PASS, 1 FAIL
+                 FAIL 04 cost in the cabin view within the change budget (+5 % batches, +5 % triangles, +0.3 ms main thread), Low and High (Editor): Low: main 5.48→5.91 ms (+0.43), batches 619→632 (+2.2 %), triangles 1303→1355 k (+4.0 %); High: main 6.72→6.69 ms (-0.02), batches 1007→1031 (+2.4 %), triangles 2263→2316 k (+2.3 %)
+         diagnostics: []
+         compileMs: 15057
+         executeMs: 11940
+         assemblyName: PipelineRunScript_MirrorTests_0d0165404eb241da837c30e52f7fc861
+PASS     dash map tests: Dash map tests: 4 PASS, 0 FAIL
+PASS     loading screen tests: Loading screen tests: 4 PASS, 0 FAIL
+Editor save: restored (snapshot taken before the Play suites)
+console errors: 0
+== 40 suites run, 2 failing (Editor only)

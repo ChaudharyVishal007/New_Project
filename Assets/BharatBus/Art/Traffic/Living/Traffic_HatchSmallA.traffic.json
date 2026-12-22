@@ -1,0 +1,41 @@
+{
+ "name": "HatchSmallA",
+ "id": "hatch_small_a",
+ "kind": "Car",
+ "cruiseKmh": 44,
+ "curveCaution": 1.0,
+ "accel": 2.0,
+ "brake": 7.5,
+ "comfortBrake": 5.0,
+ "canOvertake": true,
+ "paintNames": [
+  "White",
+  "Silver",
+  "Red",
+  "Blue",
+  "Grey"
+ ],
+ "paintWeights": [
+  4,
+  3,
+  2,
+  2,
+  1.5
+ ],
+ "length": 3.495,
+ "width": 1.475,
+ "height": 1.46,
+ "wheelbase": 2.36,
+ "wheelRadius": 0.2685,
+ "trackFront": 1.295,
+ "trackRear": 1.29,
+ "lod0Budget": 14000,
+ "lod1Budget": 4000,
+ "lod2Budget": 900,
+ "audioProfile": "petrol_small",
+ "wheelCount": 4,
+ "axleZ": [
+  1.036,
+  -1.324
+ ]
+}

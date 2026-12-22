@@ -5,6 +5,9 @@
 // front-wheel steer pivots, steering wheel, two-wheeler fork and lean, and class behaviour (acceleration, braking,
 // cruise, bend caution, overtaking). Values are APPROXIMATIONS per vehicle class (Docs/INDIAN_TRAFFIC_RULES.md).
 //   unity command script eval "return BharatBus.EditorTools.LivingTrafficPrefabBuilder.Build();"
+// Vehicle pipeline (Docs/VEHICLE_PIPELINE.md): vehicles built by Tools/Blender/build_vehicle.py also come with a
+// Traffic_<Name>.traffic.json sidecar (class behaviour and paints from the vehicle's spec), read here; their transparent
+// glass slot "TrafficGlass" gets the shared M_TrafficGlass. Build("A,B") rebuilds only the named prefabs.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -48,8 +51,32 @@ namespace BharatBus.EditorTools
         static Spec S(string n, TrafficVehicle.Kind k, float cruise, float caution, float accel, float brake, float comfort, bool overtake, params (string, float)[] paints) =>
             new Spec { name = n, kind = k, cruise = cruise, caution = caution, accel = accel, brake = brake, comfort = comfort, overtake = overtake, paints = paints };
 
-        public static string Build()
+        [System.Serializable] class Sidecar
         {
+            public string name, kind; public float cruiseKmh, curveCaution, accel, brake, comfortBrake; public bool canOvertake;
+            public string[] paintNames; public float[] paintWeights;
+        }
+
+        /// <summary>Specs of the pipeline vehicles, from their traffic sidecars.</summary>
+        public static Spec[] PipelineSpecs()
+        {
+            var list = new List<Spec>();
+            foreach (var f in System.IO.Directory.GetFiles(Dir, "Traffic_*.traffic.json"))
+            {
+                var c = JsonUtility.FromJson<Sidecar>(System.IO.File.ReadAllText(f));
+                list.Add(new Spec { name = c.name, kind = (TrafficVehicle.Kind)System.Enum.Parse(typeof(TrafficVehicle.Kind), c.kind),
+                    cruise = c.cruiseKmh, caution = c.curveCaution, accel = c.accel, brake = c.brake, comfort = c.comfortBrake, overtake = c.canOvertake,
+                    paints = c.paintNames.Select((n, i) => (n, i < c.paintWeights.Length ? c.paintWeights[i] : 1f)).ToArray() });
+            }
+            return list.ToArray();
+        }
+
+        public static string Build() => Build(null);
+
+        /// <summary>Builds the living-traffic prefabs; `only` = comma-separated names, or null for all.</summary>
+        public static string Build(string only)
+        {
+            var onlySet = string.IsNullOrEmpty(only) ? null : new HashSet<string>(only.Split(',').Select(x => x.Trim()));
             var log = new System.Text.StringBuilder();
             var detail = AssetDatabase.LoadAssetAtPath<Material>(TrafficPrefabBuilder.Dir + "/Materials/M_TrafficDetail.mat");
             var paints = new Dictionary<string, Material>();
@@ -60,8 +87,10 @@ namespace BharatBus.EditorTools
             var lampInd = LampMat("M_TrafficLamp_Indicator", new Color(0.75f, 0.42f, 0.06f));
             var layer = LayerMask.NameToLayer("Vehicles");
 
-            foreach (var spec in Specs)
+            var glass = GlassMat();
+            foreach (var spec in Specs.Concat(PipelineSpecs()))
             {
+                if (onlySet != null && !onlySet.Contains(spec.name)) continue;
                 string fbx = $"{Dir}/Traffic_{spec.name}.fbx";
                 var mi = (ModelImporter)AssetImporter.GetAtPath(fbx);
                 if (mi == null) { log.AppendLine($"{spec.name}: FBX missing"); continue; }
@@ -89,7 +118,7 @@ namespace BharatBus.EditorTools
                 Material ByName(Material imported)
                 {
                     string n = imported ? imported.name : "";
-                    return n.StartsWith("TrafficPaint") ? paint0 : n.StartsWith("TrafficTex") ? (texMat ? texMat : detail) : detail;
+                    return n.StartsWith("TrafficPaint") ? paint0 : n.StartsWith("TrafficTex") ? (texMat ? texMat : detail) : n.StartsWith("TrafficGlass") ? glass : detail;
                 }
                 foreach (var r in new[] { body, lod1, lod2, rider, fork }) if (r) r.sharedMaterials = r.sharedMaterials.Select(ByName).ToArray();
                 foreach (var r in wheels) r.sharedMaterials = new[] { detail };
@@ -168,6 +197,21 @@ namespace BharatBus.EditorTools
             var m = AssetDatabase.LoadAssetAtPath<Material>(p);
             if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
             m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.4f); m.SetFloat("_Metallic", 0f);
+            m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+        }
+
+        /// <summary>Shared transparent glazing for the pipeline vehicles (URP Lit, transparent, alpha blend).</summary>
+        static Material GlassMat()
+        {
+            string p = $"{TrafficPrefabBuilder.Dir}/Materials/M_TrafficGlass.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_AlphaClip", 0f); m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetColor("_BaseColor", new Color(0.07f, 0.09f, 0.11f, 0.62f)); m.SetFloat("_Smoothness", 0.92f); m.SetFloat("_Metallic", 0f);
             m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
         }
 

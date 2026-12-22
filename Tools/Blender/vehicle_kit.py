@@ -29,7 +29,7 @@ PALETTE_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..
 # per-cell surface: (metallic, smoothness); everything not listed is a non-metal at 0.45 smoothness
 # values follow photographic PBR references (proyecto26 realistic-style pbr-values: chrome metallic 1 / roughness 0.05,
 # rubber roughness 0.8, clean glass roughness 0)
-PAL_SURFACE = {"chrome": (1.0, 0.95), "rim": (0.85, 0.65), "glass": (0.0, 0.97), "tyre": (0.0, 0.20), "trim": (0.0, 0.48),
+PAL_SURFACE = {"chrome": (1.0, 0.95), "rim": (0.85, 0.65), "glass": (0.0, 0.97), "tyre": (0.0, 0.20), "trim": (0.0, 0.32),
                "grille": (0.0, 0.40), "seat": (0.0, 0.15), "under": (0.0, 0.20), "head": (0.0, 0.90), "tail": (0.0, 0.85),
                "amber": (0.0, 0.85), "plate": (0.0, 0.55), "yellowplate": (0.0, 0.55), "skin": (0.0, 0.35), "shirt": (0.0, 0.20),
                "pants": (0.0, 0.20), "helmet": (0.0, 0.75), "wood": (0.0, 0.30), "tarp": (0.0, 0.15), "tarp2": (0.0, 0.15)}
@@ -339,7 +339,7 @@ def _face_out(faces, d, closed, bm):
         f.normal_update()
         if f.normal.dot(-d) < 0: f.normal_flip()
 
-def patch_radial(m, surf, axis_xy, outline_tz, what, proud=0.006, grid=6, slot=None):
+def patch_radial(m, surf, axis_xy, outline_tz, what, proud=0.006, grid=6, slot=None, flutes=0.0):
     """A patch that wraps round a corner: outline [(theta_deg, z)] around a vertical axis at axis_xy inside the body
     (theta 0 = +X, -90 = front (-Y), +90 = rear (+Y)); every grid point is ray-cast horizontally from 3 m out toward the
     axis and lifted `proud` along the hit normal. Faces look away from the axis. Returns the verts ([] on a miss)."""
@@ -358,12 +358,12 @@ def patch_radial(m, surf, axis_xy, outline_tz, what, proud=0.006, grid=6, slot=N
     ax = Vector((axis_xy[0], axis_xy[1], 0.0)); pts = []
     for row in rows:
         pr = []
-        for t, z in row:
+        for i_c, (t, z) in enumerate(row):
             dvec = Vector((math.cos(math.radians(t)), math.sin(math.radians(t)), 0.0))
             o = ax + dvec * 3.0; o.z = z
             loc, nrm = surf.hit(o, -dvec)
             if loc is None: return []
-            pr.append(loc + nrm * proud)
+            pr.append(loc + nrm * (proud + (flutes if i_c % 2 else 0.0)))     # flutes: ribbed reflector behind a clear lamp
         pts.append(pr)
     bm = m.bm; gv = [[bm.verts.new(p) for p in row] for row in pts]; faces = []
     for a, b in zip(gv, gv[1:]):
@@ -391,6 +391,89 @@ def cut_and_zone(o, cuts, regions):
                 if r.get("only_paint", True) and f.material_index != PAINT: break
                 sl, cell = tmp.part(r["what"]); tmp.paint([f], sl, cell); break
     bm.to_mesh(o.data); bm.free(); return o
+
+_VIEW = {"side": (1, 2), "front": (0, 2), "rear": (0, 2), "top": (0, 1)}
+
+def cut_polys(o, polys, dissolve=0.0, dissolve_y=(-99, 99)):
+    """True cut-lines on a finished body: each convex polygon is projected onto the body from one view and cut into its
+    faces, so windows, grilles and recesses have their own outline and lie flush, whatever the mesh underneath.
+    poly: {"view": "side" | "front" | "rear" | "top", "pts": [[u, w], ...] (side: y, z; front/rear: x, z; top: x, y),
+    "what": part or "hole", "proud": metres (negative = recessed, with walls), "sides": [1, -1], "mirror": bool}, or a
+    clipped box {"box": {"y_lt": v, "z_lt": v, ...}, "what", "proud"}. Only faces still inside are cut further."""
+    bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv.verify()
+    tmp = Mesh(); tmp.bm.free(); tmp.bm = bm; tmp.uv = uv
+    def clip(faces, co, no):
+        """Keep the part of `faces` on the +no side of the plane."""
+        if not faces: return []
+        geom = list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts}) + faces
+        res = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
+        co, no = Vector(co), Vector(no)
+        return [f for f in {g for g in res["geom"] if isinstance(g, bmesh.types.BMFace) and g.is_valid} if (f.calc_center_median() - co).dot(no) > 0]
+    def finish(faces, p):
+        if not faces: print(f"WARNING cut {p.get('what')} missed the body: {p.get('pts') or p.get('box')}"); return
+        if p["what"] == "hole":
+            bmesh.ops.delete(bm, geom=faces, context="FACES"); return
+        pr = p.get("proud", 0.0)
+        if pr:
+            nrm = {}
+            for f in faces:
+                f.normal_update()
+                for v in f.verts: nrm[v.co.copy().freeze()] = nrm.get(v.co.copy().freeze(), Vector()) + f.normal * f.calc_area()
+            slot, cell = tmp.part(p["what"])
+            ext = bmesh.ops.extrude_face_region(bm, geom=faces)["geom"]
+            moved = [g for g in ext if isinstance(g, bmesh.types.BMVert)]
+            bmesh.ops.delete(bm, geom=[f for f in faces if f.is_valid], context="FACES_ONLY")
+            faces = list({f for v in moved for f in v.link_faces})
+            for v in moved: v.co = v.co + nrm[v.co.copy().freeze()].normalized() * pr
+        for f in faces: f.normal_update()
+        slot, cell = tmp.part(p["what"]); tmp.paint(faces, slot, cell)
+    for p in polys:
+        bm.faces.ensure_lookup_table()
+        if "box" in p:
+            faces = [f for f in bm.faces if f.material_index == PAINT or not p.get("only_paint", True)]
+            for k, v in p["box"].items():                    # only faces that reach into the box are cut at all
+                i_ = "xyz".index(k[0]); faces = [f for f in faces if (max(q.co[i_] for q in f.verts) > v if k.endswith("gt") else min(q.co[i_] for q in f.verts) < v)]
+            for k, v in p["box"].items():
+                ax = "xyz".index(k[0]); co = [0, 0, 0]; co[ax] = v; no = [0, 0, 0]; no[ax] = 1 if k.endswith("gt") else -1
+                faces = clip(faces, co, no)
+            finish(faces, p); continue
+        view = p["view"]; a, b = _VIEW[view]
+        for s in (p.get("sides", [1, -1]) if view == "side" or p.get("mirror") else [1]):
+            pts = [(u * (s if p.get("mirror") else 1), w) for u, w in p["pts"]]
+            if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1])) < 0: pts.reverse()
+            for f in bm.faces: f.normal_update()
+            lim = p.get("min_facing", 0.2)
+            face_ok = {"side": lambda n: n.x * s > lim, "front": lambda n: n.y < -lim, "rear": lambda n: n.y > lim, "top": lambda n: n.z > lim}[view]
+            if p["what"] == "hole":
+                faces = clip([f for f in bm.faces if any(v.co.x * s > p["x_min"] for v in f.verts)], (s * p["x_min"], 0, 0), (s, 0, 0))
+            else:
+                faces = [f for f in bm.faces if face_ok(f.normal)]
+            u0, u1, w0, w1 = min(q[0] for q in pts), max(q[0] for q in pts), min(q[1] for q in pts), max(q[1] for q in pts)
+            faces = [f for f in faces if max(v.co[a] for v in f.verts) > u0 and min(v.co[a] for v in f.verts) < u1 and
+                     max(v.co[b] for v in f.verts) > w0 and min(v.co[b] for v in f.verts) < w1]
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+                co = [0, 0, 0]; co[a], co[b] = x0, y0; no = [0, 0, 0]; no[a], no[b] = -(y1 - y0), x1 - x0
+                faces = clip(faces, co, Vector(no).normalized())
+            finish(faces, p)
+    # near-flat areas do not need the grid the cuts left behind; then no n-gons (they shade as spikes on curved panels)
+    if dissolve:
+        a0, a1 = dissolve_y                                   # the curved ends keep their grid: long triangles shade badly there
+        vs = [v for v in bm.verts if a0 < v.co.y < a1]
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(dissolve), use_dissolve_boundaries=False, verts=vs, edges=[e for e in bm.edges if all(a0 < v.co.y < a1 for v in e.verts)], delimit={"MATERIAL", "UV"})
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
+    for e in bm.edges:                                        # part boundaries are real edges: do not blend shading across them
+        if len(e.link_faces) == 2:
+            f, g = e.link_faces
+            if f.material_index != g.material_index or (f.loops[0][uv].uv - g.loops[0][uv].uv).length > 0.02: e.smooth = False
+    bm.to_mesh(o.data); bm.free(); return o
+
+def resample(path, step=0.035):
+    """Extra points along a path, so a ribbon laid on a curved panel does not dip below it between two points."""
+    out = [tuple(path[0])]
+    for (u0, w0), (u1, w1) in zip(path, path[1:]):
+        n = max(1, int(math.ceil(math.hypot(u1 - u0, w1 - w0) / step)))
+        out += [(u0 + (u1 - u0) * k / n, w0 + (w1 - w0) * k / n) for k in range(1, n + 1)]
+    return out
 
 def strip(m, surf, path, direction, width, what, proud=0.0015):
     """A thin ribbon (panel gap, trim line, chrome strip) along a path [(u, w)] projected onto the body."""
@@ -421,6 +504,10 @@ def wheel(name, x, y, radius, width, mats, style="alloy", spokes=5, seg=16):
     # tyre: lathe of a profile (r, axial) around X; tread alternates groove depth for blocks
     prof = [(rim_r, -hw * 0.92), (radius * 0.90, -hw), (radius * 0.985, -hw * 0.86), (radius, -hw * 0.55),
             (radius, hw * 0.55), (radius * 0.985, hw * 0.86), (radius * 0.90, hw), (rim_r, hw * 0.92)]
+    if style == "cover":                                     # square-shouldered economy tyre, rounder outline
+        seg = 24
+        prof = [(rim_r, -hw * 0.80), (radius * 0.80, -hw), (radius * 0.965, -hw * 0.90), (radius, -hw * 0.74),
+                (radius, hw * 0.74), (radius * 0.965, hw * 0.90), (radius * 0.80, hw), (rim_r, hw * 0.80)]
     rings = []
     for i in range(seg):
         a = 2 * math.pi * i / seg; groove = 0.0 if i % 2 == 0 else 0.007
@@ -437,7 +524,25 @@ def wheel(name, x, y, radius, width, mats, style="alloy", spokes=5, seg=16):
     m.paint(tyre_faces, DETAIL, "tyre")
     # rim face (outer side) and barrel
     out = side * hw * 0.80
-    if style == "alloy":
+    if style == "cover":        # silver plastic wheel cover: domed face, ring of slots near the rim, small centre cap
+        def ring(r, ax, n=24): return [bm.verts.new((ax * side, r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
+        o0 = hw * 0.80; rs = [ring(rim_r * 1.03, o0), ring(rim_r * 0.96, o0 + 0.006), ring(rim_r * 0.62, o0 + 0.004), ring(rim_r * 0.26, o0 - 0.006)]
+        fs = []
+        for ra_, rb_ in zip(rs, rs[1:]):
+            for i in range(24): fs.append(bm.faces.new((ra_[i], ra_[(i + 1) % 24], rb_[(i + 1) % 24], rb_[i])))
+        fs.append(bm.faces.new(rs[-1]))
+        slots = []
+        for k in range(12):                                  # tapered slots between the spokes
+            a = 2 * math.pi * (k + 0.5) / 12; q = []
+            for r, da, ax in ((0.66, -0.075, 0.0062), (0.90, -0.13, 0.0077), (0.90, 0.13, 0.0077), (0.66, 0.075, 0.0062)):
+                q.append(bm.verts.new(((o0 + ax) * side, rim_r * r * math.cos(a + da), rim_r * r * math.sin(a + da))))
+            slots.append(bm.faces.new(q))
+        for f in fs + slots:
+            f.normal_update()
+            if f.normal.x * side < 0: f.normal_flip()
+        m.paint(fs, DETAIL, "rim"); m.paint(slots, DETAIL, "tyre")
+        m.tube((side * (o0 - 0.006), 0, 0), (side * (o0 + 0.004), 0, 0), rim_r * 0.17, "trim", seg=12)
+    elif style == "alloy":
         rim = m.tube((out - side * 0.03, 0, 0), (out, 0, 0), rim_r * 1.02, "chrome", seg=16, caps=False)
         hub = m.tube((out, 0, 0), (out + side * 0.012, 0, 0), rim_r * 0.22, "rim", seg=8)
         for s_ in range(spokes):

@@ -31,7 +31,9 @@ def build(spec, mats, lampmats):
     bot_c, bot_s = K.curve(B["bottom_centre"]), K.curve(B["bottom_side"])
     gap = B.get("arch_gap", 0.045); flare = B.get("arch_flare", 0.012)
     Ra = R + gap
+    ARCH_CUT = B.get("arch_cut", False)                     # wheel openings cut as true circles instead of lofted
     def arch(y):
+        if ARCH_CUT: return 0.0, 0.0
         z = 0.0; f = 0.0
         for yw in (FA, RA):
             dy = abs(y - yw)
@@ -81,7 +83,9 @@ def build(spec, mats, lampmats):
 
     G = B["glazing"]
     def inr(y, ranges): return any(a <= y <= b for a, b in ranges)
+    PG = bool(B.get("polys"))                               # glazing comes from cut polygons, not from loft zones
     def zone_v2(y, k, side):
+        if PG: return "under" if k == 0 else B.get("sill", "paint") if k <= 2 else "paint"
         if k <= 1: return "under" if k == 0 else B.get("sill", "paint")
         if k == 2: return B.get("sill", "paint")
         if k == 6: return "trim" if inr(y, G["side"]) else "paint"               # black rubber seal under the side glass
@@ -109,15 +113,15 @@ def build(spec, mats, lampmats):
             return B.get("roof", "paint")
         return "paint"
 
-    extra = [FA + Ra * f for f in (-1, -0.85, -0.5, 0, 0.5, 0.85, 1)] + \
-            [RA + Ra * f for f in (-1, -0.85, -0.5, 0, 0.5, 0.85, 1)] + \
+    extra = ([] if ARCH_CUT else [FA + Ra * f for f in (-1, -0.85, -0.5, 0, 0.5, 0.85, 1)] +
+             [RA + Ra * f for f in (-1, -0.85, -0.5, 0, 0.5, 0.85, 1)]) + \
             list(G["windscreen"]) + list(G["rear"]) + [v for r in G["side"] for v in r] + \
             [v for r in G.get("black_pillars", []) for v in r] + B.get("extra_stations", [])
     ys = K.stations(yF, yR, B.get("station_step", 0.11), extra)
     creases = {4: B.get("crease_belt", 0.7), 5: B.get("crease_roof", 0.35), 2: B.get("crease_sill", 0.5), 3: B.get("crease_shoulder", 0.15)}
     if V2:
         creases = {2: B.get("crease_sill", 0.7), 3: 0.35, 5: B.get("crease_shoulder", 0.6), 6: B.get("crease_belt", 1.0),
-                   7: 0.9, 8: B.get("crease_roof", 0.8), 9: 0.45}
+                   7: B.get("crease_seal", 0.9), 8: B.get("crease_roof", 0.8), 9: 0.45}
 
     # crisp glass edges: crease the rings at the windscreen and rear-glass bounds (and any listed in the spec)
     rc = {}
@@ -128,15 +132,39 @@ def build(spec, mats, lampmats):
             if abs(ys[i_] - y_) < 0.03: rc[i_] = w_
     cage_mesh = K.loft(ys, section, zone, creases, cap_crease=B.get("cap_crease", 0.0), ring_creases=rc, ring_from=7 if V2 else 4)
     cage = cage_mesh.obj("Cage", mats)
+    polys = list(B.get("polys", []))
+    if ARCH_CUT:
+        for yw in (FA, RA):
+            polys.insert(0, {"view": "side", "what": "hole", "x_min": B.get("well_x", 0.45),
+                             "pts": [(yw + Ra * math.cos(2 * math.pi * k / 28), R + Ra * math.sin(2 * math.pi * k / 28)) for k in range(28)]})
+    zoned = K.copy_obj(cage, "ZonedCage")                    # low-poly body with the same openings: LOD1 and the inner trim
+    if polys: K.cut_polys(zoned, [dict(q, proud=0.0) for q in polys if not q.get("lod0_only")])
     body = K.copy_obj(cage, "BodyShell")
     K.subdivide(body, 1); K.smooth_shading(body, 35)
     if B.get("cuts") or B.get("regions"):                     # crisp part boundaries (black bumpers, cladding)
         K.cut_and_zone(body, B.get("cuts", []), B.get("regions", []))
+    if polys: K.cut_polys(body, polys, B.get("dissolve_deg", 0.0), B.get("dissolve_y", (-99, 99)))
     if B.get("weighted_normals"): K.smooth_shading(body, B.get("smooth_angle", 35)); K.weighted_normals(body)
     surf = K.Surface(body)
 
     # ---- details ON the body (one mesh, joined into the body)
     m = K.Mesh(); Dt = spec.get("details", {})
+    if ARCH_CUT:                                            # wheel wells: a dark half barrel and its inner wall
+        xw = B.get("well_x", 0.45)
+        for side in (1, -1):
+            for yw in (FA, RA):
+                outer, inn = [], []
+                a0_ = math.asin(max(0.0, min(0.9, (bot_s(yw) + 0.012 - R) / Ra)))   # stops at the sill, nothing hangs below
+                for k in range(15):
+                    a_ = a0_ + (math.pi - 2 * a0_) * k / 14; c_, s_ = math.cos(a_), math.sin(a_)
+                    loc, _ = surf.hit((side * 20.0, yw + (Ra + 0.012) * c_, R + (Ra + 0.012) * s_), (-side, 0, 0))
+                    xo = abs(loc.x) - 0.004 if loc is not None else hw(yw) - 0.02
+                    outer.append(m.bm.verts.new((side * xo, yw + Ra * c_, R + Ra * s_))); inn.append(m.bm.verts.new((side * xw, yw + Ra * c_, R + Ra * s_)))
+                fs = [m.bm.faces.new((outer[k], outer[k + 1], inn[k + 1], inn[k])) for k in range(14)] + [m.bm.faces.new(inn)]
+                for f in fs:
+                    f.normal_update(); cc = f.calc_center_median()
+                    if f.normal.dot(Vector((side * 0.62, yw, R)) - cc) < 0: f.normal_flip()
+                m.paint(fs, K.DETAIL, "under")
     for g_ in Dt.get("grille", []):
         K.patch(m, surf, g_["outline"], (0, 1, 0), g_.get("what", "grille"), proud=0.003)
     for s_ in Dt.get("chrome_front", []):
@@ -147,11 +175,23 @@ def build(spec, mats, lampmats):
         vs = K.patch(m, surf, w_["outline"], (0, 1 if w_["end"] == "front" else -1, 0), "glass", proud=0.008, grid=8)
         if not vs: print(f"WARNING window patch at {w_['end']} missed the body")
     for p in Dt.get("plates", []):
+        if p.get("box"):                                             # a real plate standing off the bumper
+            us, zs_ = [q[0] for q in p["outline"]], [q[1] for q in p["outline"]]; sg = -1 if p["end"] == "front" else 1
+            ys_ = [h_.y for h_ in (surf.hit((u, sg * 20.0, z), (0, -sg, 0))[0] for u in (min(us) - 0.02, 0, max(us) + 0.02) for z in (min(zs_) - 0.02, max(zs_) + 0.02)) if h_ is not None]
+            y_ = min(ys_) if sg < 0 else max(ys_)
+            m.box((min(us), min(y_, y_ + sg * 0.012), min(zs_)), (max(us), max(y_, y_ + sg * 0.012), max(zs_)), "plate"); continue
         K.patch(m, surf, p["outline"], (0, 1 if p["end"] == "front" else -1, 0), "plate", proud=0.006, grid=2)
     for side in (1, -1):
         sx = (-1 if side > 0 else 1)                                 # ray direction toward the body from that side
         for path in Dt.get("panel_gaps", []):
-            K.strip(m, surf, [(y, z) for y, z in path], (sx, 0, 0), 0.005, "trim", proud=0.0012)
+            K.strip(m, surf, K.resample(path), (sx, 0, 0), Dt.get("gap_width", 0.005), "tyre", proud=0.002)
+        for path in Dt.get("top_gaps", []):                          # shut lines seen from above (bonnet): [[x, y], ...]
+            K.strip(m, surf, K.resample([(side * x, y) for x, y in path]), (0, 0, -1), Dt.get("gap_width", 0.005), "tyre", proud=0.002)
+        for y, z in Dt.get("pull_handles", []):                      # dark recess in the door skin with a black pull bar
+            ol = [(y - 0.085, z - 0.022), (y - 0.07, z - 0.034), (y + 0.07, z - 0.034), (y + 0.085, z - 0.022),
+                  (y + 0.085, z + 0.02), (y + 0.07, z + 0.03), (y - 0.07, z + 0.03), (y - 0.085, z + 0.02)]
+            K.patch(m, surf, ol, (sx, 0, 0), "tyre", proud=0.002, grid=3)
+            K.patch(m, surf, [(y - 0.075, z - 0.002), (y + 0.075, z - 0.002), (y + 0.075, z + 0.024), (y - 0.075, z + 0.024)], (sx, 0, 0), "trim", proud=0.004, depth=0.016, grid=2)
         for h in Dt.get("handles", []):
             y, z = h
             K.patch(m, surf, [(y - 0.07, z - 0.012), (y + 0.07, z - 0.012), (y + 0.07, z + 0.012), (y - 0.07, z + 0.012)], (sx, 0, 0), "chrome", proud=0.006, grid=1)
@@ -201,6 +241,9 @@ def build(spec, mats, lampmats):
     for g_ in Dt.get("side_gaps", []):
         for side in ((g_["side"],) if g_.get("side") else (1, -1)):
             K.strip(m, surf, g_["path"], (-1 if side > 0 else 1, 0, 0), g_.get("width", 0.008), g_.get("what", "trim"), proud=0.0015)
+    # slats and trim lines on the ends: {"end", "path": [[x, z], ...], "width", "what", "proud"}
+    for q in Dt.get("end_strips", []):
+        K.strip(m, surf, K.resample(q["path"], 0.12), (0, 1 if q["end"] == "front" else -1, 0), q["width"], q.get("what", "trim"), proud=q.get("proud", 0.012))
     # generic patches on the front / rear faces (destination boards, lower grilles, reflectors)
     for p_ in Dt.get("end_patches", []):
         if not K.patch(m, surf, p_["outline"], (0, 1 if p_["end"] == "front" else -1, 0), p_.get("what", "trim"), proud=p_.get("proud", 0.006), grid=p_.get("grid", 3)):
@@ -226,8 +269,8 @@ def build(spec, mats, lampmats):
     fc = Dt.get("fuel_cap")
     if fc:
         y, z, sd = fc["y"], fc["z"], fc["side"]
-        K.patch(m, surf, [(y - 0.06, z - 0.05), (y + 0.06, z - 0.05), (y + 0.06, z + 0.05), (y - 0.06, z + 0.05)], (-sd, 0, 0), "paint", proud=0.002, grid=2)
-        K.strip(m, surf, [(y - 0.062, z - 0.052), (y + 0.062, z - 0.052), (y + 0.062, z + 0.052), (y - 0.062, z + 0.052), (y - 0.062, z - 0.052)], (-sd, 0, 0), 0.004, "trim", proud=0.0025)
+        a_, b_ = fc.get("half", [0.062, 0.052])
+        K.strip(m, surf, K.resample([(y - a_, z - b_), (y + a_, z - b_), (y + a_, z + b_), (y - a_, z + b_), (y - a_, z - b_)]), (-sd, 0, 0), 0.004, "trim", proud=0.0025)
     rw = Dt.get("rear_wiper")
     if rw:
         a, _ = surf.hit((rw["x0"], 20.0, rw["z0"]), (0, -1, 0)); b, _ = surf.hit((rw["x1"], 20.0, rw["z1"]), (0, -1, 0))
@@ -245,7 +288,15 @@ def build(spec, mats, lampmats):
             m.tube((0, y0 - 0.02, sp["z"]), (0, y0, sp["z"]), 0.05, "trim", seg=6)
     # mirrors on the doors at the A-pillar base
     mi = Dt.get("mirror")
-    if mi:
+    if mi and mi.get("style") == "rounded":                  # black mirror on the window sail: foot, arm and rounded shell
+        for side in (1, -1):
+            loc, _ = surf.hit((side * 20.0, mi["y"], mi["z"]), (-side, 0, 0))
+            if loc is None: continue
+            c_ = Vector((loc.x + side * (0.05 + mi["w"] / 2), mi["y"] - 0.02, mi["z"] + 0.035))
+            m.tube((loc.x - side * 0.01, mi["y"], mi["z"] - 0.01), (c_.x - side * mi["w"] * 0.35, c_.y, c_.z - 0.02), 0.026, "trim", seg=8, r2=0.02)
+            m.box((c_.x - mi["w"] / 2, c_.y - 0.045, c_.z - mi["h"] / 2), (c_.x + mi["w"] / 2, c_.y + 0.035, c_.z + mi["h"] / 2), "trim", bevel=0.034, bevel_segments=3)
+            m.box((c_.x - mi["w"] / 2 + 0.018, c_.y + 0.034, c_.z - mi["h"] / 2 + 0.018), (c_.x + mi["w"] / 2 - 0.018, c_.y + 0.037, c_.z + mi["h"] / 2 - 0.018), "chrome")
+    elif mi:
         for side in (1, -1):
             loc, nrm = surf.hit((side * 20.0, mi["y"], mi["z"]), (-side, 0, 0))
             if loc is None: continue
@@ -304,7 +355,7 @@ def build(spec, mats, lampmats):
     if dr:
         K.seated_person(mi_, tuple(dr["hip"]), tuple(dr["hands"]), dr.get("floor", fl), shirt=dr.get("shirt", "shirt"))
     # inner trim: the cage's faces below the beltline and the roof, turned inward (stops the view through the far side)
-    inner = K.copy_obj(cage, "Inner")
+    inner = K.copy_obj(zoned, "Inner")
     import bmesh
     bm = bmesh.new(); bm.from_mesh(inner.data)
     kill = [f for f in bm.faces if f.material_index == K.GLASS or f.calc_center_median().z < fl + 0.1]
@@ -348,13 +399,13 @@ def build(spec, mats, lampmats):
             slot = None if rl.get("detail") else {"head": 0, "tail": 1, "ind": ind}.get(rl["slot"])
             mesh = lm if slot is not None else bz
             cell = {"head": "head", "tail": "tail", "ind": "amber"}.get(rl["slot"], rl["slot"])
-            vs = K.patch_radial(mesh, surf, ax, ol, cell, proud=rl.get("proud", 0.006), grid=rl.get("grid", 6), slot=slot)
+            vs = K.patch_radial(mesh, surf, ax, ol, cell, proud=rl.get("proud", 0.006), grid=rl.get("grid", 6), slot=slot, flutes=rl.get("flutes", 0.0))
             if not vs: print(f"WARNING radial lamp {rl['slot']} missed")
             if rl.get("lens"):
                 if not K.patch_radial(bz, surf, ax, ol, "glass", proud=rl.get("proud", 0.006) + 0.010, grid=rl.get("grid", 6)):
                     print("WARNING lamp lens missed")
         for y, z in Lg.get("side_repeater", []):
-            vs = K.patch(lm, surf, [(y - 0.03, z - 0.012), (y + 0.03, z - 0.012), (y + 0.03, z + 0.012), (y - 0.03, z + 0.012)], ((-1 if side > 0 else 1), 0, 0), "amber", proud=0.006, grid=1)
+            vs = K.patch(lm, surf, [(y - 0.03, z - 0.006), (y - 0.02, z - 0.014), (y + 0.02, z - 0.014), (y + 0.03, z - 0.006), (y + 0.03, z + 0.006), (y + 0.02, z + 0.014), (y - 0.02, z + 0.014), (y - 0.03, z + 0.006)], ((-1 if side > 0 else 1), 0, 0), "amber", proud=0.004, grid=3)
             for f in {f for v in vs for f in v.link_faces}: f.material_index = ind
     lamps = lm.obj("Lamps", lampmats)
     bezels = bz.obj("Bezels", mats)
@@ -368,7 +419,8 @@ def build(spec, mats, lampmats):
     # ---- LOD0 body, LOD1 (cage, opaque glass, no interior), LOD2 (cage decimated + wheel stand-ins)
     print("PARTS " + ", ".join(f"{o.name} {K.tris(o)}" for o in (body, details, bezels, interior, inner, lamps)))
     lod0 = K.join([body, details, bezels, interior, inner], "Body")
-    lod1 = K.copy_obj(cage, "Body_LOD1")
+    lod1 = zoned; lod1.name = "Body_LOD1"
+    if B.get("lod1_ratio"): K.decimate(lod1, B["lod1_ratio"])
     for p in lod1.data.polygons:
         if p.material_index == K.GLASS: p.material_index = K.DETAIL
     _glass_to_cell(lod1)

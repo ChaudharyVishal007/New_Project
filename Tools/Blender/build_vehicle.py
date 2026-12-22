@@ -40,6 +40,14 @@ front = bpy.data.objects.new("Front", None); front.location = (0, r["yfront"], 0
 size = bpy.data.objects.new("Size", None); size.location = (L, W, H); size.parent = root
 for e in (front, size): bpy.context.scene.collection.objects.link(e)
 
+# Unity makes one submesh per material in the order the materials are first USED by the faces, not in slot order, so
+# faces are sorted by slot: paint stays submesh 0 (TrafficPaint swaps slot 0) and lamps stay head/tail/indL/indR
+# (VehiclePipelineTests P6/P7 caught a detail-first body and an indicator-before-tail lamp mesh).
+import bmesh
+for o in parts:
+    if o.type != "MESH": continue
+    bm_ = bmesh.new(); bm_.from_mesh(o.data); bm_.faces.sort(key=lambda f: f.material_index); bm_.to_mesh(o.data); bm_.free()
+
 fbx = os.path.join(OUT, f"Traffic_{name}.fbx")
 K.export_fbx(root, fbx)
 

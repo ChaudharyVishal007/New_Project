@@ -21,13 +21,13 @@ def _set(bsdf, name, value):
     for k in (name, name.replace(" ", "")):
         if k in bsdf.inputs: bsdf.inputs[k].default_value = value; return
 
-def materials(spec, night, clay=False):
+def materials(spec, night, clay=False, inside=False):
     pal = bpy.data.images.load(os.path.abspath(K.PALETTE_PNG), check_existing=True)
     paint = tuple(spec.get("preview", {}).get("paint", (0.6, 0.02, 0.02)))
     for m in bpy.data.materials:
         n = m.name
         if clay and not n.startswith("Wire"):
-            nt, b = _nodes(m); _set(b, "Base Color", (0.75, 0.75, 0.75, 1)); _set(b, "Roughness", 0.6); continue
+            nt, b = _nodes(m); _set(b, "Base Color", (0.32, 0.32, 0.32, 1)); _set(b, "Roughness", 0.6); continue
         if n.startswith("TrafficPaint"):
             nt, b = _nodes(m); _set(b, "Base Color", (*paint, 1)); _set(b, "Metallic", 0.5); _set(b, "Roughness", 0.30)
             _set(b, "Coat Weight", 1.0); _set(b, "Coat Roughness", 0.03)
@@ -44,7 +44,7 @@ def materials(spec, night, clay=False):
             nt.links.new(mk.outputs[1], inv.inputs[1]); nt.links.new(inv.outputs[0], b.inputs["Roughness"])
         elif n.startswith("TrafficGlass"):
             nt, b = _nodes(m); _set(b, "Base Color", (0.55, 0.62, 0.62, 1)); _set(b, "Transmission Weight", 1.0)
-            _set(b, "Roughness", 0.02); _set(b, "IOR", 1.5)
+            _set(b, "Roughness", 0.02); _set(b, "IOR", 1.0 if inside else 1.5)   # single-sheet glass totally reflects when seen from inside
         elif n.startswith("Lamp"):
             col = {"LampHead": (1, 0.96, 0.85), "LampTail": (0.75, 0.02, 0.02), "LampIndL": (1, 0.42, 0.02), "LampIndR": (1, 0.42, 0.02)}.get(n[:8], (1, 1, 1))
             nt, b = _nodes(m); _set(b, "Base Color", (*col, 1)); _set(b, "Roughness", 0.15)
@@ -78,7 +78,7 @@ def render(spec, r, out_dir, views):
         sc.cycles.device = "GPU"
     except Exception:
         pass
-    sc.cycles.samples = 96; sc.cycles.use_denoising = True
+    sc.cycles.samples = int(os.environ.get('REVIEW_SAMPLES', 96)); sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = 1400, 880
     # Khronos PBR Neutral: faithful product colours (AgX, the default, desaturates paint); the enum is dynamic, so set it
     for vt in ("Khronos PBR Neutral", "Standard", "AgX"):
@@ -97,7 +97,8 @@ def render(spec, r, out_dir, views):
              "night": (d * 0.70, -d * 0.80, H * 0.70), "wire": (d * 0.70, -d * 0.80, H * 0.80), "clay": (d * 0.70, -d * 0.80, H * 0.80)}
     for v in views:
         night = v == "night"; clay = v in ("wire", "clay")
-        materials(spec, night, clay); world(night)
+        materials(spec, night, clay, v == "interior"); world(night)
+        sc.view_settings.exposure = {"night": 0.0, "interior": 0.8, "clay": -2.0, "wire": -2.0}.get(v, -1.1)   # daylight sky is about a stop too bright at 0
         wire = None
         if v == "wire":
             wire = K.copy_obj(r["body"], "WireOverlay"); mod = wire.modifiers.new("w", "WIREFRAME"); mod.thickness = 0.0025; mod.use_replace = True

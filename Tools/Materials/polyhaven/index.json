@@ -1,0 +1,283 @@
+{
+ "roof_slates_02": {
+  "name": "Roof Slates 02",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   3000,
+   3000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/roof_slates_02",
+  "res": "1k",
+  "bytes": {
+   "col": 515626,
+   "nor": 763206,
+   "rough": 307076,
+   "ao": 445624,
+   "disp": 180954
+  }
+ },
+ "roof_slates_03": {
+  "name": "Roof Slates 03",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   3000,
+   3000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/roof_slates_03",
+  "res": "1k",
+  "bytes": {
+   "col": 654296,
+   "nor": 788841,
+   "rough": 12644,
+   "ao": 676244,
+   "disp": 199449
+  }
+ },
+ "worn_corrugated_iron": {
+  "name": "Worn Corrugated Iron",
+  "authors": [
+   "Jenelle van Heerden",
+   "Dimitrios Savva"
+  ],
+  "size_mm": [
+   1799.9995946884155,
+   1799.9995946884155
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/worn_corrugated_iron",
+  "res": "1k",
+  "bytes": {
+   "col": 868207,
+   "nor": 1032507,
+   "rough": 553083,
+   "ao": 681815,
+   "disp": 310011
+  }
+ },
+ "rusty_corrugated_iron": {
+  "name": "Rusty Corrugated Iron",
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/rusty_corrugated_iron",
+  "res": "1k",
+  "bytes": {
+   "col": 619706,
+   "nor": 631058,
+   "rough": 322973,
+   "ao": 375086,
+   "disp": 319351
+  }
+ },
+ "painted_plaster_wall": {
+  "name": "Painted Plaster Wall",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/painted_plaster_wall",
+  "res": "1k",
+  "bytes": {
+   "col": 686726,
+   "nor": 900461,
+   "rough": 354762,
+   "ao": 555806,
+   "disp": 467406
+  }
+ },
+ "damaged_plaster": {
+  "name": "Damaged Plaster",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   1850.0001430511475,
+   1850.0001430511475
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/damaged_plaster",
+  "res": "1k",
+  "bytes": {
+   "col": 850524,
+   "nor": 959148,
+   "rough": 421151,
+   "ao": 488395,
+   "disp": 245010
+  }
+ },
+ "clay_plaster": {
+  "name": "Clay Plaster",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   1999.9996423721313,
+   1999.9996423721313
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/clay_plaster",
+  "res": "1k",
+  "bytes": {
+   "col": 354209,
+   "nor": 784921,
+   "rough": 345709,
+   "ao": 347863,
+   "disp": 392452
+  }
+ },
+ "rustic_stone_wall": {
+  "name": "Rustic Stone Wall",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "size_mm": [
+   1519.9998617172241,
+   1519.9998617172241
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/rustic_stone_wall",
+  "res": "1k",
+  "bytes": {
+   "col": 849830,
+   "nor": 1206685,
+   "rough": 600543,
+   "ao": 586475,
+   "disp": 269170
+  }
+ },
+ "old_stone_wall": {
+  "name": "Old Stone Wall",
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/old_stone_wall",
+  "res": "1k",
+  "bytes": {
+   "col": 880453,
+   "nor": 1186893,
+   "rough": 233946,
+   "ao": 586171,
+   "disp": 275136
+  }
+ },
+ "brown_planks_09": {
+  "name": "Brown Planks 09",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   1000,
+   1000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/brown_planks_09",
+  "res": "1k",
+  "bytes": {
+   "col": 763538,
+   "nor": 730600,
+   "rough": 286034,
+   "ao": 12710,
+   "disp": 278960
+  }
+ },
+ "rusted_shutter": {
+  "name": "Rusted Shutter",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "size_mm": [
+   1800.0000715255737,
+   1800.0000715255737
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/rusted_shutter",
+  "res": "1k",
+  "bytes": {
+   "col": 981770,
+   "nor": 1105736,
+   "rough": 571546,
+   "ao": 724300,
+   "disp": 463984
+  }
+ },
+ "grey_plaster_03": {
+  "name": "Grey Plaster 03",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   1000,
+   1000
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/grey_plaster_03",
+  "res": "1k",
+  "bytes": {
+   "col": 486612,
+   "nor": 467515,
+   "rough": 424960,
+   "ao": 325581,
+   "disp": 124801
+  }
+ },
+ "castle_wall_slates": {
+  "name": "Castle Wall Slates",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   2500,
+   2500
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/castle_wall_slates",
+  "res": "1k",
+  "bytes": {
+   "col": 625282,
+   "nor": 1072473,
+   "rough": 517739,
+   "ao": 435021,
+   "disp": 198898
+  }
+ },
+ "slate_driveway": {
+  "name": "Slate Driveway",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "size_mm": [
+   2090.0001525878906,
+   2090.0001525878906
+  ],
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/slate_driveway",
+  "res": "1k",
+  "bytes": {
+   "col": 785291,
+   "nor": 916853,
+   "rough": 719674,
+   "ao": 552813,
+   "disp": 418123
+  }
+ }
+}

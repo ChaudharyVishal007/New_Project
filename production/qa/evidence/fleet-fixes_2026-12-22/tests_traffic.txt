@@ -1,0 +1,10 @@
+102:  play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
+118:  play_suite "living traffic tests" Tools/Tests/LivingTrafficTests.cs LivingTrafficTests.Run
+== LivingTrafficTests.Run | console errors 0
+result: Living traffic tests: 11 PASS, 0 FAIL
+== TrafficTests.Run | console errors 0
+result: Traffic tests: 10 PASS, 0 FAIL
+== TrafficLampTests.Run | console errors 0
+result: Traffic lamp tests: 16 PASS, 0 FAIL (worst 1.0 cm)
+
+[exited with code 0]

@@ -116,6 +116,7 @@ if [[ $mode != --smoke ]]; then
   play_suite "menu tests" Tools/Tests/MenuTests.cs MenuTests.Run
   play_suite "accessibility tests" Tools/Tests/AccessibilityTests.cs AccessibilityTests.Run
   play_suite "living traffic tests" Tools/Tests/LivingTrafficTests.cs LivingTrafficTests.Run
+  play_suite "traffic lamp tests" Tools/Tests/TrafficLampTests.cs TrafficLampTests.Run
   play_suite "ui kit tests" Tools/Tests/UiKitTests.cs UiKitTests.Run
   play_suite "title screen tests" Tools/Tests/TitleScreenTests.cs TitleScreenTests.Run
   play_suite "showroom tests" Tools/Tests/ShowroomTests.cs ShowroomTests.Run

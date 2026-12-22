@@ -1,0 +1,24 @@
+== LivingTrafficTests.Run | console errors 0
+result: Living traffic tests: 11 PASS, 0 FAIL
+PASS 01 traffic is the new vehicle set: lamps, wheels, 3 LODs: 24 vehicles, 12 types: Pickup 2, Car 4, HeavyTruck 4, Suv 4, Van 2, Bike 2, Scooter 2, Taxi 2, Bus 2
+PASS 02 left-hand traffic: vehicles keep left of their own direction: 12849/12849 samples on the left
+PASS 03 two-way traffic: 15 towards Kangra, 9 towards Dharamshala
+PASS 04 wheels rotate with speed: 24/24 vehicles' wheels turned
+PASS 05 brake lights light up when a vehicle brakes or stands: seen
+PASS 06 steering wheels / forks turn on bends; two-wheelers lean: steer True, lean True
+PASS 07 overtaking on the right with indicators, back into lane: 3 overtakes in 120 s, indicators seen True, return seen True
+PASS 08 safe gaps: no two vehicles closer than 1 m bumper to bumper in the same lane: smallest 1.5 m (Traffic_CityBus(Clone) / Traffic_Hatchback2(Clone) at s 250), 540 samples
+PASS 09 nothing touches the player's bus: closest 1.00 m
+== TrafficTests.Run | console errors 0
+result: Traffic tests: 10 PASS, 0 FAIL
+PASS 01 traffic spawner in the scene: ok
+PASS 02 spawned vehicles do not overlap in a lane: smallest same-lane gap 18.6 m (Traffic_SUV(Clone) s=762 / Traffic_SportBike(Clone) s=784), 24 vehicles
+PASS 03 density Off / Light / Normal: off 0, light 12, normal 24 of 24
+PASS 04 traffic stays out of both bus stations: s range 268..1003 m of 18217 (margin 250 m)
+PASS 05 vehicles sit on the road surface: 24/24
+PASS 06 traffic moves and keeps its gaps: average 115 m in 15 s (28 km/h), smallest gap 4.3 m (Traffic_Tanker(Clone) s=255 / Traffic_Estate(Clone) s=267)
+PASS 07 traffic stops behind a stopped bus without touching it: gap 3.7 m, car speed 0.2 km/h, bus moved 0.10 m
+PASS 08 Low profile defaults to Light traffic (budget), others Normal: Low Light, Medium Normal
+PASS 09 turning round at the route end waits for a clear lane (regression): smallest gap after the turn 10.1 m (A s 253.0, B s 277.2)
+== TrafficLampTests.Run | console errors 0
+result: Traffic lamp tests: 16 PASS, 0 FAIL (worst 1.0 cm)

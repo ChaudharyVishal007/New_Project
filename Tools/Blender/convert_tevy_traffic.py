@@ -21,6 +21,7 @@ Run headless:
 """
 import bpy, bmesh, math, os, sys, json
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "."
@@ -244,14 +245,28 @@ def convert(slug):
     if tex_img[0] is not None:   # the vehicle's own colour atlas, saved next to its FBX (PNG; Unity compresses it)
         img = tex_img[0]; img.filepath_raw = os.path.join(OUT, f"Traffic_{name}_Tex.png"); img.file_format = "PNG"; img.save()
     # tail / brake lamps where the model has none (red, rear corners) and indicators where it has none (amber, four
-    # corners): small boxes at DERIVED positions
+    # corners): small boxes at DERIVED positions, placed ON the body surface (fleet audit T2: placed on the bounding-box
+    # corners they floated 8-109 cm in front of / behind curved bodywork). A ray from outside along the length axis finds
+    # the body at (x, z); if it misses at the corner, x steps inward 5 cm at a time (up to 40 cm).
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices], [list(pl.vertices) for pl in body.data.polygons])
+    def on_surface(x, z, front, depth):
+        sgn = 1.0 if x >= 0 else -1.0
+        for k in range(9):
+            xx = x - sgn * 0.05 * k
+            o = Vector((xx, yfront - 1.0, z)) if front else Vector((xx, yrear + 1.0, z))
+            d = Vector((0, 1, 0)) if front else Vector((0, -1, 0))
+            hit, _, _, _ = bvh.ray_cast(o, d, (yrear - yfront) + 2.0)
+            if hit is not None:
+                return xx, hit.y + (-1 if front else 1) * (depth * 0.5 - 0.004)   # box face 4 mm proud of the surface
+        return x, (yfront - 0.005) if front else (yrear + 0.005)
     has_tail = any(f.material_index == 1 for f in lb.faces)
     if not has_tail:
         tw = 0.08 if two_wheeler else 0.22
         tzz = min(0.85, H * 0.4) if not two_wheeler else 0.75
         for x in ((0.0,) if two_wheeler else (W / 2 - 0.35, -(W / 2 - 0.35))):
+            x, yy = on_surface(x, tzz, False, 0.03)
             r = bmesh.ops.create_cube(lb, size=1.0)
-            for v in r["verts"]: v.co = Vector((x + v.co.x * tw, yrear + 0.005 + v.co.y * 0.03, tzz + v.co.z * 0.08))
+            for v in r["verts"]: v.co = Vector((x + v.co.x * tw, yy + v.co.y * 0.03, tzz + v.co.z * 0.08))
             for f in {f for v in r["verts"] for f in v.link_faces}:
                 f.material_index = 1
                 for l in f.loops: l[luv].uv = cell_uv("tail")
@@ -262,8 +277,8 @@ def convert(slug):
     if not has_ind:
         iw = 0.07 if two_wheeler else 0.12
         for side, slot in ((1, 2), (-1, 3)):
-            for y, z in ((yfront - 0.005, hz), (yrear + 0.005, tz)):
-                x = side * (W / 2 - (0.15 if not two_wheeler else 0.2))
+            for front, z in ((True, hz), (False, tz)):
+                x, y = on_surface(side * (W / 2 - (0.15 if not two_wheeler else 0.2)), z, front, 0.03)
                 r = bmesh.ops.create_cube(lb, size=1.0)
                 for v in r["verts"]: v.co = Vector((x + v.co.x * iw, y + v.co.y * 0.03, z + v.co.z * 0.06))
                 for f in {f for v in r["verts"] for f in v.link_faces}:

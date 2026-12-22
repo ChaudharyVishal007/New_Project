@@ -46,7 +46,7 @@ vehicles are **original project-owned models** made by Blender scripts, as the H
 | 1 | **H1** mirror the rear-left dual wheel (and add a wheel-symmetry check to BusVisualTests, seen failing first): **done 2026-12-22** (e646d304) | small | low |
 | 2 | ~~H4 degenerate triangles~~: dropped after a strict check found none (audit H4 corrected) | — | — |
 | 3 | **H5** skip the interior in the chase view while driving: **done 2026-12-22** (`InteriorVisibility`; captures identical; Editor −5.8 % triangles Low, −3.4 % High; cabin, orbit, showroom and title keep it) | small | low |
-| 4 | **T2** snap traffic indicator lamps onto the body surface | small | low |
+| 4 | **T2** snap traffic indicator lamps onto the body surface: **done 2026-12-22** (ray cast onto the body in `convert_tevy_traffic.py`; all 16 re-converted; TrafficLampTests fails 10/16 on the old models, worst 101.8 cm, passes 16/16 on the new, worst 1.0 cm) | small | low |
 | 5 | **T3** replace block riders with a simple original rider mesh | medium | low |
 | 6 | **H2 / H6** Volvo 9600-direction front and rear remodel of the HRTC body (design proposal with renders first) | large | medium (identity; keep livery, dimensions, physics) |
 | 7 | Replace CityBus with an HRTC-ordinary traffic bus | medium | low |

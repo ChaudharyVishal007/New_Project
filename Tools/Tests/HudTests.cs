@@ -45,7 +45,7 @@ public static class HudTests
             // 01 cluster
             var dash = Object.FindFirstObjectByType<MobileDash>();
             bool oldDashHidden = dash && dash.speedText && !dash.speedText.gameObject.activeInHierarchy;
-            string ct = gauges.ClusterText; string want = $"{Mathf.RoundToInt(bus.SpeedKmh)} | {(bus.Reverse ? "R" : bus.Gear == 0 ? "N" : "D" + bus.Gear)}";
+            string ct = gauges.ClusterText; string want = $"{Mathf.RoundToInt(bus.SpeedKmh)} | {(bus.Reverse ? "R" : (bus.Neutral || bus.Gear == 0) ? "N" : "D" + bus.Gear)}";   // N: selector in neutral (brief 4) or shifting
             Check("01 the cluster shows the live speed and gear and replaces the old dash card", ct.StartsWith(want) && oldDashHidden && gauges.Readout.Contains("AIR"),
                   $"cluster '{ct}', expected '{want}…', old dash hidden {oldDashHidden}, gauges '{gauges.Readout}'");
 

@@ -110,3 +110,10 @@ Overlap check (`Tools/Blender/check_shell_poke.py`, rays from 36 outside positio
 
 The Jahu bus stand photo was rejected as Leyland evidence: its solved front overhang (about 1.0 m) suggests a different chassis.
 Not modelled: maker name and badge (plain parts mark the places). Hindi lettering: Noto Sans Devanagari (OFL).
+
+### Ashok Leyland cockpit and saloon (2026-12-22, Blender only)
+
+**Status:** exterior approved by the user; interior shown for approval. Not in the game.
+- From photos of other HRTC ordinary buses: seats, black rack tubes, metal ceiling with ribs, green window posts, steel poles, green metal boxes, steel front rail, route board, sun strip read backwards from inside.
+- **Estimated:** the whole dashboard (no usable photo of a Leyland dashboard was found), dial scales, engine box, floor heights, 29 passenger seats. The game's real physics limits, not the dial scale, will set the speed.
+- Outside ray check (`check_shell_poke.py`): 292 hits at first (front platform inside the wheel arches), a few dozen of 475,668 after the fix; see the commit for the final count.

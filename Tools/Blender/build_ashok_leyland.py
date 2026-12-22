@@ -139,8 +139,9 @@ for a, tr in ((AXF, TRACK_F), (AXR, TRACK_R)):
         boxy("Mudflap", (min(s * .82, s * 1.2), a + .64, .20), (max(s * .82, s * 1.2), a + .652, .52), "Rubber")
 for s in (1, -1): wheel(TRACK_F / 2 + .06, AXF, s, False); wheel(TRACK_R / 2 + .1675, AXR, s, True)
 for n, loc in (("Brand_Front", on(0, 1.13, .03)[0]), ("Brand_FrontName", on(0, 1.596, .03)[0]), ("Origin", (0, 0, 0))): e = bpy.data.objects.new(n, None); e.location = loc; e.empty_display_size = .1; SC.collection.objects.link(e)
+if "--interior" in A: exec(compile(open(os.path.join(HERE, "ashok_leyland_interior.py")).read(), "ashok_leyland_interior.py", "exec"))
 bpy.context.view_layer.update(); mesh = [o for o in SC.objects if o.type == "MESH"]
 print("SIZE_NO_MIRRORS (W,L,H with carrier)", bb([o for o in mesh if not o.name.startswith("Mirror")]), "TRIS", sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons))
 if "--save" in A: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "ashok_leyland_hrtc.blend"))
-EXTRA = {"front_close": ((1.6, -8.4, 1.55), (.0, -3.9, 1.62), 48), "ref_shimla": ((3.105, YF - 8.17, 1.34), (3.105 - math.tan(.35), YF - 7.17, 1.34 + math.tan(.063) / math.cos(.35)), 48.8)}
+EXTRA = {"cockpit": ((-.70, -2.70, 2.27), (-.60, -3.45, 1.80), 18), "cockpit_side": ((.34, -2.30, 2.40), (-.62, -3.25, 1.62), 21), "cabin_front": ((.1, -.9, 2.3), (-.1, -3.4, 1.75), 21), "saloon": ((0, -2.0, 2.45), (0, 2.5, 1.85), 19), "saloon_rear": ((0, 3.2, 2.45), (0, -2.5, 1.90), 20), "front_close": ((1.6, -8.4, 1.55), (.0, -3.9, 1.62), 48), "ref_shimla": ((3.105, YF - 8.17, 1.34), (3.105 - math.tan(.35), YF - 7.17, 1.34 + math.tan(.063) / math.cos(.35)), 48.8)}
 src = open(os.path.join(HERE, "build_tata_1613.py")).read(); src = src[src.index("SC.render.engine = "):].replace("for v in opt(", "VIEWS.update(EXTRA)\nfor v in opt(").replace('v == "ref_rohru"', 'v == "ref_shimla"'); exec(compile(src, "build_tata_1613.py (studio)", "exec"))

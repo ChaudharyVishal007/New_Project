@@ -443,6 +443,7 @@ bL, feats, top = wall(1); bR, _, _ = wall(-1); roof(top); mirrors(); lamps(); wi
 for s in (1, -1): wheel(TRACK_F / 2, AXF, s, False); wheel(TRACK_R / 2 + .1675, AXR, s, True)
 for n, loc in (("Brand_Front", on_front(332, 1609, .01)[0]), ("Brand_Rear", P(QE, 2.25)), ("Brand_RearModel", P(qR(.6, 1.05), 1.05)), ("Origin", Vector((0, 0, 0)))):
     e = bpy.data.objects.new(n, None); e.location = loc; e.empty_display_size = .1; SC.collection.objects.link(e)
+if "--interior" in A: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "volvo_9600_interior.py")).read(), "volvo_9600_interior.py", "exec"))
 bpy.context.view_layer.update()
 mesh = [o for o in SC.objects if o.type == "MESH"]
 def bb(obs): 
@@ -460,9 +461,12 @@ fl = bpy.data.meshes.new("floor"); fl.from_pydata([(-60, -60, 0), (60, -60, 0), 
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); sun.data.energy = 3.4; sun.data.angle = .15; sun.rotation_euler = (math.radians(48), math.radians(12), math.radians(-35)); SC.collection.objects.link(sun)
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); SC.collection.objects.link(cam); SC.camera = cam
 VIEWS = {"front34": ((8.2, -13.2, 2.3), (0.2, -1.9, 1.75), 45), "front": ((0, -22, 1.75), (0, 0, 1.85), 85), "rear34": ((-7.6, 13.0, 2.4), (-.2, 2.2, 1.75), 45), "rear": ((0, 22, 1.8), (0, 0, 1.9), 85), "face": ((2.9, -10.0, 1.7), (.35, -5.7, 1.6), 55),
-         "right": ((-30, 0, 1.9), (0, 0, 1.9), "O"), "left": ((30, 0, 1.9), (0, 0, 1.9), "O"), "top": ((0, 0, 30), (0, 0, 0), "O"), "doorzoom": ((6.0, -7.5, 1.7), (1.3, -4.6, 1.6), 75), "lamp": ((2.2, -8.2, 1.15), (.95, -5.9, .85), 80)}
+         "right": ((-30, 0, 1.9), (0, 0, 1.9), "O"), "left": ((30, 0, 1.9), (0, 0, 1.9), "O"), "top": ((0, 0, 30), (0, 0, 0), "O"), "doorzoom": ((6.0, -7.5, 1.7), (1.3, -4.6, 1.6), 75), "lamp": ((2.2, -8.2, 1.15), (.95, -5.9, .85), 80),
+         "cockpit": ((-.68, -4.74, 2.08), (-.60, -5.60, 1.52), 17), "cockpit_ref": ((-.55, -4.72, 2.24), (-.50, -5.42, 1.42), 24), "cockpit_side": ((.10, -4.28, 2.42), (-.78, -5.12, 1.40), 21), "saloon": ((0, -3.9, 2.42), (0, 3, 2.1), 20), "saloon_rear": ((0, 4.6, 2.5), (0, -3, 1.95), 20)}
+if "--interior" in A:      # from inside, the outer skin is seen from behind: cull it, as the game does
+    for n in ("Paint", "GlassBlack", "Screen", "Gloss", "Rubber", "Seam"): MAT[n].use_backface_culling = True
 for v in opt("--views", "front34,front,rear34,right,face,rear").split(","):
-    loc, at, lens = VIEWS[v]; cam.location = loc; d = Vector(at) - Vector(loc); cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler() if v != "top" else (0, 0, math.radians(90))
+    loc, at, lens = VIEWS[v]; cam.location = loc; cam.data.clip_start = .03 if v.startswith(("cockpit", "saloon")) else .1; d = Vector(at) - Vector(loc); cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler() if v != "top" else (0, 0, math.radians(90))
     if lens == "O": cam.data.type = "ORTHO"; cam.data.ortho_scale = 13.6
     else: cam.data.type = "PERSP"; cam.data.lens = lens
     SC.render.resolution_x, SC.render.resolution_y = 1500, 620 if lens == "O" else 900; SC.render.filepath = os.path.join(OUT, v + ".png"); bpy.ops.render.render(write_still=True)

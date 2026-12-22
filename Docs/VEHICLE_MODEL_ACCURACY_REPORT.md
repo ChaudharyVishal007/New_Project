@@ -4,7 +4,7 @@ Real vehicles only. Each entry separates what the maker publishes, what was meas
 
 ## 1. Volvo 9600 12.2 m 4x2 seater (HRTC Himsuta) — exterior master, 2026-12-22
 
-Status: Blender exterior built; **not in the game yet**. Interior, cockpit, LODs, bake and physics profile are still to do.
+Status: Blender exterior built; **not in the game yet**. Interior and cockpit are built (below); LODs, bake and physics profile are still to do.
 Builder `Tools/Blender/build_volvo_9600.py`, master `Tools/Vehicles/blend/volvo_9600_12m.blend`,
 livery `Tools/Blender/hrtc_livery_9600_122.py`, renders `production/qa/evidence/volvo-9600-12m_2026-12-22/`.
 
@@ -27,6 +27,13 @@ passenger door (13.5 m photo); engine lid, slots, tail lamps, bumper (private 13
 
 **Estimated:** plan curvature of nose and tail; the left window line of the 12.2 m (mirrored from the right side); roof plan;
 livery colours and layout. No photo of the left side, rear or roof of the 12.2 m itself was found.
+
+**Interior and cockpit (2026-12-22, Blender only):** `Tools/Blender/volvo_9600_interior.py`, artwork `volvo_9600_decals.py`, renders in
+`interior/`. Read by eye from the maker's brochure: dash shape, burl band, driver-facing console, side console with the parking-brake lever,
+cluster layout and dial scales, four-spoke wheel, seat shapes, racks, curtains. Verified: 43 seats, 0.50 m steering wheel (9400 sheet).
+Estimated: floor heights 0.88 / 1.30 m, all depths, seat pitch 0.845 m, trim colours in HRTC's own buses (no HRTC interior photo found).
+The brochure cockpit has the R-N-A-M selector of the automated gearbox; the published 12.2 m specification is a 6-speed manual, so the model
+has a floor lever and a clutch pedal. Their shape and position are **estimated**: no photo of the manual 9600's lever was found.
 
 **Operator:** sources agree that HRTC runs the 9600, but the June/July 2025 batch of 24 at 12.2 m comes from one uncited page.
 The exact HRTC length still needs a primary source.

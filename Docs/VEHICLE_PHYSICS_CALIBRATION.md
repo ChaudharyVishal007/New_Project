@@ -1,0 +1,32 @@
+# Vehicle physics calibration
+
+## Volvo 9600 12.2 m (status 2026-12-22: figures derived, NOT applied, NOT driven)
+
+Published values and sources are in `Docs/VEHICLE_MODEL_ACCURACY_REPORT.md`. DERIVED = calculated from published values.
+ESTIMATED = no source found; must stay labelled as an estimate.
+
+| Item | In the game today | Target | Basis |
+|---|---|---|---|
+| Wheelbase | 6.0 m | 6.2 m | published |
+| Track front / rear | 2.2 / 2.2 m | 2.054 / 1.837 m | published for the 9400 B8R 12 m |
+| Engine torque | 1400 Nm at 1200-1600 rpm | 1200 Nm at 1200-1600 rpm | published |
+| Engine power | about 230 kW at 2200 rpm (from the curve) | 221 kW at 2200 rpm (959 Nm) | published |
+| Gearbox | 6-speed automatic with torque converter | 6-speed manual with clutch; automatic clutch and shifting as a driving aid | published type |
+| 1st gear overall ratio | 17.8 (plus converter) | 22.0 | DERIVED: 14.5 degree gradeability at 18 t, 1200 Nm, 0.522 m tyre, 0.90 efficiency (assumed), 0.008 rolling resistance |
+| Top gear overall ratio | 3.28 | 3.44 | ESTIMATED: 80 km/h at 1400 rpm |
+| Gears 1-6 overall | 17.8 / 10.1 / 7.5 / 5.3 / 4.0 / 3.3 | 22.0 / 12.6 / 7.9 / 5.5 / 4.2 / 3.4 | ESTIMATED spacing: steps 1.75, 1.60, 1.42, 1.32, 1.22 |
+| Mean steering lock | 40 degrees | 41.0 degrees (inner 45.4, outer 37.2) | DERIVED: 10.25 m turning radius, taken at the outer front wheel |
+| Centre of mass along the bus | z -0.50 m | z -0.51 m | DERIVED: 6,500 / 11,500 kg axle loads |
+| Maximum mass | 13,500 kg fixed | 18,000 kg limit; running mass by passengers | limit published; kerb mass not found |
+| Suspension, anti-roll, damping | B3 values | keep, then check with the new axle positions | ESTIMATED |
+
+Power-limited steady speed at 221 kW (calculated, not driven):
+
+| Gradient | 13.5 t | 18 t |
+|---|---|---|
+| 4 % | 87 km/h (governed to 80) | 73 km/h |
+| 6 % | 70 km/h | 56 km/h |
+| 8 % | 57 km/h | 45 km/h |
+| 10 % | 48 km/h | 37 km/h |
+
+These are the numbers the finished drivetrain is checked against on the test ramps.

@@ -91,3 +91,22 @@ Sources: trucksbuses.com and motorfloor.com pages for "Tata LPO 1613/58" (search
 | 27 seats | DERIVED from the layout (2+2, two left doors, rear bench of five); the real count is not known |
 
 Overlap check (`Tools/Blender/check_shell_poke.py`, rays from 36 outside positions): 4 of 475,668 rays reach an interior part first, all floor-level parts seen from low angles; the first interior version failed it (15,948 of 1,311,156 in a denser scan) and was corrected.
+
+## HRTC ordinary bus, Ashok Leyland (exterior, 2026-12-22, Blender only)
+
+**Status:** exterior shown for approval. No interior, no physics, not in the game.
+**Target:** the HRTC bus with plate HP72 0173 ("Ashok Leyland" on its front), photographed at Shimla. Our plate number is made up.
+
+| Item | Value | Basis |
+|---|---|---|
+| Front: screen, grille, lamps, bumper, destination box, wipers | see script | Measured from one 640 x 480 photo; camera solved on the body; body width 2.50 m assumed as the scale (about +-5 %) |
+| Front overhang | 1.30 m | Measured (1.26-1.33 m in two solves) |
+| Wheelbase | 4.20 m | Measured 4.1-4.4 m; 4,200 mm is listed by one dealer site for a Leyland Cheetah. **Exact chassis variant not confirmed** |
+| Body length without bumpers | 7.85 m | Estimated (at least 7.4 m visible) |
+| Cut-corner wheel arches | shape | Seen on HP72 0173 and HP38A 3712 |
+| Front door position | +-0.2 m | Estimated from a partly hidden side |
+| Driver's side, rear, roof carrier, second door | - | Estimated from other HRTC buses, mainly HP38A 3712, whose chassis maker is not visible |
+| Mirrors | - | Estimated |
+
+The Jahu bus stand photo was rejected as Leyland evidence: its solved front overhang (about 1.0 m) suggests a different chassis.
+Not modelled: maker name and badge (plain parts mark the places). Hindi lettering: Noto Sans Devanagari (OFL).

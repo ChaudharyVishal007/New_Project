@@ -61,7 +61,7 @@ The game's Himsuta currently has an automatic gearbox; the published 12.2 m spec
 
 # HRTC ordinary hill bus: Tata LPO 1613, ACGL body (2026-12-22)
 
-Status: exterior approved by the user 2026-12-22; interior and cockpit built the same day, awaiting approval; not in the game. Builder `Tools/Blender/build_tata_1613.py`, master
+Status: exterior approved by the user 2026-12-22; interior and cockpit approved the same day; not in the game. Builder `Tools/Blender/build_tata_1613.py`, master
 `Tools/Vehicles/blend/tata_1613_acgl.blend`, renders `production/qa/evidence/tata-1613-hill-bus_2026-12-22/`.
 
 | Item | Model | Basis |

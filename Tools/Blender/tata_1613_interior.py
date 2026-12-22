@@ -54,6 +54,8 @@ ibox("SideConsole", (-1.20, -3.30, 1.36), (-1.06, -2.98, 1.42), "DashGrey", .012
 Y0S = -2.76; [ibox("SeatFrame", (DX + s * .19 - .015, Y0S - .14, FF), (DX + s * .19 + .015, Y0S + .30, FF + .30), "Frame", .004, 1) for s in (1, -1)]; ibox("SeatPan", (DX - .23, Y0S - .19, FF + .29), (DX + .23, Y0S + .32, FF + .325), "Frame", .006); slab("DCushion", [((DX, Y0S - .21 + .09 * k, FF + .375), w, h, X, Z) for k, (w, h) in enumerate(((.18, .02), (.235, .050), (.24, .056), (.24, .054), (.24, .050), (.22, .03)))], "Rexine", 18)
 bk = lambda h: (DX, Y0S + .27 + h * .22, FF + .40 + h); slab("DBack", [sect(bk(h), w, d, .22) for h, w, d in ((0, .18, .03), (.05, .23, .05), (.35, .235, .055), (.55, .215, .048), (.62, .18, .028))], "Rexine", 20); slab("DHead", [sect(bk(h), w, d, .22) for h, w, d in ((.66, .09, .02), (.69, .13, .04), (.80, .13, .042), (.84, .10, .02))], "Rexine", 16); rod("DHeadPost", [bk(.55), bk(.70)], .010, "Steel")
 # ================================================================ shell
+def face_in(o):      # the game draws one side only: turn every face of a lining towards the middle of the cabin
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.dot(Vector((0, max(-2.6, min(3.0, f.calc_center_median().y)), 1.75)) - f.calc_center_median()) < 0]); bm.to_mesh(o.data); bm.free(); return o
 def win_open(s):
     p = [(YF + DF + .20, -2.60, 1.68, 2.38)] if s < 0 else [(YF + DF + .22, -2.06, 1.92, 2.64), (-1.87, -1.27, 1.72, 2.56), (2.37, 2.95, 1.72, 2.56)]
     if s < 0: xs = [SX(k) for k in (655, 495, 370, 265, 176)]; return p + [(a + .035, b - .035, 1.92, 2.64) for a, b in zip(xs, xs[1:])] + [(SX(152) + .07, SX(110) - .07, 1.72, 2.56), (3.17, 3.60, 1.92, 2.64)]
@@ -88,15 +90,15 @@ rod("DrvWinMid", [(-(hw(1.68) + .02), (win_open(-1)[0][0] - 2.60) / 2, 1.68), (-
 ceil_z = lambda x: CEIL - .11 * max(0, (abs(x) - .75) / .43) ** 2; bm = bmesh.new(); cx = [1.116 - .124 * k for k in range(19)]; cy = [-3.60 + .5 * k for k in range(15)] + [3.72]; vv = [[bm.verts.new((x, y, ceil_z(x) - (.06 * smooth(-3.2, -3.62, -(-y)) if y < -3.2 else 0))) for x in cx] for y in cy]
 for a, b in zip(vv, vv[1:]):
     for k in range(18): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
-mesh_of("Ceiling", bm, ["Laminate"])
+face_in(mesh_of("Ceiling", bm, ["Laminate"]))
 for k in range(8): y = -2.7 + .88 * k; rod("CeilStrip", [(x, y, ceil_z(x) - .004) for x in (1.14, .9, .6, 0, -.6, -.9, -1.14)], .010, "Alu", 6)
 for x in (-.72, .72): rod("CeilStripL", [(x, -3.4, CEIL - .004), (x, 3.75, CEIL - .004)], .008, "Alu", 6)
 for y in (-2.26, -.5, 1.26, 3.0): tag(disc_at("CeilLamp", Vector((0, y, CEIL - .004)), Vector((0, 0, -1)), .085, "LampWarm", .03, 24)); tag(disc_at("CeilLampRing", Vector((0, y, CEIL - .002)), Vector((0, 0, -1)), .105, "Alu", .012, 24))
 # front header with notice, green sun strip on the top of the screen; rear bulkhead with the rear window opening
 bm = bmesh.new(); hv = [[bm.verts.new((x, y, z)) for y, z in ((-3.28, 2.80), (-3.40, 2.60), (yfront(x, 2.60) + .05 + .10 * max(0, abs(x) - .9), 2.60))] for x in [1.10 - .11 * k for k in range(21)]]      # follows the curved screen
 for a, b in zip(hv, hv[1:]): [bm.faces.new((a[k], b[k], b[k + 1], a[k + 1])) for k in range(2)]
-mesh_of("Header", bm, ["Laminate"]); decal_quad("HeaderText", "nosmoke", .42, .06, frame((.45, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal"); decal_quad("HeaderHRTC", "hrtc", .84, .07, frame((-.35, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal")
-bm = bmesh.new(); xs_ = [1.00 - .20 * k for k in range(11)]; vv = [[bm.verts.new((x, yfront(x, z) + .02, z)) for x in xs_] for z in (2.47, 2.60)]; [bm.faces.new((vv[0][k], vv[0][k + 1], vv[1][k + 1], vv[1][k])) for k in range(10)]; mesh_of("SunStrip", bm, ["PostGreen"], 0)
+face_in(mesh_of("Header", bm, ["Laminate"])); decal_quad("HeaderText", "nosmoke", .42, .06, frame((.45, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal"); decal_quad("HeaderHRTC", "hrtc", .84, .07, frame((-.35, -3.335, 2.695), (-1, 0, 0), (0, .514, .857)), "decal")
+bm = bmesh.new(); xs_ = [1.00 - .20 * k for k in range(11)]; vv = [[bm.verts.new((x, yfront(x, z) + .02, z)) for x in xs_] for z in (2.47, 2.60)]; [bm.faces.new((vv[0][k], vv[0][k + 1], vv[1][k + 1], vv[1][k])) for k in range(10)]; o = mesh_of("SunStrip", bm, ["PostGreen"], 0); face_in(o); c = o.copy(); c.data = o.data.copy(); SC.collection.objects.link(c); c.data.flip_normals(); c.data.transform(Matrix.Translation((0, -.003, 0)))
 for s in (1, -1): slab("APillar", [((s * (hw(z) - .045), yfront(1.10, z) + .16, z), .035, .10, X, (0, 1, 0)) for z in (1.58, 1.9, 2.3, 2.70)], "PostGreen", 12, 4)
 yb = YR - .19; [ibox("RearWall", lo, hi, "PanelLam", .003, 1) for lo, hi in (((-1.18, yb, FL), (1.18, yb + .03, 1.87)), ((-1.12, yb, 2.47), (1.12, yb + .02, 2.70)), ((-.98, yb, 2.70), (.98, yb + .02, 2.79)), ((-1.15, yb, 1.87), (-.965, yb + .02, 2.47)), ((.965, yb, 1.87), (1.15, yb + .02, 2.47)), ((-.035, yb, 1.87), (.035, yb + .03, 2.47)))]
 decal_quad("ExitSign", "exit", .42, .087, frame((-(hw(2.63) - .012), 2.77, 2.64), (0, -1, 0), (0, 0, 1)), "decal")

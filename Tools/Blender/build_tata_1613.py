@@ -136,8 +136,8 @@ for s in (1, -1):
 # wiper: one arm parked across the driver's half (Parashar)
 pv = on(qF(.86, 1.50), 1.50, .02, -1)[0]; el = on(qF(.55, 1.83), 1.83, .05, -1)[0]; rod("WiperArm", [pv, el], .011, "Plastic", 6); rod("WiperBlade", [on(qF(abs(x), 1.80 + (x + .72) * .06), 1.80 + (x + .72) * .06, .022, -1 if x < 0 else 1)[0] for x in (-.72, -.5, -.3, -.1, .04)], .011, "Rubber", 6); p, n = on(qF(.86, 1.50), 1.50, .008, -1); disc_at("WiperPivot", p, n, .03, "Plastic", .03)
 # number plates (made-up number, as on our other buses)
-def text(body, loc, rot, size, m="Text", ext=.0015, font=None):
-    c = bpy.data.curves.new("t", "FONT"); c.body = body; c.size = size; c.align_x, c.align_y = "CENTER", "CENTER"; c.extrude = ext; c.resolution_u = 3
+def text(body, loc, rot, size, m="Text", ext=0, font=None):
+    c = bpy.data.curves.new("t", "FONT"); c.body = body; c.size = size; c.align_x, c.align_y = "CENTER", "CENTER"; c.extrude = 0; c.resolution_u = 2      # flat lettering: a few hundred triangles
     if font: c.font = bpy.data.fonts.load(font, check_existing=True)
     o = bpy.data.objects.new("Text", c); SC.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; o.data.materials.append(MAT[m]); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); r = link(me, "Text"); r.matrix_world = o.matrix_world.copy(); bpy.data.objects.remove(o); return r
@@ -145,7 +145,7 @@ q9 = math.pi / 2; boxy("PlateF", (-.205, YF - .098, .405), (.205, YF - .08, .605
 for z, t in ((.552, "HP 68"), (.458, "4823")): text(t, (0, YF - .100, z), (q9, 0, 0), .10, "Gloss")
 for z, t in ((1.388, "HP 68"), (1.294, "4823")): text(t, (0, YR + .018, z), (q9, 0, math.pi), .10, "Gloss")
 SANS = "/System/Library/Fonts/Supplemental/Arial Narrow.ttf"; SANS = SANS if os.path.exists(SANS) else None
-text("Himachal Road Transport Corporation", (-1.2525, (SX(193) + SX(578)) / 2, 1.555), (q9, 0, -q9), .30, "Text", .001, SANS); text("Himachal Road Transport Corporation", (1.2525, .02, 1.555), (q9, 0, q9), .27, "Text", .001, SANS)
+text("Himachal Road Transport Corporation", (-1.2525, (SX(193) + SX(578)) / 2, 1.555), (q9, 0, -q9), .30, "Text", .001, SANS); text("Himachal Road Transport Corporation", (1.2525, .55, 1.555), (q9, 0, q9), .27, "Text", .001, SANS)
 # roof: destination board, luggage carrier, spare wheel, rear ladder and window guard
 boxy("DestBoard", (-.69, YF + .42, 2.89), (.69, YF + .47, 3.12), "Paint", .008, 2); [rod("BoardStay", [(x, YF + .47, 3.08), (x, YF + .80, 2.88)], .010) for x in (-.6, .6)]
 c0, c1, cx, cz = YF + 1.55, YR - .22, .98, 3.14
@@ -176,6 +176,7 @@ if "--interior" in A: exec(compile(open(os.path.join(HERE, "tata_1613_interior.p
 bpy.context.view_layer.update(); mesh = [o for o in SC.objects if o.type == "MESH"]
 def bb(obs): c = [o.matrix_world @ v.co for o in obs for v in o.data.vertices]; return [round(max(p[i] for p in c) - min(p[i] for p in c), 3) for i in range(3)]
 print("SIZE_NO_MIRRORS (W,L,H with carrier)", bb([o for o in mesh if not o.name.startswith(("Mirror", "Grab", "Guard"))]), "TRIS", sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons))
+if "--export" in A: exec(compile(open(os.path.join(HERE, "export_tata_1613.py")).read(), "export_tata_1613.py", "exec")); sys.exit(0)
 if "--save" in A: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "tata_1613_acgl.blend"))
 # ---------------------------------------------------------------- studio
 SC.render.engine = "BLENDER_EEVEE"; SC.eevee.taa_render_samples = 32; SC.view_settings.view_transform = "AgX"; SC.view_settings.look = "AgX - High Contrast"

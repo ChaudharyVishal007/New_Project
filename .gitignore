@@ -34,3 +34,6 @@ project.local.yaml
 .claude/settings.local.json
 production/session-logs/
 .run_all_frozen.sh
+
+# third-party dev tools evaluated locally (not shipped, not committed)
+/Tools/External/

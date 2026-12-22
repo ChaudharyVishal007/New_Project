@@ -21,11 +21,25 @@ The vehicle record, the spec, `Reference/<Vehicle>/pairs.json`, the reference ph
 3. Where a photo is near-orthographic, measure: ratios such as roof height to length, bonnet length to wheelbase, window
    height to body height, in pixels on both images; report both numbers and the difference.
 4. Read the build log: `CHECK lamps`, LOD budgets, warnings.
+5. Measured silhouette: `blender -b -P Tools/Vehicles/silhouette_iou.py -- <fbx> Reference/<Vehicle>/blueprint/side_trace_cutout.png right <height> <out.png>`
+   (claude_blender bridge's compare_to_reference: silhouette IoU and the heights where widths differ most). Look at the
+   overlay: blue = reference not covered, red = model outside the reference.
+6. Topology: `Tools/Blender/third_party/proyecto26/topology_report.py` on `Master_Cage` and `Body` (quads, poles, non-manifold).
 
 ## Output
-Write `Reference/<Vehicle>/qa/report_vN.md`: verdict PASS or REJECT; numbered corrections, each with the view, what is
-wrong, the measured or observed evidence, and the expected result; plus what already matches. Say "cartoon-like" or
-"generic" plainly when it is. Never report something you did not look at.
+Write `Reference/<Vehicle>/qa/report_vN.md` in this form (verdict template after proyecto26 qa-review, MIT):
+```
+## QA verdict: <id> v<N>
+Result: PASS / PASS WITH NOTES / REJECT
+Silhouette IoU (side): <value>   Budgets: LOD0/1/2 tris vs spec
+Views inspected: <list, each actually opened>
+Blockers: (things that make it look wrong or cartoon-like; each: view, what, evidence, expected)
+Majors:
+Minors:
+Matches the reference: <what is already right>
+Retest after: <which corrections>
+```
+Say "cartoon-like", "toy-like" or "generic" plainly when it is. Never report something you did not look at.
 
 ## Studio rules (all automotive agents)
 - Read `Docs/AUTOMOTIVE_STUDIO.md` (workflow, gates, file ownership) and the vehicle's record `production/vehicles/<id>.md` first.

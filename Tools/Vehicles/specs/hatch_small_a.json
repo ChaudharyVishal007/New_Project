@@ -4,7 +4,7 @@
  "name": "Entry hatchback, Alto 2010-2013 class (reference benchmark), original model without badges",
  "category": "car",
  "builder": "vehicle_car",
- "provenance": "Maruti Suzuki Alto (2010-2013) class. Published: 3,495 x 1,475 x 1,460 mm, wheelbase 2,360 mm, GC 160 mm, tyres 145/80 R12 (CarWale, CarTrade; secondary). Track 1,295/1,290 mm from the Alto K10 2010-2014 (same platform; APPROXIMATION). Side and rear proportions MEASURED from CC-licensed photographs (private study references, Reference/Alto_2010_2013/REFERENCES.md: side view 05, rear view 08) through a perspective fit on the wheel centres and ground contacts, scaled to the published length and height. Details (lamps, grille, bumpers, door cuts) placed from the same photos. Shapes follow the real car's proportions; no logos, badges or names; not an official or licensed replica.",
+ "provenance": "Maruti Suzuki Alto (2010-2013) class. Published: 3,495 x 1,475 x 1,460 mm, wheelbase 2,360 mm, GC 160 mm, tyres 145/80 R12 (CarWale, CarTrade; secondary). Track 1,295/1,290 mm from the Alto K10 2010-2014 (same platform; APPROXIMATION). Side and rear proportions MEASURED from CC-licensed photographs (private study references, Reference/Alto_2010_2013/REFERENCES.md: side view 05, rear view 08) through a perspective fit on the wheel centres and ground contacts, scaled to the published length and height. Details (lamps, grille, bumpers, door cuts) placed from the same photos. Shapes follow the real car's proportions; no logos, badges or names; not an official or licensed replica. Side profile v2 (2026-12-22): top, bottom, belt, glazing and arches from the 2 cm trace of the rectified side photo (Reference/Alto_2010_2013/blueprint/side_trace_m.json); the v1 profile's guessed lower curves sat 9-13 cm too low. Rear section (2026-12-22): half-widths measured on the rear photo 08 at 0.45/0.85/1.00/1.20/1.35/1.43 m: 0.725/0.709/0.65/0.623/0.554/0.474 m (far edge, scaled by the published roof height).",
  "dimensions": {
   "length": 3.495,
   "width": 1.475,
@@ -21,151 +21,211 @@
   "style": "hubcap"
  },
  "body": {
-  "station_step": 0.14,
+  "station_step": 0.17,
   "extra_stations": [
-   -1.74,
+   -1.737,
    -1.72,
-   -1.66,
-   1.7,
-   1.725,
+   -1.695,
+   -1.675,
+   -1.633,
+   -1.033,
+   1.6,
+   1.667,
+   1.717,
    1.74
   ],
   "top": [
    [
     -1.7475,
-    0.585
+    0.48
    ],
    [
-    -1.735,
-    0.7
+    -1.733,
+    0.567
    ],
    [
     -1.7,
-    0.79
+    0.62
    ],
    [
-    -1.66,
-    0.83
+    -1.695,
+    0.75
    ],
    [
-    -1.461,
-    0.896
-   ],
-   [
-    -1.259,
-    0.952
-   ],
-   [
-    -0.95,
-    1.008
-   ],
-   [
-    -0.7,
-    1.012
-   ],
-   [
-    -0.188,
-    1.386
-   ],
-   [
-    -0.041,
-    1.418
-   ],
-   [
-    0.172,
-    1.44
-   ],
-   [
-    0.611,
-    1.46
-   ],
-   [
-    1.067,
-    1.453
-   ],
-   [
-    1.276,
-    1.423
-   ],
-   [
-    1.451,
-    1.267
-   ],
-   [
-    1.579,
-    1.016
-   ],
-   [
-    1.66,
-    0.97
-   ],
-   [
-    1.7,
+    -1.675,
     0.8
    ],
    [
-    1.725,
-    0.64
+    -1.633,
+    0.85
+   ],
+   [
+    -1.6,
+    0.883
+   ],
+   [
+    -1.467,
+    0.905
+   ],
+   [
+    -1.3,
+    0.95
+   ],
+   [
+    -1.133,
+    1.0
+   ],
+   [
+    -1.033,
+    1.042
+   ],
+   [
+    -0.933,
+    1.092
+   ],
+   [
+    -0.8,
+    1.167
+   ],
+   [
+    -0.633,
+    1.267
+   ],
+   [
+    -0.467,
+    1.358
+   ],
+   [
+    -0.367,
+    1.4
+   ],
+   [
+    -0.2,
+    1.433
+   ],
+   [
+    -0.1,
+    1.442
+   ],
+   [
+    0.217,
+    1.46
+   ],
+   [
+    0.717,
+    1.47
+   ],
+   [
+    1.05,
+    1.458
+   ],
+   [
+    1.2,
+    1.425
+   ],
+   [
+    1.3,
+    1.375
+   ],
+   [
+    1.4,
+    1.283
+   ],
+   [
+    1.5,
+    1.15
+   ],
+   [
+    1.567,
+    1.05
+   ],
+   [
+    1.6,
+    1.0
+   ],
+   [
+    1.667,
+    0.95
+   ],
+   [
+    1.7,
+    0.867
+   ],
+   [
+    1.717,
+    0.75
+   ],
+   [
+    1.745,
+    0.62
    ],
    [
     1.7475,
-    0.59
+    0.45
    ]
   ],
   "bottom_centre": [
+   [
+    -1.7475,
+    0.32
+   ],
+   [
+    -1.7,
+    0.28
+   ],
+   [
+    -1.4,
+    0.27
+   ],
+   [
+    1.5,
+    0.27
+   ],
+   [
+    1.7,
+    0.32
+   ],
+   [
+    1.7475,
+    0.36
+   ]
+  ],
+  "bottom_side": [
    [
     -1.7475,
     0.33
    ],
    [
     -1.7,
-    0.24
-   ],
-   [
-    -1.5,
-    0.17
-   ],
-   [
-    1.4,
-    0.165
-   ],
-   [
-    1.65,
-    0.24
-   ],
-   [
-    1.7475,
-    0.3
-   ]
-  ],
-  "bottom_side": [
-   [
-    -1.7475,
-    0.34
-   ],
-   [
-    -1.7,
-    0.3
-   ],
-   [
-    -1.45,
-    0.3
-   ],
-   [
-    -0.618,
-    0.3
-   ],
-   [
-    1.019,
-    0.275
-   ],
-   [
-    1.65,
     0.28
    ],
    [
+    -1.32,
+    0.3
+   ],
+   [
+    -0.6,
+    0.293
+   ],
+   [
+    0.8,
+    0.293
+   ],
+   [
+    1.6,
+    0.27
+   ],
+   [
+    1.667,
+    0.3
+   ],
+   [
+    1.717,
+    0.333
+   ],
+   [
     1.7475,
-    0.31
+    0.36
    ]
   ],
   "half_width": [
@@ -212,20 +272,20 @@
     0.8
    ],
    [
-    -0.7,
-    0.86
+    -1.03,
+    1.03
    ],
    [
-    -0.426,
-    0.888
+    -0.42,
+    0.903
    ],
    [
-    0.368,
-    0.93
+    0.37,
+    0.94
    ],
    [
-    1.229,
-    0.995
+    1.18,
+    0.987
    ],
    [
     1.45,
@@ -239,66 +299,74 @@
   "shoulder": [
    [
     -1.7475,
-    0.76
+    0.74
+   ],
+   [
+    -1.0,
+    0.8
+   ],
+   [
+    1.2,
+    0.84
    ],
    [
     1.7475,
-    0.78
+    0.84
    ]
   ],
   "roof_half_width": [
    [
-    -0.7,
+    -0.9,
     0.6
    ],
    [
-    -0.2,
+    -0.37,
     0.575
    ],
    [
-    1.3,
-    0.56
+    1.2,
+    0.555
    ],
    [
-    1.6,
-    0.55
+    1.57,
+    0.545
    ]
   ],
-  "roof_edge_drop": 0.104,
+  "roof_edge_drop": 0.115,
   "roof_k6": [
    0.75,
    0.015
   ],
   "glazing": {
    "windscreen": [
-    -0.69,
-    -0.19
+    -0.93,
+    -0.37
    ],
    "rear": [
-    1.29,
-    1.6
+    1.2,
+    1.57
    ],
    "side": [
     [
      -0.43,
-     0.33
+     0.35
     ],
     [
-     0.43,
-     1.2
+     0.42,
+     1.217
     ]
    ],
    "black_pillars": [
     [
-     0.33,
-     0.43
+     0.35,
+     0.42
     ]
    ]
   },
   "cuts": [
    {
     "axis": "z",
-    "value": 0.585
+    "value": 0.575
    },
    {
     "axis": "y",
@@ -313,7 +381,7 @@
    {
     "what": "trim",
     "y_lt": -1.37,
-    "z_lt": 0.585
+    "z_lt": 0.575
    },
    {
     "what": "trim",
@@ -322,12 +390,12 @@
    }
   ],
   "cap_crease": 0.8,
-  "arch_gap": 0.058,
+  "arch_gap": 0.035,
   "arch_flare": 0.008,
   "lod2_ratio": 0.4,
   "crease_belt": 1.0,
-  "crease_roof": 0.9,
-  "crease_sill": 0.8,
+  "crease_roof": 0.8,
+  "crease_sill": 0.7,
   "crease_shoulder": 0.6,
   "ring_crease": 1.0,
   "ring_crease_at": [
@@ -342,7 +410,8 @@
   ],
   "sill_inset": 0.06,
   "rocker_inset": 0.008,
-  "belt_inset": 0.03
+  "belt_inset": 0.06,
+  "section": "v2"
  },
  "details": {
   "grille": [
@@ -467,12 +536,12 @@
   "panel_gaps": [
    [
     [
-     -0.63,
-     0.31
+     -0.617,
+     0.3
     ],
     [
-     -0.62,
-     0.88
+     -0.617,
+     0.9
     ]
    ],
    [
@@ -561,14 +630,14 @@
    ]
   ],
   "mirror": {
-   "y": -0.47,
-   "z": 0.98,
+   "y": -0.52,
+   "z": 1.0,
    "w": 0.1,
    "h": 0.11,
    "what": "trim"
   },
   "wipers": {
-   "y": -0.7,
+   "y": -0.97,
    "spans": [
     [
      -0.55,
@@ -579,7 +648,7 @@
      0.5
     ]
    ],
-   "rise": 0.06
+   "rise": 0.08
   },
   "rear_wiper": {
    "x0": 0.0,
@@ -589,9 +658,9 @@
   },
   "exhaust": {
    "x": -0.35,
-   "y0": 1.45,
-   "y1": 1.78,
-   "z": 0.22
+   "y0": 1.4,
+   "y1": 1.69,
+   "z": 0.3
   },
   "fuel_cap": {
    "y": 1.489,
@@ -609,7 +678,7 @@
   "bezel": 0.0,
   "radial": [
    {
-    "slot": "head",
+    "slot": "chrome",
     "axis": [
      0.42,
      -1.48
@@ -641,7 +710,127 @@
      ]
     ],
     "lens": true,
-    "grid": 5
+    "detail": true,
+    "grid": 5,
+    "proud": 0.005
+   },
+   {
+    "slot": "head",
+    "axis": [
+     0.42,
+     -1.48
+    ],
+    "outline": [
+     [
+      -77.0,
+      0.678
+     ],
+     [
+      -79.01,
+      0.704
+     ],
+     [
+      -84.5,
+      0.723
+     ],
+     [
+      -92.0,
+      0.73
+     ],
+     [
+      -99.5,
+      0.723
+     ],
+     [
+      -104.99,
+      0.704
+     ],
+     [
+      -107.0,
+      0.678
+     ],
+     [
+      -104.99,
+      0.652
+     ],
+     [
+      -99.5,
+      0.633
+     ],
+     [
+      -92.0,
+      0.626
+     ],
+     [
+      -84.5,
+      0.633
+     ],
+     [
+      -79.01,
+      0.652
+     ]
+    ],
+    "grid": 4,
+    "proud": 0.008
+   },
+   {
+    "slot": "head",
+    "axis": [
+     0.42,
+     -1.48
+    ],
+    "outline": [
+     [
+      -33.0,
+      0.682
+     ],
+     [
+      -34.21,
+      0.699
+     ],
+     [
+      -37.5,
+      0.7114
+     ],
+     [
+      -42.0,
+      0.716
+     ],
+     [
+      -46.5,
+      0.7114
+     ],
+     [
+      -49.79,
+      0.699
+     ],
+     [
+      -51.0,
+      0.682
+     ],
+     [
+      -49.79,
+      0.665
+     ],
+     [
+      -46.5,
+      0.6526
+     ],
+     [
+      -42.0,
+      0.648
+     ],
+     [
+      -37.5,
+      0.6526
+     ],
+     [
+      -34.21,
+      0.665
+     ]
+    ],
+    "grid": 3,
+    "proud": 0.008
    },
    {
     "slot": "ind",

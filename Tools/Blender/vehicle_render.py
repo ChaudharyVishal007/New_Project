@@ -32,8 +32,16 @@ def materials(spec, night, clay=False):
             nt, b = _nodes(m); _set(b, "Base Color", (*paint, 1)); _set(b, "Metallic", 0.5); _set(b, "Roughness", 0.30)
             _set(b, "Coat Weight", 1.0); _set(b, "Coat Roughness", 0.03)
         elif n.startswith("TrafficDetail"):
+            # palette colour + per-cell metallic (R) and smoothness (A) from the palette mask (same mask as Unity's
+            # M_TrafficDetail metallic map): chrome is metallic and glossy, tyres matte, plastics satin
             nt, b = _nodes(m); t = nt.nodes.new("ShaderNodeTexImage"); t.image = pal; t.interpolation = "Closest"
-            nt.links.new(t.outputs[0], b.inputs["Base Color"]); _set(b, "Roughness", 0.42); _set(b, "Metallic", 0.0)
+            nt.links.new(t.outputs[0], b.inputs["Base Color"])
+            mk = nt.nodes.new("ShaderNodeTexImage"); mk.image = K.palette_mask_image(); mk.interpolation = "Closest"
+            mk.image.colorspace_settings.name = "Non-Color"
+            sep = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(mk.outputs[0], sep.inputs[0])
+            nt.links.new(sep.outputs[0], b.inputs["Metallic"])
+            inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+            nt.links.new(mk.outputs[1], inv.inputs[1]); nt.links.new(inv.outputs[0], b.inputs["Roughness"])
         elif n.startswith("TrafficGlass"):
             nt, b = _nodes(m); _set(b, "Base Color", (0.55, 0.62, 0.62, 1)); _set(b, "Transmission Weight", 1.0)
             _set(b, "Roughness", 0.02); _set(b, "IOR", 1.5)
@@ -72,9 +80,10 @@ def render(spec, r, out_dir, views):
         pass
     sc.cycles.samples = 96; sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = 1400, 880
-    vts = [i.identifier for i in sc.view_settings.bl_rna.properties["view_transform"].enum_items]
-    for vt in ("AgX", "Filmic", "Standard"):
-        if vt in vts: sc.view_settings.view_transform = vt; break
+    # Khronos PBR Neutral: faithful product colours (AgX, the default, desaturates paint); the enum is dynamic, so set it
+    for vt in ("Khronos PBR Neutral", "Standard", "AgX"):
+        try: sc.view_settings.view_transform = vt; break
+        except Exception: pass
     sc.view_settings.exposure = 0.0
     for o in (r["lod1"], r["lod2"]): o.hide_render = True
     if not bpy.data.objects.get("Ground"):

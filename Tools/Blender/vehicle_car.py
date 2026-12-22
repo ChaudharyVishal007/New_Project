@@ -26,6 +26,7 @@ def build(spec, mats, lampmats):
     yF, yR = -L / 2, L / 2
     R = Wh["radius"]; FA = yF + D["front_overhang"]; RA = FA + D["wheelbase"]
     top, hw, belt = K.curve(B["top"]), K.curve(B["half_width"]), K.curve(B["belt"])
+    V2 = B.get("section") == "v2"
     shoulder = K.curve(B["shoulder"]); roof_hw = K.curve(B["roof_half_width"])
     bot_c, bot_s = K.curve(B["bottom_centre"]), K.curve(B["bottom_side"])
     gap = B.get("arch_gap", 0.045); flare = B.get("arch_flare", 0.012)
@@ -58,11 +59,43 @@ def build(spec, mats, lampmats):
         si, ri = B.get("sill_inset", 0.12), B.get("rocker_inset", 0.015)   # buses: small insets = flat sides, crisp bottom edge
         k6x, k6d = B.get("roof_k6", [0.5, 0.006])                         # buses: [0.88, 0.04] = flat roof, tight edge
         xs = [0.0, max(0.05, w - si), w - ri, w, w - B.get("belt_inset", 0.02), min(x5, w - 0.025), min(x5, w - 0.025) * k6x, 0.0]
+        if V2: return section_v2(t, b_c, b_s, w, g, zs, x5, si, ri, k6x, y)
+        return list(zip(xs, zs))
+
+    def section_v2(t, b_c, b_s, w, g, zs8, x5, si, ri, k6x, y):
+        """12-point half section with support points beside every character line, so one subdivision level keeps
+        flat panels and tight radii instead of inflating the body: underbody, sill underside, sill corner, lower door,
+        upper door (flat to the shoulder), shoulder, belt, window-seal top, window top, roof-edge support, roof, centre."""
+        bi = B.get("belt_inset", 0.03)
+        z_belt, z_win = zs8[4], zs8[5]
+        z_sh = min(shoulder(y), z_belt - 0.03)
+        zs = [b_c, b_s, b_s + 0.03, b_s + 0.10, z_sh - 0.07, z_sh, z_belt, z_belt + 0.025 * g + 0.004,
+              z_win, z_win + (t - z_win) * 0.45, t - 0.006, t]
+        for i in range(1, len(zs)):
+            zs[i] = max(zs[i], zs[i - 1] + 0.004)
+        if zs[-1] > t + 1e-6:
+            lo = zs[0]; sc = (t - lo) / (zs[-1] - lo); zs = [lo + (z - lo) * sc for z in zs]
+        xw = min(x5, w - 0.025); x6 = xw * k6x
+        xs = [0.0, max(0.05, w - si), w - ri, w - 0.004, w, w, w - bi, w - bi - 0.006 * g, xw, xw - (xw - x6) * 0.35, x6, 0.0]
         return list(zip(xs, zs))
 
     G = B["glazing"]
     def inr(y, ranges): return any(a <= y <= b for a, b in ranges)
+    def zone_v2(y, k, side):
+        if k <= 1: return "under" if k == 0 else B.get("sill", "paint")
+        if k == 2: return B.get("sill", "paint")
+        if k == 6: return "trim" if inr(y, G["side"]) else "paint"               # black rubber seal under the side glass
+        if k == 7:
+            if inr(y, G.get("black_pillars", [])): return "trim"
+            if inr(y, G["side"]): return "glass"
+            return B.get("pillar", "paint")
+        if k >= 8:
+            if G["windscreen"][0] <= y <= G["windscreen"][1]: return "glass"
+            if G["rear"][0] <= y <= G["rear"][1]: return "glass"
+            return B.get("roof", "paint")
+        return "paint"
     def zone(y, k, side):
+        if V2: return zone_v2(y, k, side)
         if k == 0: return "under"
         if k == 1: return B.get("sill", "paint")
         if k == 4:
@@ -82,6 +115,9 @@ def build(spec, mats, lampmats):
             [v for r in G.get("black_pillars", []) for v in r] + B.get("extra_stations", [])
     ys = K.stations(yF, yR, B.get("station_step", 0.11), extra)
     creases = {4: B.get("crease_belt", 0.7), 5: B.get("crease_roof", 0.35), 2: B.get("crease_sill", 0.5), 3: B.get("crease_shoulder", 0.15)}
+    if V2:
+        creases = {2: B.get("crease_sill", 0.7), 3: 0.35, 5: B.get("crease_shoulder", 0.6), 6: B.get("crease_belt", 1.0),
+                   7: 0.9, 8: B.get("crease_roof", 0.8), 9: 0.45}
 
     # crisp glass edges: crease the rings at the windscreen and rear-glass bounds (and any listed in the spec)
     rc = {}
@@ -90,12 +126,13 @@ def build(spec, mats, lampmats):
         if yF < y_ < yR:
             i_ = min(range(len(ys)), key=lambda i: abs(ys[i] - y_))
             if abs(ys[i_] - y_) < 0.03: rc[i_] = w_
-    cage_mesh = K.loft(ys, section, zone, creases, cap_crease=B.get("cap_crease", 0.0), ring_creases=rc)
+    cage_mesh = K.loft(ys, section, zone, creases, cap_crease=B.get("cap_crease", 0.0), ring_creases=rc, ring_from=7 if V2 else 4)
     cage = cage_mesh.obj("Cage", mats)
     body = K.copy_obj(cage, "BodyShell")
     K.subdivide(body, 1); K.smooth_shading(body, 35)
     if B.get("cuts") or B.get("regions"):                     # crisp part boundaries (black bumpers, cladding)
         K.cut_and_zone(body, B.get("cuts", []), B.get("regions", []))
+    if B.get("weighted_normals"): K.smooth_shading(body, B.get("smooth_angle", 35)); K.weighted_normals(body)
     surf = K.Surface(body)
 
     # ---- details ON the body (one mesh, joined into the body)

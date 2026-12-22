@@ -1,6 +1,6 @@
 ---
-name: auto-geometry-reconstruction
-description: "Geometry Reconstruction Specialist: measures vehicle geometry from reference photos (perspective fit on known wheel centres and ground contacts, scaled to published dimensions) and writes the profile, plan and section curves and feature positions into the vehicle's spec."
+name: auto-blueprint-reconstruction
+description: "Blueprint Reconstruction Specialist: aligns reference photos and drawings to real-world scale (perspective rectification on known wheel centres and ground contacts), traces silhouettes and feature outlines, and writes measured points with their residual errors."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 30

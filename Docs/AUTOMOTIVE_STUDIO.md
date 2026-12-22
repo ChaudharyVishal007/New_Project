@@ -11,15 +11,17 @@ Tool selection: `Docs/AUTOMOTIVE_TOOLING_RESEARCH.md`. Production pipeline (scri
 |---|---|---|---|
 | 1 | `auto-production-director` | `production/vehicles/<id>.md` | stage assignments, gate decisions, approvals |
 | 2 | `auto-research-specialist` | `Docs/VEHICLE_REFERENCE_RESEARCH.md`, `Reference/<Vehicle>/` | exact generation, dimensions with sources, licensed references |
-| 3 | `auto-geometry-reconstruction` | `Reference/<Vehicle>/*_points_m.json`, the spec's curves | measured profile, plan, sections, feature positions |
-| 4 | `auto-blender-artist` | `Tools/Blender/vehicle_*.py`, `build_vehicle.py`, `Tools/Vehicles/specs/`, `Tools/Vehicles/blend/` | master model, game LODs, FBX |
-| 5 | `auto-material-specialist` | `Tools/Blender/vehicle_render.py` materials, traffic material code | paint, glass, chrome, rubber, interior materials |
-| 6 | `auto-visual-qa` (independent, read-only) | `Reference/<Vehicle>/qa/` | PASS / REJECT with measured corrections |
-| 7 | `auto-rigging-specialist` | wheel, steering and lamp rules | functional wheels, steering, lamps |
-| 8 | `auto-audio-specialist` | `Docs/AUDIO_LICENSE_REGISTER.md`, `Tools/Audio/` | CC0 class sounds |
-| 9 | `auto-mobile-technical-artist` | LOD budgets, LOD ranges | Android-fit LODs and materials |
-| 10 | `auto-unity-integrator` | `LivingTrafficPrefabBuilder`, `SetLivingTraffic` | prefabs, spawn mix, in-game captures |
-| 11 | `auto-qa-performance` | `Tools/Tests/` vehicle suites, `production/qa/evidence/` | test results, Editor performance, APK size and permissions |
+| 3 | `auto-blueprint-reconstruction` | `Reference/<Vehicle>/blueprint/` | rectified photos, traced silhouettes, measured points with residuals |
+| 4 | `auto-geometry-engineer` | the spec's geometry (`Tools/Vehicles/specs/<id>.json`) | profiles, sections, boundaries, measured vs estimated |
+| 5 | `auto-surface-modelling-artist` | `Tools/Blender/vehicle_*.py`, `build_vehicle.py`, `Tools/Vehicles/blend/` | master model, game LODs, FBX |
+| 6 | `auto-interior-cockpit-artist` | the spec's `interior`, interior builder code | right-hand-drive interiors |
+| 7 | `auto-pbr-material-specialist` | `Tools/Blender/vehicle_render.py` materials, palette mask, traffic materials | paint, glass, chrome, rubber, interior materials |
+| 8 | `auto-visual-qa` (independent, never edits models) | `Reference/<Vehicle>/qa/` | PASS / REJECT with measured corrections |
+| 9 | `auto-rigging-specialist` | wheel, steering and lamp rules | functional wheels, steering, lamps |
+| 10 | `auto-audio-specialist` | `Docs/AUDIO_LICENSE_REGISTER.md`, `Tools/Audio/` | CC0 class sounds |
+| 11 | `auto-unity-integrator` | `LivingTrafficPrefabBuilder`, `SetLivingTraffic` | prefabs, spawn mix, in-game captures |
+| 12 | `auto-android-performance-engineer` | LOD budgets and ranges | Android-fit LODs, budgets from measurement, APK size |
+| + | `auto-qa-performance` | `Tools/Tests/` vehicle suites, `production/qa/evidence/` | regression results, Editor performance, permissions |
 
 The director spawns each agent as a subagent with a precise brief. The Visual QA agent always runs as a separate
 subagent that did not build the model, and it has no edit tools.

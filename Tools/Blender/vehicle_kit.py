@@ -26,6 +26,37 @@ PAL = {"glass": (0, 0), "trim": (1, 0), "tyre": (2, 0), "chrome": (3, 0), "head"
        "pants": (6, 1), "helmet": (7, 1), "plate": (0, 2), "under": (1, 2), "grille": (2, 2), "yellowplate": (3, 2)}
 PALETTE_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "BharatBus", "Art", "Traffic", "traffic_palette.png")
 
+# per-cell surface: (metallic, smoothness); everything not listed is a non-metal at 0.45 smoothness
+# values follow photographic PBR references (proyecto26 realistic-style pbr-values: chrome metallic 1 / roughness 0.05,
+# rubber roughness 0.8, clean glass roughness 0)
+PAL_SURFACE = {"chrome": (1.0, 0.95), "rim": (0.85, 0.65), "glass": (0.0, 0.97), "tyre": (0.0, 0.20), "trim": (0.0, 0.48),
+               "grille": (0.0, 0.40), "seat": (0.0, 0.15), "under": (0.0, 0.20), "head": (0.0, 0.90), "tail": (0.0, 0.85),
+               "amber": (0.0, 0.85), "plate": (0.0, 0.55), "yellowplate": (0.0, 0.55), "skin": (0.0, 0.35), "shirt": (0.0, 0.20),
+               "pants": (0.0, 0.20), "helmet": (0.0, 0.75), "wood": (0.0, 0.30), "tarp": (0.0, 0.15), "tarp2": (0.0, 0.15)}
+
+def palette_mask_pixels(size=64):
+    """RGBA rows (top row first) of the palette mask: R = metallic, A = smoothness per 8 x 8 cell (URP metallic map)."""
+    cell = size // 8; rows = []
+    for py in range(size):
+        row = []
+        for px in range(size):
+            cx, cy = px // cell, py // cell
+            name = next((n for n, (x, y) in PAL.items() if x == cx and y == cy), None)
+            met, sm = PAL_SURFACE.get(name, (0.0, 0.45))
+            row.append((met, 0.0, 0.0, sm))
+        rows.append(row)
+    return rows
+
+def palette_mask_image():
+    img = bpy.data.images.get("TrafficPaletteMask")
+    if img: return img
+    rows = palette_mask_pixels(); n = len(rows)
+    img = bpy.data.images.new("TrafficPaletteMask", n, n, alpha=True, float_buffer=False)
+    flat = []
+    for r in reversed(rows):            # Blender images start at the bottom row
+        for px in r: flat.extend(px)
+    img.pixels = flat; return img
+
 def cell_uv(name):
     cx, cy = PAL[name]; return ((cx + 0.5) / 8, 1 - (cy + 0.5) / 8)
 
@@ -170,7 +201,7 @@ class Mesh:
         return o
 
 # ------------------------------------------------------------------ loft
-def loft(stations_y, section, zone, creases=(), end_caps=True, cap_crease=0.0, ring_creases=None, cap_what="paint"):
+def loft(stations_y, section, zone, creases=(), end_caps=True, cap_crease=0.0, ring_creases=None, cap_what="paint", ring_from=4):
     """Body cage: section(y) -> half cross-section [(x, z)] from the bottom centre (x = 0) to the top centre (x = 0),
     the same point count at every station; zone(y_mid, k, side) -> 'paint' / 'glass' / palette cell for the face between
     two stations on profile segment k. creases: {k: weight} for the edges running along the length at profile point k.
@@ -208,7 +239,7 @@ def loft(stations_y, section, zone, creases=(), end_caps=True, cap_crease=0.0, r
             ring = rings[ri]
             for j in range(N):
                 k, _ = seg_of(j)
-                if k >= 4:
+                if k >= ring_from:
                     e = bm.edges.get((ring[j], ring[(j + 1) % N]))
                     if e: e[cl] = w
         for ring in (rings[0], rings[-1]):                    # the end rings: flatter front and rear faces
@@ -226,6 +257,13 @@ def subdivide(o, levels=1):
     mod = o.modifiers.new("subd", "SUBSURF"); mod.levels = levels; mod.render_levels = levels; mod.use_creases = True
     mod.uv_smooth = "NONE"                      # palette cells must stay at their cell centres
     bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="subd")
+    return o
+
+def weighted_normals(o, weight=50):
+    """Weighted Normal modifier (face-area weighting, keep sharp): large flat panels shade flat and edges stay crisp,
+    instead of the soft, inflated shading of plain smooth normals (technique from proyecto26 hard-surface bevel_stack)."""
+    mod = o.modifiers.new("wnormal", "WEIGHTED_NORMAL"); mod.weight = weight; mod.keep_sharp = True; mod.mode = "FACE_AREA"
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="wnormal")
     return o
 
 def smooth_shading(o, angle=40):

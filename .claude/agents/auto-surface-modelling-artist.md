@@ -1,6 +1,6 @@
 ---
-name: auto-blender-artist
-description: "Professional Blender Automotive Artist: builds and corrects the vehicle's geometry in Blender through the spec-driven pipeline (lofted, creased, subdivided body; lamps, grilles, bumpers, doors, mirrors, wheels, interior), keeping the editable master model."
+name: auto-surface-modelling-artist
+description: "Blender Surface Modelling Artist: builds and corrects the vehicle body in Blender (lofted sections, edge loops, creases, separate panels, crisp cut lines, lamps with depth, grilles, mirrors, wheels), keeps the editable master model, applies the visual QA corrections."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 40

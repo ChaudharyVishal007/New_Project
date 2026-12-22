@@ -31,33 +31,13 @@ def split(o, test, name):
     return c
 tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
 
-# ---------------------------------------------------------------- sort everything into parts
-wheels = {"Tyre", "TyreInner", "Rim", "Hub", "nut"}; base = lambda o: o.name.split(".")[0]
-allm = [o for o in SC.objects if o.type == "MESH"]
-for o in [o for o in allm if base(o) in wheels and "grp" not in o]: bpy.data.objects.remove(o)
-allm = [o for o in SC.objects if o.type == "MESH"]; [freeze(o) for o in allm if base(o) != "SeatPair"]
-ext = [o for o in allm if "grp" not in o]; lampob = {k: [] for k in ("Lamp_Head", "Lamp_Brake", "Lamp_Reverse", "Lamp_IndicatorL", "Lamp_IndicatorR")}
-head = [o for o in ext if base(o) in ("DRL_In", "DRL_Low", "Bulb", "Bowl", "Fog")]; lampob["Lamp_Head"] += head; ext = [o for o in ext if o not in head]
-door_yz = door_pts([(136, 523), (257, 523), (257, 216), (149, 216), (145, 250), (140, 300), (137, 350), (136, 420)]); doorp = []
-for o in [o for o in ext if base(o) in ("Body_L", "Body_R")]:
-    lampob["Lamp_Brake"].append(split(o, lambda c, m: m == "Red" and c.y > 5.5, "x")); lampob["Lamp_Reverse"].append(split(o, lambda c, m: m == "LampWhite" and c.y > 5.5, "x"))
-    lampob["Lamp_IndicatorL" if base(o) == "Body_L" else "Lamp_IndicatorR"].append(split(o, lambda c, m: m == "Amber" and (c.y > 5.75 or c.y < -4.3), "x"))
-    if base(o) == "Body_L": doorp.append(split(o, lambda c, m: c.x > .9 and inside(door_yz, (c.y, c.z)), "x"))
-for o in [o for o in allm if base(o) == "InnerWall"]: doorp.append(split(o, lambda c, m: c.x > .9 and -5.565 < c.y < -4.775 and c.z < 2.80, "x"))
-by = {}
-for o in allm:
-    if "grp" in o and base(o) not in ("SeatPair", "RackLED", "HeaderLamp"): by.setdefault(o["grp"], []).append(o)
-lights_ = [o for o in allm if base(o) in ("RackLED", "HeaderLamp")]; seats_ = [o for o in allm if base(o) == "SeatPair"]
-lampj = {k: join(v, k) for k, v in lampob.items()}; door = join(doorp, "DoorLeaf"); body = join(ext, "HRTC_Volvo_Mesh"); cockpit = join(by.pop("cockpit"), "Interior_Cockpit"); shell = join(by.pop("cabin"), "Interior_Cabin")
-decals = join(by.pop("decal"), "Interior_Decals"); parts = {k: join(v, k) for k, v in by.items()}; lights_ = join(lights_, "CabinLights")
-print("PARTS", {o.name: tris(o) for o in [body, door, cockpit, shell, decals, lights_, *lampj.values(), *parts.values()] if o})
-
 # ---------------------------------------------------------------- UV: flat projections for the body, unwraps for the rest
-TEX = 2048; PX = 166.0        # sides at 166 px/m: 12.24 m = 2032 px
-BOX = {"L": (8, 8, PX), "R": (8, 560, PX), "F": (8, 1112, PX), "B": (460, 1112, PX), "T": (912, 1112, 90.0), "P": (8, 1672)}       # pixel origin (x from left, y from bottom)
-def body_uv(o, small):
-    """small: objects whose faces go to the packed area instead (mirrors, lamps...)."""
-    uv = o.data.uv_layers["UVMap"].data; me = o.data; big = {"Paint", "GlassBlack", "Seam", "Gloss", "Rubber", "Plastic", "Screen", "Amber", "Red", "RedStrip", "LampWhite", "Chrome"}; mn = [m.name for m in me.materials]
+TEX = 2048; PX = 160.0        # sides at 160 px/m: 12.24 m = 1958 px
+BOX = {"L": (8, 8, PX), "R": (8, 584, PX), "F": (8, 1160, PX), "B": (442, 1160, PX), "T": (880, 1160, 90.0)}       # pixel origin (x from left, y from bottom)
+STRIP, LAMPS = (8 / 2048, 1738 / 2048, 2030 / 2048, 302 / 2048), (880 / 2048, 1420 / 2048, 300 / 2048, 300 / 2048)      # packed unwraps
+def body_uv(o):
+    """Outer skin only: everything else is unwrapped into STRIP, or it would be painted over the livery."""
+    me = o.data; uv = (me.uv_layers[0] if me.uv_layers else me.uv_layers.new(name="UVMap")).data
     for p in me.polygons:
         n, c = p.normal, p.center
         if n.z > .72 and c.z > 3.0: k = "T"
@@ -77,13 +57,33 @@ def smart(obs, margin=.003, rect_=None):
             if o.data in done: continue
             done.add(o.data)
             for l in o.data.uv_layers["UVMap"].data: l.uv = (rect_[0] + l.uv[0] * rect_[2], rect_[1] + l.uv[1] * rect_[3])
-# detached pieces (mirrors, wipers, AC pod, underbody) are unwrapped into the strip above the flat projections
-body_uv(body, None); body_uv(door, None); [body_uv(o, None) for k, o in lampj.items() if o and k != "Lamp_Head"]
-smart([lampj["Lamp_Head"]], .01, (1160 / TEX, 1380 / TEX, 300 / TEX, 280 / TEX))
+
+# ---------------------------------------------------------------- sort everything into parts
+wheels = {"Tyre", "TyreInner", "Rim", "Hub", "nut"}; base = lambda o: o.name.split(".")[0]
+allm = [o for o in SC.objects if o.type == "MESH"]
+for o in [o for o in allm if (base(o) in wheels or base(o).startswith("Wiper")) and "grp" not in o]: bpy.data.objects.remove(o)      # the game builds moving wipers (BusWipers.cs)
+allm = [o for o in SC.objects if o.type == "MESH"]; [freeze(o) for o in allm if base(o) != "SeatPair"]
+ext = [o for o in allm if "grp" not in o]; lampob = {k: [] for k in ("Lamp_Head", "Lamp_Brake", "Lamp_Reverse", "Lamp_IndicatorL", "Lamp_IndicatorR")}
+head = [o for o in ext if base(o) in ("DRL_In", "DRL_Low", "Bulb", "Bowl", "Fog")]; lampob["Lamp_Head"] += head; ext = [o for o in ext if o not in head]
+door_yz = door_pts([(136, 523), (257, 523), (257, 216), (149, 216), (145, 250), (140, 300), (137, 350), (136, 420)]); doorp = []
+for o in [o for o in ext if base(o) in ("Body_L", "Body_R")]:
+    lampob["Lamp_Brake"].append(split(o, lambda c, m: m == "Red" and c.y > 5.5, "x")); lampob["Lamp_Reverse"].append(split(o, lambda c, m: m == "LampWhite" and c.y > 5.5, "x"))
+    lampob["Lamp_IndicatorL" if base(o) == "Body_L" else "Lamp_IndicatorR"].append(split(o, lambda c, m: m == "Amber" and (c.y > 5.75 or c.y < -4.3), "x"))
+    if base(o) == "Body_L": doorp.append(split(o, lambda c, m: c.x > .9 and inside(door_yz, (c.y, c.z)), "x"))
+for o in [o for o in allm if base(o) == "InnerWall"]: doorp.append(split(o, lambda c, m: c.x > .9 and -5.565 < c.y < -4.775 and c.z < 2.80, "x"))
+by = {}
+for o in allm:
+    if "grp" in o and base(o) not in ("SeatPair", "RackLED", "HeaderLamp"): by.setdefault(o["grp"], []).append(o)
+lights_ = [o for o in allm if base(o) in ("RackLED", "HeaderLamp")]; seats_ = [o for o in allm if base(o) == "SeatPair"]
+skin = [o for o in ext if base(o) in ("Body_L", "Body_R", "Roof", "ACPod")]; misc = [o for o in ext if o not in skin] + doorp[1:]; rear_l = [o for k, v in lampob.items() if k != "Lamp_Head" for o in v if o]
+[body_uv(o) for o in skin + doorp[:1] + rear_l]; [o.data.uv_layers.new(name="UVMap") for o in misc + head if o and not o.data.uv_layers]; smart([o for o in misc if o], .002, STRIP); smart(head, .01, LAMPS)
+lampj = {k: join(v, k) for k, v in lampob.items()}; door = join(doorp, "DoorLeaf"); body = join(ext, "HRTC_Volvo_Mesh"); cockpit = join(by.pop("cockpit"), "Interior_Cockpit"); shell = join(by.pop("cabin"), "Interior_Cabin")
+decals = join(by.pop("decal"), "Interior_Decals"); parts = {k: join(v, k) for k, v in by.items()}; lights_ = join(lights_, "CabinLights")
+print("PARTS", {o.name: tris(o) for o in [body, door, cockpit, shell, decals, lights_, *lampj.values(), *parts.values()] if o})
+
 seat = seats_[2]; keep = {id(s.data) for s in seats_}
 for s in seats_:
     if not s.data.uv_layers: s.data.uv_layers.new(name="UVMap")
-smart([cockpit] + [parts[k] for k in parts if not k.startswith("Tell_") and k not in ("DialPrint", "GearLever")] + [parts["GearLever"]], .002) if False else None
 
 def bakeable(m, mode):
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]; s = b.inputs[{"base": "Base Color", "rough": "Roughness", "metal": "Metallic"}[mode]]; e = nt.nodes.get("BakeEmit") or nt.nodes.new("ShaderNodeEmission"); e.name = "BakeEmit"; out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
@@ -105,10 +105,10 @@ def bake(obs, prefix, size, ao_dist, samples=32, ao_floor=.3):
         im = bpy.data.images.new(nm, size, size, alpha=True); im.colorspace_settings.name = "Non-Color"; im.alpha_mode = "CHANNEL_PACKED"; im.pixels[:] = d.astype(np.float32).ravel(); im.filepath_raw = os.path.join(DST, nm + ".png"); im.file_format = "PNG"; im.save()
     print("BAKED", prefix, flush=True)
 opaque = [body, door] + [o for o in lampj.values() if o]; only = opt("--only", "body,cockpit,cabin,wheel").split(",")
-ck = [cockpit] + [o for k, o in parts.items() if not k.startswith("Tell_") and k != "DialPrint"] + [lights_]
+ck = [cockpit] + [o for k, o in parts.items() if not k.startswith("Tell_") and k != "DialPrint"]
 # the knob pattern keeps its artwork: split it from the lever so it stays on the decal sheet
 kp = split(parts["GearLever"], lambda c, m: m == "Decal", "KnobPattern_"); ck = [o for o in ck if o]
-smart(ck, .002); smart([shell], .002, (0, 0, 1, .62)); sd = {}
+smart(ck, .002); [setattr(l, 'uv', (.999, .001)) for l in lights_.data.uv_layers['UVMap'].data]; smart([shell], .002, (0, 0, 1, .62)); sd = {}
 for s in seats_: sd.setdefault(s.data.name, s)
 smart(list(sd.values()), .003, (0, .63, 1, .37))
 if not FAST:
@@ -127,9 +127,22 @@ for k, o in parts.items(): remap(o, lambda n, k=k: "Decal" if k == "DialPrint" o
 for s in seats_:
     if s.data.materials[0].name != "F_Cabin": remap(s, lambda n: "Cabin")
 remap(shell, lambda n: "Cabin"); [freeze(s) for s in seats_]; cabin = join([shell] + seats_, "Interior_Cabin"); parts["GearLever"] = join([parts["GearLever"], kp], "GearLever")
-def lod(r, name):
-    o = body.copy(); o.data = body.data.copy(); SC.collection.objects.link(o); o.name = o.data.name = name; m = o.modifiers.new("d", "DECIMATE"); m.ratio = r; m.use_collapse_triangulate = True; sel([o]); bpy.ops.object.modifier_apply(modifier="d"); return o
-lod1, lod2 = lod(.30, "HRTC_Volvo_LOD1"), lod(.07, "HRTC_Volvo_LOD2")
+def lod(r, name, small=0.0):
+    """small: loose pieces whose bounding-box diagonal is below this are left out; seams are welded first so the shell cannot tear."""
+    o = body.copy(); o.data = body.data.copy(); SC.collection.objects.link(o); o.name = o.data.name = name
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0015); seen = set(); drop = []
+    for v0 in b.verts:
+        if v0 in seen: continue
+        isl, st = [], [v0]; seen.add(v0)
+        while st:
+            v = st.pop(); isl.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w not in seen: seen.add(w); st.append(w)
+        d = [max(v.co[k] for v in isl) - min(v.co[k] for v in isl) for k in range(3)]
+        if sum(x * x for x in d) ** .5 < small: drop += isl
+    bmesh.ops.delete(b, geom=drop, context="VERTS"); b.to_mesh(o.data); b.free(); m = o.modifiers.new("d", "DECIMATE"); m.ratio = r; m.use_collapse_triangulate = True; sel([o]); bpy.ops.object.modifier_apply(modifier="d"); return o
+lod1, lod2 = lod(.30, "HRTC_Volvo_LOD1"), lod(.17, "HRTC_Volvo_LOD2", .30)
 root = bpy.data.objects.new("HRTC_Volvo", None); SC.collection.objects.link(root)
 def pivot(o, c): o.data.transform(Matrix.Translation(-Vector(c))); o.location = c
 bb_ = [sum((v.co for v in door.data.vertices), Vector()) / len(door.data.vertices)]; pivot(door, bb_[0]); pivot(parts["SteeringWheel"], WC); pivot(parts["GearLever"], MARK["GearLeverPivot"])
@@ -162,4 +175,4 @@ for (w, r, ks), f in zip(ws, ("HRTC_Wheel", "HRTC_WheelRear")):
 for (w, r, ks), f in zip(ws, ("HRTC_Wheel", "HRTC_WheelRear")):
     for k, n in zip(ks, ("WOrigin", "Outer", "Top")): k.name = n
     export(os.path.join(DST, f + ".fbx"), [r, w] + ks); print("WHEEL", f, tris(w)); [setattr(k, "name", k.name + "_done") for k in ks]
-print("EXPORT DONE")
+print("GLASS centre line", [(z, round(yfront(0, z), 3)) for z in (1.45, 1.5, 2.0, 2.5, 3.0, 3.26)], "at x 1.1", round(yfront(1.1, 2.0), 3)); print("EXPORT DONE")

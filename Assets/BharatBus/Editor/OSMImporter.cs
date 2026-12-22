@@ -308,6 +308,8 @@ namespace BharatBus.EditorTools
                 }
 
                 RoadDressing.RefreshColliders(root.transform);
+                // road edges: slope the verges onto the ground, then make walls and barriers continuous (Docs/BUS_STUCK_ROOT_CAUSE_REPORT.md)
+                if (importRoads && dress != null && fitToTerrain && terrain && !RoadTerrainConformity.SkipInImport) Debug.Log("[RoadEdge] " + RoadEdgeRepair.Verges(20f) + "\n" + RoadEdgeRepair.Guards());
                 EditorSceneManager.MarkSceneDirty(root.scene);
                 AssetDatabase.SaveAssets();
                 Selection.activeGameObject = root;

@@ -16,7 +16,7 @@ using UnityEngine;
 public static class RoadEdgeDrive
 {
     static readonly Dictionary<string, int> touch = new Dictionary<string, int>();
-    static int busBody;
+    static int busBody; static readonly Queue<string> pts = new Queue<string>(); static Transform busT;
     static void OnContacts(PhysicsScene ps, NativeArray<ContactPairHeader>.ReadOnly hs)
     {
         for (int i = 0; i < hs.Length; i++)
@@ -28,6 +28,7 @@ public static class RoadEdgeDrive
                 ref readonly var p = ref h.GetContactPair(j);
                 var c = h.bodyInstanceID == busBody ? p.otherCollider : p.collider;
                 if (!c) continue;
+                if (p.contactCount > 0 && busT) { var q = p.GetContactPoint(0); var lp = busT.InverseTransformPoint(q.position); var ln = busT.InverseTransformDirection(q.normal); pts.Enqueue($"{c.name}@({lp.x:0.00},{lp.y:0.00},{lp.z:0.00}) n({ln.x:0.00},{ln.y:0.00},{ln.z:0.00})"); if (pts.Count > 6) pts.Dequeue(); }
                 string n = c is TerrainCollider ? "Terrain" : c.name; touch[n] = touch.TryGetValue(n, out int k) ? k + 1 : 1;
             }
         }
@@ -39,7 +40,7 @@ public static class RoadEdgeDrive
         Application.runInBackground = true; TrafficSpawner.SetDensity(TrafficSpawner.Density.Off);
         var ci = CultureInfo.InvariantCulture; var route = RoutePath.Main; var bus = Object.FindFirstObjectByType<BusController>(); var inp = BusInput.I; var rb = bus.GetComponent<Rigidbody>();
         int savedSteer = SaveData.Current.steeringMode; SaveData.Current.steeringMode = 2; inp.sliderActive = true;
-        busBody = rb.GetInstanceID(); foreach (var c in bus.GetComponentsInChildren<Collider>()) if (!(c is WheelCollider)) c.providesContacts = true;
+        busBody = rb.GetInstanceID(); busT = bus.transform; foreach (var c in bus.GetComponentsInChildren<Collider>()) if (!(c is WheelCollider)) c.providesContacts = true;
         Physics.ContactEvent += OnContacts;
         var csv = new StringBuilder("site,kmh,over_m,result,x,y,z,lateral_m,roll_deg,wheels_grounded,chassis_touched,reverse_frees\n"); var res = new List<string>();
         try
@@ -72,6 +73,7 @@ public static class RoadEdgeDrive
                 string touched = string.Join(" ", touch.OrderByDescending(x => x.Value).Take(4).Select(x => x.Key + ":" + x.Value)); var at = bus.transform.position;
                 if (result == "STUCK")
                 {
+                    Debug.Log($"[EdgeStuck] {site} s {s:0.0} lat {lat:0.00} steer {inp.mSteerSlider:0.00} rpm {bus.Rpm:0} gear {bus.Gear} | " + string.Join(" | ", pts));
                     inp.mAccel = false; inp.mSteerSlider = 0; bus.Select(BusController.Selector.R); for (int i = 0; i < 20; i++) await Frame();
                     var a = bus.transform.position; float t1 = Time.time; bool swap = BusController.GearAssist; inp.mBrake = swap; inp.mAccel = !swap; while (Time.time - t1 < 6f) await Frame();   // gear assist swaps the pedals in reverse
                     rev = Vector3.Distance(a, bus.transform.position) > 2f; inp.mBrake = false; inp.mAccel = false;

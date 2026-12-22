@@ -30,3 +30,16 @@ Power-limited steady speed at 221 kW (calculated, not driven):
 | 10 % | 48 km/h | 37 km/h |
 
 These are the numbers the finished drivetrain is checked against on the test ramps.
+
+### Manual gearbox and clutch (standalone test 2026-12-22, not in the game)
+
+`Tools/Drivetrain/ManualDriveline.cs`, tested by `bash Tools/Drivetrain/run.sh` in a simple one-dimensional simulation (no tyre slip, no Unity): 17 of 17 checks pass.
+Steady climbs with the automatic-shift aid: 13.5 t 6 % 68 km/h, 10 % 47 km/h; 18 t 6 % 55, 8 % 41, 10 % 34 km/h; no gear hunting.
+18 t starts on 13.5 degrees; the published 14.5 degrees is the exact limit of the derived first gear, with nothing in hand.
+
+### Top speed (user decision 2026-12-22: real top speeds, no 80 km/h governor)
+
+| Bus | Top speed | Basis |
+|---|---|---|
+| Volvo 9600 12.2 m | about 125 km/h | ESTIMATED from the derived gearing at 2200 rpm; no published figure for the 12.2 m (dealer listings give 80, the legal limiter, for the 13.5 and 15 m) |
+| Tata LPO 1613 | 94 km/h | dealer listing for the 1613/58 (motorfloor.com); applies to the short bus only as an assumption |

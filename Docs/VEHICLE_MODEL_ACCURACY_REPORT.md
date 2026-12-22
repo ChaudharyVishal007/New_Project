@@ -58,3 +58,22 @@ The game's Himsuta currently has an automatic gearbox; the published 12.2 m spec
 
 [1] https://www.volvobuses.com/in/coaches/products/volvo-9600/specifications.html (read 2026-12-22)
 [2] https://www.volvobuses.com/content/dam/volvo-buses/markets/india/Datasheet%20-coach-BS6_V3.pdf (9400 B8R 12.0 m, BS VI)
+
+# HRTC ordinary hill bus: Tata LPO 1613, ACGL body (2026-12-22)
+
+Status: Blender exterior only; not approved, no interior, not in the game. Builder `Tools/Blender/build_tata_1613.py`, master
+`Tools/Vehicles/blend/tata_1613_acgl.blend`, renders `production/qa/evidence/tata-1613-hill-bus_2026-12-22/`.
+
+| Item | Model | Basis |
+|---|---|---|
+| Identity | Tata 1613, ACGL body | read from the badges in the photos |
+| Wheelbase | 4.225 m | MEASURED 4.06 and 4.02 m from two photos with known camera data; matched to Tata's listed 4,225 mm option |
+| Length | 7.95 m with bumpers and ladder | MEASURED ratios scaled to the wheelbase; about +/- 0.3 m |
+| Width | 2.50 m | ESTIMATED (typical); it also sets the scale of the front and rear |
+| Height | about 2.88 m roof, 3.14 m carrier | MEASURED, two photos agree within a few cm |
+| Front, driver's side, rear | traced | photos HRTC_Bus_at_Parashar_01, Rohru_Transport, HRTC_Kullu (private references) |
+| Door side | arranged as on sister HRTC buses | ESTIMATED: no photo of this body's door side |
+| Track, plan curves, tyre size 9.00/10.00 R20 | 1.93 / 1.82 m, 0.51 m radius | ESTIMATED |
+
+Listing data (secondary, for the longer 1613/58): 130 hp at 2500 rpm, 410 Nm at 1250-1500 rpm, 5F+1R, GVW 16,200 kg, 94 km/h.
+Sources: trucksbuses.com and motorfloor.com pages for "Tata LPO 1613/58" (search results, 2026-12-22). Maker badges are not modelled.

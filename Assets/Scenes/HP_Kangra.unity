@@ -87710,6 +87710,12 @@ MonoBehaviour:
   brakeColor: {r: 1, g: 0.05, b: 0.03, a: 1}
   indicatorColor: {r: 1, g: 0.55, b: 0, a: 1}
   tickSource: {fileID: 0}
+  highRange: 1.7
+  highIntensity: 1.35
+  highAimUp: 2.5
+  fogSpread: 1.4
+  fogRange: 0.6
+  fogAimDown: 3
 --- !u!114 &243967810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87867,6 +87873,7 @@ MonoBehaviour:
   dampingRatio: 0.35
   antiRollFront: 9000
   antiRollRear: 14000
+  selectMaxKmh: 3
 --- !u!54 &243967812
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -87979,6 +87986,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b6e7b4e412f450e816f37206bb4e4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  highPeriod: 0.8
+  intermittentPause: 4
   bodyMesh: {fileID: 1525971186}
   wiperMaterial: {fileID: 2100000, guid: 4e82f4aecbf754ae78dcb56bc0f29c1b, type: 2}
   rainFilmMaterial: {fileID: 2100000, guid: bff050eccb1494d21973d47c84526575, type: 2}
@@ -88042,6 +88051,11 @@ MonoBehaviour:
     parkingRelease: 0.25
     leakPerSec: 0.002
     lowAirWarning: 5.5
+    serviceNone: 1
+    serviceFull: 4
+    springRelease: 4.5
+    springFull: 2.5
+    springResetAbove: 5
     tankLitres: 250
     fuelStart01: 0.7
     fuelIdleLph: 2
@@ -168530,7 +168544,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 84
     m_Alignment: 5
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -353942,19 +353956,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 579d3c8c330eb4b92abb4c2cc2cfdc4d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071067
+      value: -0.000000030908616
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 579d3c8c330eb4b92abb4c2cc2cfdc4d, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.7071068
+      value: -0.00000003090862
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 579d3c8c330eb4b92abb4c2cc2cfdc4d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.7071067
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 579d3c8c330eb4b92abb4c2cc2cfdc4d, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 579d3c8c330eb4b92abb4c2cc2cfdc4d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -354420,7 +354434,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 60
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1

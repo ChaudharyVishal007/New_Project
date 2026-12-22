@@ -289,7 +289,10 @@ namespace BharatBus.EditorTools
                     bool rear = bus.transform.InverseTransformPoint(h.position).z < 0f;
                     if (!rear || h.Find("HRTC_WheelRear")) continue;
                     var old = h.Find("HRTC_Wheel"); if (old) Object.DestroyImmediate(old.gameObject);
-                    AddWheel(h, bus.transform.InverseTransformPoint(h.position).x < 0f, true);
+                    // fleet audit H1: decide the side from the holder's name too (FL/RL = left); a holder still at the origin
+                    // when this ran made both rear wheels "right", and the left dual tyres stuck out 33.5 cm
+                    bool left = h.name.EndsWith("L") || bus.transform.InverseTransformPoint(h.position).x < 0f;
+                    AddWheel(h, left, true);
                     sb.Append($"{h.name} dual; ");
                 }
             // LODs: LOD0 full (+ interior), LOD1 35 %, LOD2 10 %; lamps, door and wheels on LOD0–1

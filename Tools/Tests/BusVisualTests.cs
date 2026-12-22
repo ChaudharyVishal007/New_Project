@@ -156,6 +156,31 @@ public static class BusVisualTests
             var cb = cabinR.bounds; var bb = bodyR.bounds; bb.Expand(0.02f);
             Check("B2 cabin (seats, racks, lining) inside the body shell", bb.Contains(cb.min) && bb.Contains(cb.max), $"cabin {cb.size}, body mesh {bodyR.bounds.size}");
         }
+        // fleet audit H1 (2026-12-22): every wheel model stays within the body width and mirrors its partner on the other side
+        // (the rear-left dual tyres once stuck out 33.5 cm: both rear instances had the same rotation)
+        {
+            var meshes = bus.transform.Find("WheelMeshes"); float halfW = 1.275f + 0.02f;
+            var ext = new System.Collections.Generic.Dictionary<string, Vector2>();
+            if (meshes) foreach (Transform h in meshes)
+            {
+                float lo = 99f, hi = -99f;
+                foreach (var mf in h.GetComponentsInChildren<MeshFilter>())
+                {
+                    var mb = mf.sharedMesh.bounds;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                        float x = bus.transform.InverseTransformPoint(mf.transform.TransformPoint(c)).x; lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x);
+                    }
+                }
+                ext[h.name] = new Vector2(lo, hi);
+            }
+            bool inside = ext.Count == 4; bool mirrored = ext.Count == 4; var sbw = new StringBuilder();
+            foreach (var kv in ext) { inside &= kv.Value.x >= -halfW && kv.Value.y <= halfW; sbw.Append($"{kv.Key} {kv.Value.x:0.000}..{kv.Value.y:0.000}; "); }
+            foreach (var (l, r) in new[] { ("FL", "FR"), ("RL", "RR") })
+                if (ext.TryGetValue(l, out var a) && ext.TryGetValue(r, out var b)) mirrored &= Mathf.Abs(a.x + b.y) < 0.02f && Mathf.Abs(a.y + b.x) < 0.02f;
+            Check("H1 every wheel stays inside the body width and mirrors its partner", inside && mirrored, sbw + $"body half-width {halfW - 0.02f:0.000}");
+        }
         return $"Bus visual tests: {pass} PASS, {fail} FAIL\n" + log;
     }
 }

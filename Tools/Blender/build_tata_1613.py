@@ -168,9 +168,11 @@ for a, tr in ((AXF, TRACK_F), (AXR, TRACK_R)):
         for d in range(4): boxy("LeafSpring", (s * .48 - .04, a - .62 + d * .09, WR + .06 - d * .014), (s * .48 + .04, a + .62 - d * .09, WR + .072 - d * .014), "Hub")
         bm = bmesh.new(); n = 24; rr = ARCH + .002; x0, x1 = s * 1.247, s * .55; v = [[bm.verts.new((x, a + rr * math.cos(math.pi * (k / n * 1.24 - .12)), WR + .005 + rr * math.sin(math.pi * (k / n * 1.24 - .12)))) for k in range(n + 1)] for x in (x0, x1)]
         for k in range(n): bm.faces.new([v[0][k], v[0][k + 1], v[1][k + 1], v[1][k]]).smooth = True
-        bm.faces.new(v[1]); me = bpy.data.meshes.new("Well"); bm.to_mesh(me); bm.free(); me.materials.append(MAT["Rubber"]); link(me, "WheelWell"); boxy("Mudflap", (min(s * .82, s * 1.2), a + .60, .20), (max(s * .82, s * 1.2), a + .612, .52), "Rubber")
+        bm.faces.new(v[1]); bm.normal_update(); hub = Vector((s * 1.6, a, WR))      # single-sided liner: every face must look at the wheel
+        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.dot(hub - f.calc_center_median()) < 0]); me = bpy.data.meshes.new("Well"); bm.to_mesh(me); bm.free(); me.materials.append(MAT["Rubber"]); link(me, "WheelWell"); boxy("Mudflap", (min(s * .82, s * 1.2), a + .60, .20), (max(s * .82, s * 1.2), a + .612, .52), "Rubber")
 for s in (1, -1): wheel(TRACK_F / 2 + .06, AXF, s, False); wheel(TRACK_R / 2 + .1675, AXR, s, True)
 for n, loc in (("Brand_Front", on(0, 1.065, .02)[0]), ("Brand_FrontModel", on(qF(.80, 1.36), 1.36, .02, -1)[0]), ("Brand_RearMaker", (-.83, YR, 1.55)), ("Brand_RearBody", (.75, YR, 1.55)), ("Origin", (0, 0, 0))): e = bpy.data.objects.new(n, None); e.location = loc; e.empty_display_size = .1; SC.collection.objects.link(e)
+if "--interior" in A: exec(compile(open(os.path.join(HERE, "tata_1613_interior.py")).read(), "tata_1613_interior.py", "exec"))
 bpy.context.view_layer.update(); mesh = [o for o in SC.objects if o.type == "MESH"]
 def bb(obs): c = [o.matrix_world @ v.co for o in obs for v in o.data.vertices]; return [round(max(p[i] for p in c) - min(p[i] for p in c), 3) for i in range(3)]
 print("SIZE_NO_MIRRORS (W,L,H with carrier)", bb([o for o in mesh if not o.name.startswith(("Mirror", "Grab", "Guard"))]), "TRIS", sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons))
@@ -181,10 +183,14 @@ w = bpy.data.worlds.new("W"); SC.world = w; w.use_nodes = True; w.node_tree.node
 fl = bpy.data.meshes.new("floor"); fl.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); mat("Floor", (.30, .31, .31), 0, .75); fl.materials.append(MAT["Floor"]); link(fl, "Floor")
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")); sun.data.energy = 3.2; sun.data.angle = .1; sun.rotation_euler = (math.radians(48), math.radians(12), math.radians(-35)); SC.collection.objects.link(sun)
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); SC.collection.objects.link(cam); SC.camera = cam
-VIEWS = {"front34": ((6.6, -9.4, 2.0), (.1, -1.0, 1.45), 45), "driver34": ((-5.4, -7.6, 1.7), (0, -.9, 1.45), 40), "front": ((0, -22, 1.6), (0, 0, 1.55), 105), "rear34": ((-5.2, 9.2, 1.5), (0, 1.2, 1.5), 45), "rear": ((0, 22, 1.5), (0, 0, 1.55), 105), "right": ((-30, 0, 1.55), (0, 0, 1.55), "O"), "left": ((30, 0, 1.55), (0, 0, 1.55), "O"), "top": ((0, 0, 30), (0, 0, 0), "O"),
+VIEWS = {"cockpit": ((-.72, -2.62, 2.20), (-.62, -3.36, 1.72), 18), "cockpit_side": ((.30, -2.25, 2.35), (-.62, -3.12, 1.50), 21), "saloon": ((0, -2.0, 2.35), (0, 2.5, 1.75), 19), "saloon_rear": ((0, 3.2, 2.35), (0, -2.5, 1.80), 20), "cabin_front": ((.1, -.9, 2.25), (-.1, -3.4, 1.65), 21),
+         "front34": ((6.6, -9.4, 2.0), (.1, -1.0, 1.45), 45), "driver34": ((-5.4, -7.6, 1.7), (0, -.9, 1.45), 40), "front": ((0, -22, 1.6), (0, 0, 1.55), 105), "rear34": ((-5.2, 9.2, 1.5), (0, 1.2, 1.5), 45), "rear": ((0, 22, 1.5), (0, 0, 1.55), 105), "right": ((-30, 0, 1.55), (0, 0, 1.55), "O"), "left": ((30, 0, 1.55), (0, 0, 1.55), "O"), "top": ((0, 0, 30), (0, 0, 0), "O"),
          "ref_front": ((.9, -19, 1.45), (.1, -3.9, 1.6), 150), "ref_rohru": ((-4.40, -10.74, 1.31), (-4.40 + math.tan(math.radians(3.42)), -9.74, 1.31 + math.tan(math.radians(2.53))), 30.2)}
+if "--interior" in A: SC.eevee.use_raytracing = True; SC.eevee.use_fast_gi = True; SC.eevee.fast_gi_distance = 3.0; w.node_tree.nodes["Background"].inputs[1].default_value = 1.25
+if "--interior" in A:      # from inside, the outer skin is seen from behind: cull it, as the game does
+    for n in ("Paint", "GlassBlack", "Screen", "Gloss", "Rubber", "Seam", "Frame"): MAT[n].use_backface_culling = True
 for v in opt("--views", "front34,driver34,front,rear34,right,left").split(","):
-    loc, at, lens = VIEWS[v]; cam.location = loc; cam.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler() if v != "top" else (0, 0, q9)
+    loc, at, lens = VIEWS[v]; cam.location = loc; cam.data.clip_start = .03 if v.startswith(("cockpit", "saloon", "cabin")) else .1; cam.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler() if v != "top" else (0, 0, q9)
     if lens == "O": cam.data.type = "ORTHO"; cam.data.ortho_scale = 9.2
     else: cam.data.type = "PERSP"; cam.data.lens = lens
     SC.render.resolution_x, SC.render.resolution_y = 1400, 1050 if v == "ref_rohru" else 620 if lens == "O" else 880; SC.render.filepath = os.path.join(OUT, v + ".png"); bpy.ops.render.render(write_still=True)

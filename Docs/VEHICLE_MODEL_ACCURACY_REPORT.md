@@ -61,7 +61,7 @@ The game's Himsuta currently has an automatic gearbox; the published 12.2 m spec
 
 # HRTC ordinary hill bus: Tata LPO 1613, ACGL body (2026-12-22)
 
-Status: Blender exterior only; not approved, no interior, not in the game. Builder `Tools/Blender/build_tata_1613.py`, master
+Status: exterior approved by the user 2026-12-22; interior and cockpit built the same day, awaiting approval; not in the game. Builder `Tools/Blender/build_tata_1613.py`, master
 `Tools/Vehicles/blend/tata_1613_acgl.blend`, renders `production/qa/evidence/tata-1613-hill-bus_2026-12-22/`.
 
 | Item | Model | Basis |
@@ -77,3 +77,15 @@ Status: Blender exterior only; not approved, no interior, not in the game. Build
 
 Listing data (secondary, for the longer 1613/58): 130 hp at 2500 rpm, 410 Nm at 1250-1500 rpm, 5F+1R, GVW 16,200 kg, 94 km/h.
 Sources: trucksbuses.com and motorfloor.com pages for "Tata LPO 1613/58" (search results, 2026-12-22). Maker badges are not modelled.
+
+### Interior and cockpit (`Tools/Blender/tata_1613_interior.py`, 2026-12-22)
+
+| Item | Basis |
+|---|---|
+| 2+2 blue seats, grey moulded backs, recessed handle, black top handle | PHOTO: HRTC_bus_from_inside_in_rural_Himachal (another HRTC bus; body builder not identified) |
+| Tube luggage racks, black poles, bracketed grab rails, white ceiling, green posts, step to the front | PHOTO: same, and A_Local_Bus_in_Himachal_Pradesh |
+| Framed glass partition behind the driver, guard rail | PHOTO: Inside_HRTC |
+| Analogue cluster, power steering, 5 forward + reverse | LISTED for the LP 1512 / LPO 1613 family |
+| Dashboard shape, dials, switches, engine cover, gear lever position | ESTIMATED: no usable photo of a Tata 1613 cockpit was found |
+| Floor 0.95 m, front platform 1.10 m, ceiling 2.79 m | ESTIMATED from the window sill, tyre and roof heights |
+| 27 seats | DERIVED from the layout (2+2, two left doors, rear bench of five); the real count is not known |

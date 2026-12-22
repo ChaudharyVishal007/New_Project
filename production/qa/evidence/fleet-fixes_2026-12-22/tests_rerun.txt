@@ -48,3 +48,14 @@ PASS 09 turning round at the route end waits for a clear lane (regression): smal
 result: Traffic lamp tests: 16 PASS, 0 FAIL (worst 1.0 cm)
 == TrafficRiderTests.Run | console errors 0
 result: Traffic rider tests: 9 PASS, 0 FAIL
+== HudTests.Run | console errors 0
+result: HUD tests: 9 PASS, 0 FAIL
+PASS 01 the cluster shows the live speed and gear and replaces the old dash card: cluster '0 | D1 |', expected '0 | D1…', old dash hidden True, gauges 'AIR 7.7 bar | FUEL 70 % | TEMP 61 °C'
+PASS 02 only the pause button stays in the top row; the pause menu opens the garage, routes, settings and reset, and the garage returns to it: old openers visible 0, pause button True, menu True, garage covers True, back True
+PASS 03 Reset to road asks first (it counts as a collision); Esc backs out: asked True, confirming after Esc False
+PASS 04 the HUD hides under the pause menu and comes back: HUD canvases 4
+PASS 05 every HUD panel and control is inside the safe area, with no overlaps (touch on, 20:9 cut-out): 26 items (19 controls); outside: none; overlaps: none
+PASS 06 every touch target is at least 88 units: 20 targets
+PASS 07 reset, graphics and steering mode left the HUD (pause menu / settings have them): hidden
+PASS 08 the headlight lamp and the LIGHTS button follow the real headlights: on True, off True
+PASS 09 the clean-view button hides the information panels (pause and touch controls stay) and brings them back: button True, hidden True, controls kept True, restored True

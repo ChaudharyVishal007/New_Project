@@ -181,6 +181,24 @@ public static class BusVisualTests
                 if (ext.TryGetValue(l, out var a) && ext.TryGetValue(r, out var b)) mirrored &= Mathf.Abs(a.x + b.y) < 0.02f && Mathf.Abs(a.y + b.x) < 0.02f;
             Check("H1 every wheel stays inside the body width and mirrors its partner", inside && mirrored, sbw + $"body half-width {halfW - 0.02f:0.000}");
         }
+        // fleet audit H5: the cab interior is skipped only in the chase view while driving
+        {
+            var iv = bus.GetComponent<InteriorVisibility>(); var cam = Object.FindFirstObjectByType<BusCamera>();
+            if (iv && cam)
+            {
+                var mode0 = cam.mode; bool en0 = cam.enabled;
+                void To(BusCamera.Mode m) { int g = 0; while (cam.mode != m && g++ < 8) cam.Next(); }
+                var cabinR = bus.transform.Find("Body/HRTC_Volvo/Interior_Cabin").GetComponent<Renderer>();
+                To(BusCamera.Mode.Chase); await Frames(3); bool chase = iv.Hidden && cabinR.forceRenderingOff;
+                To(BusCamera.Mode.Cabin); await Frames(3); bool cabin = !iv.Hidden && !cabinR.forceRenderingOff;
+                To(BusCamera.Mode.Orbit); await Frames(3); bool orbit = !iv.Hidden;
+                To(BusCamera.Mode.Chase); cam.enabled = false; await Frames(3); bool off = !iv.Hidden;   // showroom / title drive the camera
+                cam.enabled = en0; To(mode0); await Frames(2);
+                Check("H5 interior skipped only in the chase view (cabin, orbit, showroom and title keep it)", iv.Count >= 3 && chase && cabin && orbit && off,
+                      $"{iv.Count} renderers; chase hidden {chase}, cabin shown {cabin}, orbit shown {orbit}, camera off (showroom/title) shown {off}");
+            }
+            else Check("H5 interior skipped only in the chase view (cabin, orbit, showroom and title keep it)", false, "no InteriorVisibility / BusCamera");
+        }
         return $"Bus visual tests: {pass} PASS, {fail} FAIL\n" + log;
     }
 }

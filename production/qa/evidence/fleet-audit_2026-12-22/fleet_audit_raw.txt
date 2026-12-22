@@ -1,0 +1,88 @@
+result: ## HRTC Himsuta (built-in, scene)
+          size L×W×H 12.57 × 3.17 × 3.84 m; LOD tris 150393 / 39964 / 3181 (3 LODs); renderers 31; materials 9; textures 9 (24.1 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 4; wheel meshes 5; lights 3; shadow casters 15
+            mesh DialPrint (DialPrint): 3532 tris, open edges 690, degenerate 1488, inward-facing 16 %, submeshes 1
+            mesh HRTC_Volvo_LOD1 (HRTC_Volvo_LOD1): 11092 tris, open edges 2213, degenerate 553, inward-facing 41 %, submeshes 3
+            mesh HRTC_Volvo_LOD2 (HRTC_Volvo_LOD2): 3181 tris, open edges 1112, degenerate 547, inward-facing 35 %, submeshes 3
+            mesh HRTC_Volvo_Mesh (HRTC_Volvo_Mesh): 31312 tris, open edges 2133, degenerate 1607, inward-facing 29 %, submeshes 3
+            mesh Interior_Cabin (Interior_Cabin): 58287 tris, open edges 1751, degenerate 644, inward-facing 51 %, submeshes 1
+            mesh Interior_Cockpit (Interior_Cockpit): 15538 tris, open edges 413, degenerate 161, inward-facing 45 %, submeshes 1
+            mesh SteeringWheel (SteeringWheel): 11348 tris, open edges 24, degenerate 0, inward-facing 48 %, submeshes 1
+            mesh HRTC_Wheel_Mesh (HRTC_Wheel_Mesh): 4404 tris, open edges 176, degenerate 0, inward-facing 17 %, submeshes 1
+            mesh HRTC_WheelRear_Mesh (HRTC_WheelRear_Mesh): 8516 tris, open edges 352, degenerate 0, inward-facing 27 %, submeshes 1
+          body shell only (HRTC_Volvo_Mesh bounds in bus space): 12.57 × 3.12 × 3.72 m (includes mirror arms if part of the shell)
+          wheel collider FL: local (-1.10, 0.40, 3.30), radius 0.52, suspension 0.28
+          wheel collider FR: local (1.10, 0.40, 3.30), radius 0.52, suspension 0.28
+          wheel collider RL: local (-1.10, 0.40, -2.70), radius 0.52, suspension 0.28
+          wheel collider RR: local (1.10, 0.40, -2.70), radius 0.52, suspension 0.28
+          box collider BodyCollider: size (2.55, 3.31, 11.90) centre (0.00, 1.93, 0.00)
+        ## Traffic_Ambulance  (Assets/BharatBus/Art/Traffic/Living/Traffic_Ambulance.prefab)
+          size L×W×H 7.32 × 2.55 × 3.00 m; LOD tris 5410 / 3275 / 620 (3 LODs); renderers 8; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 2914 tris, open edges 36, degenerate 0, inward-facing 44 %, submeshes 2
+        ## Traffic_CityBus  (Assets/BharatBus/Art/Traffic/Living/Traffic_CityBus.prefab)
+          size L×W×H 12.40 × 2.80 × 3.10 m; LOD tris 3996 / 2259 / 406 (3 LODs); renderers 9; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 5; lights 0; shadow casters 1
+            mesh Body (Body): 2181 tris, open edges 471, degenerate 0, inward-facing 20 %, submeshes 2
+        ## Traffic_Cruiser  (Assets/BharatBus/Art/Traffic/Living/Traffic_Cruiser.prefab)
+          size L×W×H 2.41 × 0.90 × 1.65 m; LOD tris 7017 / 4208 / 804 (3 LODs); renderers 7; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 2; lights 0; shadow casters 1
+            mesh Body (Body): 3847 tris, open edges 20, degenerate 0, inward-facing 43 %, submeshes 2
+        ## Traffic_DeliveryVan  (Assets/BharatBus/Art/Traffic/Living/Traffic_DeliveryVan.prefab)
+          size L×W×H 5.95 × 2.46 × 2.55 m; LOD tris 3196 / 1845 / 316 (3 LODs); renderers 9; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 5; lights 0; shadow casters 1
+            mesh Body (Body): 1678 tris, open edges 150, degenerate 0, inward-facing 9 %, submeshes 2
+        ## Traffic_DumpTruck  (Assets/BharatBus/Art/Traffic/Living/Traffic_DumpTruck.prefab)
+          size L×W×H 9.39 × 3.24 × 3.59 m; LOD tris 6334 / 4370 / 744 (3 LODs); renderers 10; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 6; lights 0; shadow casters 1
+            mesh Body (Body): 2818 tris, open edges 20, degenerate 0, inward-facing 43 %, submeshes 2
+        ## Traffic_Estate  (Assets/BharatBus/Art/Traffic/Living/Traffic_Estate.prefab)
+          size L×W×H 4.74 × 2.08 × 1.50 m; LOD tris 3564 / 2269 / 376 (3 LODs); renderers 8; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 1794 tris, open edges 226, degenerate 10, inward-facing 10 %, submeshes 2
+        ## Traffic_Hatchback2  (Assets/BharatBus/Art/Traffic/Living/Traffic_Hatchback2.prefab)
+          size L×W×H 4.14 × 2.03 × 1.46 m; LOD tris 4086 / 2432 / 433 (3 LODs); renderers 8; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 2264 tris, open edges 318, degenerate 4, inward-facing 7 %, submeshes 2
+        ## Traffic_MiniVan  (Assets/BharatBus/Art/Traffic/Living/Traffic_MiniVan.prefab)
+          size L×W×H 3.39 × 1.78 × 2.03 m; LOD tris 4010 / 2135 / 417 (3 LODs); renderers 9; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 5; lights 0; shadow casters 1
+            mesh Body (Body): 2514 tris, open edges 336, degenerate 0, inward-facing 26 %, submeshes 2
+        ## Traffic_Mixer  (Assets/BharatBus/Art/Traffic/Living/Traffic_Mixer.prefab)
+          size L×W×H 9.55 × 3.18 × 3.91 m; LOD tris 7918 / 4930 / 936 (3 LODs); renderers 10; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 6; lights 0; shadow casters 1
+            mesh Body (Body): 4418 tris, open edges 116, degenerate 0, inward-facing 42 %, submeshes 2
+            mesh Body_LOD1 (Body_LOD1): 1546 tris, open edges 1580, degenerate 0, inward-facing 41 %, submeshes 2
+        ## Traffic_Offroad  (Assets/BharatBus/Art/Traffic/Living/Traffic_Offroad.prefab)
+          size L×W×H 4.53 × 2.16 × 2.45 m; LOD tris 5308 / 2756 / 613 (3 LODs); renderers 8; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 3624 tris, open edges 88, degenerate 0, inward-facing 44 %, submeshes 2
+        ## Traffic_Pickup  (Assets/BharatBus/Art/Traffic/Living/Traffic_Pickup.prefab)
+          size L×W×H 5.34 × 2.21 × 1.81 m; LOD tris 3911 / 2265 / 418 (3 LODs); renderers 8; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 2335 tris, open edges 188, degenerate 9, inward-facing 21 %, submeshes 2
+        ## Traffic_Scooter  (Assets/BharatBus/Art/Traffic/Living/Traffic_Scooter.prefab)
+          size L×W×H 1.84 × 0.71 × 1.61 m; LOD tris 5270 / 3351 / 607 (3 LODs); renderers 7; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 2; lights 0; shadow casters 1
+            mesh Body (Body): 2662 tris, open edges 8, degenerate 0, inward-facing 42 %, submeshes 2
+        ## Traffic_SportBike  (Assets/BharatBus/Art/Traffic/Living/Traffic_SportBike.prefab)
+          size L×W×H 2.04 × 0.70 × 1.65 m; LOD tris 5800 / 3522 / 672 (3 LODs); renderers 7; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 2; lights 0; shadow casters 1
+            mesh Body (Body): 3214 tris, open edges 8, degenerate 0, inward-facing 44 %, submeshes 2
+        ## Traffic_SUV  (Assets/BharatBus/Art/Traffic/Living/Traffic_SUV.prefab)
+          size L×W×H 4.69 × 2.14 × 1.70 m; LOD tris 3587 / 2101 / 372 (3 LODs); renderers 8; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 2003 tris, open edges 245, degenerate 4, inward-facing 9 %, submeshes 2
+        ## Traffic_Tanker  (Assets/BharatBus/Art/Traffic/Living/Traffic_Tanker.prefab)
+          size L×W×H 9.17 × 3.18 × 3.82 m; LOD tris 6967 / 4576 / 814 (3 LODs); renderers 10; materials 5; textures 2 (0.3 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 6; lights 0; shadow casters 1
+            mesh Body (Body): 3407 tris, open edges 23, degenerate 0, inward-facing 43 %, submeshes 2
+        ## Traffic_Taxi  (Assets/BharatBus/Art/Traffic/Living/Traffic_Taxi.prefab)
+          size L×W×H 5.09 × 2.13 × 1.66 m; LOD tris 3408 / 2055 / 357 (3 LODs); renderers 8; materials 5; textures 1 (0.0 MB in Editor)
+          colliders: 1 BoxCollider; wheel colliders 0; wheel meshes 4; lights 0; shadow casters 1
+            mesh Body (Body): 1864 tris, open edges 282, degenerate 14, inward-facing 9 %, submeshes 2
+diagnostics: []
+compileMs: 263
+executeMs: 11073
+assemblyName: PipelineRunScript_FleetAudit_dfb78f361bf9417e823791fb2667116c
+

@@ -452,6 +452,9 @@ body = [o for o in mesh if not o.name.startswith(("Mirror", "Wiper"))]
 print("SIZE_NO_MIRRORS (W,L,H)", bb(body), "top", round(max((o.matrix_world @ v.co).z for o in body for v in o.data.vertices), 3)); print("TRIS", sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons))
 if "--save" in A: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "volvo_9600_12m.blend"))
 
+if "--export" in A:
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "export_volvo_9600.py")).read(), "export_volvo_9600.py", "exec")); sys.exit(0)
+
 # ---------------------------------------------------------------- studio
 SC.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE_NEXT"
 SC.eevee.taa_render_samples = 32; SC.view_settings.view_transform = "AgX"; SC.view_settings.look = "AgX - High Contrast"; SC.render.film_transparent = False

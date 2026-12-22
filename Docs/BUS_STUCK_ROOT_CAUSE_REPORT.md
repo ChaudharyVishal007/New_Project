@@ -34,3 +34,14 @@ Data: `production/qa/evidence/road-edges_2026-12-22/`.
 
 - 14 places at one speed is a sample, not proof for the whole route. Roads further than 20 m from the main route still have the old edge.
 - Seen in the pictures and not caused by this repair: stray shapes floating in the sky near 1,455 m, and a trench between two roads there.
+
+## Regression and cost (Editor on an M1 Mac, 2026-12-23; not a phone)
+
+- Full run: 44 suites, 42 passed, 0 console errors. Both failures were then fixed and their suites rerun alone:
+  - Vegetation 04: 313 of 2,311 sampled plants stood under the new verges. Ground cover rebuilt with the existing builder; 5/5.
+  - Navigation audio 02: test fault. The engine was still starting when the test measured silence, so it was never stopped. The test now
+    waits for the engine to be off; 5/5.
+- Visible road triangles unchanged (594,588). Guard collision triangles 529,180 → 471,062. Ground cover 92,427 → 79,151 items.
+- `Tools/Graphics/RoadGuardCost.cs`, guards off / on, median physics time: 0.191 / 0.195, 0.198 / 0.201, 0.171 / 0.169 ms at 3,465, 7,565
+  and 12,600 m. Main-thread time was capped by the 60 Hz frame limit (about 16.5 ms), so it does not show small differences.
+- Before / after pictures of the ground cover: `production/qa/evidence/road-edge-fix_2026-12-22/grass/`.

@@ -39,7 +39,11 @@ public static class NavAudioTests
         if (!nm || !am) return Summary();
 
         // quiet scene: engine off so only the cue is measured
-        if (bus.Engine == BusController.EngineState.Running) bus.StopEngine();
+        // (on a slow Editor the start-up is still going here: stop it too, and wait until the engine is really off and faded out)
+        bus.StopEngine(); float tOff = Time.realtimeSinceStartup;
+        while (bus.Engine != BusController.EngineState.Off && Time.realtimeSinceStartup - tOff < 30f) await Task.Yield();
+        await Task.Delay(1500);
+        Check("01b engine off before measuring", bus.Engine == BusController.EngineState.Off, $"{bus.Engine} after {Time.realtimeSinceStartup - tOff:0.0} s");
         // world ambience (P2-04) would raise and modulate the floor: silence it for the measurement, restore at the end
         var ambience = Object.FindFirstObjectByType<AmbienceManager>(); bool ambienceWas = ambience && ambience.gameObject.activeSelf;
         if (ambience) ambience.gameObject.SetActive(false);

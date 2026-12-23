@@ -120,7 +120,7 @@ namespace BharatBus
             var canvas = UiKit.Canvas(transform, "GaugesCanvas", 11, out var safe);   // just above the touch controls (10)
             canvas.GetComponent<GraphicRaycaster>().enabled = false;                   // display only: never eats a touch
             var card = UiKit.Panel(safe, PanelStyle.Glass, "Cluster"); var cr = card.rectTransform; card.color = new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.62f);
-            UiKit.Place(cr, new Vector2(0, 1), new Vector2(330, 0), new Vector2(36, -28));
+            UiKit.Place(cr, new Vector2(0, 1), new Vector2(330, 0), new Vector2(36, -28)); HudZonePlace.Set(cr, Vector2.one, new Vector2(-412, -28), new Vector2(0, 1), new Vector2(36, -28), new Vector2(-28, -28));
             card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             UiKit.Column(cr, 6, new RectOffset(20, 20, 10, 8));
 

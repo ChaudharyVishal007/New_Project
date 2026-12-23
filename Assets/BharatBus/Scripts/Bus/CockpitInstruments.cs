@@ -97,7 +97,7 @@ namespace BharatBus
         {
             if (!small[i].t) return; if (needleSweep01 >= 0f) v01 = needleSweep01;
             small[i].shown = Mathf.Lerp(small[i].shown, Mathf.Clamp01(v01), 1f - Mathf.Exp(-Time.deltaTime * 6f));
-            small[i].t.localRotation = Quaternion.AngleAxis(-SmallSweepDeg * (small[i].shown - 0.5f), small[i].axis) * small[i].rest;
+            small[i].t.localRotation = Quaternion.AngleAxis(SmallSweepDeg * (small[i].shown - 0.5f), small[i].axis) * small[i].rest;
         }
 
         void LateUpdate()
@@ -113,15 +113,15 @@ namespace BharatBus
             if (!cluster) cluster = GetComponent<ClusterDisplay>();
             SetSmall(0, bus.Engine == BusController.EngineState.Running ? 0.55f : 0f);
             if (cluster && cluster.Built) { SetSmall(1, cluster.TempShown); SetSmall(2, cluster.FuelShown); SetSmall(3, Mathf.Min(cluster.AirShown, cluster.Air2Shown < 0f ? 1f : cluster.Air2Shown)); }
-            // clockwise as seen from the driver = negative rotation about the axis that points at the driver
-            if (speedNeedle) speedNeedle.localRotation = Quaternion.AngleAxis(-SpeedNeedleDeg, spdAxis) * spd0;
-            if (rpmNeedle) rpmNeedle.localRotation = Quaternion.AngleAxis(-RpmNeedleDeg, rpmAxis) * rpm0;
+            // clockwise as seen from the driver = positive rotation about the axis that points at the driver (Unity is left-handed)
+            if (speedNeedle) speedNeedle.localRotation = Quaternion.AngleAxis(SpeedNeedleDeg, spdAxis) * spd0;
+            if (rpmNeedle) rpmNeedle.localRotation = Quaternion.AngleAxis(RpmNeedleDeg, rpmAxis) * rpm0;
 
             // steering wheel follows the real road-wheel angle (positive steerAngle = right turn = clockwise for the driver)
             float road = 0f;
             if (steerWheels != null && steerWheels.Length > 0) { foreach (var w in steerWheels) road += w.steerAngle; road /= steerWheels.Length; }
             WheelDeg = road * steeringRatio;
-            if (steeringWheel) steeringWheel.localRotation = Quaternion.AngleAxis(-WheelDeg, wheelAxis) * wheel0;
+            if (steeringWheel) steeringWheel.localRotation = Quaternion.AngleAxis(WheelDeg, wheelAxis) * wheel0;
 
             var inp = BusInput.I;
             float thr = inp ? inp.Throttle : 0f, brk = inp ? inp.Brake : 0f;

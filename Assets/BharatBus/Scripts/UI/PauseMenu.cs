@@ -190,14 +190,14 @@ namespace BharatBus
             var ii = new GameObject("II", typeof(RectTransform), typeof(SafeAreaFitter), typeof(Button)); ii.transform.SetParent(canvas.transform, false);
             UiKit.Fill((RectTransform)ii.transform);
             var face = UiKit.Shape(ii.transform, "Face", Color.white); HudSprites.Button(face, "pause");
-            UiKit.Place(face.rectTransform, new Vector2(1, 1), new Vector2(100, 100), new Vector2(-28, -28));
+            UiKit.Place(face.rectTransform, new Vector2(1, 1), new Vector2(100, 100), new Vector2(-28, -28)); HudZonePlace.Set(face.rectTransform, new Vector2(0, 1), new Vector2(28, -28), Vector2.one, new Vector2(-28, -28));
             var open = ii.GetComponent<Button>(); open.targetGraphic = face; open.onClick.AddListener(Toggle); face.gameObject.AddComponent<UiPress>();
 
             // brief 4: clean-view button left of the pause button (same pattern: full safe area, only the 88 px face takes touches)
             var cv = new GameObject("CleanView", typeof(RectTransform), typeof(SafeAreaFitter), typeof(Button)); cv.transform.SetParent(canvas.transform, false);
             UiKit.Fill((RectTransform)cv.transform);
             var cface = UiKit.Shape(cv.transform, "Face", Color.white); var cl = HudSprites.Button(cface, "eye");
-            UiKit.Place(cface.rectTransform, new Vector2(1, 1), new Vector2(100, 100), new Vector2(-132, -28));
+            UiKit.Place(cface.rectTransform, new Vector2(1, 1), new Vector2(100, 100), new Vector2(-132, -28)); HudZonePlace.Set(cface.rectTransform, new Vector2(0, 1), new Vector2(136, -28), Vector2.one, new Vector2(-132, -28));
             var cvb = cv.GetComponent<Button>(); cvb.targetGraphic = cface; cvb.onClick.AddListener(HudPanels.Toggle); cface.gameObject.AddComponent<UiPress>();
             cleanPaint = h => { if (cface) HudSprites.Paint(cl, h, t.accent); };
             HudPanels.OnChanged += cleanPaint;

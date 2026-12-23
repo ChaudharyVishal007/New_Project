@@ -37,6 +37,9 @@ public static class DashMapTests
                   $"built {dm.Built}, facing {facing:0.00}, bus-space position {local:F2}");
 
             // 02 one map at a time
+            // the screen must be where the driver can see it: all four corners in view, above the lower edge
+            var seat = Camera.main; var cs = new Vector3[4]; ((RectTransform)dm.Map.transform).GetWorldCorners(cs); var vps = cs.Select(c => seat.WorldToViewportPoint(c)).ToList();
+            Check("00 the dashboard map is inside the driver's view", vps.All(v => v.z > 0 && v.x > 0.02f && v.x < 0.98f && v.y > 0.02f && v.y < 0.98f), string.Join(" ", vps.Select(v => $"({v.x:0.00},{v.y:0.00})")));
             bool cabinOk = dm.Showing && !Active("NavMap") && !Active("ElevationPill") && !Active("RoadPill");
             To(BusCamera.Mode.Chase); await Frames(4);
             bool chaseOk = !dm.Showing && Active("NavMap") && Active("ElevationPill");

@@ -18,16 +18,21 @@ namespace BharatBus.UI
 
         public static void Toggle() => Set(!Hidden);
 
-        public static void Set(bool hidden)
+        /// <summary>True while the engine is off and only the start button shows (EngineStartHud); the player's own choice is kept.</summary>
+        public static bool Asleep { get; private set; }
+        public static void SetAsleep(bool on) { Asleep = on; Apply(); }
+
+        public static void Set(bool hidden) { Hidden = hidden; Apply(); OnChanged?.Invoke(hidden); }
+
+        static void Apply()
         {
-            Hidden = hidden;
+            bool hidden = Hidden || Asleep;
             foreach (var rt in Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (System.Array.IndexOf(Names, rt.name) < 0) continue;
                 if (!rt.TryGetComponent(out CanvasGroup g)) g = rt.gameObject.AddComponent<CanvasGroup>();
                 g.alpha = hidden ? 0f : 1f; g.blocksRaycasts = !hidden; g.interactable = !hidden;
             }
-            OnChanged?.Invoke(hidden);
         }
     }
 }

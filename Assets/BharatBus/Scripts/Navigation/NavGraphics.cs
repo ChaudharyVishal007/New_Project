@@ -233,6 +233,19 @@ namespace BharatBus
     {
         static Sprite rounded, circle;
 
+        static Sprite fadeUp;
+        /// <summary>White, clear at the bottom and solid at the top (the horizon of the tilted map).</summary>
+        public static Sprite FadeUp
+        {
+            get
+            {
+                if (fadeUp) return fadeUp;
+                var tex = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+                for (int y = 0; y < 32; y++) tex.SetPixel(0, y, new Color(1, 1, 1, Mathf.SmoothStep(0f, 0.96f, y / 31f)));
+                tex.Apply(false, true); return fadeUp = Sprite.Create(tex, new Rect(0, 0, 1, 32), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
         public static Sprite Rounded
         {
             get

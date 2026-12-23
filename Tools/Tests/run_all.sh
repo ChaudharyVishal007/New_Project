@@ -46,8 +46,8 @@ fresh_play() {
   $U command editor.playmode start >/dev/null 2>&1
   wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
   sleep 12   # scene start-up (terrain, navigation data, quality profile)
-  # suites stay deterministic: traffic off (TrafficTests turns it on itself); automatic gear selection on, because they drive with the pedals only (GearTests covers manual)
-  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.BusController.OverrideGearAssist(true); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.Select(BharatBus.BusController.Selector.D); return 1;' --timeout 120 >/dev/null 2>&1
+  # suites stay deterministic: traffic off (TrafficTests turns it on itself); automatic gear selection on, because they drive with the pedals only (GearTests covers manual); the engine started, in the game the player does that (EngineStartTests)
+  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.BusController.OverrideGearAssist(true); BharatBus.BusController.StartEngineOnLoad(true); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.StartEngine(); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.Select(BharatBus.BusController.Selector.D); return 1;' --timeout 120 >/dev/null 2>&1
   sleep 8   # P6-01: the title held the scene paused until now; let the engine start-up and ambience settle
   [[ $(editor_state) == playing ]]
 }
@@ -142,6 +142,8 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "HUD tests" Tools/Tests/HudTests.cs HudTests.Run
   play_suite "cockpit tests" Tools/Tests/CockpitTests.cs CockpitTests.Run
   play_suite "air brake tests" Tools/Tests/AirBrakeTests.cs AirBrakeTests.Run
+  play_suite "garage cockpit tests" Tools/Tests/GarageCockpitTests.cs GarageCockpitTests.Run
+  play_suite "engine start tests" Tools/Tests/EngineStartTests.cs EngineStartTests.Run
   play_suite "gear tests" Tools/Tests/GearTests.cs GearTests.Run
   play_suite "rollover tests" Tools/Tests/RolloverTests.cs RolloverTests.Run
   play_suite "Volvo drive tests" Tools/Tests/VolvoDriveTests.cs VolvoDriveTests.Run

@@ -33,6 +33,8 @@ namespace BharatBus.Mods
         public bool IsBuiltIn => ActiveId == Mods.ModSchema.BuiltInId;
         public event Action<string> OnVehicleChanged;
         public string LastError { get; private set; }
+        /// <summary>The working cockpit of the current garage bus; null for the built-in coach (it has its own, CockpitInstruments).</summary>
+        public GarageCockpit Cockpit { get; private set; }
 
         BusController bus; Rigidbody rb; BusLights lights; BusDoor door;
 
@@ -42,7 +44,7 @@ namespace BharatBus.Mods
         {
             public BusController.Axle[] axles; public List<WheelState> wheels = new List<WheelState>();
             public float mass, rideF, rideR, damping, arF, arR, lowSteer; public Vector3 inertia, com, comLocal;
-            public Vector3 colCenter, colSize, cabinLocal; public Vector3[] headLocal;
+            public Vector3 colCenter, colSize, cabinLocal; public Quaternion cabinRot; public Vector3[] headLocal;
             public Renderer[] headGlass, brake, reverse, indL, indR; public BusDoor.Leaf[] leaves; public float doorTime;
             public int capacity;
             public BusController.Powertrain powertrain;   // P5-04
@@ -102,7 +104,7 @@ namespace BharatBus.Mods
                 arF = bus.antiRollFront, arR = bus.antiRollRear, lowSteer = bus.lowSpeedSteerAngle,
                 inertia = rb.inertiaTensor, com = rb.centerOfMass, comLocal = centerOfMass ? centerOfMass.localPosition : Vector3.zero,
                 colCenter = bodyCollider ? bodyCollider.center : Vector3.zero, colSize = bodyCollider ? bodyCollider.size : Vector3.zero,
-                cabinLocal = cabinAnchor ? cabinAnchor.localPosition : Vector3.zero,
+                cabinLocal = cabinAnchor ? cabinAnchor.localPosition : Vector3.zero, cabinRot = cabinAnchor ? cabinAnchor.localRotation : Quaternion.identity,
                 headLocal = Array.ConvertAll(headlightTransforms ?? new Transform[0], t => t ? t.localPosition : Vector3.zero),
             };
             foreach (var a in bus.axles)
@@ -151,6 +153,9 @@ namespace BharatBus.Mods
                 RestoreBuiltIn();   // always start from the exact built-in state
                 loaded = GlbLoader.Load(glbBytes, new GlbLoader.Templates { opaque = opaqueTemplate, transparent = transparentTemplate, glass = glassTemplate }, "Imported_" + vehicleId);
                 ApplyImported(cfg, loaded);
+                Cockpit = GarageCockpit.Attach(vehicleId, bus, loaded.root, loaded.nodes);      // this bus's own dials, wheel and pedals
+                if (Cockpit && Cockpit.SpeedNeedle && cabinAnchor)
+                    cabinAnchor.localRotation = Quaternion.Euler(GarageCockpit.ViewPitch(cfg.driverEye, transform.InverseTransformPoint(Cockpit.SpeedNeedle.position), builtIn.cabinRot.eulerAngles.x), 0f, 0f);
                 panes.Clear(); foreach (var o in loaded.owned) if (o is Material pm && pm.HasProperty(DriverViewId)) { pm.SetFloat(DriverViewId, driverView ? 1f : 0f); panes.Add(pm); }
                 Finish(vehicleId, pos, rot, keepPosition);
                 foreach (var w in loaded.warnings) Debug.LogWarning("[Mods] " + vehicleId + ": " + w);
@@ -294,7 +299,7 @@ namespace BharatBus.Mods
             if (centerOfMass) centerOfMass.localPosition = builtIn.comLocal;
             rb.centerOfMass = builtIn.com; rb.inertiaTensor = builtIn.inertia; rb.inertiaTensorRotation = Quaternion.identity;
             if (bodyCollider) { bodyCollider.center = builtIn.colCenter; bodyCollider.size = builtIn.colSize; }
-            if (cabinAnchor) cabinAnchor.localPosition = builtIn.cabinLocal;
+            if (cabinAnchor) { cabinAnchor.localPosition = builtIn.cabinLocal; cabinAnchor.localRotation = builtIn.cabinRot; } Cockpit = null;
             for (int i = 0; i < (headlightTransforms?.Length ?? 0); i++) if (headlightTransforms[i]) headlightTransforms[i].localPosition = builtIn.headLocal[i];
             if (lights) { lights.headlampGlass = builtIn.headGlass; lights.brakeLamps = builtIn.brake; lights.reverseLamps = builtIn.reverse; lights.leftIndicators = builtIn.indL; lights.rightIndicators = builtIn.indR; }
             if (door) { door.leaves = builtIn.leaves; door.openTime = builtIn.doorTime; }

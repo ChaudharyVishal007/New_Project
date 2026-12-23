@@ -31,10 +31,13 @@ namespace BharatBus
         public Color routeAhead = new Color(0.10f, 0.45f, 0.95f), routeCasing = new Color(0.03f, 0.20f, 0.55f), routeDone = new Color(0.55f, 0.58f, 0.62f);
         public Color label = new Color(0.12f, 0.14f, 0.17f), labelHalo = new Color(1, 1, 1, 0.85f), busColor = new Color(1f, 1f, 1f), busOutline = new Color(0.05f, 0.25f, 0.7f);
 
+        [Range(0.4f, 1f)] public float tilt = 0.62f;            // small heading-up map: seen from behind and above (1 = straight down)
+        float TiltNow => full || !HeadingUpNow ? 1f : tilt;
+
         public float Ppm { get; private set; } = 0.6f;          // canvas pixels per metre
         public bool Following { get; private set; } = true;
 
-        RectTransform viewport, pivot, world, overlay;
+        RectTransform viewport, tiltNode, pivot, world, overlay; Image horizon, frame;
         Image bg; RawImage relief;
         NavLineGraphic casing, ahead, done;
         Vector2[] routePts; float[] routeS;
@@ -58,7 +61,7 @@ namespace BharatBus
             bg = vp.gameObject.AddComponent<Image>(); bg.sprite = NavSprites.Rounded; bg.type = Image.Type.Sliced; bg.color = background;
             vp.gameObject.AddComponent<Mask>().showMaskGraphic = true;
 
-            pivot = Rect("Pivot", vp); world = Rect("World", pivot); overlay = Rect("Overlay", vp);
+            tiltNode = Rect("Tilt", vp); pivot = Rect("Pivot", tiltNode); world = Rect("World", pivot); overlay = Rect("Overlay", vp);
             overlay.anchorMin = Vector2.zero; overlay.anchorMax = Vector2.one; overlay.offsetMin = overlay.offsetMax = Vector2.zero;
             var data = nav ? nav.data : null;
 
@@ -74,6 +77,10 @@ namespace BharatBus
             BuildMarkers(data);
             busMarker = Shape("Bus", overlay, NavShape.Kind.Chevron, busColor, 30f);
             busMarker.outline = busOutline; busMarker.outlineWidth = 0.12f;
+            // the far edge fades into the background, and a hairline frames the map
+            horizon = new GameObject("Horizon", typeof(RectTransform)).AddComponent<Image>(); horizon.transform.SetParent(vp, false); horizon.sprite = NavSprites.FadeUp; horizon.raycastTarget = false;
+            var hr = horizon.rectTransform; hr.anchorMin = new Vector2(0, 0.52f); hr.anchorMax = Vector2.one; hr.offsetMin = hr.offsetMax = Vector2.zero;
+            frame = UI.UiKit.Shape(vp, "Frame", new Color(1, 1, 1, 0.16f), 20, 2); UI.UiKit.Fill(frame.rectTransform); frame.raycastTarget = false;
             built = true;
             ApplyColors();
         }
@@ -215,7 +222,7 @@ namespace BharatBus
         public void ApplyColors()
         {
             if (!built) return;
-            bg.color = background;
+            bg.color = background; horizon.color = background;
             if (relief) relief.color = reliefTint;
             foreach (var t in tiles) t.g.color = t.group == 0 ? majorRoad : t.group == 1 ? minorRoad : t.group == 2 ? water : serviceRoad;
             casing.color = routeCasing; ahead.color = routeAhead; done.color = routeDone;
@@ -298,10 +305,10 @@ namespace BharatBus
             if (Mathf.Abs(Ppm - target) < 0.002f) Ppm = target;
 
             var size = viewport.rect.size;
-            anchorPx = full || !HeadingUpNow ? Vector2.zero : new Vector2(0, -size.y * 0.18f);   // bus lower than centre in heading-up
+            anchorPx = full || !HeadingUpNow ? Vector2.zero : new Vector2(0, -size.y * (TiltNow < 1f ? 0.24f : 0.18f));   // bus lower than centre in heading-up
             Vector2 centre = Following ? busXZ : busXZ + pan;
             float rot = HeadingUpNow ? smoothYaw : 0f;
-            pivot.anchoredPosition = anchorPx;
+            float tl = TiltNow; tiltNode.anchoredPosition = anchorPx; tiltNode.localScale = new Vector3(1f, tl, 1f); if (horizon.enabled != tl < 1f) horizon.enabled = frame.enabled = tl < 1f;
             pivot.localEulerAngles = new Vector3(0, 0, rot);
             world.localScale = new Vector3(Ppm, Ppm, 1f);
             world.localPosition = new Vector3(-centre.x * Ppm, -centre.y * Ppm, 0f);
@@ -311,7 +318,7 @@ namespace BharatBus
             if (Mathf.Abs(nav.S - builtForS) > 15f) RebuildProgress();
 
             // culling + level of detail
-            Vector2 half = size * 0.5f / Ppm * 1.45f;   // rotated view needs a margin
+            Vector2 half = size * 0.5f / Ppm * (1.45f / tl);   // rotated view needs a margin
             var view = new Rect(centre - half, half * 2f);
             foreach (var t in tiles)
             {
@@ -323,28 +330,30 @@ namespace BharatBus
             // overlay: markers and labels (non-rotating)
             float q = rot * Mathf.Deg2Rad; float cs = Mathf.Cos(q), sn = Mathf.Sin(q);
             Vector2 lim = size * 0.5f + new Vector2(30, 30);
-            busMarker.rectTransform.anchoredPosition = anchorPx + Rot((busXZ - centre) * Ppm, cs, sn);
+            busMarker.rectTransform.anchoredPosition = anchorPx + Flat(Rot((busXZ - centre) * Ppm, cs, sn), tl);
             busMarker.rectTransform.localEulerAngles = new Vector3(0, 0, rot - yaw);
             foreach (var m in markers)
             {
                 if (m.kind == 0 && Ppm < 0.1f) { m.rt.gameObject.SetActive(false); continue; }
-                Vector2 p = anchorPx + Rot((m.world - centre) * Ppm, cs, sn);
+                Vector2 p = anchorPx + Flat(Rot((m.world - centre) * Ppm, cs, sn), tl);
                 bool vis = Mathf.Abs(p.x) < lim.x && Mathf.Abs(p.y) < lim.y;
                 if (m.rt.gameObject.activeSelf != vis) m.rt.gameObject.SetActive(vis);
                 if (vis) m.rt.anchoredPosition = p + (m.kind == 2 ? new Vector2(0, 15f) : Vector2.zero);
             }
+            Vector2 lab = full ? lim : size * 0.5f - new Vector2(52f, 16f);      // small map: whole names only
             int zl = Ppm >= 0.5f ? 4 : Ppm >= 0.25f ? 3 : Ppm >= 0.1f ? 2 : 0;
             foreach (var l in labels)
             {
                 bool want = zl >= l.minZoomLevel && (full || l.minZoomLevel <= 2);
-                Vector2 p = anchorPx + Rot((l.world - centre) * Ppm, cs, sn);
-                bool vis = want && Mathf.Abs(p.x) < lim.x && Mathf.Abs(p.y) < lim.y;
+                Vector2 p = anchorPx + Flat(Rot((l.world - centre) * Ppm, cs, sn), tl);
+                bool vis = want && Mathf.Abs(p.x) < lab.x && Mathf.Abs(p.y) < lab.y;
                 if (l.rt.gameObject.activeSelf != vis) l.rt.gameObject.SetActive(vis);
                 if (vis) l.rt.anchoredPosition = p;
             }
             busMarker.transform.SetAsLastSibling();
         }
 
+        static Vector2 Flat(Vector2 v, float t) => new Vector2(v.x, v.y * t);
         static Vector2 Rot(Vector2 v, float c, float s) => new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
 
         void RebuildWidths()

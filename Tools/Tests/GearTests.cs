@@ -76,6 +76,11 @@ public static class GearTests
             string gs = ci ? ci.GearString : "?";
             Check("06 touch controls: the lever is on screen, covers no other control, D selects D and the cluster shows a D gear", lev && lev.Visible && hitBy.Count == 0 && bus.Selected == BusController.Selector.D && lev.Shown == BusController.Selector.D && gs.StartsWith("D"),
                   $"visible {lev && lev.Visible}, overlaps [{string.Join(",", hitBy)}], selected {bus.Selected}, cluster '{gs}'");
+            // 13 a stray tap on N at speed is refused; the lever stays in D
+            var rb = bus.GetComponent<Rigidbody>(); var p0 = rb.position; var q0 = rb.rotation; rb.linearVelocity = bus.transform.forward * 6f; await Frames(6); float vn = bus.SpeedKmh;
+            if (lev) lev.ButtonFor(BusController.Selector.N).onClick.Invoke(); await Frames(3); var stayed = bus.Selected; rb.linearVelocity = rb.angularVelocity = Vector3.zero; rb.position = p0; rb.rotation = q0; await Seconds(0.5f);
+            Check("13 a stray tap on N at speed does not take the bus out of gear", vn > 10f && stayed == BusController.Selector.D, $"at {vn:0} km/h: {stayed}");
+
             bus.Select(BusController.Selector.N); await Frames(3);
             Check("07 in N the cluster shows N", ci && ci.GearString == "N", $"cluster '{(ci ? ci.GearString : "?")}'");
             if (layout) { layout.forceOnPC = force0; layout.Refresh(); }

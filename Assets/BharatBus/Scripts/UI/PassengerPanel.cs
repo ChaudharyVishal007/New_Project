@@ -90,13 +90,19 @@ namespace BharatBus
             hintText.transform.parent.gameObject.SetActive(hintText.text.Length > 0);
         }
 
+        HudTouchLayout switches;
         const float NarrowWidth = 1900f;      // canvas units: below this the cluster, turn card, this card and the buttons do not fit in one row
 
         /// <summary>Beside the top-right buttons, or under them on a narrow (tablet-shaped) screen.</summary>
         void PlaceCard()
         {
             var card = (RectTransform)paxText.transform.parent.parent; bool narrow = ((RectTransform)card.parent).rect.width < NarrowWidth;
-            card.anchoredPosition = narrow ? new Vector2(-28, -140) : new Vector2(-348, -28);
+            bool wide = HudZones.Wide; var corner = new Vector2(wide ? 0f : 1f, 1f); if (card.pivot != corner) card.anchorMin = card.anchorMax = card.pivot = popupRoot.anchorMin = popupRoot.anchorMax = popupRoot.pivot = corner;
+            if (wide) { card.localScale = Vector3.one; card.anchoredPosition = new Vector2(28, -140); popupRoot.anchoredPosition = new Vector2(28, -236); return; }      // top left, under pause and hide
+            // with large buttons the gear lever reaches up to the top row: the card then stands left of the switches, and makes way for the open tray
+            if (!switches) switches = FindFirstObjectByType<HudTouchLayout>();
+            bool large = narrow && switches && switches.SwitchBase > 0f && UiScale.Touch > 1.3f; card.localScale = large && switches.TrayOpen ? Vector3.zero : Vector3.one;
+            card.anchoredPosition = large ? new Vector2(-260f * UiScale.Touch / UiScale.Text, -140) : narrow ? new Vector2(-28, -140) : new Vector2(-348, -28);
             popupRoot.anchoredPosition = narrow ? new Vector2(-28, -236) : new Vector2(-348, -140);
         }
 
@@ -107,7 +113,7 @@ namespace BharatBus
         /// (the key or tap to press, doors left open, keep left). Display only.</summary>
         string Hint()
         {
-            if (!passengers || !door || !bus) return "";
+            if (!passengers || !door || !bus || HudPanels.Asleep) return "";
             var st = passengers.NextStop;
             bool inZone = st && st.Contains(bus.transform.position);
             bool touch = Application.isMobilePlatform;

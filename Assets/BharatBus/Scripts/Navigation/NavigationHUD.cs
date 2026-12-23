@@ -8,7 +8,7 @@ namespace BharatBus
     /// Bus navigation display (Android landscape, 1920×1080 reference, legible at 720p):
     ///   top centre      – next-maneuver card (icon, distance, instruction, road)
     ///   bottom centre   – destination, remaining distance, ETA, progress, current road, next stop
-    ///   bottom right    – heading-up mini-map with elevation/gradient and road-name pills (tap → full map)
+    ///   top left        – under the speed panel: heading-up mini-map with elevation/gradient and road-name pills (tap → full map)
     ///   full map        – whole route, stops, junctions, names, zoom / recenter / north-up, elevation profile
     ///   trip complete   – distance, duration, average speed, stops completed
     /// Positions avoid the existing touch controls (steering wheel bottom-left, pedals bottom-right,
@@ -117,7 +117,7 @@ namespace BharatBus
         void BuildCard()
         {
             card = R("ManeuverCard", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), cardPos, cardSize);
-            UiScale.FitBesideRow(card, 690f, 372f);   // P6-05: clear of the top-right button row at large text sizes
+            UiScale.FitBesideRow(card, 770f, 372f);   // P6-05: clear of the top-right button row at large text sizes
             cardBg = Panel_(card, Panel);
             var ib = R("IconBg", card, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(cardSize.y - 20, cardSize.y - 20));
             iconBg = Panel_(ib, Accent);
@@ -150,7 +150,7 @@ namespace BharatBus
 
         void BuildMap()
         {
-            var vp = R("NavMap", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), miniPos, new Vector2(miniSize, miniSize));
+            var vp = R("NavMap", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), miniPos, miniDims);
             mini = vp;
             map = vp.gameObject.AddComponent<NavigationMapView>();
             map.nav = nav; map.font = font; map.headingUp = !SaveData.Current.navNorthUp;
@@ -221,7 +221,7 @@ namespace BharatBus
         /// <summary>Brief 4: the dashboard map shows the map in the cabin view, so the HUD minimap and its pills step aside
         /// (one map updates at a time). The full-screen map still opens.</summary>
         public bool MiniSuppressed { get; private set; }
-        public void SuppressMini(bool on) { if (MiniSuppressed == on) return; MiniSuppressed = on; if (mini) SetFull(FullOpen); }
+        public void SuppressMini(bool on) { if (MiniSuppressed == on) return; MiniSuppressed = on; BharatBus.UI.HudZones.MapOnDash = on; if (mini) SetFull(FullOpen); }
 
         public void SetFull(bool on)
         {
@@ -229,7 +229,7 @@ namespace BharatBus
             map.SetFull(on);
             var vp = mini;
             vp.anchoredPosition = on ? fullPos : miniPos;
-            vp.sizeDelta = on ? fullSize : new Vector2(miniSize, miniSize);
+            vp.sizeDelta = on ? fullSize : miniDims;
             controls.gameObject.SetActive(on);
             profile.gameObject.SetActive(on);
             bool showMini = (SaveData.Current.showMinimap && !MiniSuppressed) || on;
@@ -237,16 +237,19 @@ namespace BharatBus
             elevPill.gameObject.SetActive(showMini); roadPill.gameObject.SetActive(showMini && !on);
             // pills and controls follow the map rect
             Vector2 tl = vp.anchoredPosition + new Vector2(-vp.sizeDelta.x * 0.5f, vp.sizeDelta.y);
-            ((RectTransform)elevPill.transform).anchoredPosition = on ? tl + new Vector2(84, -10) : vp.anchoredPosition + new Vector2(0, vp.sizeDelta.y + 6);
-            var face = vp.GetComponent<Image>(); face.sprite = on ? NavSprites.Rounded : BharatBus.UI.UiKit.Rounded(100); face.type = on ? Image.Type.Sliced : Image.Type.Simple;      // drawn whole, the rounded sprite is a circle: round while small
-            limitSign.anchoredPosition = vp.anchoredPosition + new Vector2(on ? vp.sizeDelta.x * 0.5f : -vp.sizeDelta.x * 0.5f - 6f, on ? vp.sizeDelta.y + 8f : vp.sizeDelta.y - 66f);      // left of the round map
+            bool wideMini = laidWide && !on; float w2 = vp.sizeDelta.x * 0.5f, h1 = vp.sizeDelta.y;
+            var elev = (RectTransform)elevPill.transform; var road = (RectTransform)roadPill.transform;
+            elev.anchoredPosition = on ? tl + new Vector2(84, -10) : vp.anchoredPosition + (wideMini ? new Vector2(0, -8) : new Vector2(0, h1 + 6));      // wide: in the pill under the map, between distance and time
+            var face = vp.GetComponent<Image>(); face.sprite = on ? NavSprites.Rounded : wideMini ? BharatBus.UI.UiKit.Rounded(20) : BharatBus.UI.UiKit.Rounded(100); face.type = on || wideMini ? Image.Type.Sliced : Image.Type.Simple;      // compact: drawn whole, the rounded sprite is a circle
+            limitSign.anchoredPosition = vp.anchoredPosition + (on ? new Vector2(w2, h1 + 8f) : wideMini ? new Vector2(w2 - 8f, 8f) : new Vector2(w2 + 72f, h1 - 66f));      // wide: bottom right inside; compact: right of the round map
             limitSign.gameObject.SetActive(!on && nav.SpeedLimitKmh > 0);
-            ((RectTransform)roadPill.transform).anchoredPosition = vp.anchoredPosition + new Vector2(0, 10);
-            ((RectTransform)roadPill.transform).sizeDelta = new Vector2(Mathf.Min(vp.sizeDelta.x - (on ? 30 : 56), 520), 32);
-            roadPillText.rectTransform.sizeDelta = ((RectTransform)roadPill.transform).sizeDelta;
+            road.anchoredPosition = vp.anchoredPosition + new Vector2(0, wideMini ? h1 - 40f : 10f);      // wide: the road's name is the map's title
+            road.sizeDelta = new Vector2(wideMini ? vp.sizeDelta.x - 16f : Mathf.Min(vp.sizeDelta.x - (on ? 30 : 56), 520), 32);
+            roadPillText.rectTransform.sizeDelta = road.sizeDelta;
+            ApplyTheme(true);
             controls.anchoredPosition = vp.anchoredPosition + new Vector2(vp.sizeDelta.x * 0.5f - 12, vp.sizeDelta.y - 12);
             profile.anchoredPosition = vp.anchoredPosition + new Vector2(-40, vp.sizeDelta.y - 56);
-            card.SetAsLastSibling(); info.SetAsLastSibling(); complete.SetAsLastSibling();
+            card.SetAsLastSibling(); info.SetAsLastSibling(); if (wideMini) elevPill.transform.SetAsLastSibling(); complete.SetAsLastSibling();
         }
 
         void ToggleOrientation()
@@ -297,31 +300,57 @@ namespace BharatBus
                 map.routeAhead = new Color(0.35f, 0.72f, 1f); map.routeCasing = new Color(0.02f, 0.08f, 0.18f); map.routeDone = new Color(0.32f, 0.34f, 0.38f);
                 map.label = new Color(0.86f, 0.88f, 0.92f); map.labelHalo = new Color(0, 0, 0, 0.8f); map.busOutline = new Color(0.25f, 0.55f, 1f);
             }
+            if (!FullOpen) MiniPalette(map);
+            if (laidWide && !FullOpen) elevPill.color = Color.clear;
             map.ApplyColors();
         }
 
         // ------------------------------------------------------------------ update
+        Vector2 miniDims = new Vector2(236, 236); bool laidWide;
+        static readonly Vector2 WideMap = new Vector2(372, 194);
+
+        /// <summary>The small map's own look (also on the dashboard screen): dark, so it reads as one piece with the panels, the route in the accent green.</summary>
+        public static void MiniPalette(NavigationMapView m)
+        {
+            m.background = new Color(0.070f, 0.095f, 0.115f); m.reliefTint = new Color(0.17f, 0.22f, 0.25f);
+            m.majorRoad = new Color(0.86f, 0.68f, 0.36f); m.minorRoad = new Color(0.60f, 0.65f, 0.69f); m.serviceRoad = new Color(0.38f, 0.43f, 0.47f); m.water = new Color(0.17f, 0.36f, 0.52f);
+            m.routeAhead = new Color(0.22f, 0.90f, 0.67f); m.routeCasing = new Color(0.01f, 0.20f, 0.15f); m.routeDone = new Color(0.30f, 0.37f, 0.39f);
+            m.label = new Color(0.92f, 0.95f, 0.96f); m.labelHalo = new Color(0, 0, 0, 0.8f); m.busOutline = new Color(0.02f, 0.10f, 0.12f);
+        }
+
         Vector2Int laidOut; Rect laidSafe;
 
-        /// <summary>Places the route card and the minimap in a column at the right edge of the safe area: the card's bottom
-        /// 400 units up (clear of the pedals), the map above it. Positions stay relative to the bottom-centre anchor the
-        /// full map uses.</summary>
+        float laidHeight, laidTouch; MobileControlsLayout pedals;
+        const float UnderCluster = 190f, IndicatorsTop = 502f, IndicatorsRight = 394f;      // units: end of the speed panel; the turn-signal buttons above the wheel
+
+        float TouchNow() { if (!pedals) pedals = FindFirstObjectByType<MobileControlsLayout>(); return pedals && pedals.touchRoot && pedals.touchRoot.activeInHierarchy ? UiScale.Touch : 0f; }
+
+        /// <summary>Places the minimap and the distance/time pill under the speed panel, top left: everything to read is on
+        /// one side, the controls on the other. With large text it moves right, clear of the turn-signal buttons. Positions
+        /// stay relative to the bottom-centre anchor the full map uses.</summary>
         void LayoutColumn()
         {
             var r = root.rect; if (r.width < 1f || Screen.width <= 0) return;   // not laid out yet: Update tries again
             var sa = BharatBus.UI.SafeAreaFitter.Simulated ?? Screen.safeArea;
-            laidOut = new Vector2Int(Screen.width, Screen.height); laidSafe = sa;
-            float ux = r.width / Screen.width, uy = r.height / Screen.height;
-            float right = (Screen.width - sa.xMax) * ux, bottom = sa.yMin * uy;
-            float x = r.width * 0.5f - right - 36f - miniSize * 0.5f;
-            infoPos = new Vector2(x, bottom + 396f); miniPos = new Vector2(x, infoPos.y + infoSize.y + 8f);
+            laidOut = new Vector2Int(Screen.width, Screen.height); laidSafe = sa; laidHeight = r.height; laidTouch = TouchNow();
+            float ux = r.width / Screen.width, uy = r.height / Screen.height, unit = r.height / 1080f;      // unit: one 100 %-size unit in this canvas
+            laidWide = BharatBus.UI.HudZones.Wide; miniDims = laidWide ? WideMap : new Vector2(miniSize, miniSize);
+            if (laidWide)      // top right corner, beside the speed panel; distance and time directly under the map
+            {
+                infoSize = new Vector2(WideMap.x, 50f); infoPos = new Vector2(sa.xMax * ux - 28f - WideMap.x * 0.5f - r.width * 0.5f, sa.yMax * uy - 28f - WideMap.y - 4f - infoSize.y);
+                miniPos = new Vector2(infoPos.x, infoPos.y + infoSize.y + 4f); return;
+            }
+            infoSize = new Vector2(miniSize, 50f);
+            float x = sa.xMin * ux + 36f, y = sa.yMax * uy - UnderCluster - miniSize - 8f - infoSize.y;
+            if (laidTouch > 0f && y < sa.yMin * uy + (IndicatorsTop * laidTouch + 24f) * unit) x = Mathf.Max(x, sa.xMin * ux + (IndicatorsRight * laidTouch + 24f) * unit);
+            infoPos = new Vector2(x + miniSize * 0.5f - r.width * 0.5f, y); miniPos = new Vector2(infoPos.x, y + infoSize.y + 8f);
         }
 
         void Update()
         {
-            if (mini && (laidOut.x != Screen.width || laidOut.y != Screen.height || laidSafe != (BharatBus.UI.SafeAreaFitter.Simulated ?? Screen.safeArea)))
+            if (mini && (laidOut.x != Screen.width || laidOut.y != Screen.height || laidSafe != (BharatBus.UI.SafeAreaFitter.Simulated ?? Screen.safeArea) || laidHeight != root.rect.height || laidTouch != TouchNow() || laidWide != BharatBus.UI.HudZones.Wide))
             {
-                LayoutColumn(); info.anchoredPosition = infoPos; if (!FullOpen) SetFull(false);
+                LayoutColumn(); info.anchoredPosition = infoPos; info.sizeDelta = infoSize; etaText.rectTransform.anchoredPosition = new Vector2(infoSize.x - 138, -7); ((RectTransform)progressFill.transform.parent).sizeDelta = new Vector2(infoSize.x - 36, 4); if (!FullOpen) SetFull(false);
             }
             if (!nav || !nav.Ready) return;
             uiT -= Time.unscaledDeltaTime;

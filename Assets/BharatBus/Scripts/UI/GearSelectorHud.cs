@@ -10,7 +10,7 @@ namespace BharatBus
     /// The gate and lever pictures are our own Blender model (Tools/Blender/build_gear_selector_icon.py). One slim strip: the knob rides over the letters
     /// and shows the selected one in a lit ring; up is forward (D), down is backward (R). Tap a letter, drag the knob, or use
     /// the selector keys; a word (DRIVE, NEUTRAL, REVERSE) shows for a moment after each change. The lever rests where the bus really is, so a refused request (R while moving)
-    /// slides back and never lights. Bottom right, or left of the pedals with the touch controls. Built by HudTouchLayout.
+    /// slides back and never lights. Bottom right, or above the pedals with the touch controls. Built by HudTouchLayout.
     /// Requests go through <see cref="BusInput.SelectorPick"/>; BusController applies them with its interlocks.
     /// </summary>
     public class GearSelectorHud : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
@@ -18,7 +18,7 @@ namespace BharatBus
         const float PicW = 168f, PicH = 488f, PicStep = 128.56f, Scale = 82f / 140f;      // measured in the pictures; the strip is 82 units wide on screen
         static readonly string[] Words = { "DRIVE", "NEUTRAL", "REVERSE" };
         static readonly BusController.Selector[] Order = { BusController.Selector.D, BusController.Selector.N, BusController.Selector.R };
-        BusController bus; MobileControlsLayout touch; RectTransform root, lever; GameObject caption; Image light; Text knobLetter, word; CanvasGroup wordGroup; float wordT; int lastSel = -1;
+        BusController bus; MobileControlsLayout touch; HudTouchLayout layout; RectTransform root, lever; GameObject caption; Image light; Text knobLetter, word; CanvasGroup wordGroup; float wordT; int lastSel = -1;
         readonly Text[] letters = new Text[3];
         float at = 1f; bool dragging; int layoutKey = -1;      // at: lever position, 0 = D, 1 = N, 2 = R
 
@@ -52,10 +52,11 @@ namespace BharatBus
         /// <summary>Puts the gate where the current controls leave room; does work only when that changes.</summary>
         void Place()
         {
-            int key = TouchOn ? 1 : 0; if (key == layoutKey) return; layoutKey = key; bool t = key == 1;
+            if (!layout) layout = touch ? touch.GetComponent<HudTouchLayout>() : null;
+            float b = TouchOn && layout ? layout.SwitchBase : 0f; int key = (int)b; bool tight = layout && layout.Tight; if (key == layoutKey) return; layoutKey = key; bool t = key > 0;
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(1, 0);
-            root.anchoredPosition = t ? new Vector2(-346, 20) : new Vector2(-24, 52);      // touch: left of the pedals
-            caption.SetActive(!t);
+            root.anchoredPosition = t ? new Vector2(-24, tight ? b : b + 27) : new Vector2(-24, 52);      // touch: right edge, above the pedals with a clear gap
+            root.localScale = Vector3.one * (Scale * (tight ? HudTouchLayout.TightScale : 1f)); caption.SetActive(!t);
         }
 
         void Refresh()
@@ -73,7 +74,17 @@ namespace BharatBus
         {
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(root, e.position, null, out var p)) at = Mathf.Clamp(1f - (p.y - root.rect.center.y) / PicStep, 0f, 2f);
         }
-        public void OnEndDrag(PointerEventData e) { dragging = false; Pick(Shown); }
+        public void OnEndDrag(PointerEventData e) { dragging = false; Tap(Shown); }
+
+        const float NeutralMaxKmh = 10f;
+
+        /// <summary>A press on the screen lever: N by a stray thumb at speed would let the bus roll free downhill, so it is
+        /// refused there (the keys still allow it; R is refused by the bus itself).</summary>
+        void Tap(BusController.Selector s)
+        {
+            if (s == BusController.Selector.N && bus && bus.Selected != s && bus.SpeedKmh > NeutralMaxKmh) { GameManager.I?.Message("Slow down to select N", MsgKind.Warn); return; }
+            Pick(s);
+        }
 
         static void Pick(BusController.Selector s)
         {
@@ -94,7 +105,7 @@ namespace BharatBus
                 var s = Order[i]; float h = i == 1 ? PicStep : (PicH - PicStep) / 2, y = i == 1 ? 0 : (1 - i) * (PicStep + h) / 2;
                 var hit = UiKit.Shape(root, "Gear" + s, Color.clear); hit.raycastTarget = true; Centre(hit.rectTransform, new Vector2(0, y), new Vector2(PicW, h));
                 var b = hit.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.navigation = new Navigation { mode = Navigation.Mode.None };
-                b.onClick.AddListener(() => Pick(s));
+                b.onClick.AddListener(() => Tap(s));
             }
             var pill = UiKit.Shape(root, "Word", new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.82f), 16); Centre(pill.rectTransform, new Vector2(0, PicH / 2 + 26), new Vector2(180, 52));
             wordGroup = pill.gameObject.AddComponent<CanvasGroup>(); wordGroup.alpha = 0; wordGroup.blocksRaycasts = false;

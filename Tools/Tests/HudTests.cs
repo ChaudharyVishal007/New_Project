@@ -117,12 +117,12 @@ public static class HudTests
             Check("09 the clean-view button hides the information panels (pause and touch controls stay) and brings them back", cv && hidden && kept && restored,
                   $"button {(bool)cv}, hidden {hidden}, controls kept {kept}, restored {restored}");
 
-            // 10 the tray: six switches with names, all pressable targets inside the safe area, clear of the wheel; it closes again
+            // 10 the tray: its switches with names, all pressable targets inside the safe area, clear of the wheel; it closes again
             bool closed0 = !touchLayout.TrayOpen; touchLayout.ToggleTray(); await Frames(3); var trayRt = Named("Tray");
             var inTray = trayRt ? trayRt.GetComponentsInChildren<Image>().Where(i => i.transform.parent == trayRt && i.raycastTarget && (i.GetComponent<Button>() || i.GetComponent<MobileButton>())).Select(i => i.name).ToList() : new List<string>();
             var wheelRt = Named("SteeringWheel"); bool clear = trayRt && ScreenRect(trayRt).xMin >= sa.xMin && !(wheelRt && ScreenRect(trayRt).Overlaps(ScreenRect(wheelRt)));
             touchLayout.ToggleTray(); await Frames(2);
-            Check("10 the four-dot button opens a tray with the six rarely used switches and closes it", closed0 && inTray.Count == 6 && clear && !touchLayout.TrayOpen, $"{string.Join(", ", inTray)}; clear {clear}, closed again {!touchLayout.TrayOpen}");
+            Check("10 the four-dot button opens a tray with the rarely used switches and closes it", closed0 && inTray.Count == (HudZones.Wide ? 4 : 5) && clear && !touchLayout.TrayOpen, $"{string.Join(", ", inTray)}; clear {clear}, closed again {!touchLayout.TrayOpen}");
 
             // 11 doors: the button shows while the bus stands and goes away when it drives
             var doorB = Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(b => b.name == "Door"); await Task.Delay(300); await Frames(3); bool standing = doorB.gameObject.activeInHierarchy;
@@ -130,14 +130,29 @@ public static class HudTests
             body.linearVelocity = body.angularVelocity = Vector3.zero; body.position = p0; body.rotation = q0; await Task.Delay(400); await Frames(3);
             Check("11 the doors button shows at a standstill and hides while driving", standing && !driving && doorB.gameObject.activeInHierarchy, $"standing {standing}, at {v:0} km/h {driving}, standing again {doorB.gameObject.activeInHierarchy}");
 
-            // 13 a tablet shape (4:3): the same panels and controls, nothing outside, nothing covered
+            // 14 no mistaken presses: the pedals stand apart from every other control and from each other; the map is not among the right-hand controls
+            float Gap(RectTransform x, RectTransform y) { var p = ScreenRect(x); var q = ScreenRect(y); float dx = Mathf.Max(0, Mathf.Max(p.xMin - q.xMax, q.xMin - p.xMax)), dy = Mathf.Max(0, Mathf.Max(p.yMin - q.yMax, q.yMin - p.yMax)); return Mathf.Sqrt(dx * dx + dy * dy) * 1080f / Screen.height; }
+            var brakeRt = Named("Brake"); var accRt = Named("Accelerator"); var near = new List<string>(); float least = 9999f; string who = "";
+            foreach (var c in all.Where(p => p.r && p.r != brakeRt && p.r != accRt)) foreach (var ped in new[] { brakeRt, accRt }) { float g = Gap(c.r, ped); if (g < least) { least = g; who = $"{c.n}-{ped.name}"; } if (g < 60f) near.Add($"{c.n}-{ped.name} {g:0}"); }
+            float between = Gap(brakeRt, accRt); bool mapLeft = !Named("NavMap") || !gearHud || Gap(Named("NavMap"), gearHud.Gate) >= 60f;
+            Check("14 every control is at least 60 units from the pedals, the pedals 36 from each other, the map 60 from the gear lever", near.Count == 0 && between >= 36f && mapLeft, $"nearest {who} {least:0}; between pedals {between:0}; map clear {mapLeft}; too near: {(near.Count == 0 ? "none" : string.Join(", ", near))}");
+
+            // 13 a tablet shape (4:3), 15 the largest text and button size: the same panels and controls, nothing outside, nothing covered
+            List<string> Faults(Rect area, out int count)
+            {
+                var now = all.Where(p => p.r && p.r.gameObject.activeInHierarchy).ToList(); if (doorB.gameObject.activeInHierarchy && !now.Any(p => p.n == "Door")) now.Add((n: "Door", r: (RectTransform)doorB.transform)); count = now.Count;
+                var bad = now.Where(p => { var s = ScreenRect(p.r); return s.xMin < area.xMin - 1 || s.xMax > area.xMax + 1 || s.yMin < area.yMin - 1 || s.yMax > area.yMax + 1; }).Select(p => p.n + " outside").ToList();
+                for (int i = 0; i < now.Count; i++) for (int j = i + 1; j < now.Count; j++)
+                { var hub = new[] { now[i].n, now[j].n }; if (!(hub.Contains("SteeringWheel") && hub.Contains("Horn")) && ScreenRect(now[i].r).Overlaps(ScreenRect(now[j].r))) bad.Add($"{now[i].n}×{now[j].n}"); }
+                return bad;
+            }
             var wide = SafeAreaFitter.Simulated; float w43 = Screen.height * 4f / 3f; var tab = new Rect((Screen.width - w43) / 2f, 0, w43, Screen.height); SafeAreaFitter.Simulated = tab; await Task.Delay(500); await Frames(4);
-            var now = all.Where(p => p.r && p.r.gameObject.activeInHierarchy).ToList(); if (doorB.gameObject.activeInHierarchy && !now.Any(p => p.n == "Door")) now.Add((n: "Door", r: (RectTransform)doorB.transform));
-            var bad = now.Where(p => { var s = ScreenRect(p.r); return s.xMin < tab.xMin - 1 || s.xMax > tab.xMax + 1 || s.yMin < -1 || s.yMax > Screen.height + 1; }).Select(p => p.n + " outside").ToList();
-            for (int i = 0; i < now.Count; i++) for (int j = i + 1; j < now.Count; j++)
-            { var hub = new[] { now[i].n, now[j].n }; if (!(hub.Contains("SteeringWheel") && hub.Contains("Horn")) && ScreenRect(now[i].r).Overlaps(ScreenRect(now[j].r))) bad.Add($"{now[i].n}×{now[j].n}"); }
-            SafeAreaFitter.Simulated = wide; await Task.Delay(300); await Frames(3);
-            Check("13 on a tablet shape (4:3) nothing is outside the screen or covered either", now.Count >= 17 && bad.Count == 0, $"{now.Count} items; {(bad.Count == 0 ? "none" : string.Join(", ", bad))}");
+            var bad43 = Faults(tab, out int n43); SafeAreaFitter.Simulated = wide; await Task.Delay(300); await Frames(3);
+            Check("13 on a tablet shape (4:3) nothing is outside the screen or covered either", n43 >= 17 && bad43.Count == 0, $"{n43} items; {(bad43.Count == 0 ? "none" : string.Join(", ", bad43))}");
+            float text0 = UiScale.Text, touch0 = UiScale.Touch; List<string> badBig; int nBig;
+            try { UiScale.SetText(1.5f); UiScale.SetTouch(1.5f); await Task.Delay(600); await Frames(4); badBig = Faults(sa, out nBig); } finally { UiScale.SetText(text0); UiScale.SetTouch(touch0); }
+            await Task.Delay(500); await Frames(4);
+            Check("15 with the largest text and buttons nothing is outside the screen or covered either", nBig >= 17 && badBig.Count == 0, $"{nBig} items; {(badBig.Count == 0 ? "none" : string.Join(", ", badBig))}");
 
             // 12 every picture of the button set exists, and without touch controls the switches stay while wheel and pedals go
             layout.forceOnPC = false; layout.Refresh(); await Task.Delay(200); await Frames(3);

@@ -16,7 +16,7 @@ Lamp_Head / Lamp_Brake / Lamp_Reverse / Lamp_IndicatorL / Lamp_IndicatorR, door 
 """
 import bpy, bmesh, sys, os, json, math, zipfile
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "."
@@ -153,6 +153,73 @@ def side_uv(o, P):
             lp[uv].uv = (min(0.999, max(0.001, (co.y + P["L"] / 2) / P["L"])), min(0.999, max(0.001, (co.z - P["skirt"]) / (P["H"] - P["skirt"]))))
     bm.to_mesh(me); bm.free()
 
+# ---------------------------------------------------------------- the midi's own cockpit
+def midi_cockpit(P, inner, M_TRIM, M_STEEL):
+    """Compact one-piece dash of a light midi bus: pale moulded top, a low rounded hood over two dials with a warning-lamp row,
+    air vents, dash-mounted gear lever, two-spoke wheel. ORIGINAL design for the class (APPROXIMATION), not any make's dashboard.
+    Returns the moving parts (wheel, needles, pedals), each with its origin on its pivot."""
+    W, FL, yF = P["W"], P["floor"], -P["L"] / 2; X = -W / 2 + 0.58
+    pale = mat("DashPale", (0.36, 0.37, 0.36, 1), 0.0, 0.7); face = mat("DialFace", (0.012, 0.013, 0.016, 1), 0.0, 0.5)
+    ink = mat("DialInk", (0.9, 0.92, 0.9, 1), 0.0, 0.5, emit=(0.42, 0.44, 0.42, 1)); hot = mat("DialNeedle", (0.95, 0.22, 0.04, 1), 0.0, 0.4, emit=(0.7, 0.12, 0.02, 1))
+    red = mat("LampOff", (0.16, 0.03, 0.02, 1), 0.0, 0.4)
+    inner.append(box("DashTop", -W / 2 + 0.06, W / 2 - 0.06, yF + 0.14, yF + 0.50, FL + 0.40, FL + 0.52, pale, bevel=0.05, seg=3))
+    n = Vector((0, 0.872, 0.490)); u = Vector((-1, 0, 0)); v = n.cross(u); M = Matrix((u, v, n)).transposed().to_4x4(); M.translation = Vector((X, yF + 0.53, FL + 0.72))
+    def slab(name, pts, z0, z1, m, bevel=0.0):
+        bm = bmesh.new(); f = bm.faces.new([bm.verts.new((a, b, z0)) for a, b in pts]); e = bmesh.ops.extrude_face_region(bm, geom=[f])
+        for g in e["geom"]:
+            if isinstance(g, bmesh.types.BMVert): g.co.z = z1
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m); o = link(bpy.data.objects.new(name, me)); o.matrix_world = M
+        if bevel: md = o.modifiers.new("b", "BEVEL"); md.width = bevel; md.segments = 3; md.limit_method = "ANGLE"; apply(o)
+        return o
+    ring = lambda r, k, a0=0.0, sx=1.0, sy=1.0: [(math.cos(a0 + 2 * math.pi * i / k) * r * sx, math.sin(a0 + 2 * math.pi * i / k) * r * sy) for i in range(k)]
+    sup = lambda a, b, e, k=40: [(math.copysign(abs(math.cos(q)) ** e, math.cos(q)) * a, math.copysign(abs(math.sin(q)) ** e, math.sin(q)) * b) for q in (2 * math.pi * i / k for i in range(k))]
+    # hood: a rounded shell around the panel, open towards the driver, standing on the dash
+    outer, hole = sup(0.232, 0.128, 0.55), sup(0.206, 0.100, 0.55); bm = bmesh.new(); loops = [[bm.verts.new((a, b, z)) for a, b in pts] for pts, z in ((outer, -0.20), (outer, 0.050), (hole, 0.056), (hole, -0.004))]
+    for l0, l1 in zip(loops, loops[1:]):
+        for i in range(len(l0)): k = (i + 1) % len(l0); bm.faces.new((l0[i], l0[k], l1[k], l1[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new("Hood"); bm.to_mesh(me); bm.free(); me.materials.append(M_TRIM); hood = link(bpy.data.objects.new("Hood", me)); hood.matrix_world = M
+    for q in me.polygons: q.use_smooth = True
+    inner.append(hood); inner.append(slab("Panel", sup(0.208, 0.102, 0.55), -0.010, -0.003, face))
+    fnt = bpy.data.fonts.load(os.path.abspath("Assets/BharatBus/Fonts/BarlowCondensed-SemiBold.ttf")) if os.path.exists("Assets/BharatBus/Fonts/BarlowCondensed-SemiBold.ttf") else None
+    def text(s, a, b, size):
+        cu = bpy.data.curves.new("T", "FONT"); cu.body = s; cu.size = size; cu.align_x = cu.align_y = "CENTER"; cu.resolution_u = 2
+        if fnt: cu.font = fnt
+        o = link(bpy.data.objects.new("T", cu)); o.matrix_world = M @ Matrix.Translation((a, b, 0.001)); bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); mw = o.matrix_world.copy(); bpy.data.objects.remove(o); me.materials.clear(); me.materials.append(ink); q = link(bpy.data.objects.new("DialText", me)); q.matrix_world = mw; inner.append(q)
+    moving = []; R = 0.078
+    for name, cx, top, step, minor, unit, lab in (("SpeedNeedle", -0.098, 100, 20, 10, "km/h", 1), ("RpmNeedle", 0.098, 30, 5, 5, "rpm x100", 1)):
+        rim = ring(R + 0.006, 48); inn = ring(R + 0.001, 48); bm = bmesh.new(); a = [bm.verts.new((x + cx, y - 0.004, 0.0005)) for x, y in rim]; b = [bm.verts.new((x + cx, y - 0.004, 0.006)) for x, y in inn]
+        for i in range(48): k = (i + 1) % 48; bm.faces.new((a[i], a[k], b[k], b[i]))
+        me = bpy.data.meshes.new("Rim"); bm.to_mesh(me); bm.free(); me.materials.append(M_STEEL); o = link(bpy.data.objects.new("Rim", me)); o.matrix_world = M; inner.append(o)
+        val = 0
+        while val <= top:
+            q = math.radians(210 - 240 * val / top); big = val % step == 0; d = Vector((math.cos(q), math.sin(q))); s = Vector((-d.y, d.x)) * (0.0014 if big else 0.0008); r0 = R - (0.013 if big else 0.008); c = Vector((cx, -0.004))
+            inner.append(slab("Tick", [tuple(c + d * r0 - s), tuple(c + d * r0 + s), tuple(c + d * R + s), tuple(c + d * R - s)][::-1], 0.0005, 0.001, ink))
+            if big: t = c + d * (R - 0.026); text(str(val), t.x, t.y, 0.017)
+            val += minor
+        text(unit, cx, -0.050, 0.011)
+        bm = bmesh.new(); vs = [bm.verts.new(p) for p in ((-0.0030, -0.016, 0.008), (0.0030, -0.016, 0.008), (0.0010, R - 0.010, 0.008), (-0.0010, R - 0.010, 0.008))]; bm.faces.new(vs); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.010, radius2=0.008, depth=0.008, matrix=Matrix.Translation((0, 0, 0.008)))
+        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(hot); o = link(bpy.data.objects.new(name, me)); o.matrix_world = M @ Matrix.Translation((cx, -0.004, 0)); moving.append(o)
+    for i in range(5): inner.append(slab("Lamp", [(x + (i - 2) * 0.022, y + 0.084) for x, y in ring(0.0055, 12)], 0, 0.0015, red))
+    # vents and radio slot along the dash front, gear lever on the dash beside the driver
+    for x in (X - 0.42, X + 0.36, 0.35, 0.95):
+        inner.append(box("Vent", x - 0.07, x + 0.07, yF + 0.495, yF + 0.515, FL + 0.43, FL + 0.49, M_TRIM, bevel=0.008))
+    gx, gy, gz = X + 0.34, yF + 0.60, FL + 0.50
+    inner += [box("GearPod", gx - 0.07, gx + 0.07, yF + 0.44, gy + 0.05, FL + 0.36, gz, pale, bevel=0.03), rod("GearRod", (gx, gy, gz - 0.02), (gx - 0.02, gy + 0.09, gz + 0.17), 0.009, M_STEEL), cyl("GearKnob", 0.026, 0.05, (gx - 0.022, gy + 0.10, gz + 0.19), (math.radians(-25), 0, 0), M_TRIM)]
+    # wheel: two broad spokes and a flat round pad
+    wc = (X, yF + 0.88, FL + 0.76); rot = (math.radians(-40), 0, 0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.225, minor_radius=0.0155, location=wc, rotation=rot, major_segments=48, minor_segments=10)
+    sw = bpy.context.active_object; sw.data.materials.append(M_TRIM); MW = sw.matrix_world.copy(); parts = [sw]
+    for s in (-1, 1): o = box("Spoke", *sorted((s * 0.05, s * 0.218)), -0.045, -0.005, -0.016, -0.004, M_TRIM, bevel=0.005); o.matrix_world = MW; parts.append(o)
+    o = cyl("Pad", 0.072, 0.034, (0, 0, 0), (0, 0, 0), M_TRIM, verts=32); o.matrix_world = MW @ Matrix.Translation((0, -0.012, -0.012)); parts.append(o)
+    for o in parts:
+        for q in o.data.polygons: q.use_smooth = o.name.startswith("Torus")
+    sw = join(parts, "SteeringWheel", None); moving.append(sw)
+    inner.append(rod("SteeringColumn", wc, (X, yF + 0.50, FL + 0.30), 0.032, M_TRIM))
+    for name, dx, w, h in (("Pedal_Accel", -0.17, 0.036, 0.20), ("Pedal_Brake", -0.03, 0.045, 0.10), ("Pedal_Clutch", 0.13, 0.045, 0.10)):
+        o = box(name, -w, w, -0.012, 0.0, 0.0, h, M_TRIM, bevel=0.005); o.location = (X + dx, yF + 0.70, FL + 0.03); o.rotation_euler = (math.radians(35), 0, 0); moving.append(o)
+    return moving
+
 # ---------------------------------------------------------------- one bus
 def build(P):
     global scn
@@ -281,9 +348,12 @@ def build(P):
     inner.append(box("EngineHump", -0.30, 0.45, yF + 0.6, yF + 1.55, FL, FL + 0.48, M_TRIM, bevel=0.06))
     inner.append(box("DriverSeat", -W / 2 + 0.30, -W / 2 + 0.85, yF + 1.30, yF + 1.80, FL + 0.38, FL + 0.50, M_SEAT, bevel=0.03))
     inner.append(box("DriverBack", -W / 2 + 0.30, -W / 2 + 0.85, yF + 1.76, yF + 1.86, FL + 0.50, FL + 1.25, M_SEAT, bevel=0.03))
-    wheel = bpy.ops.mesh.primitive_torus_add(major_radius=0.24, minor_radius=0.022, location=(-W / 2 + 0.58, yF + 0.88, FL + 0.78), rotation=(math.radians(-62), 0, 0), major_segments=24, minor_segments=6)
-    sw = bpy.context.active_object; sw.name = "SteeringWheel"; sw.data.materials.append(M_TRIM); inner.append(sw)
-    inner.append(rod("SteeringColumn", (-W / 2 + 0.58, yF + 0.88, FL + 0.78), (-W / 2 + 0.58, yF + 0.55, FL + 0.42), 0.03, M_TRIM))
+    moving = []
+    if P["scheme"] == "midi": moving = midi_cockpit(P, inner, M_TRIM, M_STEEL)
+    else:
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.24, minor_radius=0.022, location=(-W / 2 + 0.58, yF + 0.88, FL + 0.78), rotation=(math.radians(-62), 0, 0), major_segments=24, minor_segments=6)
+        sw = bpy.context.active_object; sw.name = "SteeringWheel"; sw.data.materials.append(M_TRIM); inner.append(sw)
+        inner.append(rod("SteeringColumn", (-W / 2 + 0.58, yF + 0.88, FL + 0.78), (-W / 2 + 0.58, yF + 0.55, FL + 0.42), 0.03, M_TRIM))
     # passenger seats: rows from behind the front door (or the driver) to the rear bench
     first = max(yF + 2.05, -P["doors"][0][1] + 0.25) if P["scheme"] == "ordinary" else -P["doors"][0][1] + 0.2
     last = yR - 1.05 if P["rear_bench"] else yR - 0.6
@@ -346,6 +416,7 @@ def build(P):
         c = o.copy(); c.data = o.data.copy(); scn.collection.objects.link(c); lod1.append(c)
     by_mat([shell] + glass + trim + inner, "L0", lod[0])
     by_mat(lod1, "L1", lod[1])
+    for o in moving: o.parent = lod[0]                               # separate nodes: the game turns them
     blk = box("Block", -W / 2, W / 2, yF, yR, SK, H, M_BODY, bevel=0.12, seg=1); side_uv(blk, P); blk.parent = lod[2]
 
     # ---- export GLB

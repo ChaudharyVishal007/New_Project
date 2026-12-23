@@ -77,7 +77,9 @@ namespace BharatBus
         public enum EngineState { Off, Starting, Running, Stopping }
         [Header("Engine state")]
         [Tooltip("Start the engine automatically shortly after the scene loads (plays the start sequence).")]
-        public bool autoStart = true;
+        static bool startOnLoad;
+        /// <summary>For tests: start the engine by itself when a scene loads. In the game the player starts it.</summary>
+        public static void StartEngineOnLoad(bool on) => startOnLoad = on;
         public float crankTime = 1.6f, catchTime = 0.9f, crankRpm = 190f;
 
         [Header("Steering & stability")]
@@ -199,7 +201,7 @@ namespace BharatBus
         {
             if (BusInput.I) { BusInput.I.OnEngine += ToggleEngine; BusInput.I.OnSelectorStep += StepFromInput; BusInput.I.OnSelectorPick += PickFromInput; }
             if (!GearAssist) SetSelector(Selector.N);      // the engine starts in N; the driver picks D
-            if (autoStart && Application.isPlaying) Invoke(nameof(StartEngine), 0.6f);
+            if (startOnLoad && Application.isPlaying) Invoke(nameof(StartEngine), 0.6f);
         }
 
         void OnDestroy() { if (BusInput.I) { BusInput.I.OnEngine -= ToggleEngine; BusInput.I.OnSelectorStep -= StepFromInput; BusInput.I.OnSelectorPick -= PickFromInput; } }

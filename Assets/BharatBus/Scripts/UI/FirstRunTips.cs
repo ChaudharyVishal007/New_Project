@@ -27,7 +27,7 @@ namespace BharatBus
                 return new[]
                 {
                     ("Steering", $"Steer with the on-screen wheel, tilt or arrow buttons (choose in Settings), or {K(GameKey.SteerLeft)} / {K(GameKey.SteerRight)} on a keyboard. Hill roads are narrow: slow down before the bends."),
-                    ("Accelerate, brake, reverse", $"Right pedal or {K(GameKey.Accelerate)} to accelerate, left pedal or {K(GameKey.Brake)} to brake. Hold the brake when stopped to engage reverse; the pedals then swap. {K(GameKey.Handbrake)} is the handbrake."),
+                    ("Accelerate, brake, reverse", $"Right pedal or {K(GameKey.Accelerate)} to accelerate, left pedal or {K(GameKey.Brake)} to brake. Pick D to drive, N for neutral or R to reverse with the gear switch ({K(GameKey.SelectorUp)} / {K(GameKey.SelectorDown)}); stop the bus before changing direction. {K(GameKey.Handbrake)} is the handbrake."),
                     ("Doors and stops", $"Stop beside a bus stop and open the doors (door button or {K(GameKey.Door)}). Passengers board and leave only while the bus is stopped with the doors open. Close them before you drive off."),
                     ("Indicators, horn, lights", $"Indicate before turns and stops ({K(GameKey.IndicatorLeft)} / {K(GameKey.IndicatorRight)}, {K(GameKey.Hazard)} for hazards). Horn: {K(GameKey.Horn)}. Lights: {K(GameKey.Lights)}. Engine on / off: {K(GameKey.Engine)}."),
                     ("Navigation", "The map shows the route, the next stop and the next turn; a chime sounds before every junction and hairpin. Arrive at the destination stand to finish the trip."),

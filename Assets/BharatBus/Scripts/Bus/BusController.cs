@@ -105,14 +105,17 @@ namespace BharatBus
         public enum Selector { D, N, R }
         public bool Neutral { get; private set; }
         public Selector Selected => Neutral ? Selector.N : Reverse ? Selector.R : Selector.D;
-        /// <summary>Gear assist (default on, per device): D is chosen after the engine starts and when the accelerator is
+        /// <summary>Gear assist (default off since 2026-12-23: the driver picks D, N or R; per device). On: D is chosen after the engine starts and when the accelerator is
         /// pressed in N, and holding the brake at a standstill selects R (the pedals swap in R). Off = manual selector with all
         /// interlocks: the engine cranks only in N; D and R only below <see cref="selectMaxKmh"/>; the accelerator drives in R.</summary>
         public static bool GearAssist
         {
-            get => PlayerPrefs.GetInt("bharatbus_gear_assist", 1) == 1;
-            set { PlayerPrefs.SetInt("bharatbus_gear_assist", value ? 1 : 0); PlayerPrefs.Save(); }
+            get => assistOverride ?? PlayerPrefs.GetInt("bharatbus_gear_assist_2", 0) == 1;      // new key: the old one was saved as "on" by default
+            set { if (assistOverride.HasValue) { assistOverride = value; return; } PlayerPrefs.SetInt("bharatbus_gear_assist_2", value ? 1 : 0); PlayerPrefs.Save(); }
         }
+        static bool? assistOverride;
+        /// <summary>For tests: use this value and leave the player's saved setting alone; null = the saved setting.</summary>
+        public static void OverrideGearAssist(bool? value) => assistOverride = value;
         public float selectMaxKmh = 3f;
         public event Action<Selector> OnSelectorChanged;
         public int Gear { get; private set; } = 1;   // 1..n, 0 while shifting
@@ -145,7 +148,7 @@ namespace BharatBus
         public event Action<bool> OnReverseChanged;
 
         Rigidbody rb;
-        float reverseTimer, shiftTimer, doorWarnTimer, steerAngle, shiftCooldown;
+        float neutralHintT, reverseTimer, shiftTimer, doorWarnTimer, steerAngle, shiftCooldown;
         int pendingGear = 1;
         float engineT;
         Vector3 lastVel;
@@ -195,6 +198,7 @@ namespace BharatBus
         void Start()
         {
             if (BusInput.I) { BusInput.I.OnEngine += ToggleEngine; BusInput.I.OnSelectorStep += StepFromInput; BusInput.I.OnSelectorPick += PickFromInput; }
+            if (!GearAssist) SetSelector(Selector.N);      // the engine starts in N; the driver picks D
             if (autoStart && Application.isPlaying) Invoke(nameof(StartEngine), 0.6f);
         }
 
@@ -253,6 +257,8 @@ namespace BharatBus
 
             bool assist = GearAssist;
             if (assist && Neutral && thr > 0 && Engine == EngineState.Running) SetSelector(Selector.D);   // assist: N → D on the accelerator
+            neutralHintT -= dt;
+            if (!assist && Neutral && thr > 0 && Engine == EngineState.Running && SpeedKmh < 1f && neutralHintT <= 0f) { neutralHintT = 8f; GameManager.I?.Message("In neutral: select D to drive or R to reverse", MsgKind.Info); }
             // --- automatic reverse (gear assist): hold brake while stopped ---
             if (assist && !Neutral)
             {

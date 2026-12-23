@@ -46,8 +46,8 @@ fresh_play() {
   $U command editor.playmode start >/dev/null 2>&1
   wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
   sleep 12   # scene start-up (terrain, navigation data, quality profile)
-  # suites stay deterministic: traffic off (TrafficTests turns it on itself)
-  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); return 1;' --timeout 120 >/dev/null 2>&1
+  # suites stay deterministic: traffic off (TrafficTests turns it on itself); automatic gear selection on, because they drive with the pedals only (GearTests covers manual)
+  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.BusController.OverrideGearAssist(true); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.Select(BharatBus.BusController.Selector.D); return 1;' --timeout 120 >/dev/null 2>&1
   sleep 8   # P6-01: the title held the scene paused until now; let the engine start-up and ambience settle
   [[ $(editor_state) == playing ]]
 }

@@ -48,6 +48,7 @@ namespace BharatBus
             var dash = FindFirstObjectByType<MobileDash>();
             if (dash && dash.speedText) { var card = dash.speedText.transform.parent; if (card && card.name == "Dash") card.gameObject.SetActive(false); }
             Build();
+            if (!GetComponent<GearSelectorHud>()) gameObject.AddComponent<GearSelectorHud>();
         }
 
         void OnDestroy() { if (lights) lights.OnBlink -= Blink; }

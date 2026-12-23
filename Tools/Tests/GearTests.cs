@@ -1,6 +1,6 @@
 // Brief 4 (PLAY MODE): the D / N / R gear selector (BusController.Select, gear assist, keys, touch buttons, cluster).
 //   unity command script run --file Tools/Tests/GearTests.cs --entry GearTests.Run --timeout 600
-// Gear assist on (default) keeps the old behaviour (auto D, hold brake for R); off = manual selector with interlocks.
+// Manual selector with interlocks is the default (user decision 2026-12-23); gear assist (auto D, hold brake for R) is a setting.
 // Short drives from the bus stand only (3 s). State is restored: assist setting, D selected, engine running.
 using System.Collections.Generic;
 using System.Linq;
@@ -87,6 +87,28 @@ public static class GearTests
             inp.mAccel = true; await Until(() => bus.Selected == BusController.Selector.D, 4f); var back = bus.Selected; inp.mAccel = false;
             await Stop();
             Check("08 gear assist keeps hold-brake-for-reverse and accelerator-for-drive", held == BusController.Selector.R && back == BusController.Selector.D, $"held {held}, then {back}");
+
+            // 09 manual: the foot brake only holds the bus, however long it is held
+            BusController.GearAssist = false; bus.Select(BusController.Selector.D); await Stop();
+            inp.mBrake = true; await Seconds(2.5f); var kept = bus.Selected; float vHeld = bus.SpeedKmh; inp.mBrake = false;
+            Check("09 manual: holding the brake at a standstill keeps D and the bus stands", kept == BusController.Selector.D && vHeld < 0.5f, $"{kept}, {vHeld:0.0} km/h after 2.5 s");
+
+            // 10 the D / N / R switch on the screen (no touch controls): real pointer hits, highlight follows, refused R does not light
+            var sw = Object.FindFirstObjectByType<GearSelectorHud>(); var es = UnityEngine.EventSystems.EventSystem.current;
+            bool Click(BusController.Selector s)
+            {
+                var b = sw.ButtonFor(s); var rt = (RectTransform)b.transform; var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                var pe = new UnityEngine.EventSystems.PointerEventData(es) { position = rt.TransformPoint(rt.rect.center) }; es.RaycastAll(pe, hits);
+                if (hits.Count == 0 || hits[0].gameObject != b.gameObject) return false;
+                UnityEngine.EventSystems.ExecuteEvents.Execute(b.gameObject, pe, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler); return true;
+            }
+            var seen = new List<string>(); bool all = sw && sw.Visible;
+            foreach (var s in new[] { BusController.Selector.N, BusController.Selector.R, BusController.Selector.N, BusController.Selector.D })
+            { if (!sw) break; bool hit = Click(s); await Seconds(0.5f); all &= hit && bus.Selected == s && sw.Shown == s; seen.Add($"{s}: hit {hit}, bus {bus.Selected}, lit {sw.Shown}"); }
+            Check("10 the D / N / R switch on the screen selects each position and shows it", all, sw ? string.Join("; ", seen) : "no switch");
+            inp.mAccel = true; await Seconds(3f); float vs = bus.SpeedKmh; bool hitR = sw && Click(BusController.Selector.R); await Seconds(0.3f); inp.mAccel = false;
+            Check("11 R clicked while moving is refused and does not light", hitR && vs > 3f && bus.Selected == BusController.Selector.D && sw.Shown == BusController.Selector.D, $"at {vs:0.0} km/h: bus {bus.Selected}");
+            await Stop();
         }
         finally
         {

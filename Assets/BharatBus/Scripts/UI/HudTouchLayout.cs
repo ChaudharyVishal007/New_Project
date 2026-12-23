@@ -6,31 +6,39 @@ using BharatBus.UI;
 namespace BharatBus
 {
     /// <summary>
-    /// UI stage 7: lays out and restyles the touch controls that the Android builder puts in the scene (canvas
-    /// <c>MobileUI</c>) on the UiKit design system, inside the safe area, following the approved HUD proposal:
-    /// steering bottom left with the indicators, horn and doors beside it, and the D / N / R selector (brief 4); brake and accelerator bottom right with a
-    /// grid of lights, hazard, camera, engine and parking brake. The controls keep their own components and wiring
-    /// (MobileButton, SteeringWheelUI, Button events): only their place, size and look change, so the scene is untouched.
-    /// Reset, graphics and steering mode leave the HUD (pause menu and settings have them). Buttons that switch
-    /// something light up while it is on, from the real state (lights, hazard, indicators, engine, doors, parking brake).
-    /// Display only: never changes game state. Strings are English and hard-coded (no localisation system yet).
+    /// Lays out the driving controls that the Android builder puts in the scene (canvas <c>MobileUI</c>) as 3D dashboard
+    /// buttons (compact layout, user request 2026-12-23; UI stage 7 before that). Two groups inside the safe area:
+    ///   Touch    – steering wheel with the horn in its hub (or arrows / tilt), indicators, brake and accelerator: phones only
+    ///   Switches – lights, parking brake and a tray with hazard, wipers, high beam, fog, air horn and engine; camera (top
+    ///              right); the doors button, which shows only when the bus is (nearly) standing or the doors are open; the gear
+    ///              lever: always there, so they can be clicked on a computer too
+    /// The controls keep their own components and wiring (MobileButton, SteeringWheelUI, Button events). A button lights
+    /// while its function is on, from the real state. Display only: never changes game state. Strings are English and
+    /// hard-coded (no localisation system yet).
     /// </summary>
     public class HudTouchLayout : MonoBehaviour
     {
         /// <summary>Controls moved off the HUD (pause menu / settings have them).</summary>
         public static readonly string[] Removed = { "Reset", "Graphics", "SteerMode" };
+        const float Size = 100f, Step = 108f, WheelSize = 330f, DoorSpeedKmh = 3f;
 
-        struct Toggle { public Image bg, border; public Graphic[] fg; public System.Func<bool> on; public bool lit; }
+        struct Toggle { public string name; public HudSprites.Layers layers; public Color colour; public System.Func<bool> on; public bool lit; }
         readonly List<Toggle> toggles = new List<Toggle>();
-        BusController bus; BusLights lights; BusDoor door; BusWipers wipers; BusAudioManager audioMgr; bool blinkOn; float refreshT;
+        BusController bus; BusLights lights; BusDoor door; BusWipers wipers; BusAudioManager audioMgr; MobileControlsLayout controls; bool blinkOn; float refreshT;
+        RectTransform touch, switches, tray, doorButton, column; Text doorLabel; HudSprites.Layers more; int placed = -1;
         static UiTheme Th => UiTheme.Current;
         /// <summary>For tests: the names of the controls that are lit now.</summary>
-        public IEnumerable<string> LitNames { get { foreach (var t in toggles) if (t.lit) yield return t.bg.name; } }
+        public IEnumerable<string> LitNames { get { foreach (var t in toggles) if (t.lit) yield return t.name; } }
         public bool Applied { get; private set; }
+        /// <summary>The group that is on screen with and without touch controls.</summary>
+        public RectTransform Switches => switches;
+        public bool TrayOpen => tray && tray.gameObject.activeSelf;
+        /// <summary>Opens or closes the tray with the rarely used switches.</summary>
+        public void ToggleTray() { if (!tray) return; tray.gameObject.SetActive(!TrayOpen); more.symbol.sprite = HudSprites.Get(TrayOpen ? "close" : "more"); refreshT = 0f; }
 
         void Start()
         {
-            bus = FindFirstObjectByType<BusController>();
+            bus = FindFirstObjectByType<BusController>(); controls = GetComponent<MobileControlsLayout>();
             lights = bus ? bus.GetComponent<BusLights>() : FindFirstObjectByType<BusLights>();
             door = bus ? bus.GetComponent<BusDoor>() : FindFirstObjectByType<BusDoor>();
             wipers = FindFirstObjectByType<BusWipers>(); audioMgr = bus ? bus.GetComponent<BusAudioManager>() : null;
@@ -44,158 +52,142 @@ namespace BharatBus
         void Update()
         {
             refreshT -= Time.unscaledDeltaTime;
-            if (refreshT > 0f) return;
+            if (refreshT > 0f || !Applied) return;
             refreshT = 0.1f;
+            Arrange();
             for (int i = 0; i < toggles.Count; i++)
             {
                 var t = toggles[i]; bool on = t.on != null && t.on();
                 if (on == t.lit) continue;
-                t.lit = on; toggles[i] = t; Paint(t);
+                t.lit = on; toggles[i] = t; HudSprites.Paint(t.layers, on, t.colour);
             }
+            bool open = door && door.IsOpenCommanded, show = door && !TrayOpen && (open || !bus || bus.SpeedKmh < DoorSpeedKmh);
+            if (doorButton.gameObject.activeSelf != show) doorButton.gameObject.SetActive(show);
+            string want = open ? "Close doors" : "Open doors"; if (doorLabel.text != want) doorLabel.text = want;
         }
-
-        static void Paint(Toggle t)
-        {
-            var th = Th; var c = t.lit ? th.charcoal : th.text;   // lit: solid mint with dark text (9:1), like the primary buttons
-            t.bg.color = t.lit ? th.accent : Glass;
-            t.border.color = t.lit ? th.accent : th.lineStrong;
-            foreach (var g in t.fg) g.color = c;
-        }
-
-        static Color Glass => new Color(Th.charcoal.r, Th.charcoal.g, Th.charcoal.b, 0.72f);
 
         void Apply()
         {
             if (Applied) return;
-            var touch = transform.Find("Touch"); if (!touch) return;
-            Applied = true;
-            var t = Th;
+            touch = transform.Find("Touch") as RectTransform; if (!touch) return;
+            Applied = true; var t = Th;
             // safe area: everything but the canvas itself moves under it
             var safe = UiKit.Rect(transform, "Safe"); UiKit.Fill(safe); safe.gameObject.AddComponent<SafeAreaFitter>();
+            switches = UiKit.Rect(safe, "Switches"); UiKit.Fill(switches);
             foreach (var n in new[] { "Touch", "Toast", "MapAttribution" }) { var c = transform.Find(n); if (c) c.SetParent(safe, false); }
-
             foreach (var n in Removed) { var c = touch.Find(n); if (c) c.gameObject.SetActive(false); }
 
-            // ---- bottom left: steering (one of three modes), then indicators / horn / doors
-            Place(touch, "SteeringWheel", new Vector2(0, 0), new Vector2(44 + 180, 32 + 180), new Vector2(360, 360));
-            var wheel = Find(touch, "SteeringWheel"); if (wheel) wheel.GetComponent<Image>().color = new Color(t.text.r, t.text.g, t.text.b, 0.9f);
+            // ---- phone: steering (one of three modes) with the horn, indicators above it, pedals
+            var wheel = touch.Find("SteeringWheel"); if (wheel) { var i = wheel.GetComponent<Image>(); i.sprite = HudSprites.Get("wheel"); i.color = Color.white; Place(wheel, Vector2.zero, new Vector2(44, 32) + Vector2.one * WheelSize / 2, Vector2.one * WheelSize); }
             var arrows = touch.Find("Arrows");
-            if (arrows)
-            {
-                Style(arrows, "SteerLeft", null, new Vector2(0, 0), new Vector2(44 + 80, 32 + 80), new Vector2(160, 160), Chevron.Left);
-                Style(arrows, "SteerRight", null, new Vector2(0, 0), new Vector2(44 + 80 + 180, 32 + 80), new Vector2(160, 160), Chevron.Right);
-            }
+            if (arrows) { Round(arrows.Find("SteerLeft"), "left", null, t.accent); Round(arrows.Find("SteerRight"), "right", null, t.accent); Place(arrows.Find("SteerLeft"), Vector2.zero, new Vector2(124, 112), Vector2.one * 160); Place(arrows.Find("SteerRight"), Vector2.zero, new Vector2(294, 112), Vector2.one * 160); }
             foreach (Transform c in touch)
-                if (c.GetComponent<Text>() && !c.GetComponent<Button>()) { c.GetComponent<Text>().font = t.BodyFont; c.GetComponent<Text>().color = t.text; Place(touch, c.name, new Vector2(0, 0), new Vector2(44 + 180, 32 + 60), new Vector2(360, 60)); }   // "Tilt the phone to steer"
+                if (c.GetComponent<Text>() && !c.GetComponent<Button>()) { var tx = c.GetComponent<Text>(); tx.font = t.BodyFont; tx.color = t.text; Place(c, Vector2.zero, new Vector2(209, 92), new Vector2(360, 60)); }
+            Round(touch.Find("Horn"), "horn", null, t.accent);
+            Round(touch.Find("IndicatorLeft"), "left", () => Ind(-1), t.accent); Round(touch.Find("IndicatorRight"), "right", () => Ind(1), t.accent);
+            Place(touch.Find("IndicatorLeft"), Vector2.zero, new Vector2(94, 424), Vector2.one * Size); Place(touch.Find("IndicatorRight"), Vector2.zero, new Vector2(324, 424), Vector2.one * Size);
+            Pedal(touch.Find("Accelerator"), "accelerator", new Vector2(-98, 158), new Vector2(131, 252)); Pedal(touch.Find("Brake"), "brake", new Vector2(-263, 142), new Vector2(152, 220));
 
-            float gx = 444, cell = 88, gap = 12;
-            Vector2 Cell(float x0, int col, int row) => new Vector2(x0 + col * (cell + gap) + cell / 2, 32 + row * (cell + gap) + cell / 2);
-            Style(touch, "IndicatorLeft", null, new Vector2(0, 0), Cell(gx, 0, 1), Vector2.one * cell, Chevron.Left, () => Ind(-1));
-            Style(touch, "IndicatorRight", null, new Vector2(0, 0), Cell(gx, 1, 1), Vector2.one * cell, Chevron.Right, () => Ind(1));
-            Style(touch, "Horn", "HORN", new Vector2(0, 0), Cell(gx, 0, 0), Vector2.one * cell);
-            Style(touch, "Door", "DOORS", new Vector2(0, 0), Cell(gx, 1, 0), Vector2.one * cell, Chevron.None, () => door && door.IsOpenCommanded);
+            // ---- always: a column of three beside the gear lever, bottom right; the tray opens to its left
+            column = UiKit.Rect(switches, "Column"); column.anchorMin = column.anchorMax = column.pivot = new Vector2(1, 0); column.sizeDelta = Vector2.zero;
+            Move("Handbrake", "park", column, new Vector2(1, 0), new Vector2(-160, 82), () => BusInput.I && BusInput.I.Handbrake, t.danger);
+            Move("Lights", "lights", column, new Vector2(1, 0), new Vector2(-160, 82 + Step), () => lights && lights.Mode != BusLights.LightMode.Off, t.accent);
+            var mb = Make("More", ToggleTray); more = Round(mb, "more", null, t.accent); mb.SetParent(column, false); Place(mb, new Vector2(1, 0), new Vector2(-160, 82 + Step * 2), Vector2.one * Size);
+            var panel = UiKit.Panel(column, PanelStyle.Glass, "Tray"); tray = panel.rectTransform; panel.raycastTarget = true;
+            tray.anchorMin = tray.anchorMax = tray.pivot = new Vector2(1, 0); tray.sizeDelta = new Vector2(424, 316); tray.anchoredPosition = new Vector2(-222, 32);
+            Make("Wipers", () => BusInput.I?.Wipers()); Make("HighBeam", () => BusInput.I?.HighBeam()); Make("Fog", () => BusInput.I?.FogLights());
+            if (!touch.Find("AirHorn")) { var ah = new GameObject("AirHorn", typeof(RectTransform), typeof(Image), typeof(MobileButton)); ah.transform.SetParent(touch, false); ah.GetComponent<MobileButton>().action = MobileButton.Action.AirHorn; }
+            InTray(0, "Hazard", "hazard", "Hazard", () => lights && lights.Hazard, t.warning);
+            InTray(1, "Wipers", "wiper", "Wiper", () => wipers && wipers.WantSweep, t.accent);      // lit while the wipers are meant to sweep (Auto: only in rain)
+            InTray(2, "HighBeam", "high", "High beam", () => lights && lights.HighBeam, t.accent);
+            InTray(3, "Fog", "fog", "Fog lamp", () => lights && lights.FogLights, t.accent);
+            InTray(4, "AirHorn", "airhorn", "Air horn", () => audioMgr && audioMgr.AirHornActive, t.accent);
+            InTray(5, "Engine", "engine", "Engine", () => bus && bus.Engine == BusController.EngineState.Running, t.accent);
+            tray.gameObject.SetActive(false);
+            Move("Camera", "camera", switches, new Vector2(1, 1), new Vector2(-286, -78), null, t.accent);      // left of the hide-panels and pause buttons (PauseMenu)
 
-            Make(touch, "Wipers", () => BusInput.I?.Wipers());
-            Style(touch, "Wipers", "WIPER", new Vector2(0, 0), Cell(gx, 0, 2), Vector2.one * cell, Chevron.None, () => wipers && wipers.WantSweep);   // lit while the wipers are meant to sweep (Auto: only in rain)
-            Make(touch, "HighBeam", () => BusInput.I?.HighBeam());
-            Style(touch, "HighBeam", "HIGH", new Vector2(0, 0), Cell(gx, 1, 2), Vector2.one * cell, Chevron.None, () => lights && lights.HighBeam);
-
-            // brief 4 step 5: the separate air horn (hold), above the wiper button
-            if (!touch.Find("AirHorn"))
+            // ---- doors: a wide button, bottom centre; the whole pill is the target
+            doorButton = touch.Find("Door") as RectTransform;
+            if (doorButton)
             {
-                var ah = new GameObject("AirHorn", typeof(RectTransform), typeof(Image), typeof(MobileButton)); ah.transform.SetParent(touch, false);
-                ah.GetComponent<MobileButton>().action = MobileButton.Action.AirHorn;
+                doorButton.SetParent(switches, false); Place(doorButton, new Vector2(0.5f, 0), new Vector2(0, 84), new Vector2(300, Size)); Clear(doorButton);
+                var bg = doorButton.GetComponent<Image>(); bg.sprite = UiKit.Rounded(50); bg.type = Image.Type.Sliced; bg.color = new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.78f); bg.raycastTarget = true;
+                var knob = UiKit.Shape(doorButton, "Knob", Color.white); Place(knob.transform, new Vector2(0, 0.5f), new Vector2(50, 0), Vector2.one * Size);
+                Add("Door", HudSprites.Button(knob, "door"), () => door && door.IsOpenCommanded, t.accent); knob.raycastTarget = false;
+                doorLabel = UiKit.Label(doorButton, "Open doors", TextStyle.H3); doorLabel.font = t.DisplayBoldFont; doorLabel.fontSize = 34; UiKit.Fill(doorLabel.rectTransform, 108, 0, 12, 0); doorLabel.alignment = TextAnchor.MiddleLeft;
+                if (!doorButton.GetComponent<UiPress>()) doorButton.gameObject.AddComponent<UiPress>();
             }
-            Style(touch, "AirHorn", "AIR", new Vector2(0, 0), Cell(gx, 0, 3), Vector2.one * cell, Chevron.None, () => audioMgr && audioMgr.AirHornActive);
-
-            // the D / N / R gear lever stands right of this grid: GearSelectorHud (it replaced three push buttons, 2026-12-23)
-
-            // ---- bottom right: accelerator, brake, then the switch grid
-            Pedal(touch, "Accelerator", "ACCEL", new Vector2(-(32 + 74), 32 + 150), new Vector2(148, 300), true);
-            Pedal(touch, "Brake", "BRAKE", new Vector2(-(200 + 88), 32 + 110), new Vector2(176, 220), false);
-            float rx = 416;
-            Vector2 RCell(int col, int row) => new Vector2(-(rx + (2 - col) * (cell + gap) + cell / 2), 32 + row * (cell + gap) + cell / 2);
-            Style(touch, "Lights", "LIGHTS", new Vector2(1, 0), RCell(0, 1), Vector2.one * cell, Chevron.None, () => lights && lights.Mode != BusLights.LightMode.Off);
-            // brief 4 step 4: fog lamps in the free right-grid cell; wipers and high beam in the free left-grid row (below)
-            Make(touch, "Fog", () => BusInput.I?.FogLights());
-            Style(touch, "Fog", "FOG", new Vector2(1, 0), RCell(2, 0), Vector2.one * cell, Chevron.None, () => lights && lights.FogLights);
-            Style(touch, "Hazard", "HAZARD", new Vector2(1, 0), RCell(1, 1), Vector2.one * cell, Chevron.None, () => lights && lights.Hazard);
-            Style(touch, "Camera", "CAMERA", new Vector2(1, 0), RCell(2, 1), Vector2.one * cell);
-            Style(touch, "Engine", "ENGINE", new Vector2(1, 0), RCell(0, 0), Vector2.one * cell, Chevron.None, () => bus && bus.Engine == BusController.EngineState.Running);
-            Style(touch, "Handbrake", "P BRAKE", new Vector2(1, 0), RCell(1, 0), Vector2.one * cell, Chevron.None, () => BusInput.I && BusInput.I.Handbrake);
+            var gear = UiKit.Rect(switches, "GearLever"); UiKit.Fill(gear); gear.gameObject.AddComponent<GearSelectorHud>();
 
             // ---- the message banner: centre band, briefly over the driver's view (MobileDash fades it)
             var toast = safe.Find("Toast") as RectTransform;
             if (toast)
             {
                 var img = toast.GetComponent<Image>(); img.sprite = UiKit.Rounded(t.radiusSheet); img.type = Image.Type.Sliced; img.color = new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.86f);
-                UiKit.Place(toast, new Vector2(0.5f, 1f), new Vector2(900, 120), new Vector2(0, -290));
-                var tx = toast.GetComponentInChildren<Text>(true); if (tx) { tx.font = t.BodyFont; tx.fontSize = t.sizeH3; tx.fontStyle = FontStyle.Bold; UiKit.Fill(tx.rectTransform, 28, 8, 28, 8); }
+                UiKit.Place(toast, new Vector2(0.5f, 1f), new Vector2(760, 84), new Vector2(0, -232));
+                var tx = toast.GetComponentInChildren<Text>(true); if (tx) { tx.font = t.BodyFont; tx.fontSize = 26; tx.fontStyle = FontStyle.Bold; UiKit.Fill(tx.rectTransform, 28, 8, 28, 8); }
             }
             var attr = safe.Find("MapAttribution") as RectTransform;
             if (attr) { var tx = attr.GetComponent<Text>(); tx.font = t.BodyFont; tx.fontSize = t.sizeCaption - 2; tx.color = new Color(t.text.r, t.text.g, t.text.b, 0.7f); attr.anchoredPosition = new Vector2(0, 6); }
             Update();
         }
 
-        bool Ind(int side) => lights && ((lights.Indicator == side || lights.Hazard) && blinkOn);
-
-        enum Chevron { None, Left, Right }
-
-        /// <summary>Creates a touch button the Android builder did not put in the scene (brief 4), if it is missing.</summary>
-        static void Make(Transform touch, string name, UnityEngine.Events.UnityAction onClick)
+        /// <summary>Moves what depends on the pedals (phone or computer) and on the steering mode; works only when that changes.</summary>
+        void Arrange()
         {
-            if (touch.Find(name)) return;
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(touch, false);
-            go.GetComponent<Button>().onClick.AddListener(onClick);
+            bool phone = touch.gameObject.activeInHierarchy, wheelMode = controls && controls.steeringWheel && controls.steeringWheel.activeSelf;
+            int key = (phone ? 1 : 0) + (wheelMode ? 2 : 0); if (key == placed) return; placed = key;
+            column.anchoredPosition = new Vector2(phone ? -340 : -16, 0);
+            // the horn is the wheel's hub (0.345 of its size; the button's metal rim is 0.88 of its picture); above the arrows otherwise
+            Place(touch.Find("Horn"), Vector2.zero, wheelMode ? new Vector2(44, 32) + Vector2.one * WheelSize / 2 : new Vector2(209, 262), Vector2.one * (wheelMode ? WheelSize * 0.345f / 0.88f : Size));
         }
 
-        static Transform Find(Transform parent, string name) => parent.Find(name);
+        bool Ind(int side) => lights && ((lights.Indicator == side || lights.Hazard) && blinkOn);
 
-        static void Place(Transform parent, string name, Vector2 anchor, Vector2 centre, Vector2 size)
+        /// <summary>A button the Android builder did not put in the scene, created if it is missing.</summary>
+        Transform Make(string name, UnityEngine.Events.UnityAction onClick)
         {
-            var c = parent.Find(name) as RectTransform; if (!c) return;
+            var old = touch.Find(name); if (old) return old;
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(touch, false);
+            go.GetComponent<Button>().onClick.AddListener(onClick); return go.transform;
+        }
+
+        static void Place(Transform tr, Vector2 anchor, Vector2 centre, Vector2 size)
+        {
+            var c = tr as RectTransform; if (!c) return;
             c.anchorMin = c.anchorMax = anchor; c.pivot = new Vector2(0.5f, 0.5f); c.anchoredPosition = centre; c.sizeDelta = size;
         }
 
-        void Style(Transform parent, string name, string label, Vector2 anchor, Vector2 centre, Vector2 size, Chevron chevron = Chevron.None, System.Func<bool> on = null)
+        static void Clear(Transform tr) { foreach (Transform c in tr) c.gameObject.SetActive(false); }
+
+        void Add(string name, HudSprites.Layers l, System.Func<bool> on, Color colour) { if (on != null) toggles.Add(new Toggle { name = name, layers = l, colour = colour, on = on }); }
+
+        HudSprites.Layers Round(Transform tr, string symbol, System.Func<bool> on, Color colour)
         {
-            var c = parent.Find(name) as RectTransform; if (!c) return;
-            var t = Th;
-            Place(parent, name, anchor, centre, size);
-            var img = c.GetComponent<Image>(); img.sprite = UiKit.Rounded(t.radiusCard); img.type = Image.Type.Sliced; img.color = Glass;
-            var border = UiKit.Shape(c, "Border", t.lineStrong, t.radiusCard, 1); UiKit.Fill(border.rectTransform); border.raycastTarget = false;
-            var fg = new List<Graphic>();
-            var old = c.GetComponentInChildren<Text>(true);
-            if (chevron != Chevron.None)
-            {
-                if (old) old.gameObject.SetActive(false);
-                var a = new GameObject("Chevron", typeof(RectTransform), typeof(UiLine)).GetComponent<UiLine>(); a.transform.SetParent(c, false);
-                float m = size.x * 0.32f; UiKit.Fill(a.rectTransform, m, m * 0.9f, m, m * 0.9f); a.thickness = 6f; a.raycastTarget = false; a.color = t.text;
-                a.SetPoints(chevron == Chevron.Left ? new[] { new Vector2(0.8f, 1f), new Vector2(0.2f, 0.5f), new Vector2(0.8f, 0f) } : new[] { new Vector2(0.2f, 1f), new Vector2(0.8f, 0.5f), new Vector2(0.2f, 0f) });
-                fg.Add(a);
-            }
-            else if (label != null)
-            {
-                var tx = old ? old : UiKit.Label(c, "", TextStyle.Label);
-                tx.text = label; tx.font = t.BodyFont; tx.fontSize = label.Length == 1 ? 34 : label.Length > 6 ? 15 : 17; tx.fontStyle = FontStyle.Bold; tx.color = t.text; tx.alignment = TextAnchor.MiddleCenter;
-                tx.horizontalOverflow = HorizontalWrapMode.Overflow; tx.raycastTarget = false; UiKit.Fill(tx.rectTransform, 4, 0, 4, 0);
-                fg.Add(tx);
-            }
-            border.transform.SetAsFirstSibling();
-            var tg = new Toggle { bg = img, border = border, fg = fg.ToArray(), on = on, lit = true };
-            if (on != null) toggles.Add(tg);
-            tg.lit = false; Paint(tg);
+            if (!tr) return default;
+            Clear(tr); var l = HudSprites.Button(tr.GetComponent<Image>(), symbol); Add(tr.name, l, on, colour);
+            if (tr.TryGetComponent(out Button b)) { b.transition = Selectable.Transition.None; b.navigation = new Navigation { mode = Navigation.Mode.None }; if (!tr.GetComponent<UiPress>()) tr.gameObject.AddComponent<UiPress>(); }
+            return l;
         }
 
-        static void Pedal(Transform parent, string name, string label, Vector2 centre, Vector2 size, bool primary)
+        void Move(string name, string symbol, Transform parent, Vector2 anchor, Vector2 centre, System.Func<bool> on, Color colour)
         {
-            var c = parent.Find(name) as RectTransform; if (!c) return;
-            var t = Th;
-            Place(parent, name, new Vector2(1, 0), centre, size);
-            var img = c.GetComponent<Image>(); img.sprite = UiKit.Rounded(t.radiusSheet); img.type = Image.Type.Sliced;
-            img.color = primary ? new Color(t.accent.r, t.accent.g, t.accent.b, 0.88f) : Glass;
-            if (!primary) { var b = UiKit.Shape(c, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(b.rectTransform); b.raycastTarget = false; }
-            var tx = UiKit.Label(c, label, TextStyle.Action, primary ? t.charcoal : t.text, TextAnchor.MiddleCenter); tx.fontSize = 28; UiKit.Fill(tx.rectTransform);
+            var tr = touch.Find(name); if (!tr) return;
+            Round(tr, symbol, on, colour); tr.SetParent(parent, false); Place(tr, anchor, centre, Vector2.one * Size);
+        }
+
+        void InTray(int i, string name, string symbol, string label, System.Func<bool> on, Color colour)
+        {
+            var at = new Vector2(76 + i % 3 * 136, -66 - i / 3 * 148);
+            Move(name, symbol, tray, new Vector2(0, 1), at, on, colour);
+            var l = UiKit.Label(tray, label, TextStyle.Caption, Th.text, TextAnchor.MiddleCenter); l.fontSize = 20; Place(l.transform, new Vector2(0, 1), at + new Vector2(0, -62), new Vector2(134, 26));
+        }
+
+        static void Pedal(Transform tr, string picture, Vector2 centre, Vector2 size)
+        {
+            if (!tr) return;
+            Clear(tr); Place(tr, new Vector2(1, 0), centre, size);
+            var img = tr.GetComponent<Image>(); img.sprite = HudSprites.Get(picture); img.type = Image.Type.Simple; img.color = new Color(1, 1, 1, 0.92f);
         }
     }
 }

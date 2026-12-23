@@ -10,7 +10,7 @@ namespace BharatBus
     /// The gate and lever pictures are our own Blender model (Tools/Blender/build_gear_selector_icon.py). One slim strip: the knob rides over the letters
     /// and shows the selected one in a lit ring; up is forward (D), down is backward (R). Tap a letter, drag the knob, or use
     /// the selector keys; a word (DRIVE, NEUTRAL, REVERSE) shows for a moment after each change. The lever rests where the bus really is, so a refused request (R while moving)
-    /// slides back and never lights. Bottom right with keyboard control; beside the left switches with the touch controls.
+    /// slides back and never lights. Bottom right, or left of the pedals with the touch controls. Built by HudTouchLayout.
     /// Requests go through <see cref="BusInput.SelectorPick"/>; BusController applies them with its interlocks.
     /// </summary>
     public class GearSelectorHud : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
@@ -53,8 +53,8 @@ namespace BharatBus
         void Place()
         {
             int key = TouchOn ? 1 : 0; if (key == layoutKey) return; layoutKey = key; bool t = key == 1;
-            root.anchorMin = root.anchorMax = root.pivot = new Vector2(t ? 0 : 1, 0);
-            root.anchoredPosition = t ? new Vector2(632, 20) : new Vector2(-36, 52);      // touch: the free column between the two switch grids, also on 4:3
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(1, 0);
+            root.anchoredPosition = t ? new Vector2(-346, 20) : new Vector2(-24, 52);      // touch: left of the pedals
             caption.SetActive(!t);
         }
 
@@ -83,8 +83,8 @@ namespace BharatBus
 
         void Build()
         {
-            var t = UiTheme.Current; UiKit.Canvas(transform, "GearSelectorCanvas", 12, out var safe);
-            var gate = Picture(safe, "GearSelector", "UI/gear_gate"); gate.raycastTarget = true; root = gate.rectTransform; root.localScale = Vector3.one * Scale;
+            var t = UiTheme.Current; 
+            var gate = Picture(transform, "GearSelector", "UI/gear_gate"); gate.raycastTarget = true; root = gate.rectTransform; root.localScale = Vector3.one * Scale;
             for (int i = 0; i < 3; i++) letters[i] = Letter(root, Order[i].ToString(), new Vector2(0, (1 - i) * PicStep), 62);
             lever = Picture(root, "Lever", "UI/gear_lever").rectTransform; Centre(lever, Vector2.zero, new Vector2(PicW, PicH));
             light = Picture(lever, "Light", "UI/gear_light"); Centre(light.rectTransform, Vector2.zero, new Vector2(PicW, PicH));

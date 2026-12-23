@@ -189,21 +189,17 @@ namespace BharatBus
             // (HudHider and the title find it by name) and fills the safe area; only its 88 px face takes touches
             var ii = new GameObject("II", typeof(RectTransform), typeof(SafeAreaFitter), typeof(Button)); ii.transform.SetParent(canvas.transform, false);
             UiKit.Fill((RectTransform)ii.transform);
-            var face = UiKit.Panel(ii.transform, PanelStyle.Glass, "Face"); face.raycastTarget = true;
-            UiKit.Place(face.rectTransform, new Vector2(1, 1), new Vector2(t.touch, t.touch), new Vector2(-36, -28));
-            var fe = UiKit.Shape(face.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(fe.rectTransform);
-            for (int i = 0; i < 2; i++) { var bar = UiKit.Shape(face.transform, "Bar", t.text, 2); UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(9, 32), new Vector2(i == 0 ? -9 : 9, 0)); }
+            var face = UiKit.Shape(ii.transform, "Face", Color.white); HudSprites.Button(face, "pause");
+            UiKit.Place(face.rectTransform, new Vector2(1, 1), new Vector2(100, 100), new Vector2(-28, -28));
             var open = ii.GetComponent<Button>(); open.targetGraphic = face; open.onClick.AddListener(Toggle); face.gameObject.AddComponent<UiPress>();
 
             // brief 4: clean-view button left of the pause button (same pattern: full safe area, only the 88 px face takes touches)
             var cv = new GameObject("CleanView", typeof(RectTransform), typeof(SafeAreaFitter), typeof(Button)); cv.transform.SetParent(canvas.transform, false);
             UiKit.Fill((RectTransform)cv.transform);
-            var cface = UiKit.Panel(cv.transform, PanelStyle.Glass, "Face"); cface.raycastTarget = true;
-            UiKit.Place(cface.rectTransform, new Vector2(1, 1), new Vector2(t.touch, t.touch), new Vector2(-36 - t.touch - 12, -28));
-            var ce = UiKit.Shape(cface.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(ce.rectTransform);
-            var cl = UiKit.Label(cface.transform, "HUD", TextStyle.Label, t.text, TextAnchor.MiddleCenter); cl.fontStyle = FontStyle.Bold; UiKit.Fill(cl.rectTransform);
+            var cface = UiKit.Shape(cv.transform, "Face", Color.white); var cl = HudSprites.Button(cface, "eye");
+            UiKit.Place(cface.rectTransform, new Vector2(1, 1), new Vector2(100, 100), new Vector2(-132, -28));
             var cvb = cv.GetComponent<Button>(); cvb.targetGraphic = cface; cvb.onClick.AddListener(HudPanels.Toggle); cface.gameObject.AddComponent<UiPress>();
-            cleanPaint = h => { if (cface) { cface.color = h ? t.accent : new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.82f); cl.color = h ? t.charcoal : t.text; } };
+            cleanPaint = h => { if (cface) HudSprites.Paint(cl, h, t.accent); };
             HudPanels.OnChanged += cleanPaint;
             HudPanels.Set(false);   // a new scene starts with the panels shown
 

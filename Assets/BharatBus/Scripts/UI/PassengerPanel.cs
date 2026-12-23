@@ -24,7 +24,7 @@ namespace BharatBus
         public BusController bus;
         public BusDoor door;
 
-        Font font; Text paxText, moneyText, comfortText, nextText, hintText; Image comfortFill; RectTransform popupRoot;
+        Font font; string cardText = ""; Text paxText, moneyText, comfortText, nextText, hintText; Image comfortFill; RectTransform popupRoot;
         GameObject summary; Text summaryBody, summaryValues; float refreshT;
         Text resultScore, resultParts, resultBody, resultValues, resultBanner; Image[] stars; Image xpFill; GameObject xpBar;
         static Sprite starSprite;
@@ -32,7 +32,7 @@ namespace BharatBus
 
         public bool SummaryShown => summary && summary.activeSelf;
         public string SummaryText => summaryBody ? summaryTitle.text + "\n" + summaryBody.text + "\n" + summaryValues.text : "";
-        public string CardText => paxText ? $"{paxText.text} | {moneyText.text} | {comfortText.text} | {nextText.text}" : "";
+        public string CardText => paxText ? cardText : "";
         public string HintText => hintText ? hintText.text : "";
         /// <summary>For tests: the results column as text (score, parts, career lines, banner).</summary>
         public string ResultText => resultScore ? $"{resultScore.text}\n{resultParts.text}\n{resultBody.text}\n{resultValues.text}\n{resultBanner.text}" : "";
@@ -65,12 +65,14 @@ namespace BharatBus
             refreshT -= Time.unscaledDeltaTime;
             if (refreshT > 0f) return;
             refreshT = 0.2f;
+            PlaceCard();
             var gm = GameManager.I;
             if (passengers)
             {
-                paxText.text = $"Passengers {passengers.onboardDest.Count} / {passengers.capacity}";
+                paxText.text = $"{passengers.onboardDest.Count} / {passengers.capacity}";
                 var st = passengers.NextStop; float d = passengers.NextStopDistance;
-                nextText.text = st ? $"Next stop {Short(st.stopName)} · {(d >= 1000f ? $"{d / 1000f:0.0} km" : $"{d:0} m")} · {st.waiting.Count} waiting · {passengers.AlightingAt(st)} off" : "End of route";
+                string far = d >= 1000f ? $"{d / 1000f:0.0} km" : $"{d:0} m";
+                nextText.text = !st ? "End of route" : d < 300f ? $"{st.waiting.Count} waiting · {passengers.AlightingAt(st)} getting off" : $"{Short(st.stopName)} · {far}";      // near the stop: who is there
             }
             if (gm)
             {
@@ -80,12 +82,26 @@ namespace BharatBus
                 comfortText.text = $"Comfort {Mathf.RoundToInt(gm.comfort)} %";
                 var cc = gm.comfort > 70f ? th.accent : gm.comfort > 40f ? th.warning : th.danger;
                 comfortFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(gm.comfort / 100f), 1f); comfortFill.color = cc; comfortText.color = cc;
+                if (gm.Money != lastMoney) { if (lastMoney != int.MinValue) moneyT = 6f; lastMoney = gm.Money; }      // the balance shows for a moment when it changes
+                moneyT -= 0.2f; bool money = moneyT > 0f; if (moneyText.gameObject.activeSelf != money) { moneyText.gameObject.SetActive(money); nextText.gameObject.SetActive(!money); }
             }
+            cardText = $"Passengers {paxText.text} | {moneyText.text} | {comfortText.text} | {nextText.text}";
             hintText.text = Hint();
             hintText.transform.parent.gameObject.SetActive(hintText.text.Length > 0);
         }
 
-        static string Short(string n) => n.Length > 26 ? n.Substring(0, 24) + "…" : n;
+        const float NarrowWidth = 1900f;      // canvas units: below this the cluster, turn card, this card and the buttons do not fit in one row
+
+        /// <summary>Beside the top-right buttons, or under them on a narrow (tablet-shaped) screen.</summary>
+        void PlaceCard()
+        {
+            var card = (RectTransform)paxText.transform.parent.parent; bool narrow = ((RectTransform)card.parent).rect.width < NarrowWidth;
+            card.anchoredPosition = narrow ? new Vector2(-28, -140) : new Vector2(-348, -28);
+            popupRoot.anchoredPosition = narrow ? new Vector2(-28, -236) : new Vector2(-348, -140);
+        }
+
+        int lastMoney = int.MinValue; float moneyT;
+        static string Short(string n) => n.Length > 20 ? n.Substring(0, 18) + "…" : n;
 
         /// <summary>What the driver should do now: only what the navigation card and the toasts do not already say
         /// (the key or tap to press, doors left open, keep left). Display only.</summary>
@@ -96,8 +112,8 @@ namespace BharatBus
             bool inZone = st && st.Contains(bus.transform.position);
             bool touch = Application.isMobilePlatform;
             if (passengers.Exchanging) return "Passengers boarding / getting off…";
-            if (door.IsOpenCommanded && !inZone) return touch ? "Doors open — tap DOOR to close" : "Doors open — press E to close";
-            if (inZone && !st.served && !door.IsOpenCommanded) return bus.SpeedKmh > 1 ? "Stop the bus at the stop" : touch ? "Tap DOOR to open the doors" : "Press E to open the doors";
+            if (door.IsOpenCommanded && !inZone) return touch ? "Doors open: tap Close doors" : "Doors open: press E to close";
+            if (inZone && !st.served && !door.IsOpenCommanded) return bus.SpeedKmh > 1 ? "Stop the bus at the stop" : touch ? "Tap Open doors" : "Press E to open the doors";
             if (passengers.RouteLateral > 0.8f && bus.ForwardSpeed > 5f && passengers.DistanceFromRoute < 8f) return "Keep LEFT!";
             return "";
         }
@@ -196,24 +212,25 @@ namespace BharatBus
             var cv = BharatBus.UI.UiKit.Canvas(transform, "PassengerCanvas", 120, out var safe); var cgo = cv.gameObject;
             // card, top right, left of the pause button (88 + 12)
             var cardImg = BharatBus.UI.UiKit.Panel(safe, BharatBus.UI.PanelStyle.Glass, "PassengerCard"); var card = cardImg.rectTransform;
-            BharatBus.UI.UiKit.Place(card, new Vector2(1f, 1f), new Vector2(470, 0), new Vector2(-236, -28));   // left of the pause and clean-view buttons
-            var edge = BharatBus.UI.UiKit.Shape(card, "Border", th.lineStrong, th.radiusSheet, 1); BharatBus.UI.UiKit.Fill(edge.rectTransform); edge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            BharatBus.UI.UiKit.Place(card, new Vector2(1f, 1f), new Vector2(330, 0), new Vector2(-348, -28));   // left of the camera, hide-panels and pause buttons
+            cardImg.color = new Color(th.charcoal.r, th.charcoal.g, th.charcoal.b, 0.62f);
             card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            BharatBus.UI.UiKit.Column(card, 8, new RectOffset(22, 22, 16, 18));
+            BharatBus.UI.UiKit.Column(card, 5, new RectOffset(16, 18, 8, 10));
             var top = BharatBus.UI.UiKit.Rect(card, "Top"); BharatBus.UI.UiKit.Size(top, -1, 30);
-            paxText = BharatBus.UI.UiKit.Label(top, "", BharatBus.UI.TextStyle.H3); BharatBus.UI.UiKit.Fill(paxText.rectTransform);
+            paxText = BharatBus.UI.UiKit.Label(top, "", BharatBus.UI.TextStyle.H3); BharatBus.UI.UiKit.Fill(paxText.rectTransform, 38);
+            var pic = BharatBus.UI.HudSprites.Symbol(top, "People", "people", 48, th.text); BharatBus.UI.UiKit.Place(pic.rectTransform, new Vector2(0, 0.5f), new Vector2(48, 48), new Vector2(-8, 0));
             comfortText = BharatBus.UI.UiKit.Label(top, "", BharatBus.UI.TextStyle.Label, th.accent, TextAnchor.MiddleRight); comfortText.fontStyle = FontStyle.Bold; BharatBus.UI.UiKit.Fill(comfortText.rectTransform);
-            var track = BharatBus.UI.UiKit.Shape(card, "ComfortBar", th.lineStrong, 3); BharatBus.UI.UiKit.Size(track, -1, 6);
+            var track = BharatBus.UI.UiKit.Shape(card, "ComfortBar", th.lineStrong, 3); BharatBus.UI.UiKit.Size(track, -1, 4);
             comfortFill = BharatBus.UI.UiKit.Shape(track.transform, "Fill", th.accent, 3); var cfr = comfortFill.rectTransform; cfr.anchorMin = Vector2.zero; cfr.anchorMax = Vector2.one; cfr.offsetMin = cfr.offsetMax = Vector2.zero;
             nextText = BharatBus.UI.UiKit.Label(card, "", BharatBus.UI.TextStyle.Label);
             moneyText = BharatBus.UI.UiKit.Label(card, "", BharatBus.UI.TextStyle.Caption);
             var pr = new GameObject("Popups", typeof(RectTransform)).GetComponent<RectTransform>(); pr.SetParent(safe, false);
-            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f); pr.anchoredPosition = new Vector2(-236, -200); pr.sizeDelta = new Vector2(380, 200);
+            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f); pr.anchoredPosition = new Vector2(-348, -140); pr.sizeDelta = new Vector2(380, 200);
             popupRoot = pr;
 
             // hint: centre, under the navigation card, in the driver's view only while there is something to do
             var hintImg = BharatBus.UI.UiKit.Panel(safe, BharatBus.UI.PanelStyle.Glass, "Hint"); var hint = hintImg.rectTransform;
-            BharatBus.UI.UiKit.Place(hint, new Vector2(0.5f, 1f), new Vector2(0, 64), new Vector2(0, -196));
+            BharatBus.UI.UiKit.Place(hint, new Vector2(0.5f, 1f), new Vector2(0, 56), new Vector2(0, -150));
             hint.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             BharatBus.UI.UiKit.Row(hint, 0, new RectOffset(30, 30, 0, 0), TextAnchor.MiddleCenter);
             hintText = BharatBus.UI.UiKit.Label(hint, "", BharatBus.UI.TextStyle.H3, null, TextAnchor.MiddleCenter); hintText.horizontalOverflow = HorizontalWrapMode.Overflow; BharatBus.UI.UiKit.Size(hintText, -1, 64);

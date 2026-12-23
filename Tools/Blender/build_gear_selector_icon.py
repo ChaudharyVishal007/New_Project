@@ -15,9 +15,9 @@ def mat(name, col, metal, rough, coat=0.0, emit=0):
     b.inputs["Coat Weight"].default_value = coat; b.inputs["Coat Roughness"].default_value = 0.08
     if emit: b.inputs["Emission Color"].default_value = (*col, 1); b.inputs["Emission Strength"].default_value = emit
     return m
-plateM = mat("Plate", (0.022, 0.026, 0.028), 0.6, 0.42); rimM = mat("Rim", (0.62, 0.65, 0.66), 1, 0.22); dark = mat("Dark", (0.004, 0.005, 0.005), 0, 0.7)
+plateM = mat("Plate", (0.020, 0.026, 0.032), 0, 0.65); rimM = mat("Rim", (0.20, 0.23, 0.25), 0.9, 0.28); dark = mat("Dark", (0.004, 0.005, 0.005), 0, 0.7)
 arrowM = mat("Arrow", (0.55, 0.58, 0.58), 0, 0.5, 0, 0.5); lightM = mat("Light", (1, 1, 1), 0, 1, 0, 1)
-chrome = mat("Chrome", (0.80, 0.82, 0.83), 1, 0.12); knobM = mat("Knob", (0.012, 0.013, 0.014), 0, 0.30, 0.7); boot = mat("Boot", (0.018, 0.019, 0.02), 0, 0.62)
+chrome = mat("Satin", (0.36, 0.39, 0.41), 1, 0.30); knobM = mat("Knob", (0.020, 0.026, 0.032), 0, 0.50, 0.1); boot = mat("Boot", (0.018, 0.019, 0.02), 0, 0.62)
 
 def rbox(name, x, y, z, w, h, d, r, m, bevel=0.02):
     """rounded-corner slab: top face at z"""
@@ -48,7 +48,7 @@ def arrow(y, s):
     v = [(-0.15, y - 0.075*s, 0), (0.15, y - 0.075*s, 0), (0, y + 0.10*s, 0)]; me = bpy.data.meshes.new("Arrow"); me.from_pydata([(x, yy, 0.045) for x, yy, _ in v], [], [(0, 1, 2) if s > 0 else (1, 0, 2)]); me.update()
     o = bpy.data.objects.new("Arrow", me); sc.collection.objects.link(o); me.materials.append(arrowM); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = 0.02; return o
 gate = [rbox("Rim", 0, 0, 0.0, W, H, 0.10, 0.40, rimM, 0.03)]
-plate = rbox("Plate", 0, 0, 0.025, W-0.08, H-0.08, 0.06, 0.36, plateM, 0.012); gate.append(plate)
+plate = rbox("Plate", 0, 0, 0.025, W-0.05, H-0.05, 0.06, 0.375, plateM, 0.012); gate.append(plate)
 c = rbox("cSlot", 0, 0, 0.2, 0.16, 2*STEP, 0.24, 0.07, dark, 0); cut(plate, c)
 gate.append(rbox("Floor", 0, 0, 0.004, 0.8, 2*STEP+0.8, 0.01, 0.38, dark, 0))
 for i in (1, 0, -1): c = rbox("cSeat", 0, i*STEP, 0.2, 0.70, 0.76, 0.24, 0.34, dark, 0); cut(plate, c)

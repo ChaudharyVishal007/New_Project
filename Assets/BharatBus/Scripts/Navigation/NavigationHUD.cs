@@ -61,7 +61,7 @@ namespace BharatBus
             dnw = FindFirstObjectByType<DayNightWeather>();
             root = (RectTransform)transform;
             // UI stage 7: theme fonts; the route card and minimap form one column on the right, under the passenger card
-            font = BharatBus.UI.UiTheme.Current.BodyFont; cardPos = new Vector2(0, -28); miniSize = 300f; infoSize = new Vector2(miniSize, 100);   // the next stop is on the passenger card
+            font = BharatBus.UI.UiTheme.Current.BodyFont; cardPos = new Vector2(0, -28); cardSize = new Vector2(540, 104); miniSize = 236f; infoSize = new Vector2(miniSize, 50);   // the next stop is on the passenger card
             LayoutColumn();
             BuildCard(); BuildInfo(); BuildMap(); BuildProfile(); BuildControls(); BuildComplete();
             if (!GetComponent<DashMap>()) gameObject.AddComponent<DashMap>();   // brief 4: the map on the dashboard in the cabin view
@@ -117,17 +117,18 @@ namespace BharatBus
         void BuildCard()
         {
             card = R("ManeuverCard", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), cardPos, cardSize);
-            UiScale.FitBesideRow(card, 670f, 270f);   // P6-05: clear of the top-right button row at large text sizes
+            UiScale.FitBesideRow(card, 690f, 372f);   // P6-05: clear of the top-right button row at large text sizes
             cardBg = Panel_(card, Panel);
             var ib = R("IconBg", card, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(cardSize.y - 20, cardSize.y - 20));
             iconBg = Panel_(ib, Accent);
             var irt = R("Icon", ib, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cardSize.y - 40, cardSize.y - 40));
             icon = irt.gameObject.AddComponent<NavShape>(); icon.kind = NavShape.Kind.Maneuver; icon.color = Color.white; icon.raycastTarget = false; icon.thickness = 0.2f;
             float x = cardSize.y + 4, w = cardSize.x - x - 16;
-            distText = T(card, "Distance", 46, Color.white, TextAnchor.UpperLeft, new Vector2(x, -4), new Vector2(w, 54), FontStyle.Normal); distText.font = BharatBus.UI.UiTheme.Current.DisplayBoldFont;
-            instrText = T(card, "Instruction", 25, Color.white, TextAnchor.UpperLeft, new Vector2(x, -58), new Vector2(w, 34), FontStyle.Bold);
-            instrText.resizeTextForBestFit = true; instrText.resizeTextMinSize = 17; instrText.resizeTextMaxSize = 25;
-            subText = T(card, "Sub", 19, Secondary, TextAnchor.UpperLeft, new Vector2(x, -94), new Vector2(w, 28));
+            distText = T(card, "Distance", 40, Color.white, TextAnchor.UpperLeft, new Vector2(x, -6), new Vector2(150, 48), FontStyle.Normal); distText.font = BharatBus.UI.UiTheme.Current.DisplayBoldFont;
+            instrText = T(card, "Instruction", 25, Color.white, TextAnchor.UpperLeft, new Vector2(x, -60), new Vector2(w, 34), FontStyle.Bold);
+            instrText.horizontalOverflow = HorizontalWrapMode.Wrap; instrText.verticalOverflow = VerticalWrapMode.Truncate; instrText.resizeTextForBestFit = true;      // truncate: best fit shrinks only then, so long names stay on one line
+            instrText.resizeTextMinSize = 17; instrText.resizeTextMaxSize = 25;
+            subText = T(card, "Sub", 19, Secondary, TextAnchor.MiddleRight, new Vector2(x + 110, -12), new Vector2(w - 110, 36));      // beside the distance: one line less
         }
 
         void BuildInfo()
@@ -135,9 +136,10 @@ namespace BharatBus
             info = R("RouteInfo", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), infoPos, infoSize);
             infoBg = Panel_(info, Panel);
             destText = T(info, "Destination", 24, Color.white, TextAnchor.UpperLeft, new Vector2(16, -10), new Vector2(infoSize.x - 32, 32), FontStyle.Bold);
-            remainText = T(info, "Remaining", 28, Color.white, TextAnchor.UpperLeft, new Vector2(16, -42), new Vector2(200, 40), FontStyle.Bold);
-            etaText = T(info, "ETA", 28, Accent, TextAnchor.UpperRight, new Vector2(infoSize.x - 216, -42), new Vector2(200, 40), FontStyle.Bold);
-            var bar = R("Progress", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -84), new Vector2(infoSize.x - 32, 6));
+            destText.gameObject.SetActive(false);   // compact layout: the destination is on the full map and the pause menu
+            remainText = T(info, "Remaining", 24, Color.white, TextAnchor.UpperLeft, new Vector2(18, -7), new Vector2(120, 32), FontStyle.Bold);
+            etaText = T(info, "ETA", 24, Accent, TextAnchor.UpperRight, new Vector2(infoSize.x - 138, -7), new Vector2(120, 32), FontStyle.Bold);
+            var bar = R("Progress", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -41), new Vector2(infoSize.x - 36, 4));
             Panel_(bar, new Color(1, 1, 1, 0.15f)).sprite = null;
             var fill = R("Fill", bar, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, Vector2.zero);
             fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(0, 1); fill.offsetMin = fill.offsetMax = Vector2.zero;
@@ -155,8 +157,8 @@ namespace BharatBus
             map.Build(vp);
             map.OnTapped += () => { if (!FullOpen) SetFull(true); };
             // pills (siblings above the masked map)
-            var ep = R("ElevationPill", root, new Vector2(0.5f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(200, 36));
-            elevPill = Panel_(ep, Panel); elevText = T(ep, "Text", 19, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(200, 36), FontStyle.Bold);
+            var ep = R("ElevationPill", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(140, 32));
+            elevPill = Panel_(ep, Panel); elevText = T(ep, "Text", 18, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(140, 32), FontStyle.Bold);
             var rp = R("RoadPill", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(miniSize - 30, 34));
             roadPill = Panel_(rp, Panel); roadPillText = T(rp, "Text", 18, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(miniSize - 40, 34));
             // speed-limit sign (OSM maxspeed only): white disc, red ring, black number
@@ -235,11 +237,12 @@ namespace BharatBus
             elevPill.gameObject.SetActive(showMini); roadPill.gameObject.SetActive(showMini && !on);
             // pills and controls follow the map rect
             Vector2 tl = vp.anchoredPosition + new Vector2(-vp.sizeDelta.x * 0.5f, vp.sizeDelta.y);
-            ((RectTransform)elevPill.transform).anchoredPosition = tl + new Vector2(10, -10);
-            limitSign.anchoredPosition = vp.anchoredPosition + new Vector2(vp.sizeDelta.x * 0.5f, vp.sizeDelta.y + 8f);
+            ((RectTransform)elevPill.transform).anchoredPosition = on ? tl + new Vector2(84, -10) : vp.anchoredPosition + new Vector2(0, vp.sizeDelta.y + 6);
+            var face = vp.GetComponent<Image>(); face.sprite = on ? NavSprites.Rounded : BharatBus.UI.UiKit.Rounded(100); face.type = on ? Image.Type.Sliced : Image.Type.Simple;      // drawn whole, the rounded sprite is a circle: round while small
+            limitSign.anchoredPosition = vp.anchoredPosition + new Vector2(on ? vp.sizeDelta.x * 0.5f : -vp.sizeDelta.x * 0.5f - 6f, on ? vp.sizeDelta.y + 8f : vp.sizeDelta.y - 66f);      // left of the round map
             limitSign.gameObject.SetActive(!on && nav.SpeedLimitKmh > 0);
             ((RectTransform)roadPill.transform).anchoredPosition = vp.anchoredPosition + new Vector2(0, 10);
-            ((RectTransform)roadPill.transform).sizeDelta = new Vector2(Mathf.Min(vp.sizeDelta.x - 30, 520), 34);
+            ((RectTransform)roadPill.transform).sizeDelta = new Vector2(Mathf.Min(vp.sizeDelta.x - (on ? 30 : 56), 520), 32);
             roadPillText.rectTransform.sizeDelta = ((RectTransform)roadPill.transform).sizeDelta;
             controls.anchoredPosition = vp.anchoredPosition + new Vector2(vp.sizeDelta.x * 0.5f - 12, vp.sizeDelta.y - 12);
             profile.anchoredPosition = vp.anchoredPosition + new Vector2(-40, vp.sizeDelta.y - 56);
@@ -311,7 +314,7 @@ namespace BharatBus
             float ux = r.width / Screen.width, uy = r.height / Screen.height;
             float right = (Screen.width - sa.xMax) * ux, bottom = sa.yMin * uy;
             float x = r.width * 0.5f - right - 36f - miniSize * 0.5f;
-            infoPos = new Vector2(x, bottom + 400f); miniPos = new Vector2(x, infoPos.y + infoSize.y + 12f);
+            infoPos = new Vector2(x, bottom + 396f); miniPos = new Vector2(x, infoPos.y + infoSize.y + 8f);
         }
 
         void Update()

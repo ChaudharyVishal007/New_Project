@@ -22,6 +22,9 @@ public static class RolloverTests
             foreach (var id in new[] { ModSchema.BuiltInId }.Concat(ModRegistry.BuiltInProfiles))
             {
                 host.Select(id); await Sim(0.5f); string got = ""; bool ok = true;
+                // ride height: standing on level ground the hubs sit where the model has its wheel arches (body origin 0.12 m above the road)
+                inp.mAccel = inp.mBrake = false; bus.ResetTo(new Vector3(0, 1501.05f, -1200f), Quaternion.identity); await Sim(3f); float ride = bus.transform.position.y - 1501f;
+                bool sits = Mathf.Abs(ride - 0.12f) < 0.03f; if (sits) pass++; else fail++; lines.Add($"{(sits ? "PASS" : "FAIL")} {id} sits on its wheels: body {(ride - 0.12f) * 100f:+0.0;-0.0} cm from the model's ride height");
                 foreach (float v in new[] { 30f, 50f, 70f, bus.maxSpeedKmh - 2f })   // the last one: this bus's own top speed
                 {
                     inp.mAccel = inp.mBrake = inp.mHandbrake = false; inp.mSteerSlider = 0f; bus.ResetTo(new Vector3(0, 1501.6f, -1200f), Quaternion.identity); if (bus.Engine != BusController.EngineState.Running) bus.StartEngine(); await Sim(1.5f);

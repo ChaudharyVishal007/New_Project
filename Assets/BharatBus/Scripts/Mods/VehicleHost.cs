@@ -37,7 +37,7 @@ namespace BharatBus.Mods
         BusController bus; Rigidbody rb; BusLights lights; BusDoor door;
 
         // ---- captured built-in state
-        struct WheelState { public WheelCollider wc; public Vector3 localPos; public float radius, suspensionDistance, mass; public JointSpring spring; public Transform mesh; public Vector3 meshScale; }
+        struct WheelState { public WheelCollider wc; public Vector3 localPos, center; public float radius, suspensionDistance, mass; public JointSpring spring; public Transform mesh; public Vector3 meshScale; }
         class Snapshot
         {
             public BusController.Axle[] axles; public List<WheelState> wheels = new List<WheelState>();
@@ -107,7 +107,7 @@ namespace BharatBus.Mods
             };
             foreach (var a in bus.axles)
                 foreach (var (wc, m) in new[] { (a.left, a.leftMesh), (a.right, a.rightMesh) })
-                    s.wheels.Add(new WheelState { wc = wc, localPos = wc.transform.localPosition, radius = wc.radius, suspensionDistance = wc.suspensionDistance, mass = wc.mass, spring = wc.suspensionSpring, mesh = m, meshScale = m ? m.localScale : Vector3.one });
+                    s.wheels.Add(new WheelState { wc = wc, localPos = wc.transform.localPosition, center = wc.center, radius = wc.radius, suspensionDistance = wc.suspensionDistance, mass = wc.mass, spring = wc.suspensionSpring, mesh = m, meshScale = m ? m.localScale : Vector3.one });
             if (lights) { s.headGlass = lights.headlampGlass; s.brake = lights.brakeLamps; s.reverse = lights.reverseLamps; s.indL = lights.leftIndicators; s.indR = lights.rightIndicators; }
             if (door) { s.leaves = door.leaves; s.doorTime = door.openTime; }
             s.capacity = pax ? pax.capacity : 0;
@@ -285,7 +285,7 @@ namespace BharatBus.Mods
             bus.axles = builtIn.axles;
             foreach (var w in builtIn.wheels)
             {
-                w.wc.transform.localPosition = w.localPos; w.wc.radius = w.radius; w.wc.suspensionDistance = w.suspensionDistance; w.wc.mass = w.mass; w.wc.suspensionSpring = w.spring;
+                w.wc.transform.localPosition = w.localPos; w.wc.center = w.center; w.wc.radius = w.radius; w.wc.suspensionDistance = w.suspensionDistance; w.wc.mass = w.mass; w.wc.suspensionSpring = w.spring;
                 if (w.mesh) { w.mesh.localScale = w.meshScale; w.mesh.gameObject.SetActive(true); }
             }
             bus.mass = builtIn.mass; rb.mass = builtIn.mass;

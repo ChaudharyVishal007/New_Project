@@ -516,8 +516,12 @@ namespace BharatBus
                     sp.spring = w * w * corner;
                     sp.damper = 2f * dampingRatio * Mathf.Sqrt(sp.spring * corner);
                     wc.suspensionSpring = sp;
+                    // At rest the hub hangs (1 - target) x travel below the collider's centre: raise the centre by that, so the loaded wheel sits in its arch
+                    wc.center = Vector3.up * ((1f - sp.targetPosition) * wc.suspensionDistance);
                 }
             }
+            // the body came down over the wheels: the centre of mass keeps its height above the road
+            if (centerOfMass) rb.centerOfMass = com + axles[0].left.center;
         }
 
         void ApplyAntiRoll(Axle a)
@@ -525,8 +529,8 @@ namespace BharatBus
             float travelL = 1f, travelR = 1f;
             bool gl = a.left.GetGroundHit(out WheelHit hl);
             bool gr = a.right.GetGroundHit(out WheelHit hr);
-            if (gl) travelL = (-a.left.transform.InverseTransformPoint(hl.point).y - a.left.radius) / a.left.suspensionDistance;
-            if (gr) travelR = (-a.right.transform.InverseTransformPoint(hr.point).y - a.right.radius) / a.right.suspensionDistance;
+            if (gl) travelL = (a.left.center.y - a.left.transform.InverseTransformPoint(hl.point).y - a.left.radius) / a.left.suspensionDistance;
+            if (gr) travelR = (a.right.center.y - a.right.transform.InverseTransformPoint(hr.point).y - a.right.radius) / a.right.suspensionDistance;
             float f = (travelL - travelR) * (coachSuspension ? (a.steering ? antiRollFront : antiRollRear) : antiRoll);
             if (gl) rb.AddForceAtPosition(a.left.transform.up * -f, a.left.transform.position);
             if (gr) rb.AddForceAtPosition(a.right.transform.up * f, a.right.transform.position);

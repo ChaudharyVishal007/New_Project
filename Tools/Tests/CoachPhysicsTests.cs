@@ -21,7 +21,7 @@ public static class CoachPhysicsTests
     static async Task Sim(float s) { float t0 = Time.time; while (Time.time - t0 < s) await Task.Yield(); }
     static float Roll => Mathf.Asin(Mathf.Clamp(bus.transform.right.y, -1, 1)) * Mathf.Rad2Deg;      // + = leaning left
     static float Pitch => -Mathf.Asin(Mathf.Clamp(bus.transform.forward.y, -1, 1)) * Mathf.Rad2Deg;  // + = nose down
-    static float Comp(WheelCollider w) => w.GetGroundHit(out var h) ? 1f - (-w.transform.InverseTransformPoint(h.point).y - w.radius) / w.suspensionDistance : -1f;
+    static float Comp(WheelCollider w) => w.GetGroundHit(out var h) ? 1f - (w.center.y - w.transform.InverseTransformPoint(h.point).y - w.radius) / w.suspensionDistance : -1f;
     static float MaxComp() { float m = 0; foreach (var a in bus.axles) { m = Mathf.Max(m, Comp(a.left)); m = Mathf.Max(m, Comp(a.right)); } return m; }
     static bool AllGrounded() { foreach (var a in bus.axles) if (!a.left.isGrounded || !a.right.isGrounded) return false; return true; }
     static bool AnyGrounded() { foreach (var a in bus.axles) if (a.left.isGrounded || a.right.isGrounded) return true; return false; }

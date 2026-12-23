@@ -52,3 +52,15 @@ Steady climbs with the automatic-shift aid: 13.5 t 6 % 68 km/h, 10 % 47 km/h; 18
   The front slides first, so the bus runs wide.
 - `Tools/Tests/RolloverTests.cs`: 0/4 before, 4/4 after, at 30, 50 and 70 km/h. The run before accelerated to speed; the run after sets the
   speed directly to save time. Editor only.
+
+## Steering lock and brake air, found on the full route (2026-12-23)
+
+- The full route run stopped at 6.55 km, a right hairpin of about 9 m radius with the parapet 4.3 m from the road centre. Three causes:
+  1. **Steering lock:** the game reduced the lock from walking pace on (37 degrees at 7 km/h). Now the full lock is available up to 15 km/h, as on a
+     real bus, and falls to 9 degrees at 70 km/h (driving aid). HRTC bus: 41 degrees mean, 45.4 inner / 37.2 outer, DERIVED from the published 10.25 m radius.
+     All buses: wheel angles from their own wheelbase and front track (Ackermann) instead of fixed factors.
+  2. **Brake air:** a pedal stab of one frame used the air of a full application. Chambers now fill in 0.4 s (APPROXIMATION); ten stabs cost 0.2 bar, not 3.5.
+  3. **The test driver** stabbed the brake every frame, which locked the spring brakes, and turned in too late. It now brakes with one graduated press and
+     looks 12 m ahead with the outline of the bus. Pass criteria unchanged.
+- Not the cause: tyre grip (old and new grip both stuck), the wall (smooth and continuous there) or the length of the 9600 (+0.1 m).
+- Calculation from the real road and wall positions: a 12.2 m bus passes in one go with 41 degrees, and not with 35 to 38 degrees along the lines tried.

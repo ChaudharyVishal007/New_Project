@@ -28,8 +28,8 @@ public static class SystemsTests
 
         // 02 brakes: a full application uses air, releasing uses none; pumping the pedal empties the tank, low-air warns
         m = new VehicleSystemsModel(new VehicleSystemsConfig()); var off = new VehicleSystemsModel.Inputs { handbrake = true };
-        float a0 = m.AirBar; off.brake01 = 1f; m.Step(off, 0.01f); float a1 = m.AirBar; off.brake01 = 0f; m.Step(off, 0.01f); float a2 = m.AirBar;
-        for (int k = 0; k < 8; k++) { off.brake01 = 1f; m.Step(off, 0.01f); off.brake01 = 0f; m.Step(off, 0.01f); }
+        float a0 = m.AirBar; off.brake01 = 1f; m.Step(off, 0.5f); float a1 = m.AirBar; off.brake01 = 0f; m.Step(off, 0.5f); float a2 = m.AirBar;
+        for (int k = 0; k < 8; k++) { off.brake01 = 1f; m.Step(off, 0.5f); off.brake01 = 0f; m.Step(off, 0.5f); }
         Check("02 full brake application uses ~0.35 bar, release none; pumping with the engine off → LOW AIR", Mathf.Abs(a0 - a1 - 0.35f) < 0.01f && Mathf.Abs(a1 - a2) < 0.01f && m.LowAir,
               $"{a0:0.00} → {a1:0.00} (apply) → {a2:0.00} (release); after 8 more: {m.AirBar:0.00} bar, LowAir {m.LowAir}");
 

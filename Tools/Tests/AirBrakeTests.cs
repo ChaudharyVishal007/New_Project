@@ -49,6 +49,11 @@ public static class AirBrakeTests
         Check("04 after a stop with low air the spring brakes hold until the compressor refills above 5.0 bar", on && releasedAt >= cfg.springResetAbove,
               $"applied {on}, released at {releasedAt:0.00} bar after {t:0} s at idle");
 
+        // 04b a stab of one frame uses only the air that reached the chambers (stabs used to cost a full application each and locked the spring brakes)
+        float Stabs(float fill) { var q = new VehicleSystemsModel(new VehicleSystemsConfig { chamberFillSeconds = fill }); float before = q.AirBar; for (int k = 0; k < 10; k++) { var u = new VehicleSystemsModel.Inputs { brake01 = 1f, handbrake = true }; q.Step(u, 0.02f); u.brake01 = 0f; q.Step(u, 0.02f); } return before - q.AirBar; }
+        float now = Stabs(cfg.chamberFillSeconds), old = Stabs(0.01f);
+        Check("04b ten one-frame stabs of the pedal use less air than one full application", now < cfg.brakeFullApplication && old > cfg.brakeFullApplication * 9f, $"{now:0.00} bar (charged at once, as before: {old:0.00} bar)");
+
         if (!Application.isPlaying) { lines.Add("05-07 NOT RUN: need Play Mode"); return Summary(); }
         TitleMenu.Dismiss(); await Frames(3);
         var bus = Object.FindFirstObjectByType<BusController>(); var sys = bus ? bus.GetComponent<BusSystems>() : null; var inp = BusInput.I;

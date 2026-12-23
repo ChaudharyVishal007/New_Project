@@ -17,6 +17,9 @@ namespace BharatBus
         public float brakeFullApplication = 0.35f;
         public float doorCycle = 0.08f, parkingRelease = 0.25f, leakPerSec = 0.002f;
         public float lowAirWarning = 5.5f;
+        [Tooltip("seconds to fill the brake chambers for a full application (APPROXIMATION): a short tap uses only the air that got in")]
+        public float chamberFillSeconds = 0.4f;
+
         [Header("Dual circuit and spring brakes (brief 4; APPROXIMATIONS, North American manuals give 3.8-5.9 bar warnings)")]
         [Tooltip("service brake force per circuit: none at or below the first value, full at or above the second (bar)")]
         public float serviceNone = 1.0f, serviceFull = 4.0f;
@@ -114,7 +117,9 @@ namespace BharatBus
                 if (PrimaryBar < cfg.compressorCutOut) PrimaryBar += fill;
                 if (SecondaryBar < cfg.compressorCutOut) SecondaryBar += fill;
             }
-            float applied = Mathf.Max(0f, Mathf.Clamp01(i.brake01) - lastBrake) * cfg.brakeFullApplication;
+            // air goes into the chambers as they fill, not the instant the pedal moves; releasing the pedal vents them at the same rate
+            float chamber = Mathf.MoveTowards(lastBrake, Mathf.Clamp01(i.brake01), dt / Mathf.Max(0.01f, cfg.chamberFillSeconds));
+            float applied = Mathf.Max(0f, chamber - lastBrake) * cfg.brakeFullApplication;
             PrimaryBar -= applied; SecondaryBar -= applied;
             if (i.doorMoved) PrimaryBar -= cfg.doorCycle;
             if (lastHandbrake && !i.handbrake) { if (PrimaryBar >= SecondaryBar) PrimaryBar -= cfg.parkingRelease; else SecondaryBar -= cfg.parkingRelease; }
@@ -122,7 +127,7 @@ namespace BharatBus
             SecondaryBar -= (cfg.leakPerSec + secondaryExtraLeak) * dt;
             PrimaryBar = Mathf.Clamp(PrimaryBar, 0f, cfg.compressorCutOut + 0.2f);
             SecondaryBar = Mathf.Clamp(SecondaryBar, 0f, cfg.compressorCutOut + 0.2f);
-            lastBrake = Mathf.Clamp01(i.brake01); lastHandbrake = i.handbrake;
+            lastBrake = chamber; lastHandbrake = i.handbrake;
 
             // ---- spring brakes: held off by the higher circuit; once applied at a standstill they stay until it is refilled
             float feed = Mathf.Max(PrimaryBar, SecondaryBar);

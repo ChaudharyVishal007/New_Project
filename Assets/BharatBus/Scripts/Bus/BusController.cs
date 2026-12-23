@@ -79,7 +79,8 @@ namespace BharatBus
         public float crankTime = 1.6f, catchTime = 0.9f, crankRpm = 190f;
 
         [Header("Steering & stability")]
-        public float lowSpeedSteerAngle = 40f;
+        [Tooltip("Mean of the two front wheels at full lock (deg). 41 gives the Volvo 9600's published 10.25 m turning radius: 45.4 inner, 37.2 outer.")]
+        public float lowSpeedSteerAngle = 41f;
         public float highSpeedSteerAngle = 9f;
         [Tooltip("Road-wheel steering rate in degrees per second (hydraulic power steering).")]
         public float steerRate = 45f;
@@ -335,15 +336,15 @@ namespace BharatBus
 
             IsBraking = brk > 0.05f || inp.Handbrake;
 
-            float steerMax = Mathf.Lerp(lowSpeedSteerAngle, highSpeedSteerAngle, SpeedKmh / 70f);
+            float steerMax = SteerMax(SpeedKmh);
             steerAngle = Mathf.MoveTowards(steerAngle, inp.Steer * steerMax, steerRate * dt);
 
             foreach (var a in axles)
             {
                 if (a.steering)
                 {
-                    // simple Ackermann: inner wheel turns a bit more
-                    float inner = steerAngle * 1.08f, outer = steerAngle * 0.94f;
+                    // Ackermann from the wheelbase and front track: both wheels roll round the same centre
+                    Ackermann(a, steerAngle, out float inner, out float outer);
                     a.left.steerAngle = steerAngle < 0 ? inner : outer;
                     a.right.steerAngle = steerAngle > 0 ? inner : outer;
                 }
@@ -373,6 +374,20 @@ namespace BharatBus
                 if (grounded)
                     rb.AddForce(-vel.normalized * Mathf.Min(rollingResistance * mass * 9.81f, mass * Mathf.Sqrt(v2) / dt * 0.5f));
             }
+        }
+
+        /// <summary>Steering available at a speed (deg): the full lock up to 15 km/h, as on a real bus, then less and less (a driving aid) up to 70 km/h.</summary>
+        public float SteerMax(float kmh) => Mathf.Lerp(lowSpeedSteerAngle, highSpeedSteerAngle, Mathf.InverseLerp(15f, 70f, kmh));
+
+        /// <summary>Inner and outer wheel angles (deg) for a mean angle, so both front wheels roll round the same centre.</summary>
+        void Ackermann(Axle front, float mean, out float inner, out float outer)
+        {
+            inner = outer = mean; if (Mathf.Abs(mean) < 0.05f) return;
+            Vector3 l = front.left.transform.position, r = front.right.transform.position; float wb = 0f;
+            foreach (var a in axles) if (!a.steering) wb = Mathf.Max(wb, Mathf.Abs(Vector3.Dot(a.left.transform.position - l, transform.forward)));
+            if (wb < 1f) return;
+            float half = Vector3.Distance(l, r) * 0.5f, R = wb / Mathf.Tan(Mathf.Abs(mean) * Mathf.Deg2Rad), s = Mathf.Sign(mean);
+            inner = s * Mathf.Atan(wb / Mathf.Max(0.5f, R - half)) * Mathf.Rad2Deg; outer = s * Mathf.Atan(wb / (R + half)) * Mathf.Rad2Deg;
         }
 
         void UpdateGear(float dt, float thr, float wheelRadSec)

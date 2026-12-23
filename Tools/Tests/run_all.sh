@@ -146,6 +146,7 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "rollover tests" Tools/Tests/RolloverTests.cs RolloverTests.Run
   play_suite "Volvo drive tests" Tools/Tests/VolvoDriveTests.cs VolvoDriveTests.Run
   play_suite "lights and wipers tests" Tools/Tests/LightsWipersTests.cs LightsWipersTests.Run
+  play_suite "vehicle audio tests" Tools/Tests/VehicleAudioTests.cs VehicleAudioTests.Run
   play_suite "horn tests" Tools/Tests/HornTests.cs HornTests.Run
   play_suite "mirror tests" Tools/Tests/MirrorTests.cs MirrorTests.Run
   play_suite "dash map tests" Tools/Tests/DashMapTests.cs DashMapTests.Run

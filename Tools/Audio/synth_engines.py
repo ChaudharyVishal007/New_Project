@@ -127,6 +127,7 @@ def main():
         # loudness by design, not by which resonance a speed happens to hit: louder with revs, 9 dB quieter on the overrun
         for k, c in clips.items():
             i = 0 if k == "Start" else p["refs"].index(int(k.split("_")[1])); clips[k] = np.tanh(c / np.sqrt(np.mean(c ** 2)) * .35) * 10 ** ((i * 1.5 - (9 if k.startswith("Coast") and i else 0) + (2 if k == "Start" else 0)) / 20)
+        clips["Start"] *= np.clip((len(t) / SR - t) / 1.2, 0, 1)      # fades out over the idle loop, which has taken over by then
         g = .89 / max(np.max(np.abs(c)) for c in clips.values())
         for k, c in clips.items(): save(f"{a.out}/{name}/{k}.wav", c, g)
         rms = {k: 20 * np.log10(np.sqrt(np.mean((c * g) ** 2))) for k, c in clips.items()}

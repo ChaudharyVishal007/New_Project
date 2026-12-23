@@ -352,8 +352,8 @@ public static class ModLoaderTests
         res.reached = s >= s1;
         inp.mAccel = false; inp.mBrake = true;
         for (int i = 0; i < 600 && bus.SpeedKmh > 0.5f; i++) { int fr = Time.frameCount; while (Time.frameCount == fr) await Task.Yield(); }
-        await Wait(0.5f);
-        inp.mBrake = false; inp.mSteerSlider = 0f;
+        inp.mBrake = false; inp.mHandbrake = true; await Wait(0.5f); inp.mHandbrake = false;   // the foot brake held for 0.45 s at a standstill selects reverse (gear assist)
+        inp.mSteerSlider = 0f;
         res.summary = $"s {s0:0}->{s:0} m in {Time.time - t0:0} s, top {maxK:0} km/h, max roll {maxRoll:0.0}°, airborne frames {res.airborne}" + (res.offRoute ? ", OFF ROUTE" : "");
         return res;
     }

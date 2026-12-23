@@ -519,14 +519,12 @@ namespace BharatBus.EditorTools
             var cfg = AssetDatabase.LoadAssetAtPath<BusAudioConfig>(cp);
             if (!cfg) { cfg = ScriptableObject.CreateInstance<BusAudioConfig>(); AssetDatabase.CreateAsset(cfg, cp); }
             AudioClip C(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioDir}/Bus/{n}.wav");
-            cfg.engineStart = C("Engine_Start"); cfg.engineIdle = C("Engine_Idle"); cfg.engineLow = C("Engine_Low");
-            cfg.engineMid = C("Engine_Mid"); cfg.engineHigh = C("Engine_High"); cfg.engineBrake = C("Engine_Brake");
             cfg.retarder = C("Retarder"); cfg.gearShift = C("Gear_Shift"); cfg.horn = C("Horn"); cfg.brakeAir = C("Brake_Air");
             cfg.doorOpen = C("Door_Open"); cfg.doorClose = C("Door_Close"); cfg.indicatorTick = C("Indicator_Tick");
             cfg.switchClick = C("Switch_Click"); cfg.reverseBeep = C("Reverse_Beep"); cfg.tyreRoll = C("Tyre_Roll");
             cfg.tyreGravel = C("Tyre_Gravel"); cfg.wind = C("Wind"); cfg.cabinAmbience = C("Cabin_Ambience");
             cfg.hornElectric = C("Horn_Electric"); cfg.hornAir = C("Horn_Air");   // brief 4 horn profiles (Tools/Audio/synth_horns.py placeholders)
-            EditorUtility.SetDirty(cfg); AssetDatabase.SaveAssets();
+            EditorUtility.SetDirty(cfg); AssetDatabase.SaveAssets(); EngineAudioBuilder.Build();
             return cfg;
         }
 

@@ -8,8 +8,9 @@ namespace BharatBus
     /// load, gear, retarder, engine braking, reverse, braking, speed), BusInput (horn, lights, indicators,
     /// hazard, camera, pause, engine), BusDoor (OnDoorChanged), BusLights (OnBlink) and BusCamera (mode).
     ///
-    /// 13 AudioSources created once at start on 6 emitters (no runtime allocation):
-    ///   rear engine bay: idle/low/mid/high/brake loops + start one-shot (+ low-pass for the cabin view)
+    /// AudioSources created once at start on 6 emitters (no runtime allocation):
+    ///   engine: 4 speeds x pulling/overrun loops + start one-shot (+ low-pass for the cabin view), at the place and with the
+    ///   sound set of the vehicle being driven (VehicleAudioProfile);
     ///   rear axle: retarder;  front bumper: horn;  centre/low: tyres;  front/roof: wind;
     ///   driver: cabin ambience, reverse buzzer, control/mechanical one-shots.
     /// Category volumes (bus / environment / UI) come from SaveData; master via AudioListener.volume.
@@ -24,7 +25,12 @@ namespace BharatBus
         public float hornScareRadius = 40f;
 
         // ---- state for the debug overlay / validation
-        public float[] LayerWeights { get; } = new float[5];   // idle, low, mid, high, brake
+        public float[] LayerWeights { get; } = new float[5];   // the four reference speeds, engine braking
+        /// <summary>Engine sound set of the vehicle being driven.</summary>
+        public VehicleAudioProfile Engine { get; private set; }
+        /// <summary>For tests: engine loops (0-3 pulling, 4-7 overrun) and the start sound.</summary>
+        public System.Collections.Generic.IReadOnlyList<AudioSource> EngineLayers => layers;
+        public AudioSource StartSource => start;
         public float SmoothedLoad { get; private set; }
         public bool HornActive => wheel.active;
         /// <summary>Brief 4: the separate air horn (T key, AIR touch button), its own source and sound.</summary>
@@ -49,7 +55,7 @@ namespace BharatBus
         public int ActiveSources { get; private set; }
 
         BusController bus; BusDoor door; BusLights lights; BusCamera cam;
-        AudioSource[] layers = new AudioSource[5];
+        AudioSource[] layers = new AudioSource[8]; Mods.VehicleHost host;
         AudioSource start, retarder, horn, tyre, wind, cabin, reverse, sfx;
         AudioLowPassFilter engineLpf;
         int lastGear = 1;
@@ -65,8 +71,8 @@ namespace BharatBus
             if (!config) { Debug.LogWarning("BusAudioManager: no BusAudioConfig assigned"); enabled = false; return; }
 
             var engineBay = Emitter("EngineBay", new Vector3(0f, 1.2f, -5.2f));
-            for (int i = 0; i < 5; i++) layers[i] = Source(engineBay, LayerClip(i), true, 0.85f, 6f, 140f);
-            start = Source(engineBay, config.engineStart, false, 0.85f, 6f, 140f);
+            for (int i = 0; i < 8; i++) layers[i] = Source(engineBay, null, true, 0.85f, 6f, 140f);
+            start = Source(engineBay, null, false, 0.85f, 6f, 140f);
             engineLpf = engineBay.AddComponent<AudioLowPassFilter>(); engineLpf.cutoffFrequency = 22000f; engineLpf.enabled = false;
             retarder = Source(Emitter("RearAxle", new Vector3(0f, 0.7f, -2.7f)), config.retarder, true, 0.8f, 4f, 80f);
             horn = Source(Emitter("FrontHorn", new Vector3(0f, 0.9f, 6.1f)), config.horn, true, 1f, config.hornMinDistance, config.hornMaxDistance);
@@ -101,12 +107,39 @@ namespace BharatBus
             return s;
         }
 
-        AudioClip LayerClip(int i) => i switch { 0 => config.engineIdle, 1 => config.engineLow, 2 => config.engineMid, 3 => config.engineHigh, _ => config.engineBrake };
-        float LayerRef(int i) => i switch { 0 => config.idleRef, 1 => config.lowRef, 2 => config.midRef, 3 => config.highRef, _ => config.midRef };
+        /// <summary>Fits the engine sound to a vehicle: its clips, and the engine and horns at the right end of its body.</summary>
+        void VehicleChanged(string id)
+        {
+            var e = config.EngineFor(id); if (e == null) return;
+            bool playing = layers[0].isPlaying; StopEngine(); start.Stop(); Engine = e;
+            for (int i = 0; i < 4; i++) { layers[i].clip = e.load[i]; layers[i + 4].clip = e.coast[i]; }
+            start.clip = e.start;
+            var box = host ? host.bodyCollider : null;
+            float front = box ? box.center.z + box.size.z * 0.5f : 6.1f, rear = box ? box.center.z - box.size.z * 0.5f : -6.1f;
+            Place(start, e.height, Mathf.Lerp(rear, front, e.along)); Place(horn, 0.9f, front); Place(air.src, 3.2f, front - 0.5f);
+            Place(wind, 3f, front - 1.6f); Place(reverse, 2.4f, rear + 0.3f);
+            if (playing) StartEngine();
+        }
+        static void Place(AudioSource s, float y, float z) { var p = s.transform.localPosition; s.transform.localPosition = new Vector3(p.x, y, z); }
+
+        void StopEngine() { foreach (var l in layers) l.Stop(); }
+        /// <summary>The pulling and overrun loops of one speed have the same length and start together, so they stay in step.</summary>
+        void StartEngine()
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (!layers[i].clip || layers[i].isPlaying) continue;
+                int at = UnityEngine.Random.Range(0, layers[i].clip.samples);
+                foreach (var l in new[] { layers[i], layers[i + 4] }) if (l.clip) { l.timeSamples = Mathf.Min(at, l.clip.samples - 1); l.Play(); }
+            }
+        }
 
         void Start()
         {
             if (!bus) return;
+            host = GetComponent<Mods.VehicleHost>();
+            VehicleChanged(host ? host.ActiveId : Mods.ModSchema.BuiltInId);
+            if (host) host.OnVehicleChanged += VehicleChanged;
             bus.OnEngineStateChanged += EngineChanged;
             if (door) door.OnDoorChanged += DoorChanged;
             if (lights) lights.OnBlink += Blink;
@@ -127,6 +160,7 @@ namespace BharatBus
 
         void OnDestroy()
         {
+            if (host) host.OnVehicleChanged -= VehicleChanged;
             if (bus) bus.OnEngineStateChanged -= EngineChanged;
             if (door) door.OnDoorChanged -= DoorChanged;
             if (lights) lights.OnBlink -= Blink;
@@ -173,7 +207,7 @@ namespace BharatBus
 
         void StartLoops()
         {
-            foreach (var l in layers) if (l.clip && !l.isPlaying) { l.timeSamples = UnityEngine.Random.Range(0, l.clip.samples); l.Play(); }
+            StartEngine();
             if (!retarder.isPlaying) retarder.Play();
             if (!cabin.isPlaying) cabin.Play();
             engineFade = 0f;   // fade the loops in under the tail of the start sound
@@ -181,7 +215,7 @@ namespace BharatBus
 
         void StopLoops()
         {
-            foreach (var l in layers) l.Stop();
+            StopEngine();
             retarder.Stop(); cabin.Stop();
         }
 
@@ -231,7 +265,7 @@ namespace BharatBus
 
         void Update()
         {
-            if (!bus) return;
+            if (!bus || Engine == null) return;
             float dt = Time.deltaTime;
             CameraMode = cam ? cam.mode : BusCamera.Mode.Chase;
             bool cabinView = CameraMode == BusCamera.Mode.Cabin;
@@ -242,28 +276,25 @@ namespace BharatBus
             SmoothedLoad = Mathf.MoveTowards(SmoothedLoad, Mathf.Max(bus.EngineLoad, bus.Throttle01 * 0.6f), config.loadResponse * dt);
             bool loopsOn = state == BusController.EngineState.Running || state == BusController.EngineState.Stopping;
             engineFade = Mathf.MoveTowards(engineFade, loopsOn ? 1f : 0f, dt / (state == BusController.EngineState.Stopping ? 1.2f : 0.5f));
-            float refsLow = config.idleRef, refsLM = config.lowRef, refsM = config.midRef, refsH = config.highRef;
+            var refs = Engine.refRpm; float refsLow = refs[0], refsLM = refs[1], refsM = refs[2], refsH = refs[3];
             float wIdle = 1f - Mathf.InverseLerp(refsLow, refsLM, rpm);
             float wLow = Mathf.Min(Mathf.InverseLerp(refsLow, refsLM, rpm), 1f - Mathf.InverseLerp(refsLM, refsM, rpm));
             float wMid = Mathf.Min(Mathf.InverseLerp(refsLM, refsM, rpm), 1f - Mathf.InverseLerp(refsM, refsH, rpm));
             float wHigh = Mathf.InverseLerp(refsM, refsH, rpm);
             float eb = bus.EngineBraking01;
-            float combust = 1f - 0.55f * eb;
-            float loudness = Mathf.Lerp(config.loadVolume.x, config.loadVolume.y, SmoothedLoad) * combust;
+            float loudness = Mathf.Lerp(config.loadVolume.x, config.loadVolume.y, SmoothedLoad);
             float duck = bus.Gear == 0 && !bus.Reverse ? config.shiftDuck : 1f;
-            float camGain = cabinView ? config.cabinEngineGain : 1f;
+            float camGain = cabinView ? Engine.cabinGain : 1f;
             float baseVol = config.engineVolume * engineFade * duck * camGain * Bus;
             LayerWeights[0] = wIdle; LayerWeights[1] = wLow; LayerWeights[2] = wMid; LayerWeights[3] = wHigh; LayerWeights[4] = eb;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 8; i++)
             {
-                var l = layers[i];
-                l.volume = Mathf.Sqrt(LayerWeights[i]) * loudness * baseVol;      // equal-power crossfade
-                l.pitch = Mathf.Clamp(Mathf.Max(rpm, 1f) / LayerRef(i), config.pitchClamp.x * (state == BusController.EngineState.Stopping ? 0.45f : 1f), config.pitchClamp.y);
+                var l = layers[i]; int k = i % 4; bool pull = i < 4;
+                l.volume = Mathf.Sqrt(LayerWeights[k] * (pull ? SmoothedLoad : 1f - SmoothedLoad)) * loudness * baseVol;      // equal-power crossfade in speed and in load
+                l.pitch = Mathf.Clamp(Mathf.Max(rpm, 1f) / refs[k], config.pitchClamp.x * (state == BusController.EngineState.Stopping ? 0.45f : 1f), config.pitchClamp.y);
             }
-            layers[4].volume = eb * Mathf.InverseLerp(700f, 1300f, rpm) * config.engineBrakeVolume * baseVol;
-            layers[4].pitch = Mathf.Clamp(rpm / LayerRef(4), config.pitchClamp.x, config.pitchClamp.y);
             engineLpf.enabled = cabinView;
-            engineLpf.cutoffFrequency = config.cabinEngineCutoffHz;
+            engineLpf.cutoffFrequency = Engine.cabinCutoffHz;
             if (state == BusController.EngineState.Off && engineFade <= 0f && layers[0].isPlaying) StopLoops();
 
             // ---- gear shift: once per change, reacting to the existing gearbox
@@ -335,7 +366,7 @@ namespace BharatBus
             if (!(showDebug || (config && config.debugOverlay)) || !bus) return;
             GUI.color = Color.white;
             GUILayout.BeginArea(new Rect(10, 140, 300, 330), GUI.skin.box);
-            GUILayout.Label($"AUDIO DEBUG (F3)   engine: {bus.Engine}");
+            GUILayout.Label($"AUDIO DEBUG (F3)   {Engine?.name}: {bus.Engine}");
             GUILayout.Label($"RPM: {bus.Rpm:0}   Gear: {(bus.Reverse ? "R" : bus.Gear.ToString())}   Speed: {bus.SpeedKmh:0} km/h");
             GUILayout.Label($"Throttle: {bus.Throttle01 * 100:0}%   Load: {SmoothedLoad * 100:0}%");
             GUILayout.Label($"Idle {LayerWeights[0]:0.00}  Low {LayerWeights[1]:0.00}  Mid {LayerWeights[2]:0.00}  High {LayerWeights[3]:0.00}");

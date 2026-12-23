@@ -1,0 +1,8 @@
+hrtc_himsuta Chase: 51 km/h in gear 4, peak 0.39, rms 0.067
+hrtc_himsuta Cabin: 51 km/h in gear 4, peak 0.35, rms 0.050
+hill_midi Chase: 57 km/h in gear 4, peak 0.52, rms 0.054
+hill_midi Cabin: 57 km/h in gear 4, peak 0.56, rms 0.093
+hill_ordinary Chase: 42 km/h in gear 4, peak 0.36, rms 0.051
+hill_ordinary Cabin: 42 km/h in gear 4, peak 0.65, rms 0.094
+shimla_ordinary Chase: 50 km/h in gear 4, peak 0.35, rms 0.058
+shimla_ordinary Cabin: 50 km/h in gear 4, peak 0.60, rms 0.100

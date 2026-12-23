@@ -11,21 +11,29 @@ namespace BharatBus
     public class BusAudioConfig : ScriptableObject
     {
         [Header("Clips")]
-        public AudioClip engineStart;
-        public AudioClip engineIdle, engineLow, engineMid, engineHigh, engineBrake;
         public AudioClip retarder, gearShift, horn, brakeAir, doorOpen, doorClose;
         public AudioClip indicatorTick, switchClick, reverseBeep, tyreRoll, tyreGravel, wind, cabinAmbience;
 
-        [Header("Engine layers: reference RPM each loop was recorded/rendered at")]
-        public float idleRef = 650f, lowRef = 1000f, midRef = 1500f, highRef = 2050f;
+        [Header("Engines: one sound set per vehicle (Bharat Bus/Audio/Build Engine Profiles)")]
+        public VehicleAudioProfile[] engines;
+        /// <summary>The engine set of a vehicle; vehicles without one get the generic set.</summary>
+        public VehicleAudioProfile EngineFor(string vehicleId)
+        {
+            VehicleAudioProfile generic = null;
+            foreach (var e in engines)
+            {
+                if (System.Array.IndexOf(e.vehicleIds, vehicleId) >= 0) return e;
+                if (e.vehicleIds.Length == 0 && generic == null) generic = e;
+            }
+            return generic;
+        }
         [Tooltip("Pitch is rpm / reference RPM, clamped to this range so the diesel stays deep.")]
         public Vector2 pitchClamp = new Vector2(0.7f, 1.35f);
         public float engineVolume = 0.9f;
         [Tooltip("Volume at zero load vs full load (same RPM sounds heavier when climbing).")]
-        public Vector2 loadVolume = new Vector2(0.55f, 1f);
+        public Vector2 loadVolume = new Vector2(0.8f, 1f);
         [Tooltip("How fast load changes are followed (per second).")]
         public float loadResponse = 4f;
-        public float engineBrakeVolume = 0.7f;
         [Tooltip("Engine volume while the gearbox is shifting (torque cut).")]
         public float shiftDuck = 0.78f;
 
@@ -53,8 +61,7 @@ namespace BharatBus
 
         [Header("Camera mix")]
         [Tooltip("Cabin view: engine is heard through the body (low-pass + quieter); wind reduced.")]
-        public float cabinEngineCutoffHz = 1100f;
-        public float cabinEngineGain = 0.75f, cabinWindGain = 0.35f, cabinTyreGain = 0.6f;
+        public float cabinWindGain = 0.35f, cabinTyreGain = 0.6f;
 
         [Header("Navigation cues (NavigationManager → BusAudioManager)")]
         [Tooltip("Optional voice clips by cue key; missing keys use a generated chime.")]

@@ -18,8 +18,8 @@ public static class WeatherCabinTests
     // windscreen centre line in mesh space (see BusWipers): y = -5.936 + 0.409 (h - 1.30), z = -h
     static float GlassGap(Vector3 meshPoint)
     {
-        float h = -meshPoint.z, yGlass = -5.936f + 0.409f * (h - 1.30f);
-        return (yGlass - meshPoint.y) * Mathf.Cos(Mathf.Atan(0.409f));      // + = in front of the glass
+        float h = -meshPoint.z, yGlass = BusWipers.GlassY0 + BusWipers.Rake * (h - BusWipers.GlassH0);
+        return (yGlass - meshPoint.y) * Mathf.Cos(Mathf.Atan(BusWipers.Rake));      // + = in front of the glass
     }
 
     public static async Task<string> Run(string captureDir)

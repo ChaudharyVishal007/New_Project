@@ -18,10 +18,12 @@ namespace BharatBus
     public class ClusterDisplay : MonoBehaviour
     {
         [Tooltip("Display surface, as an offset from the GearDisplay origin along its local axes (metres).")]
-        public Vector3 surface = new Vector3(0f, -0.0001f, 0.0335f);
-        public Vector2 size = new Vector2(0.128f, 0.112f);
+        public Vector3 surface = Vector3.zero;
+        public Vector2 size = new Vector2(0.164f, 0.111f);
+        [Tooltip("Layout scale: the 9600 cluster window is 92 x 62 mm, the layout is drawn at 164 x 111 mm.")]
+        public float scale = 0.56f;
         [Tooltip("How far the screen stands in front of the old display window, toward the driver (m): the window is recessed and smaller than the screen.")]
-        public float lift = 0.022f;
+        public float lift = 0f;
 
         /// <summary>A warning lamp: name, label, colour when lit, condition.</summary>
         public struct Lamp { public string id, label; public Color color; public System.Func<bool> on; public Renderer r; public TextMesh t; public bool lit; }
@@ -100,7 +102,7 @@ namespace BharatBus
             // the text plane is the GearText's own frame (x right, y up as the driver reads it); the surface offset is in the
             // GearDisplay frame, where the old systems line sat on the display box
             root = new GameObject("ClusterDisplay").transform; root.SetParent(gd, false);
-            root.localRotation = g.localRotation; root.localPosition = g.localPosition + surface + g.localRotation * new Vector3(0f, 0f, -lift);
+            root.localScale = Vector3.one * scale; root.localRotation = g.localRotation; root.localPosition = g.localPosition + surface + g.localRotation * new Vector3(0f, 0f, -lift);
             float w = size.x, h = size.y, x0 = -w / 2 + 0.008f;
             Quad("Screen", root, Vector2.zero, size, 0.0006f, Screen);
 

@@ -11,8 +11,8 @@ namespace BharatBus
     ///   tell-tales: indicators + hazard (BusLights blink), headlights, retarder, parking brake (BusInput.Handbrake),
     ///   doors open (BusDoor), engine not running (BusController.Engine)
     ///   dial backlight and cabin lights at night (headlights on), cabin lights bright with the door open at night
-    /// Not shown because the simulation has no such value: fuel, engine temperature, air pressure, high beam, wipers.
-    /// Needle mapping: 240° sweep, clockwise as seen by the driver, 0 at the 8 o'clock position.
+    ///   small gauges: fuel, coolant and air from ClusterDisplay (VehicleSystemsModel); oil shows running / stopped only (no oil model)
+    /// Needle mapping: each needle is modelled at the middle of its sweep and turns half a sweep either way, clockwise as the driver sees it.
     /// </summary>
     [DefaultExecutionOrder(200)]
     public class CockpitInstruments : MonoBehaviour
@@ -25,6 +25,7 @@ namespace BharatBus
         public Transform steeringWheel, steeringAxisTip;
         public Transform speedNeedle, speedAxisTip, rpmNeedle, rpmAxisTip;
         public Transform pedalAccel, pedalAccelAxisTip, pedalBrake, pedalBrakeAxisTip;
+        public Transform oilNeedle, oilAxisTip, tempNeedle, tempAxisTip, fuelNeedle, fuelAxisTip, airNeedle, airAxisTip;
         public TextMesh gearText;
 
         [Header("Tell-tales and lighting (emissive renderers)")]
@@ -35,6 +36,10 @@ namespace BharatBus
 
         [Header("Scales")]
         public float speedMaxKmh = 120f, rpmMax = 3000f, sweepDeg = 240f;
+        [Tooltip("Sweep of the tachometer when it differs from the speedometer (0 = the same).")]
+        public float rpmSweepDeg = 0f;
+        /// <summary>Sweep of the four small gauges (degrees).</summary>
+        public const float SmallSweepDeg = 140f;
         /// <summary>Brief 4: the start-up needle sweep (0..1 of full scale) set by <see cref="ClusterDisplay"/>; -1 = show the real values.</summary>
         [System.NonSerialized] public float needleSweep01 = -1f;
         [Tooltip("Steering-wheel turns per road-wheel degree (coach steering ratio ≈ 18:1). Visual only.")]
@@ -72,6 +77,8 @@ namespace BharatBus
             if (rpmNeedle) { rpm0 = rpmNeedle.localRotation; rpmAxis = AxisIn(rpmNeedle, rpmAxisTip); }
             if (pedalAccel) { acc0 = pedalAccel.localRotation; accAxis = AxisIn(pedalAccel, pedalAccelAxisTip); }
             if (pedalBrake) { brk0 = pedalBrake.localRotation; brkAxis = AxisIn(pedalBrake, pedalBrakeAxisTip); }
+            Small S(Transform t, Transform tip) => new Small { t = t, rest = t ? t.localRotation : Quaternion.identity, axis = AxisIn(t, tip) };
+            small = new[] { S(oilNeedle, oilAxisTip), S(tempNeedle, tempAxisTip), S(fuelNeedle, fuelAxisTip), S(airNeedle, airAxisTip) };
             var list = new System.Collections.Generic.List<WheelCollider>();
             if (bus && bus.axles != null) foreach (var a in bus.axles) if (a.steering) { if (a.left) list.Add(a.left); if (a.right) list.Add(a.right); }
             steerWheels = list.ToArray();
@@ -84,6 +91,15 @@ namespace BharatBus
         /// <summary>Clockwise needle angle (deg) from 12 o'clock for a 0..1 value; 0 → -sweep/2.</summary>
         public float NeedleAngle(float v01) => -sweepDeg * 0.5f + sweepDeg * Mathf.Clamp01(v01);
 
+        struct Small { public Transform t; public Quaternion rest; public Vector3 axis; public float shown; }
+        Small[] small; ClusterDisplay cluster;
+        void SetSmall(int i, float v01)
+        {
+            if (!small[i].t) return; if (needleSweep01 >= 0f) v01 = needleSweep01;
+            small[i].shown = Mathf.Lerp(small[i].shown, Mathf.Clamp01(v01), 1f - Mathf.Exp(-Time.deltaTime * 6f));
+            small[i].t.localRotation = Quaternion.AngleAxis(-SmallSweepDeg * (small[i].shown - 0.5f), small[i].axis) * small[i].rest;
+        }
+
         void LateUpdate()
         {
             if (!bus) return;
@@ -93,7 +109,10 @@ namespace BharatBus
             float rpmTarget = bus.Engine == BusController.EngineState.Off ? 0f : bus.Rpm;
             rpmShown = Mathf.Lerp(rpmShown, rpmTarget, 1f - Mathf.Exp(-dt * 10f));
             SpeedNeedleDeg = NeedleAngle(needleSweep01 >= 0f ? needleSweep01 : spdShown / speedMaxKmh);
-            RpmNeedleDeg = NeedleAngle(needleSweep01 >= 0f ? needleSweep01 : rpmShown / rpmMax);
+            RpmNeedleDeg = NeedleAngle(needleSweep01 >= 0f ? needleSweep01 : rpmShown / rpmMax) * (rpmSweepDeg > 0f ? rpmSweepDeg / sweepDeg : 1f);
+            if (!cluster) cluster = GetComponent<ClusterDisplay>();
+            SetSmall(0, bus.Engine == BusController.EngineState.Running ? 0.55f : 0f);
+            if (cluster && cluster.Built) { SetSmall(1, cluster.TempShown); SetSmall(2, cluster.FuelShown); SetSmall(3, Mathf.Min(cluster.AirShown, cluster.Air2Shown < 0f ? 1f : cluster.Air2Shown)); }
             // clockwise as seen from the driver = negative rotation about the axis that points at the driver
             if (speedNeedle) speedNeedle.localRotation = Quaternion.AngleAxis(-SpeedNeedleDeg, spdAxis) * spd0;
             if (rpmNeedle) rpmNeedle.localRotation = Quaternion.AngleAxis(-RpmNeedleDeg, rpmAxis) * rpm0;

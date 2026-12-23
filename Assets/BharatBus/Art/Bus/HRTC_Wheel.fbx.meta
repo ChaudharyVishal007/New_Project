@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Decal
+    second: {fileID: 2100000, guid: 5fdccbe6ef8ee48a29fb54c8bdd7beba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Floor
     second: {fileID: 2100000, guid: 5a24af7316ee443a9ac2ad2fa0d9af9e, type: 2}
   - first:

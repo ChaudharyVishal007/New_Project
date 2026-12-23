@@ -128,12 +128,12 @@ namespace BharatBus.EditorTools
 
             var front = new BusController.Axle { steering = true };
             var rear = new BusController.Axle { motor = true };
-            // Volvo 9400 12 m: 6.0 m wheelbase, 2.7 m front overhang
-            float fz = 3.3f, rz = hrtc ? -2.7f : -2.8f;
-            front.left = Wheel(wcRoot, meshRoot, "FL", new Vector3(-1.1f, 0.4f, fz), hrtc, out front.leftMesh);
-            front.right = Wheel(wcRoot, meshRoot, "FR", new Vector3(1.1f, 0.4f, fz), hrtc, out front.rightMesh);
-            rear.left = Wheel(wcRoot, meshRoot, "RL", new Vector3(-1.1f, 0.4f, rz), hrtc, out rear.leftMesh);
-            rear.right = Wheel(wcRoot, meshRoot, "RR", new Vector3(1.1f, 0.4f, rz), hrtc, out rear.rightMesh);
+            // Volvo 9600 12.2 m: 6.2 m wheelbase; axle positions estimated from the side photo (Docs/VEHICLE_MODEL_ACCURACY_REPORT.md)
+            float fz = hrtc ? 3.455f : 3.3f, rz = hrtc ? -2.745f : -2.8f;
+            front.left = Wheel(wcRoot, meshRoot, "FL", new Vector3(-(hrtc ? 1.027f : 1.1f), 0.4f, fz), hrtc, out front.leftMesh);
+            front.right = Wheel(wcRoot, meshRoot, "FR", new Vector3((hrtc ? 1.027f : 1.1f), 0.4f, fz), hrtc, out front.rightMesh);
+            rear.left = Wheel(wcRoot, meshRoot, "RL", new Vector3(-(hrtc ? 1.086f : 1.1f), 0.4f, rz), hrtc, out rear.leftMesh);
+            rear.right = Wheel(wcRoot, meshRoot, "RR", new Vector3((hrtc ? 1.086f : 1.1f), 0.4f, rz), hrtc, out rear.rightMesh);
 
             var ctrl = bus.AddComponent<BusController>();
             HRTCBusBuilder.EnsureBusComponents(bus);

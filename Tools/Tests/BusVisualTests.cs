@@ -159,7 +159,7 @@ public static class BusVisualTests
         // fleet audit H1 (2026-12-22): every wheel model stays within the body width and mirrors its partner on the other side
         // (the rear-left dual tyres once stuck out 33.5 cm: both rear instances had the same rotation)
         {
-            var meshes = bus.transform.Find("WheelMeshes"); float halfW = 1.275f + 0.02f;
+            var meshes = bus.transform.Find("WheelMeshes"); float halfW = 1.30f + 0.02f;      // Volvo 9600: published width 2.6 m
             var ext = new System.Collections.Generic.Dictionary<string, Vector2>();
             if (meshes) foreach (Transform h in meshes)
             {

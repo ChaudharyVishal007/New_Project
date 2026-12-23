@@ -53,11 +53,13 @@ namespace BharatBus
             {
                 float side = i == 0 ? -1f : 1f;   // bus space: -x = left (door side), +x = right (driver side, Indian right-hand drive)
                 // glass centre in bus space (from the Blender model: x ±1.42, z 2.44-2.95, rear face at y -6.37; body offset -0.12 m)
-                var glass = new Vector3(side * 1.42f, 2.575f, 6.364f);
+                var glass = new Vector3(side * 1.42f, 2.575f, 6.364f); var glassSize = new Vector3(0.23f, 0.51f, 1f);
+                var mkL = body.Find("MirrorGlass_L"); var mkR = body.Find("MirrorGlass_R");      // the 9600 model says where its glass is (0.19 x 0.35 m)
+                if (mkL && mkR) { var a = transform.InverseTransformPoint(mkL.position); var b = transform.InverseTransformPoint(mkR.position); glass = (a.x < 0f) == (side < 0f) ? a : b; glass.z -= 0.004f; glassSize = new Vector3(0.19f, 0.35f, 1f); }
 
                 var scr = new GameObject(i == 0 ? "MirrorScreen_L" : "MirrorScreen_R", typeof(MeshFilter), typeof(MeshRenderer));
                 scr.transform.SetParent(transform, false); scr.transform.localPosition = glass; scr.transform.localRotation = Quaternion.identity;
-                scr.transform.localScale = new Vector3(0.23f, 0.51f, 1f);
+                scr.transform.localScale = glassSize;
                 scr.GetComponent<MeshFilter>().sharedMesh = MirroredQuad;
                 var r = scr.GetComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
                 scr.transform.SetParent(body, true);   // hidden with the built-in body when a mod vehicle is shown
@@ -79,7 +81,7 @@ namespace BharatBus
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 string n = r.name;
-                bool cab = n.StartsWith("Interior_") || n == "SteeringWheel" || n == "DialPrint" || n.StartsWith("Pedal_") || n.EndsWith("Needle") || n == "CabinLights";
+                bool cab = n.StartsWith("Interior_") || n == "SteeringWheel" || n == "DialPrint" || n.StartsWith("Pedal_") || n.EndsWith("Needle") || n == "CabinLights" || n == "GearLever" || n == "ParkLever" || n.StartsWith("Tell_");
                 bool cluster = gearDisplay && r.transform.IsChildOf(gearDisplay);
                 if (cab || cluster) hide.Add(r);
             }

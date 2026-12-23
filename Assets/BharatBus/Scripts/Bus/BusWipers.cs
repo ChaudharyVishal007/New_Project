@@ -40,9 +40,9 @@ namespace BharatBus
         public float regrowSeconds = 1.6f;
 
         // ---- geometry in mesh space (x = Blender x, y = Blender y, z = -Blender height), from the parked model
-        // windscreen centre line: y = -5.936 at h 1.30 m, -5.118 at h 3.30 m  ->  rake 0.409 m per m of height
-        const float GlassY0 = -5.936f, GlassH0 = 1.30f, Rake = 0.409f;
-        static readonly Vector2[] Spindles = { new Vector2(-0.94f, 1.36f), new Vector2(0.10f, 1.36f) };   // (x, height)
+        // windscreen centre line of the 9600 body, from the traced side profile (Tools/Blender/build_volvo_9600.py)
+        public const float GlassY0 = -5.970f, GlassH0 = 1.45f, Rake = 0.283f;      // Volvo 9600: straight to 1 cm between 1.5 and 3.2 m
+        static readonly Vector2[] Spindles = { new Vector2(-0.94f, 1.52f), new Vector2(0.06f, 1.52f) };   // (x, height)
         const float ArmLength = 0.71f, BladeInner = 0.08f, BladeOuter = 0.92f;      // radii from the spindle (m)
         const float Standoff = 0.018f;                                              // blade in front of the glass
 
@@ -119,7 +119,7 @@ namespace BharatBus
         Renderer BuildFilm()
         {
             // quad over the whole windscreen, 6 mm outside the glass centre line (the glass curves back at the sides)
-            const float x0 = -1.24f, x1 = 1.24f, h0 = 1.24f, h1 = 3.30f;
+            const float x0 = -1.12f, x1 = 1.12f, h0 = 1.50f, h1 = 3.24f;
             var go = new GameObject("WindscreenRain"); go.transform.SetParent(bodyMesh, false);
             var m = new Mesh { name = "WindscreenRain" };
             Vector3 P(float x, float h) => new Vector3(x, GlassY0 + Rake * (h - GlassH0), -h) + normal * 0.006f;

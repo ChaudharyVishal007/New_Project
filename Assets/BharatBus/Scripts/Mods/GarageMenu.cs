@@ -289,10 +289,10 @@ namespace BharatBus.Mods
             if (selectedId == ModSchema.BuiltInId)
             {
                 string eng = hp != null ? PowertrainConfig.Summary(hp) : "";
-                details = $"<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.0 × 2.55 × 3.6 m · 2 axles · 6.0 m wheelbase{(eng != "" ? "\n" + eng : "")}\nAlways available. Paint: built-in schemes or your own PNG.";
+                details = $"<b>HRTC Himsuta</b>\nBuilt-in · Bharat Bus Simulator\n12.2 × 2.6 × 3.8 m · 2 axles · 6.2 m wheelbase{(eng != "" ? "\n" + eng : "")}\nAlways available. Paint: built-in schemes or your own PNG.";
                 kindText.text = "BUS · BUILT-IN · HRTC LIVERY"; nameText.text = "HRTC Himsuta";
                 descText.text = "Always available. Paint: built-in schemes or your own PNG.";
-                specs.Add(("Size", "12.0 × 2.55 × 3.6 m")); specs.Add(("Axles", "2 · 6.0 m wheelbase"));
+                specs.Add(("Size", "12.2 × 2.6 × 3.8 m")); specs.Add(("Axles", "2 · 6.2 m wheelbase"));
                 if (eng != "") specs.Add(("Powertrain", eng));
                 removeBtn.interactable = false;
             }

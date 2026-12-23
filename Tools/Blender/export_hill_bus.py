@@ -9,7 +9,7 @@ CFG = dict(id="hill_ordinary", name="Hill Ordinary", version="2.0.0", root="Hill
     text="HRTC ordinary hill bus on the short 4.2 m wheelbase, front engine, 27 seats, two doors, roof carrier. Modelled from photographs; some dimensions are estimated.")
 CFG.update(globals().get("EXPORT_CFG", {}))
 DST = os.path.abspath(opt("--export")); os.makedirs(DST, exist_ok=True); FAST = "--fast" in A; TEX = 2048
-_w = {"sel", "freeze", "join", "split", "smart", "bakeable", "unbake", "bake", "lod", "pivot"}; _t = ast.parse(open(os.path.join(HERE, "export_volvo_9600.py")).read()); _t.body = [n for n in _t.body if isinstance(n, ast.FunctionDef) and n.name in _w]
+_w = {"sel", "freeze", "join", "split", "smart", "bakeable", "unbake", "bake", "grow", "lod", "pivot"}; _t = ast.parse(open(os.path.join(HERE, "export_volvo_9600.py")).read()); _t.body = [n for n in _t.body if isinstance(n, ast.FunctionDef) and n.name in _w]
 assert {n.name for n in _t.body} == _w; exec(compile(_t, "export_volvo_9600.py (functions)", "exec")); tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons); base = lambda o: o.name.split(".")[0]
 PX = 240.0; BOX = {"L": (8, 8, PX), "R": (8, 660, PX), "F": (8, 1312, PX), "B": (632, 1312, PX), "T": (1256, 1312, 90.0)}; r4 = lambda x, y, w, h: (x / TEX, y / TEX, w / TEX, h / TEX); STRIP, LAMPS = r4(1256, 1564, 550, 476), r4(1820, 1564, 220, 220)
 def body_uv(o):

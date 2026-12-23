@@ -92,13 +92,21 @@ def bakeable(m, mode):
     else: v = s.default_value; e.inputs[0].default_value = tuple(v) if hasattr(v, "__len__") else (v, v, v, 1)
     nt.links.new(e.outputs[0], out.inputs[0])
 def unbake(m): nt = m.node_tree; nt.links.new(nt.nodes["Principled BSDF"].outputs[0], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
+def grow(a, n=8):
+    """Spreads colour into EMPTY pixels only. Blender's own margin is applied object by object, so the door painted over the body beside it."""
+    full = a[..., 3] > .5
+    for _ in range(n):
+        acc, cnt = np.zeros_like(a), np.zeros(full.shape, np.float32)
+        for ax, d in ((0, 1), (0, -1), (1, 1), (1, -1)): f = np.roll(full, d, ax); acc += np.roll(a, d, ax) * f[..., None]; cnt += f
+        new = ~full & (cnt > 0); a[new] = acc[new] / cnt[new][:, None]; full |= new
+    return a
 def bake(obs, prefix, size, ao_dist, samples=32, ao_floor=.3):
     SC.render.engine = "CYCLES"; SC.cycles.device = "CPU"; SC.world = SC.world or bpy.data.worlds.new("BW"); SC.world.light_settings.distance = ao_dist; mats_ = {sl.material for o in obs for sl in o.material_slots if sl.material}; arr = {}
     for mode in ("base", "rough", "metal", "ao"):
         im = bpy.data.images.new(prefix + mode, size, size, float_buffer=True); im.colorspace_settings.name = "Non-Color"
         for m in mats_:
             t = m.node_tree.nodes.get("BakeT") or m.node_tree.nodes.new("ShaderNodeTexImage"); t.name = "BakeT"; t.image = im; m.node_tree.nodes.active = t; (unbake if mode == "ao" else lambda q: bakeable(q, mode))(m)
-        sel(obs); SC.cycles.samples = samples if mode == "ao" else 1; bpy.ops.object.bake(type="AO" if mode == "ao" else "EMIT", margin=8, use_clear=True); arr[mode] = np.array(im.pixels[:], dtype=np.float32).reshape(size, size, 4)
+        sel(obs); SC.cycles.samples = samples if mode == "ao" else 1; bpy.ops.object.bake(type="AO" if mode == "ao" else "EMIT", margin=0, use_clear=True); arr[mode] = grow(np.array(im.pixels[:], dtype=np.float32).reshape(size, size, 4))
     ao = np.clip(arr["ao"][..., :1], 0, 1) ** .6 * (1 - ao_floor) + ao_floor; lin = np.clip(arr["base"][..., :3] * ao, 0, 1); rgb = np.where(lin <= .0031308, lin * 12.92, 1.055 * np.power(np.maximum(lin, 1e-6), 1 / 2.4) - .055)
     one = np.ones((size, size, 1), np.float32); mask = np.concatenate([arr["metal"][..., :1], ao, 0 * one, 1 - arr["rough"][..., :1]], 2)
     for nm, d in ((prefix + "_Albedo", np.concatenate([rgb, one], 2)), (prefix + "_Mask", mask)):

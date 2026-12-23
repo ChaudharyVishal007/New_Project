@@ -27,6 +27,7 @@ namespace BharatBus.EditorTools
         void OnPostprocessModel(GameObject root)
         {
             if (!assetPath.EndsWith("/HRTC_Volvo.fbx")) return;
+            if (root.transform.Find("MirrorGlass_L")) return;      // the 9600 model is exported without wipers; these volumes belong to the old body
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
             {
                 var m = mf.sharedMesh;

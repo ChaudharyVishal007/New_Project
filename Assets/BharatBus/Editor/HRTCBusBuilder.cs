@@ -40,6 +40,7 @@ namespace BharatBus.EditorTools
                 ("Cockpit",    Atlas("Cockpit", "HRTC_Cockpit", false)),      // B2 interior atlases
                 ("Cabin",      Atlas("Cabin", "HRTC_Cabin", false)),
                 ("Tell",       Atlas("Tell", "HRTC_Cockpit", true)),          // tell-tales, dial print, cabin lights (emissive)
+                ("Decal",      Decal()),                                         // 9600: cluster, switches and radio artwork (backlit)
                 ("Glass",      Glass("Glass",      new Color(0.02f, 0.025f, 0.03f, 0.82f))),   // B4: deep smoked band (9600 look); the cabin view uses the separate inner glass
                 ("Windscreen", Glass("Windscreen", new Color(0.04f, 0.055f, 0.065f, 0.45f))),   // B4.1: reads as glass from outside; the cabin view uses the inner windscreen
             };
@@ -120,6 +121,15 @@ namespace BharatBus.EditorTools
             return m;
         }
 
+        /// <summary>Cockpit artwork sheet (Tools/Blender/volvo_9600_decals.py): the emission map lets the backlight and the tell-tales glow.</summary>
+        static Material Decal()
+        {
+            var m = Load("Decal", out _); var t = Tex("HRTC_Decals");
+            m.SetColor("_BaseColor", Color.white); m.SetTexture("_BaseMap", t); m.SetTexture("_EmissionMap", t); m.SetFloat("_Smoothness", 0.35f); m.SetFloat("_Metallic", 0f);
+            m.SetColor("_EmissionColor", new Color(0.12f, 0.12f, 0.12f)); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+        }
+
         static Material Palette(string name)
         {
             var m = Load(name, out _);
@@ -137,7 +147,7 @@ namespace BharatBus.EditorTools
             foreach (var (name, srgb, size) in new[] { ("HRTC_Body_Albedo", true, 2048), ("HRTC_Body_Mask", false, 2048), ("HRTC_Wheel_Albedo", true, 1024),
                                                        ("HRTC_Wheel_Mask", false, 1024), ("HRTC_Interior_Palette", true, 64),
                                                        ("HRTC_Cockpit_Albedo", true, 2048), ("HRTC_Cockpit_Mask", false, 1024),
-                                                       ("HRTC_Cabin_Albedo", true, 2048), ("HRTC_Cabin_Mask", false, 1024) })
+                                                       ("HRTC_Decals", true, 2048), ("HRTC_Cabin_Albedo", true, 2048), ("HRTC_Cabin_Mask", false, 1024) })
             {
                 var imp = AssetImporter.GetAtPath($"{TexDir}/{name}.png") as TextureImporter;
                 if (!imp) continue;
@@ -224,9 +234,9 @@ namespace BharatBus.EditorTools
             return eye;
         }
 
-        // B4 (9600-inspired body): roof at 3.62 m (+6 cm crown) → collider 0.39-3.70 m above the ground (B1: 0.39-3.59 m)
-        const float BodyColliderCenterY = 2.045f;
-        static readonly Vector3 BodyColliderSize = new Vector3(2.55f, 3.31f, 11.9f);
+        // Volvo 9600 12.2 m (published 12.2 x 2.6 x 3.8 m): the box covers the shell without mirrors, 0.39-3.72 m above the ground
+        const float BodyColliderCenterY = 2.055f;
+        static readonly Vector3 BodyColliderSize = new Vector3(2.58f, 3.33f, 12.1f);
 
         /// <summary>Adds a wheel model under a wheel-mesh holder. left = wheel on the bus's left side.</summary>
         public static void AddWheel(Transform holder, bool left, bool rear = false)
@@ -306,7 +316,7 @@ namespace BharatBus.EditorTools
                 var l0 = new System.Collections.Generic.List<Renderer>(extra) { lod0 };
                 // B2 interior: only at close range (LOD0); it is behind tinted glass at LOD1 distance
                 var interiorR = Arr("Interior_Cockpit", "Interior_Cabin", "SteeringWheel", "RpmNeedle", "SpeedNeedle", "Pedal_Accel", "Pedal_Brake",
-                                    "DialPrint", "CabinLights", "Tell_IndL", "Tell_IndR", "Tell_Head", "Tell_Retarder", "Tell_Park", "Tell_Door", "Tell_Engine");
+                                    "DialPrint", "CabinLights", "Interior_Decals", "Pedal_Clutch", "GearLever", "ParkLever", "OilNeedle", "TempNeedle", "FuelNeedle", "AirNeedle", "Tell_IndL", "Tell_IndR", "Tell_Head", "Tell_Retarder", "Tell_Park", "Tell_Door", "Tell_Engine");
                 l0.AddRange(interiorR);
                 // the body already blocks the sun: interior shadow casters only re-draw ~80k triangles per cascade
                 foreach (var r in interiorR) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = true; }
@@ -324,6 +334,9 @@ namespace BharatBus.EditorTools
                 ci.steeringWheel = T("SteeringWheel"); ci.steeringAxisTip = T("SteeringAxis");
                 ci.speedNeedle = T("SpeedNeedle"); ci.speedAxisTip = T("SpeedAxis");
                 ci.rpmNeedle = T("RpmNeedle"); ci.rpmAxisTip = T("RpmAxis");
+                ci.oilNeedle = T("OilNeedle"); ci.oilAxisTip = T("OilAxis"); ci.tempNeedle = T("TempNeedle"); ci.tempAxisTip = T("TempAxis");
+                ci.fuelNeedle = T("FuelNeedle"); ci.fuelAxisTip = T("FuelAxis"); ci.airNeedle = T("AirNeedle"); ci.airAxisTip = T("AirAxis");
+                ci.sweepDeg = 224f; ci.rpmSweepDeg = 210f;      // the dial artwork (volvo_9600_decals.py)
                 ci.pedalAccel = T("Pedal_Accel"); ci.pedalAccelAxisTip = T("Pedal_AccelAxis");
                 ci.pedalBrake = T("Pedal_Brake"); ci.pedalBrakeAxisTip = T("Pedal_BrakeAxis");
                 ci.tellIndL = R("Tell_IndL"); ci.tellIndR = R("Tell_IndR"); ci.tellHead = R("Tell_Head"); ci.tellRetarder = R("Tell_Retarder");
@@ -377,6 +390,21 @@ namespace BharatBus.EditorTools
             return sb.ToString();
         }
 
+        /// <summary>Puts wheels, wheel models and headlamp lights where the model's markers say (wheelbase 6.2 m, published for the 12.2 m 9600).</summary>
+        public static string FitToMarkers(GameObject bus)
+        {
+            var model = bus.transform.Find("Body/HRTC_Volvo"); var sb = new System.Text.StringBuilder(); if (!model) return "no model";
+            foreach (var n in new[] { "FL", "FR", "RL", "RR" })
+            {
+                var mk = FindDeep(model, "Wheel" + n); if (!mk) return "no wheel markers"; var p = bus.transform.InverseTransformPoint(mk.position);
+                foreach (var root in new[] { "WheelColliders", "WheelMeshes" }) { var w = bus.transform.Find(root + "/" + n); if (!w) continue; var l = w.localPosition; w.localPosition = new Vector3(p.x, l.y, p.z); EditorUtility.SetDirty(w); }
+                sb.Append($"{n} ({p.x:0.000}, {p.z:0.000}) ");
+            }
+            var lights = bus.GetComponent<BusLights>();
+            if (lights && lights.headlights != null) foreach (var h in lights.headlights) if (h) { float x = Mathf.Sign(h.transform.localPosition.x); h.transform.localPosition = new Vector3(x * 1.0f, 0.74f, 6.0f); EditorUtility.SetDirty(h.transform); }
+            return sb.ToString();
+        }
+
         [MenuItem("Bharat Bus/Bus/Upgrade Bus Visuals (B1)")]
         public static void UpgradeMenu()
         {
@@ -384,7 +412,7 @@ namespace BharatBus.EditorTools
             var bc = Object.FindFirstObjectByType<BusController>();
             if (!bc) return;
             PrepareAssets();
-            Debug.Log("[HRTC] " + WireVisuals(bc.gameObject));
+            Debug.Log("[HRTC] " + FitToMarkers(bc.gameObject) + WireVisuals(bc.gameObject));
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         }
 

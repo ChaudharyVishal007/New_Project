@@ -6,73 +6,113 @@ using BharatBus.UI;
 namespace BharatBus
 {
     /// <summary>
-    /// The D / N / R switch on the driving screen, bottom right (user request 2026-12-23: the driver picks the direction).
-    /// Click a letter or use the selector keys; the highlight slides to the position the bus really is in, so a refused
-    /// request (R while moving) never lights. Hidden while the touch controls show, which have their own D / N / R buttons.
+    /// The D / N / R gear lever on the driving screen (user request 2026-12-23: the driver picks the direction by hand).
+    /// The gate and lever pictures are our own Blender model (Tools/Blender/build_gear_selector_icon.py). One slim strip: the knob rides over the letters
+    /// and shows the selected one in a lit ring; up is forward (D), down is backward (R). Tap a letter, drag the knob, or use
+    /// the selector keys; a word (DRIVE, NEUTRAL, REVERSE) shows for a moment after each change. The lever rests where the bus really is, so a refused request (R while moving)
+    /// slides back and never lights. Bottom right with keyboard control; beside the left switches with the touch controls.
     /// Requests go through <see cref="BusInput.SelectorPick"/>; BusController applies them with its interlocks.
     /// </summary>
-    public class GearSelectorHud : MonoBehaviour
+    public class GearSelectorHud : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
-        const float Cell = 92f, Pad = 10f;
+        const float PicW = 168f, PicH = 488f, PicStep = 128.56f, Scale = 82f / 140f;      // measured in the pictures; the strip is 82 units wide on screen
+        static readonly string[] Words = { "DRIVE", "NEUTRAL", "REVERSE" };
         static readonly BusController.Selector[] Order = { BusController.Selector.D, BusController.Selector.N, BusController.Selector.R };
-        BusController bus; MobileControlsLayout touch; GameObject root; RectTransform thumb; Image thumbImage; readonly Text[] letters = new Text[3];
+        BusController bus; MobileControlsLayout touch; RectTransform root, lever; GameObject caption; Image light; Text knobLetter, word; CanvasGroup wordGroup; float wordT; int lastSel = -1;
+        readonly Text[] letters = new Text[3];
+        float at = 1f; bool dragging; int layoutKey = -1;      // at: lever position, 0 = D, 1 = N, 2 = R
 
-        /// <summary>True while the switch is on screen.</summary>
-        public bool Visible => root && root.activeInHierarchy;
+        /// <summary>True while the lever is on screen.</summary>
+        public bool Visible => root && root.gameObject.activeInHierarchy;
         /// <summary>For tests: the button of one position.</summary>
-        public Button ButtonFor(BusController.Selector s) => root.transform.Find("Track/Gear" + s).GetComponent<Button>();
-        /// <summary>The position under the highlight (nearest while it slides).</summary>
-        public BusController.Selector Shown => Order[Mathf.Clamp(Mathf.RoundToInt((thumb.anchoredPosition.x - Pad) / Cell), 0, 2)];
+        public Button ButtonFor(BusController.Selector s) => root.Find("Gear" + s).GetComponent<Button>();
+        /// <summary>The position the lever is at (nearest while it slides).</summary>
+        public BusController.Selector Shown => Order[Mathf.Clamp(Mathf.RoundToInt(at), 0, 2)];
+        /// <summary>The gate's rectangle, for layout tests.</summary>
+        public RectTransform Gate => root;
+
+        int Target => System.Array.IndexOf(Order, bus ? bus.Selected : BusController.Selector.N);
+        bool TouchOn => touch && touch.touchRoot && touch.touchRoot.activeInHierarchy;
 
         void Start()
         {
             bus = FindFirstObjectByType<BusController>(); touch = FindFirstObjectByType<MobileControlsLayout>();
-            Build(); thumb.anchoredPosition = new Vector2(TargetX, 0); Refresh();
+            Build(); at = Target; Place(); Refresh();
         }
-
-        float TargetX => Pad + Cell * System.Array.IndexOf(Order, bus ? bus.Selected : BusController.Selector.N);
 
         void Update()
         {
             if (!root) return;
-            bool show = !(touch && touch.touchRoot && touch.touchRoot.activeInHierarchy);
-            if (root.activeSelf != show) root.SetActive(show);
-            if (!show || !bus) return;
-            float x = thumb.anchoredPosition.x, to = TargetX;
-            if (x != to) thumb.anchoredPosition = new Vector2(UiTheme.ReducedMotion ? to : Mathf.MoveTowards(x, to, Cell * 9f * Time.unscaledDeltaTime), 0);
+            Place();
+            if (!dragging && at != Target) at = UiTheme.ReducedMotion ? Target : Mathf.MoveTowards(at, Target, 9f * Time.unscaledDeltaTime);
+            lever.anchoredPosition = new Vector2(0, (1f - at) * PicStep);
             Refresh();
+        }
+
+        /// <summary>Puts the gate where the current controls leave room; does work only when that changes.</summary>
+        void Place()
+        {
+            int key = TouchOn ? 1 : 0; if (key == layoutKey) return; layoutKey = key; bool t = key == 1;
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(t ? 0 : 1, 0);
+            root.anchoredPosition = t ? new Vector2(632, 20) : new Vector2(-36, 52);      // touch: the free column between the two switch grids, also on 4:3
+            caption.SetActive(!t);
         }
 
         void Refresh()
         {
-            var t = UiTheme.Current; bool ready = bus && bus.Engine == BusController.EngineState.Running; var sel = bus ? bus.Selected : BusController.Selector.N;
-            thumbImage.color = !ready ? t.slate : sel == BusController.Selector.R ? t.warning : sel == BusController.Selector.N ? t.text : t.accent;
-            for (int i = 0; i < 3; i++) letters[i].color = Order[i] == sel ? (ready ? t.charcoal : t.text) : ready ? t.text : t.text3;
+            var t = UiTheme.Current; bool ready = bus && bus.Engine == BusController.EngineState.Running; int sel = Target, near = Mathf.Clamp(Mathf.RoundToInt(at), 0, 2);
+            var c = !ready ? t.text3 : near == 2 ? t.warning : near == 1 ? t.text : t.accent;
+            light.color = knobLetter.color = c; knobLetter.text = Order[near].ToString();
+            for (int i = 0; i < 3; i++) { letters[i].enabled = Mathf.Abs(at - i) > 0.45f; letters[i].color = ready ? t.text2 : t.text3; }
+            if (sel != lastSel) { if (lastSel >= 0) wordT = 1.8f; lastSel = sel; word.text = Words[sel]; word.color = sel == 2 ? t.warning : sel == 1 ? t.text : t.accent; }
+            wordT -= Time.unscaledDeltaTime; wordGroup.alpha = Mathf.Clamp01(wordT / 0.3f);
+        }
+
+        public void OnBeginDrag(PointerEventData e) => dragging = true;
+        public void OnDrag(PointerEventData e)
+        {
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(root, e.position, null, out var p)) at = Mathf.Clamp(1f - (p.y - root.rect.center.y) / PicStep, 0f, 2f);
+        }
+        public void OnEndDrag(PointerEventData e) { dragging = false; Pick(Shown); }
+
+        static void Pick(BusController.Selector s)
+        {
+            if (BusInput.I) BusInput.I.SelectorPick(s);
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);      // otherwise Space (handbrake) would press the button again
         }
 
         void Build()
         {
             var t = UiTheme.Current; UiKit.Canvas(transform, "GearSelectorCanvas", 12, out var safe);
-            var card = UiKit.Panel(safe, PanelStyle.Glass, "GearSelector"); root = card.gameObject; card.raycastTarget = true;
-            UiKit.Place(card.rectTransform, new Vector2(1, 0), new Vector2(Cell * 3 + Pad * 2, Cell + Pad * 2 + 34), new Vector2(-36, 44));
-            var edge = UiKit.Shape(card.transform, "Border", t.lineStrong, t.radiusSheet, 1); UiKit.Fill(edge.rectTransform);
-            var track = UiKit.Rect(card.transform, "Track"); UiKit.Place(track, new Vector2(0, 0), new Vector2(Cell * 3 + Pad * 2, Cell), new Vector2(0, Pad));
-            thumbImage = UiKit.Shape(track, "Thumb", t.accent, t.radiusCard); thumb = thumbImage.rectTransform;
-            thumb.anchorMin = thumb.anchorMax = thumb.pivot = new Vector2(0, 0); thumb.sizeDelta = new Vector2(Cell, Cell);
-            for (int i = 0; i < 3; i++)
+            var gate = Picture(safe, "GearSelector", "UI/gear_gate"); gate.raycastTarget = true; root = gate.rectTransform; root.localScale = Vector3.one * Scale;
+            for (int i = 0; i < 3; i++) letters[i] = Letter(root, Order[i].ToString(), new Vector2(0, (1 - i) * PicStep), 62);
+            lever = Picture(root, "Lever", "UI/gear_lever").rectTransform; Centre(lever, Vector2.zero, new Vector2(PicW, PicH));
+            light = Picture(lever, "Light", "UI/gear_light"); Centre(light.rectTransform, Vector2.zero, new Vector2(PicW, PicH));
+            knobLetter = Letter(lever, "N", Vector2.zero, 62);
+            for (int i = 0; i < 3; i++)      // on top: thirds of the strip, the arrows belong to D and R
             {
-                var s = Order[i]; var hit = UiKit.Shape(track, "Gear" + s, Color.clear); hit.raycastTarget = true; var r = hit.rectTransform;
-                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 0); r.sizeDelta = new Vector2(Cell, Cell); r.anchoredPosition = new Vector2(Pad + Cell * i, 0);
+                var s = Order[i]; float h = i == 1 ? PicStep : (PicH - PicStep) / 2, y = i == 1 ? 0 : (1 - i) * (PicStep + h) / 2;
+                var hit = UiKit.Shape(root, "Gear" + s, Color.clear); hit.raycastTarget = true; Centre(hit.rectTransform, new Vector2(0, y), new Vector2(PicW, h));
                 var b = hit.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.navigation = new Navigation { mode = Navigation.Mode.None };
-                b.onClick.AddListener(() =>
-                {
-                    if (BusInput.I) BusInput.I.SelectorPick(s);
-                    if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);      // otherwise Space (handbrake) would press the button again
-                });
-                letters[i] = UiKit.Label(hit.transform, s.ToString(), TextStyle.Display, null, TextAnchor.MiddleCenter); letters[i].font = t.DisplayBoldFont; letters[i].fontSize = 52; UiKit.Fill(letters[i].rectTransform);
+                b.onClick.AddListener(() => Pick(s));
             }
-            var cap = UiKit.Label(card.transform, $"GEAR   {KeyBindings.Name(GameKey.SelectorUp)} / {KeyBindings.Name(GameKey.SelectorDown)}", TextStyle.Caption, t.text2, TextAnchor.MiddleCenter);
-            UiKit.Place(cap.rectTransform, new Vector2(0.5f, 1), new Vector2(Cell * 3, 28), new Vector2(0, -8));
+            var pill = UiKit.Shape(root, "Word", new Color(t.charcoal.r, t.charcoal.g, t.charcoal.b, 0.82f), 16); Centre(pill.rectTransform, new Vector2(0, PicH / 2 + 26), new Vector2(180, 52));
+            wordGroup = pill.gameObject.AddComponent<CanvasGroup>(); wordGroup.alpha = 0; wordGroup.blocksRaycasts = false;
+            word = UiKit.Label(pill.transform, "", TextStyle.Label, null, TextAnchor.MiddleCenter); word.font = t.DisplayBoldFont; word.fontSize = 38; UiKit.Fill(word.rectTransform);
+            var cap = UiKit.Label(root, $"{KeyBindings.Name(GameKey.SelectorUp)} / {KeyBindings.Name(GameKey.SelectorDown)}", TextStyle.Caption, t.text, TextAnchor.MiddleCenter);
+            cap.fontSize = 30; Centre(cap.rectTransform, new Vector2(0, -PicH / 2 - 14), new Vector2(PicW, 40)); caption = cap.gameObject;
         }
+
+        static Text Letter(Transform parent, string s, Vector2 at, int size)
+        {
+            var l = UiKit.Label(parent, s, TextStyle.Display, null, TextAnchor.MiddleCenter); l.font = UiTheme.Current.DisplayBoldFont; l.fontSize = size; l.raycastTarget = false;
+            l.horizontalOverflow = HorizontalWrapMode.Overflow; l.verticalOverflow = VerticalWrapMode.Overflow; Centre(l.rectTransform, at, new Vector2(90, 90)); return l;
+        }
+
+        static Image Picture(Transform parent, string name, string resource)
+        {
+            var img = UiKit.Shape(parent, name, Color.white); img.sprite = Resources.Load<Sprite>(resource); img.rectTransform.sizeDelta = new Vector2(PicW, PicH); return img;
+        }
+        static void Centre(RectTransform r, Vector2 at, Vector2 size) { r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f); r.anchoredPosition = at; r.sizeDelta = size; }
     }
 }

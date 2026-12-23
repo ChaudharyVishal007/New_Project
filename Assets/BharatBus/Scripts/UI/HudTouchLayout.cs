@@ -108,13 +108,7 @@ namespace BharatBus
             }
             Style(touch, "AirHorn", "AIR", new Vector2(0, 0), Cell(gx, 0, 3), Vector2.one * cell, Chevron.None, () => audioMgr && audioMgr.AirHornActive);
 
-            // brief 4: the push-button gear selector, D over N over R, beside the grid (left of the driver in a right-hand-drive coach)
-            foreach (var (sel, row) in new[] { (BusController.Selector.D, 2), (BusController.Selector.N, 1), (BusController.Selector.R, 0) })
-            {
-                string n = "Select" + sel;
-                var s = sel; Make(touch, n, () => { if (BusInput.I) BusInput.I.SelectorPick(s); });
-                Style(touch, n, sel.ToString(), new Vector2(0, 0), Cell(gx, 2, row), Vector2.one * cell, Chevron.None, () => bus && bus.Selected == sel);
-            }
+            // the D / N / R gear lever stands right of this grid: GearSelectorHud (it replaced three push buttons, 2026-12-23)
 
             // ---- bottom right: accelerator, brake, then the switch grid
             Pedal(touch, "Accelerator", "ACCEL", new Vector2(-(32 + 74), 32 + 150), new Vector2(148, 300), true);

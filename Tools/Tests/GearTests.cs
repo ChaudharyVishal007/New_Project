@@ -24,7 +24,7 @@ public static class GearTests
         TitleMenu.Dismiss(); await Frames(3);
         var bus = Object.FindFirstObjectByType<BusController>(); var inp = BusInput.I; var ci = bus ? bus.GetComponent<CockpitInstruments>() : null;
         if (!bus || !inp) return "NOT RUN: no bus";
-        bool assist0 = BusController.GearAssist;
+        bool assist0 = BusController.GearAssist; var pos0 = bus.transform.position; var rot0 = bus.transform.rotation; var body = bus.GetComponent<Rigidbody>();
         async Task Stop() { inp.mAccel = false; inp.mBrake = true; await Until(() => bus.SpeedKmh < 0.3f, 10f); inp.mBrake = false; await Frames(3); }
         try
         {
@@ -66,16 +66,16 @@ public static class GearTests
             Check("05 the selector keys step D ← N → R in order", a == BusController.Selector.D && b == BusController.Selector.N && c == BusController.Selector.R && bus.Selected == BusController.Selector.N,
                   $"N +1 {a}, -1 {b}, -1 {c}, +1 {bus.Selected}");
 
-            // 06 touch buttons pick the gear and light the selected one; the cluster shows it
+            // 06 with the touch controls the same lever stands clear of every visible touch control, and tapping D selects D
             var layout = Object.FindFirstObjectByType<MobileControlsLayout>(); bool force0 = layout && layout.forceOnPC;
             if (layout) { layout.forceOnPC = true; layout.Refresh(); } await Frames(4);
-            var btnD = Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(x => x.name == "SelectD");
-            var tl = layout ? layout.GetComponent<HudTouchLayout>() : null;
-            btnD?.onClick.Invoke(); await Seconds(0.3f);
-            bool litD = tl != null && tl.LitNames.Contains("SelectD") && !tl.LitNames.Contains("SelectN");
+            var lev = Object.FindFirstObjectByType<GearSelectorHud>();
+            Rect R(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
+            var hitBy = lev && layout ? layout.touchRoot.GetComponentsInChildren<Image>().Where(i => i.raycastTarget && i.enabled && i.rectTransform.rect.width < 600 && R(i.rectTransform).Overlaps(R(lev.Gate))).Select(i => i.name).ToList() : new List<string> { "missing" };
+            if (lev) lev.ButtonFor(BusController.Selector.D).onClick.Invoke(); await Seconds(0.5f);
             string gs = ci ? ci.GearString : "?";
-            Check("06 the touch D button selects D, lights it, and the cluster shows a D gear", btnD && bus.Selected == BusController.Selector.D && litD && gs.StartsWith("D"),
-                  $"button {(bool)btnD}, selected {bus.Selected}, lit {(tl != null ? string.Join(",", tl.LitNames) : "-")}, cluster '{gs}'");
+            Check("06 touch controls: the lever is on screen, covers no other control, D selects D and the cluster shows a D gear", lev && lev.Visible && hitBy.Count == 0 && bus.Selected == BusController.Selector.D && lev.Shown == BusController.Selector.D && gs.StartsWith("D"),
+                  $"visible {lev && lev.Visible}, overlaps [{string.Join(",", hitBy)}], selected {bus.Selected}, cluster '{gs}'");
             bus.Select(BusController.Selector.N); await Frames(3);
             Check("07 in N the cluster shows N", ci && ci.GearString == "N", $"cluster '{(ci ? ci.GearString : "?")}'");
             if (layout) { layout.forceOnPC = force0; layout.Refresh(); }
@@ -106,6 +106,17 @@ public static class GearTests
             foreach (var s in new[] { BusController.Selector.N, BusController.Selector.R, BusController.Selector.N, BusController.Selector.D })
             { if (!sw) break; bool hit = Click(s); await Seconds(0.5f); all &= hit && bus.Selected == s && sw.Shown == s; seen.Add($"{s}: hit {hit}, bus {bus.Selected}, lit {sw.Shown}"); }
             Check("10 the D / N / R switch on the screen selects each position and shows it", all, sw ? string.Join("; ", seen) : "no switch");
+            // 12 dragging the lever from D to R selects R; it follows the finger
+            if (sw)
+            {
+                Vector2 At(BusController.Selector s) { var rt = (RectTransform)sw.ButtonFor(s).transform; return rt.TransformPoint(rt.rect.center); }
+                var pe = new UnityEngine.EventSystems.PointerEventData(es) { position = At(BusController.Selector.D) }; var go = sw.ButtonFor(BusController.Selector.D).gameObject;
+                UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(go, pe, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+                pe.position = At(BusController.Selector.R); UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(go, pe, UnityEngine.EventSystems.ExecuteEvents.dragHandler); await Frames(2);
+                var mid = sw.Shown; var busMid = bus.Selected; UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(go, pe, UnityEngine.EventSystems.ExecuteEvents.endDragHandler); await Seconds(0.3f);
+                Check("12 dragging the lever to R selects R when it is let go", mid == BusController.Selector.R && busMid == BusController.Selector.D && bus.Selected == BusController.Selector.R, $"lever {mid} while bus {busMid}, then {bus.Selected}");
+                bus.Select(BusController.Selector.D);
+            }
             inp.mAccel = true; await Seconds(3f); float vs = bus.SpeedKmh; bool hitR = sw && Click(BusController.Selector.R); await Seconds(0.3f); inp.mAccel = false;
             Check("11 R clicked while moving is refused and does not light", hitR && vs > 3f && bus.Selected == BusController.Selector.D && sw.Shown == BusController.Selector.D, $"at {vs:0.0} km/h: bus {bus.Selected}");
             await Stop();
@@ -113,6 +124,8 @@ public static class GearTests
         finally
         {
             inp.mAccel = false; inp.mBrake = false; BusController.GearAssist = assist0;
+            // back to the start: the tests drive forward without steering, so repeated runs would end against the hillside
+            body.linearVelocity = body.angularVelocity = Vector3.zero; body.position = pos0; body.rotation = rot0; bus.transform.SetPositionAndRotation(pos0, rot0);
             if (bus.Engine != BusController.EngineState.Running) bus.StartEngine();
             await Until(() => bus.Engine == BusController.EngineState.Running, 8f);
             bus.Select(BusController.Selector.D);

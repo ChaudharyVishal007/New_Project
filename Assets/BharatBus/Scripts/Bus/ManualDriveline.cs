@@ -20,6 +20,8 @@ namespace BharatBus
             public float clutchNm = 2000f, inertia = 3.5f;
             /// <summary>Engine drag at maximum speed with the throttle closed (Nm).</summary>
             public float dragNm = 200f;
+            /// <summary>Exhaust brake at maximum speed (Nm): only with the clutch closed, the accelerator released and the engine well above idle.</summary>
+            public float exhaustNm = 0f;
             /// <summary>Driving aid: clutch opening + lever + closing time of one shift (s).</summary>
             public float shiftTime = 0.9f;
             /// <summary>Vehicle mass × tyre radius² (kg m²): lets the aid work out what the road demands before it changes up.</summary>
@@ -63,6 +65,13 @@ namespace BharatBus
             Gear = g; target = g; Locked = false; aidClutch = 0f; return true;
         }
 
+        /// <summary>Puts the box straight into the gear that suits this wheel speed (after a reset or a start at speed).</summary>
+        public void MatchGear(float wheelRad)
+        {
+            int g = 1; while (g < S.gears.Length && RpmIn(g, wheelRad) > S.maxRpm * 0.98f) g++;
+            Gear = target = g; shiftT = 0f; cooldown = 0.5f; demand = 0f; lastWheel = wheelRad; Locked = false; aidClutch = Clutch = 0f; Rpm = Math.Max(S.idleRpm, Math.Min(S.maxRpm, RpmIn(g, wheelRad)));
+        }
+
         /// <summary>One physics step. Returns the torque at the driven axle (Nm, positive = forward).</summary>
         /// <param name="clutchPedal">0 = released, 1 = fully down; ignored while the aid is on.</param>
         /// <param name="wheelRad">Speed of the driven wheels (rad/s, positive = forward).</param>
@@ -78,6 +87,7 @@ namespace BharatBus
             {
                 te = S.torque(Rpm) * thr * torqueFactor;
                 float drag = S.dragNm * (0.25f + 0.75f * Rpm / S.maxRpm); te -= drag * (1f - thr);
+                if (Locked && thr < 0.02f && Rpm > S.idleRpm * 1.5f) te -= S.exhaustNm * Rpm / S.maxRpm;
                 if (Rpm < S.idleRpm + 20f) te = Math.Max(te, Math.Min(S.torque(S.idleRpm) * 0.55f, (S.idleRpm + 20f - Rpm) * 8f));     // idle governor
                 if (Rpm > S.maxRpm) te = Math.Min(te, te * Math.Max(0f, 1f - (Rpm - S.maxRpm) / 100f));
             }
@@ -106,6 +116,11 @@ namespace BharatBus
         float Aid(float dt, float thr, float wheelRad, float inRpm, float brake)
         {
             cooldown -= dt;
+            if (Clutch > 0.05f && Gear != 0 && inRpm < S.idleRpm * 0.6f && Rpm >= S.idleRpm * 0.6f && (Locked || Gear > 1))
+            {
+                // the bus stopped suddenly (a collision, a reset): the aid opens the clutch before the engine stalls
+                Locked = false; shiftT = 0f; aidClutch = Clutch = 0f; Rpm = Math.Max(Rpm, S.idleRpm);
+            }
             if (shiftT > 0f)
             {
                 if (Gear == target && inRpm < S.idleRpm * 1.1f) { shiftT = 0f; aidClutch = Clutch = 0f; return thr; }      // slowed down too far during the change
@@ -122,7 +137,7 @@ namespace BharatBus
                 if (Gear < S.gears.Length && Rpm > up && RpmIn(Gear + 1, after) > down + 30f && CanPull(Gear + 1, after)) Select(Gear + 1, wheelRad);
                 else if (Gear > 1 && Rpm < down && RpmIn(Gear - 1, wheelRad) < S.maxRpm - 150f) Select(Gear - 1, wheelRad);
             }
-            else if (Gear > 1 && cooldown <= 0f && inRpm < S.idleRpm * 0.9f) { int g = Gear; while (g > 1 && RpmIn(g, wheelRad) < 900f) g--; Gear = target = g; Locked = false; aidClutch = 0f; }
+            else if (Gear > 1 && inRpm < S.idleRpm * 0.9f) { int g = Gear; while (g > 1 && RpmIn(g, wheelRad) < 900f) g--; Gear = target = g; Locked = false; aidClutch = 0f; }
             // pulling away: the clutch closes as far as the engine can carry, at a speed the throttle asks for
             float want;
             if (inRpm > S.idleRpm * (brake > 0.05f ? 1.25f : 0.95f)) want = 1f;

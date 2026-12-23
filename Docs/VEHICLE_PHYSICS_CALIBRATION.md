@@ -1,11 +1,11 @@
 # Vehicle physics calibration
 
-## Volvo 9600 12.2 m (status 2026-12-22: figures derived, NOT applied, NOT driven)
+## Volvo 9600 12.2 m (applied and driven in the Editor 2026-12-23; not on a phone)
 
 Published values and sources are in `Docs/VEHICLE_MODEL_ACCURACY_REPORT.md`. DERIVED = calculated from published values.
 ESTIMATED = no source found; must stay labelled as an estimate.
 
-| Item | In the game today | Target | Basis |
+| Item | Before | Now in the game | Basis |
 |---|---|---|---|
 | Wheelbase | 6.0 m | 6.2 m | published |
 | Track front / rear | 2.2 / 2.2 m | 2.054 / 1.837 m | published for the 9400 B8R 12 m |
@@ -17,7 +17,7 @@ ESTIMATED = no source found; must stay labelled as an estimate.
 | Gears 1-6 overall | 17.8 / 10.1 / 7.5 / 5.3 / 4.0 / 3.3 | 22.0 / 12.6 / 7.9 / 5.5 / 4.2 / 3.4 | ESTIMATED spacing: steps 1.75, 1.60, 1.42, 1.32, 1.22 |
 | Mean steering lock | 40 degrees | 41.0 degrees (inner 45.4, outer 37.2) | DERIVED: 10.25 m turning radius, taken at the outer front wheel |
 | Centre of mass along the bus | z -0.50 m | z -0.51 m | DERIVED: 6,500 / 11,500 kg axle loads |
-| Maximum mass | 13,500 kg fixed | 18,000 kg limit; running mass by passengers | limit published; kerb mass not found |
+| Maximum mass | 13,500 kg fixed | still 13,500 kg fixed; 18,000 kg limit with running mass by passengers NOT done | limit published; kerb mass not found |
 | Suspension, anti-roll, damping | B3 values | keep, then check with the new axle positions | ESTIMATED |
 
 Power-limited steady speed at 221 kW (calculated, not driven):
@@ -29,11 +29,24 @@ Power-limited steady speed at 221 kW (calculated, not driven):
 | 8 % | 57 km/h | 45 km/h |
 | 10 % | 48 km/h | 37 km/h |
 
-These are the numbers the finished drivetrain is checked against on the test ramps.
+### Driven in the Editor (2026-12-23, `Tools/Tests/VolvoDriveTests.cs`, 13.5 t, undamaged)
 
-### Manual gearbox and clutch (standalone test 2026-12-22, not in the game)
+| Check | Measured | Expected |
+|---|---|---|
+| Top speed, flat | 122.8 km/h, 6th, 2183 rpm | about 125 (ESTIMATED) |
+| 6 % climb, steady | 66 km/h, 4th | 69 |
+| 10 % climb, steady | 44 km/h, 3rd | 47 |
+| 0-60 km/h | 16.5 s | no published figure |
+| 12 % hill start | no roll-back, 20 km/h after 6 s | holds |
+| Coasting in neutral near 60 km/h | 0.143 m/s2 | 0.142 (air + rolling) |
+| Turning radius, outer front wheel | 10.58 m | 10.25 published |
 
-`Tools/Drivetrain/ManualDriveline.cs`, tested by `bash Tools/Drivetrain/run.sh` in a simple one-dimensional simulation (no tyre slip, no Unity): 17 of 17 checks pass.
+Hidden drag removed: the Rigidbody had `linearDamping` 0.02 on top of the modelled air and rolling resistance, about 8,400 N at 112 km/h at 13.5 t.
+It is 0 now, for every bus, so all buses also roll further off the accelerator.
+
+### Manual gearbox and clutch (standalone test 2026-12-22; in the game 2026-12-23)
+
+`Assets/BharatBus/Scripts/Bus/ManualDriveline.cs`, tested by `bash Tools/Drivetrain/run.sh` in a simple one-dimensional simulation (no tyre slip, no Unity): 18 of 18 checks pass.
 Steady climbs with the automatic-shift aid: 13.5 t 6 % 68 km/h, 10 % 47 km/h; 18 t 6 % 55, 8 % 41, 10 % 34 km/h; no gear hunting.
 18 t starts on 13.5 degrees; the published 14.5 degrees is the exact limit of the derived first gear, with nothing in hand.
 

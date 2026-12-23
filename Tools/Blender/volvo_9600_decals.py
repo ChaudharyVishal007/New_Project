@@ -6,7 +6,7 @@ REG = dict(cluster=(0, 0, 1200, 512), left=(1200, 0, 2048, 474), radio=(0, 520, 
            IndL=(1440, 520, 1504, 584), IndR=(1510, 520, 1574, 584), Head=(1580, 520, 1644, 584), Retarder=(1650, 520, 1714, 584), Park=(1720, 520, 1784, 584),
            Door=(1790, 520, 1854, 584), Engine=(1860, 520, 1924, 584), lcd=(1300, 660, 1660, 912), black=(1700, 700, 1740, 740))
 PXM = 1200 / 0.375                       # cluster pixels per metre
-G = dict(rpm=(-.090, .016, .046, 215, -210, 30, 5), speed=(.078, .016, .046, 212, -224, 120, 20))      # centre, radius, angle at 0, sweep, full scale, step
+G = dict(rpm=(-.090, .016, .046, 215, -210, 30, 5), speed=(.078, .016, .046, 212, -224, 140, 20))      # centre, radius, angle at 0, sweep, full scale, step
 SMALL = dict(oil=(-.158, -.056), temp=(-.104, -.056), fuel=(.098, -.056), air=(.152, -.056))
 if __name__ == "__main__":
     from PIL import Image, ImageDraw, ImageFont
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     # ---- cluster
     d.rounded_rectangle((4, 4, 1196, 508), 40, fill=(9, 9, 11), outline=(30, 31, 34), width=5)
     for k, (a, b, r, a0, sw, full, step) in G.items():
-        cx, cy = cl(a, b); R = r * PXM * 1.18; n = 30 if k == "rpm" else 24
+        cx, cy = cl(a, b); R = r * PXM * 1.18; n = 30 if k == "rpm" else 28
         d.arc((cx - R - 8, cy - R - 8, cx + R + 8, cy + R + 8), -a0, -(a0 + sw), fill=(44, 46, 50), width=3)
         for i in range(n + 1):
             v = full * i / n; an = a0 + sw * i / n; big = abs(v / step - round(v / step)) < 1e-6; c = RED if k == "rpm" and v >= 23 else GRN if k == "rpm" and 10 <= v <= 16 else W

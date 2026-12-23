@@ -3,8 +3,8 @@ static class T {
   static int pass, fail; static void Check(string n, bool ok, string d) { if (ok) pass++; else fail++; Console.WriteLine((ok ? "PASS  " : "FAIL  ") + n + ": " + d); }
   static readonly float[] R = {600,1200,1600,2200,2300}, N = {750,1200,1200,959,0};
   static float Tq(float r) { if (r <= R[0]) return Math.Max(0, N[0] * r / R[0]); for (int i = 1; i < R.Length; i++) if (r <= R[i]) return N[i-1] + (N[i]-N[i-1]) * (r-R[i-1]) / (R[i]-R[i-1]); return 0; }
-  static ManualDriveline.Spec Spec() => new ManualDriveline.Spec { torque = Tq, gears = new[]{5.95f,3.40f,2.12f,1.49f,1.13f,.93f}, reverse = 5.6f, finalDrive = 3.70f, massR2 = MR };
-  static float MR = 3700; const float r = .522f, dt = .02f, g = 9.81f;
+  static ManualDriveline.Spec Spec() => new ManualDriveline.Spec { torque = Tq, gears = new[]{5.95f,3.40f,2.12f,1.49f,1.13f,.93f}, reverse = 5.6f, finalDrive = 3.70f, massR2 = MR, dragNm = 200f, exhaustNm = 180f };
+  static float MR = 3700; const float r = .52f, dt = .02f, g = 9.81f;
   class Sim { public ManualDriveline d; public float v, x, min = 0, m, grade; public int shifts; int last;
     public Sim(float m, float grade, bool aid = true) { this.m = m; this.grade = grade; MR = m*r*r; d = new ManualDriveline(Spec()) { AutoClutch = aid }; d.StartEngine(); }
     public void Run(float secs, float thr, float pedal = 0, float brake = 0) { for (float t = 0; t < secs; t += dt) { float ax = d.Step(dt, thr, pedal, v / r, brake); float F = ax / r - m*g*(float)Math.Sin(Math.Atan(grade)) - 3.3f*v*Math.Abs(v); float res = .008f*m*g + brake * m * 6f; if (Math.Abs(v) < .02f && Math.Abs(F) < res) v = 0; else { float a = (F - Math.Sign(v == 0 ? F : v) * res) / m; float nv = v + a*dt; if (v != 0 && nv * v < 0 && Math.Abs(F) < res) nv = 0; v = nv; } x += v*dt; min = Math.Min(min, x); if (d.Gear != last) { shifts++; last = d.Gear; } } } 
@@ -22,5 +22,6 @@ static class T {
     s.v = 22; Check("over-rev change refused", !s.d.Select(1, s.v/r), "1st at 79 km/h");
     s = new Sim(13500, 0); s.d.Select(1); s.Run(40,1); s.Run(1,0); float v0=s.v; s.Run(5,0); Check("engine drag slows the bus", s.v < v0 && s.d.Running, $"{v0*3.6:0.0} -> {s.Kmh:0.0} km/h in 5 s");
     s = new Sim(13500,0); s.d.Select(-1); s.Run(6,.4f); Check("reverse", s.Kmh < -3, $"{s.Kmh:0.0} km/h");
+    s = new Sim(13500, 0); s.d.Select(1); s.Run(240,1); Check("top speed on the flat 120-126 km/h", s.Kmh > 120 && s.Kmh < 126, $"{s.Kmh:0.0} km/h, {s.d.Rpm:0} rpm, gear {s.d.Gear}");
     Console.WriteLine($"{pass} PASS, {fail} FAIL");
   } }

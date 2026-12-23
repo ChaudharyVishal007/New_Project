@@ -266,7 +266,7 @@ namespace BharatBus.Mods
             }
             importedRoot.SetActive(true);
             if (pax && c.seats > 0) pax.capacity = c.seats;   // P5-02 optional vehicle.json seats
-            if (c.powertrain != null) bus.SetPowertrain(c.powertrain.Over(builtIn.powertrain));   // P5-04
+            bus.SetPowertrain((c.powertrain ?? new PowertrainConfig()).Over(PowertrainConfig.FormatDefaults));   // P5-04
         }
 
         void RestoreBuiltIn()

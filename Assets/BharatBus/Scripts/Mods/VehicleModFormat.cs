@@ -15,14 +15,22 @@ namespace BharatBus.Mods
     [Serializable] public class AxleConfig { public float z, track, wheelRadius, maxSteerDeg = 40f; public bool steering, drive, dual; }
     [Serializable] public class DoorConfig { public string node; public Vector3 openOffset; public float openSeconds = 1.2f; }
 
-    /// <summary>Optional vehicle.json 'powertrain' (P5-04). Null fields keep the HRTC bus's value.</summary>
+    /// <summary>Optional vehicle.json 'powertrain' (P5-04). Null fields take <see cref="FormatDefaults"/>.</summary>
     public class PowertrainConfig
     {
         public Keyframe[] torqueCurve; public float? idleRpm, maxRpm, engineBrakeNm;
         public float[] gearRatios; public float? reverseRatio, finalDrive, shiftTime;
         public float? retarderNm, brakeTorque, maxSpeedKmh;
 
-        /// <summary>This powertrain on top of <paramref name="b"/> (the HRTC values).</summary>
+        /// <summary>What an imported vehicle gets for the values it leaves out (format version 1). Fixed, so retuning the built-in bus never changes a mod.</summary>
+        public static BusController.Powertrain FormatDefaults => new BusController.Powertrain
+        {
+            torqueCurve = new[] { new Keyframe(600, 800), new Keyframe(1000, 1250), new Keyframe(1200, 1400), new Keyframe(1600, 1400), new Keyframe(1900, 1250), new Keyframe(2200, 1000), new Keyframe(2350, 0) },
+            idleRpm = 600, maxRpm = 2200, engineBrakeNm = 380, gearRatios = new[] { 3.36f, 1.91f, 1.42f, 1.00f, 0.75f, 0.62f }, reverseRatio = 4.0f, finalDrive = 5.29f, shiftTime = 0.45f,
+            retarderNm = 2400, brakeTorque = 17200, maxSpeedKmh = 80, manual = false,
+        };
+
+        /// <summary>This powertrain on top of <paramref name="b"/>. Imported vehicles are automatics (the format has no manual gearbox).</summary>
         public BusController.Powertrain Over(BusController.Powertrain b) => new BusController.Powertrain
         {
             torqueCurve = torqueCurve ?? b.torqueCurve, idleRpm = idleRpm ?? b.idleRpm, maxRpm = maxRpm ?? b.maxRpm, engineBrakeNm = engineBrakeNm ?? b.engineBrakeNm,
@@ -32,7 +40,7 @@ namespace BharatBus.Mods
 
         /// <summary>Short text for the garage, e.g. "600 Nm · 5-speed automatic · exhaust brake".</summary>
         public static string Summary(BusController.Powertrain p) =>
-            $"{p.PeakNm:#,0} Nm · {p.gearRatios.Length}-speed automatic · {(p.retarderNm > 0 ? "retarder" : "exhaust brake")}";
+            $"{p.PeakNm:#,0} Nm · {p.gearRatios.Length}-speed {(p.manual ? "manual" : "automatic")} · {(p.retarderNm > 0 ? "retarder" : "exhaust brake")}";
     }
 
     /// <summary>vehicle.json (format version 1), validated. Positions are in the vehicle frame (+X right, +Y up, +Z forward; origin on the ground at the centre).</summary>

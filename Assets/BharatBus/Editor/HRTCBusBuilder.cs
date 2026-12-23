@@ -336,7 +336,7 @@ namespace BharatBus.EditorTools
                 ci.rpmNeedle = T("RpmNeedle"); ci.rpmAxisTip = T("RpmAxis");
                 ci.oilNeedle = T("OilNeedle"); ci.oilAxisTip = T("OilAxis"); ci.tempNeedle = T("TempNeedle"); ci.tempAxisTip = T("TempAxis");
                 ci.fuelNeedle = T("FuelNeedle"); ci.fuelAxisTip = T("FuelAxis"); ci.airNeedle = T("AirNeedle"); ci.airAxisTip = T("AirAxis");
-                ci.sweepDeg = 224f; ci.rpmSweepDeg = 210f;      // the dial artwork (volvo_9600_decals.py)
+                ci.sweepDeg = 224f; ci.rpmSweepDeg = 210f; ci.speedMaxKmh = 140f;      // the dial artwork (volvo_9600_decals.py)
                 ci.pedalAccel = T("Pedal_Accel"); ci.pedalAccelAxisTip = T("Pedal_AccelAxis");
                 ci.pedalBrake = T("Pedal_Brake"); ci.pedalBrakeAxisTip = T("Pedal_BrakeAxis");
                 ci.tellIndL = R("Tell_IndL"); ci.tellIndR = R("Tell_IndR"); ci.tellHead = R("Tell_Head"); ci.tellRetarder = R("Tell_Retarder");

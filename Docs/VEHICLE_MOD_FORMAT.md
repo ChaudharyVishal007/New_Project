@@ -89,7 +89,7 @@ LICENSE.txt            optional  shown in the garage
 | `wheels.useBuiltInWheels` | yes | `true` = the game's own wheel models scaled to `wheelRadius`. `false` = `nodes` must name four (or six) model nodes `FL, FR, RL, RR, (TL, TR)` |
 | `lights.*` | no | node names in the model; each missing group disables that function and shows a notice. `headlightBeams` = up to 2 spot-light positions |
 | `doors` | no | up to 2; node must exist; open offset ≤ 1.5 m |
-| `powertrain` | no | engine, automatic gearbox, retarder, service brakes and governor (added 2026-12-17, P5-04; still format version 1). Missing = the HRTC bus's powertrain; any field left out keeps the HRTC value. See the table below |
+| `powertrain` | no | engine, automatic gearbox, retarder, service brakes and governor (added 2026-12-17, P5-04; still format version 1). Missing, or any field left out = the format's fixed standard values (1,400 Nm, 6-speed automatic, final drive 5.29, retarder 2,400 Nm, 80 km/h), so retuning the game's own bus never changes a mod's engine or gearbox. See the table below |
 | `engine`, `audio` | reserved | accepted and ignored: the drivetrain is set by `powertrain`; imported vehicles use the built-in sounds |
 
 **Unknown fields** are ignored, with a warning in the import log.
@@ -119,7 +119,7 @@ LICENSE.txt            optional  shown in the garage
 | `maxSpeedKmh` | 40–100 km/h governor |
 
 A powertrain that cannot reach 60 km/h on the flat is accepted with a warning. The garage shows the result as
-"640 Nm · 5-speed automatic · exhaust brake"; a vehicle without `powertrain` shows "(HRTC drivetrain)".
+"640 Nm · 5-speed automatic · exhaust brake"; a vehicle without `powertrain` shows "(standard drivetrain)".
 
 **Reserved vehicle ids:** `hrtc_himsuta`, `hill_midi` and `hill_ordinary` belong to the vehicles that ship with the game (the last two are built-in `.vehiclemod` packages, P5-02). A mod using one of them is refused; built-in vehicles cannot be removed.
 

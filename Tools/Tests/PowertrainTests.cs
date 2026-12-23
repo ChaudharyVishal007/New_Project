@@ -1,7 +1,7 @@
 // Powertrain variants and brake tuning (PLAY MODE), P5-04: design/gdd/powertrain.md §8.
 //   unity command script run --file Tools/Tests/PowertrainTests.cs --entry PowertrainTests.Run --args '["<abs path>/Examples/VehicleMods/example_midi_coach"]' --timeout 1500
 // 01–02 vehicle.json 'powertrain' parses and validates; 03 each built-in bus gets its powertrain, the HRTC bus its own back;
-// 04 a mod without 'powertrain' keeps the HRTC values; 05 full-pedal stop 40 → 5 km/h on the flat, every bus 6.0–7.0 m/s²;
+// 04 a mod without 'powertrain' gets the format's standard values; 05 full-pedal stop 40 → 5 km/h on the flat, every bus 6.0–7.0 m/s²;
 // 06 0–40 km/h on the flat (midi faster than ordinary); 07 each reaches 60 km/h on the flat; 08 each climbs the steepest
 // stretch of the Kangra route from a standstill; 09 garage shows the engine and gearbox. Real save snapshotted and restored.
 using System.Collections.Generic;
@@ -70,10 +70,10 @@ public static class PowertrainTests
                   && Mathf.Approximately(good.powertrain.finalDrive.Value, 6.8f) && good.powertrain.torqueCurve.Length == 5 && refused.All(r => r.Contains("refused")),
                   $"plain errors {e0.Count}; good errors {string.Join(" ", e1)}; " + string.Join(" | ", refused.Select(r => r.Length > 90 ? r.Substring(0, 90) : r)));
             var e2 = new List<string>(); var partial = ModSchema.ParseVehicle(With(exJson, @"{""brakeTorque"": 15000}"), e2, new List<string>());
-            var hrtc = host.BuiltInPowertrain; var over = partial.powertrain?.Over(hrtc);
-            Check("02 a partial powertrain keeps the HRTC values for what it leaves out", e2.Count == 0 && over != null && over.brakeTorque == 15000 && over.finalDrive == hrtc.finalDrive
-                  && over.gearRatios.SequenceEqual(hrtc.gearRatios) && Mathf.Approximately(over.PeakNm, hrtc.PeakNm) && over.retarderNm == hrtc.retarderNm,
-                  $"brake {over?.brakeTorque}, fd {over?.finalDrive} (HRTC {hrtc.finalDrive}), gears {over?.gearRatios.Length}, peak {over?.PeakNm:0} Nm, retarder {over?.retarderNm}");
+            var hrtc = host.BuiltInPowertrain; var std = PowertrainConfig.FormatDefaults; var over = partial.powertrain?.Over(std);
+            Check("02 a partial powertrain takes the format's standard values for what it leaves out", e2.Count == 0 && over != null && over.brakeTorque == 15000 && over.finalDrive == std.finalDrive && !over.manual
+                  && over.gearRatios.SequenceEqual(std.gearRatios) && Mathf.Approximately(over.PeakNm, std.PeakNm) && over.retarderNm == std.retarderNm,
+                  $"brake {over?.brakeTorque}, fd {over?.finalDrive} (standard {std.finalDrive}), gears {over?.gearRatios.Length}, peak {over?.PeakNm:0} Nm, retarder {over?.retarderNm}");
 
             // ---- built-in buses
             var got = new Dictionary<string, BusController.Powertrain>();
@@ -83,7 +83,7 @@ public static class PowertrainTests
                   Mathf.Approximately(m.PeakNm, 640) && m.gearRatios.Length == 5 && Mathf.Approximately(m.finalDrive, 6.2f) && m.retarderNm == 0
                   && Mathf.Approximately(o.PeakNm, 410) && o.gearRatios.Length == 5 && Mathf.Approximately(o.finalDrive, 5.11f) && Mathf.Approximately(o.maxSpeedKmh, 94f)
                   && Mathf.Approximately(l.PeakNm, 550) && l.gearRatios.Length == 5 && Mathf.Approximately(l.maxSpeedKmh, 87f) && l.retarderNm == 0 && o.retarderNm == 0
-                  && Mathf.Approximately(h.PeakNm, hrtc.PeakNm) && h.gearRatios.Length == 6 && h.finalDrive == hrtc.finalDrive && h.retarderNm == hrtc.retarderNm && h.brakeTorque == hrtc.brakeTorque,
+                  && Mathf.Approximately(h.PeakNm, hrtc.PeakNm) && h.gearRatios.Length == 6 && h.finalDrive == hrtc.finalDrive && Mathf.Approximately(h.PeakNm, 1200) && Mathf.Approximately(h.maxSpeedKmh, 125f) && h.manual && !m.manual && !o.manual && !l.manual && h.retarderNm == hrtc.retarderNm && h.brakeTorque == hrtc.brakeTorque,
                   $"midi {Sum(m)}; ordinary {Sum(o)}; Leyland {Sum(l)}; HRTC {Sum(h)}");
 
             // ---- a mod without powertrain (temporary mod folder; the real one is untouched)
@@ -93,7 +93,7 @@ public static class PowertrainTests
                 foreach (var f in Directory.GetFiles(exampleDir)) { var en = z.CreateEntry(Path.GetFileName(f)); using var s = en.Open(); var b = File.ReadAllBytes(f); s.Write(b, 0, b.Length); }
             var imp = ModRegistry.Import(pkg); bool sel = imp.ok && host.Select(imp.vehicleId); await Wait(0.5f);
             var x = bus.GetPowertrain();
-            Check("04 a mod without 'powertrain' drives with the HRTC powertrain", sel && x.finalDrive == hrtc.finalDrive && x.gearRatios.SequenceEqual(hrtc.gearRatios) && x.brakeTorque == hrtc.brakeTorque && Mathf.Approximately(x.PeakNm, hrtc.PeakNm),
+            Check("04 a mod without 'powertrain' drives with the format's standard powertrain", sel && !x.manual && x.finalDrive == std.finalDrive && x.gearRatios.SequenceEqual(std.gearRatios) && x.brakeTorque == std.brakeTorque && Mathf.Approximately(x.PeakNm, std.PeakNm),
                   $"{imp.vehicleId} selected {sel}: {Sum(x)}");
             host.Select(ModSchema.BuiltInId); ModRegistry.SetRootForTests(null); await Wait(0.5f);
 
@@ -128,7 +128,7 @@ public static class PowertrainTests
             await Pick("HRTC"); string hrtcInfo = Info();   // the garage opens on the bus last driven
             await Pick("Hill Midi");
             string midiInfo = Info(); garage.Close();
-            Check("09 garage shows each bus's engine and gearbox", hrtcInfo.Contains("1,400 Nm · 6-speed automatic · retarder") && midiInfo.Contains("640 Nm · 5-speed automatic · exhaust brake"),
+            Check("09 garage shows each bus's engine and gearbox", hrtcInfo.Contains("1,200 Nm · 6-speed manual · retarder") && midiInfo.Contains("640 Nm · 5-speed automatic · exhaust brake"),
                   $"'{hrtcInfo.Replace("\n", " / ")}' | '{midiInfo.Replace("\n", " / ")}'");
         }
         finally

@@ -220,7 +220,7 @@ namespace BharatBus.Mods
                 {
                     vehicleId = man.vehicleId, displayName = man.displayName, author = man.author ?? "", version = man.version ?? "", licence = man.licence ?? "",
                     folder = man.vehicleId, length = cfg.length, width = cfg.width, height = cfg.height, axles = cfg.axles.Count,
-                    hasPreview = !string.IsNullOrEmpty(man.preview), importedUtcTicks = DateTime.UtcNow.Ticks, seats = cfg.seats, powertrain = cfg.powertrain != null && VehicleHost.I && VehicleHost.I.BuiltInPowertrain != null ? PowertrainConfig.Summary(cfg.powertrain.Over(VehicleHost.I.BuiltInPowertrain)) : "",
+                    hasPreview = !string.IsNullOrEmpty(man.preview), importedUtcTicks = DateTime.UtcNow.Ticks, seats = cfg.seats, powertrain = cfg.powertrain != null ? PowertrainConfig.Summary(cfg.powertrain.Over(PowertrainConfig.FormatDefaults)) : "",
                 });
                 Save();
                 r.message = $"Installed '{man.displayName}'.";

@@ -145,7 +145,7 @@ namespace BharatBus
             string id = s.selectedVehicleId;
             var mod = id == Mods.ModSchema.BuiltInId ? null : Mods.ModRegistry.Find(id);
             dutyVehicle.text = mod != null ? mod.displayName : "HRTC Himsuta";
-            dutyVehicleLine.text = mod != null ? $"{mod.length:0.0} m{(mod.seats > 0 ? $" · {mod.seats} seats" : "")}" : "12.0 m · 6-speed automatic";
+            dutyVehicleLine.text = mod != null ? $"{mod.length:0.0} m{(mod.seats > 0 ? $" · {mod.seats} seats" : "")}" : "12.2 m · 6-speed manual";
             var route = RoutePath.Main; int stops = FindObjectsByType<BusStop>(FindObjectsSortMode.None).Length;
             dutyRoute.text = route ? $"{route.Length / 1000f:0.0} km · {stops} stops" : "—";
             dutyWeather.text = $"{WeatherName(plan.weather)} · {TimeName(plan.hour)}";

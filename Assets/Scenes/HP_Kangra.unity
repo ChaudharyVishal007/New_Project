@@ -87766,33 +87766,24 @@ MonoBehaviour:
     motor: 1
   centerOfMass: {fileID: 903737251}
   mass: 13500
-  maxSpeedKmh: 80
+  maxSpeedKmh: 125
   maxReverseKmh: 12
   torqueCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 600
-      value: 800
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1000
-      value: 1250
-      inSlope: 0
-      outSlope: 0
+      value: 750
+      inSlope: 0.75
+      outSlope: 0.75
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 1200
-      value: 1400
-      inSlope: 0
+      value: 1200
+      inSlope: 0.75
       outSlope: 0
       tangentMode: 0
       weightedMode: 0
@@ -87800,27 +87791,18 @@ MonoBehaviour:
       outWeight: 0
     - serializedVersion: 3
       time: 1600
-      value: 1400
+      value: 1200
       inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1900
-      value: 1250
-      inSlope: 0
-      outSlope: 0
+      outSlope: -0.4017
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 2200
-      value: 1000
-      inSlope: 0
-      outSlope: 0
+      value: 959
+      inSlope: -0.4017
+      outSlope: -6.393
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -87828,7 +87810,7 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 2350
       value: 0
-      inSlope: 0
+      inSlope: -6.393
       outSlope: 0
       tangentMode: 0
       weightedMode: 0
@@ -87841,22 +87823,23 @@ MonoBehaviour:
   maxRpm: 2200
   engineBrakeNm: 380
   rpmResponse: 2600
+  manualGearbox: 1
   gearRatios:
-  - 3.36
-  - 1.91
-  - 1.42
-  - 1
-  - 0.75
-  - 0.62
-  reverseRatio: 4
-  finalDrive: 5.29
+  - 5.95
+  - 3.4
+  - 2.12
+  - 1.49
+  - 1.13
+  - 0.93
+  reverseRatio: 5.6
+  finalDrive: 3.7
   drivelineEfficiency: 0.88
   stallRpm: 1700
   stallTorqueRatio: 2
-  shiftTime: 0.45
+  shiftTime: 0.9
   brakeTorque: 17200
   handbrakeTorque: 40000
-  retarderNm: 2400
+  retarderNm: 3430
   dragCoefficient: 3.3
   rollingResistance: 0.008
   autoStart: 1
@@ -87883,7 +87866,7 @@ Rigidbody:
   m_GameObject: {fileID: 243967806}
   serializedVersion: 4
   m_Mass: 13500
-  m_Drag: 0.02
+  m_Drag: 0
   m_AngularDrag: 0.6
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
@@ -87945,7 +87928,7 @@ MonoBehaviour:
   dialPrint: {fileID: 1581798620}
   cabinLights: {fileID: 1581798621}
   dashFill: {fileID: 479826767}
-  speedMaxKmh: 120
+  speedMaxKmh: 140
   rpmMax: 3000
   sweepDeg: 224
   rpmSweepDeg: 210
@@ -307245,7 +307228,7 @@ Transform:
   m_GameObject: {fileID: 903737250}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.95, z: -0.5}
+  m_LocalPosition: {x: 0, y: 0.95, z: -0.51}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

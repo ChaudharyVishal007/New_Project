@@ -300,7 +300,7 @@ namespace BharatBus.Mods
             {
                 var m = ModRegistry.Find(selectedId);
                 string seats = m.seats > 0 ? $" · {m.seats} seats" : "";
-                string eng = !string.IsNullOrEmpty(m.powertrain) ? m.powertrain : hp != null ? PowertrainConfig.Summary(hp) + " (HRTC drivetrain)" : "";
+                string eng = !string.IsNullOrEmpty(m.powertrain) ? m.powertrain : PowertrainConfig.Summary(PowertrainConfig.FormatDefaults) + " (standard drivetrain)";
                 details = m.builtIn
                     ? $"<b>{Esc(m.displayName)}</b>\nBuilt-in · Bharat Bus Simulator\n{m.length:0.0} × {m.width:0.00} × {m.height:0.0} m · {m.axles} axles{seats}{(eng != "" ? "\n" + eng : "")}\nAlways available."
                     : $"<b>{Esc(m.displayName)}</b>  {Esc(m.version)}\nImported · by {Esc(string.IsNullOrEmpty(m.author) ? "unknown" : m.author)}\n" +

@@ -38,14 +38,14 @@ namespace BharatBus
         [Header("Vehicle")]
         [Tooltip("Laden 12 m coach: ~11.5 t kerb + passengers and luggage.")]
         public float mass = 13500f;
-        [Tooltip("Speed governor. Indian buses are limited to 80 km/h (AIS-018).")]
-        public float maxSpeedKmh = 80f;
+        [Tooltip("Top speed. User decision 2026-12-22: the real figure of each bus. Volvo 9600 12.2 m: ESTIMATED from its gearing at 2200 rpm (Docs/VEHICLE_PHYSICS_CALIBRATION.md).")]
+        public float maxSpeedKmh = 125f;
         public float maxReverseKmh = 12f;
 
         [Header("Engine (torque curve in Nm vs RPM)")]
         public AnimationCurve torqueCurve = new AnimationCurve(
-            new Keyframe(600, 800), new Keyframe(1000, 1250), new Keyframe(1200, 1400),
-            new Keyframe(1600, 1400), new Keyframe(1900, 1250), new Keyframe(2200, 1000), new Keyframe(2350, 0));
+            new Keyframe(600, 750, 0.75f, 0.75f), new Keyframe(1200, 1200, 0.75f, 0f),       // published: 1200 Nm at 1200-1600 rpm, 221 kW at 2200 rpm
+            new Keyframe(1600, 1200, 0f, -0.4017f), new Keyframe(2200, 959, -0.4017f, -6.393f), new Keyframe(2350, 0, -6.393f, 0));
         public float idleRpm = 600f, maxRpm = 2200f;
         [Tooltip("Engine friction + exhaust brake when off throttle (Nm at the crank, at max RPM).")]
         public float engineBrakeNm = 380f;
@@ -53,19 +53,21 @@ namespace BharatBus
         public float rpmResponse = 2600f;
 
         [Header("Transmission")]
-        public float[] gearRatios = { 3.36f, 1.91f, 1.42f, 1.00f, 0.75f, 0.62f };
-        public float reverseRatio = 4.0f;
-        public float finalDrive = 5.29f;
+        [Tooltip("Manual gearbox with a clutch, worked by the driving aid (ManualDriveline). Off = automatic with torque converter.")]
+        public bool manualGearbox = true;
+        public float[] gearRatios = { 5.95f, 3.40f, 2.12f, 1.49f, 1.13f, 0.93f };
+        public float reverseRatio = 5.6f;
+        public float finalDrive = 3.70f;
         public float drivelineEfficiency = 0.88f;
         [Tooltip("Torque converter stall RPM and torque multiplication at stall.")]
         public float stallRpm = 1700f, stallTorqueRatio = 2.0f;
-        public float shiftTime = 0.45f;
+        public float shiftTime = 0.9f;
 
         [Header("Brakes")]
         public float brakeTorque = 17200f;   // P5-04: ~6.5 m/s² full pedal from 40 km/h (PowertrainTests 05)
         public float handbrakeTorque = 40000f;
         [Tooltip("Driveline retarder (Nm on the propeller shaft). Engages off-throttle on descents and with light braking.")]
-        public float retarderNm = 2400f;
+        public float retarderNm = 3430f;   // same effort at the wheels as before the real final drive (2400 x 5.29 / 3.70)
 
         [Header("Resistance")]
         [Tooltip("½·ρ·Cd·A ≈ 0.5 × 1.2 × 0.65 × 8.4 m²")]
@@ -288,7 +290,7 @@ namespace BharatBus
                 if (a.motor) { wheelRadius = a.left.radius; wheelRadSec += a.left.rpm + a.right.rpm; n += 2; }
             wheelRadSec = n > 0 ? wheelRadSec / n * Mathf.PI / 30f * dir : ForwardSpeed / wheelRadius;
 
-            if (!Neutral) UpdateGear(dt, thr, wheelRadSec);
+            if (manualGearbox) UpdateManual(dt, thr, brk, wheelRadSec * dir, running); else if (!Neutral) UpdateGear(dt, thr, wheelRadSec);
             float ratio = (Reverse ? reverseRatio : gearRatios[Mathf.Max(1, Gear == 0 ? pendingGear : Gear) - 1]) * finalDrive;
             float turbineRpm = Mathf.Max(0f, wheelRadSec * ratio * 30f / Mathf.PI);
 
@@ -309,7 +311,7 @@ namespace BharatBus
             if (Engine == EngineState.Off || Engine == EngineState.Stopping) targetRpm = 0f;
             else if (Engine == EngineState.Starting)
                 targetRpm = engineT < crankTime ? crankRpm : Mathf.Lerp(idleRpm + 330f, idleRpm, (engineT - crankTime) / catchTime);
-            Rpm = Mathf.MoveTowards(Rpm, targetRpm, rpmResponse * dt);
+            if (manual != null && running) Rpm = manual.Rpm; else Rpm = Mathf.MoveTowards(Rpm, targetRpm, rpmResponse * dt);
             Rpm01 = Mathf.Clamp01((Rpm - idleRpm) / (maxRpm - idleRpm));
 
             float dmg = GameManager.I ? 1f - GameManager.I.damage / 220f : 1f;
@@ -319,6 +321,11 @@ namespace BharatBus
 
             // engine braking only when the converter is locked (it's what makes coasting downhill controllable)
             float engineBrakeAxle = (thr < 0.02f && lockup && running) ? engineBrakeNm * Mathf.Clamp01(Rpm / maxRpm) * ratio : 0f;
+            if (manual != null)
+            {
+                // the clutch carries drive and engine braking; engine braking goes to the wheels as brake torque, which cannot push the bus backwards
+                driveNm = Mathf.Max(0f, manualAxleNm * dir); engineBrakeAxle = Mathf.Max(0f, -manualAxleNm * dir);
+            }
             Throttle01 = thr;
             EngineLoad = running ? Mathf.Clamp01(engineNm / Mathf.Max(1f, torqueCurve.Evaluate(Mathf.Max(Rpm, idleRpm)))) : 0f;
             EngineBraking01 = engineBrakeAxle > 0f ? Mathf.Clamp01(Rpm / maxRpm) : 0f;
@@ -356,7 +363,7 @@ namespace BharatBus
                 float b = brk * brakeTorque * brakeFactor * (a.steering ? 0.55f * frontServiceAir : 0.45f * rearServiceAir);
                 Brake01 = brk;
                 if (a.motor) b += (engineBrakeAxle + retarderAxle) / motorWheels;
-                if (thr == 0 && brk == 0 && SpeedKmh < 1.5f) b += brakeTorque * 0.25f; // hill-hold
+                if (brk == 0 && SpeedKmh < 1.5f && (thr == 0 || HoldForClutch(thr, dir))) b += brakeTorque * 0.25f; // hill-hold, until the clutch can carry the bus
                 if (!a.steering) b += handbrakeTorque * Mathf.Max(inp.Handbrake ? 1f : 0f, springBrake01);   // parking brake, or spring brakes from lost air
                 a.left.brakeTorque = b;
                 a.right.brakeTorque = b;
@@ -390,6 +397,38 @@ namespace BharatBus
             inner = s * Mathf.Atan(wb / Mathf.Max(0.5f, R - half)) * Mathf.Rad2Deg; outer = s * Mathf.Atan(wb / (R + half)) * Mathf.Rad2Deg;
         }
 
+        ManualDriveline manual; float manualAxleNm, manualWheelRadius = 0.52f;
+        /// <summary>The running manual gearbox and clutch; null for an automatic.</summary>
+        public ManualDriveline Manual => manual;
+        /// <summary>Clutch pedal shown in the cab: 0 = released, 1 = down.</summary>
+        public float ClutchPedal01 => manual != null && Engine == EngineState.Running && !Neutral ? 1f - manual.Clutch : 0f;
+
+        void UpdateManual(float dt, float thr, float brk, float wheelRad, bool running)
+        {
+            if (manual == null)
+            {
+                foreach (var a in axles) if (a.motor && a.left) manualWheelRadius = a.left.radius;
+                manual = new ManualDriveline(new ManualDriveline.Spec
+                {
+                    torque = r => Mathf.Max(0f, torqueCurve.Evaluate(r)), idleRpm = idleRpm, maxRpm = maxRpm, gears = gearRatios, reverse = reverseRatio, finalDrive = finalDrive,
+                    efficiency = drivelineEfficiency, clutchNm = torqueCurve.Evaluate(1400f) * 1.65f, dragNm = engineBrakeNm * 0.53f, exhaustNm = engineBrakeNm * 0.47f, shiftTime = shiftTime,
+                    massR2 = mass * manualWheelRadius * manualWheelRadius,
+                });
+                manual.Stalled += StopEngine;
+            }
+            if (!running) { manual.StopEngine(); manualAxleNm = 0f; Gear = 1; return; }
+            manual.StartEngine();
+            int want = Neutral ? 0 : Reverse ? -1 : Mathf.Max(1, manual.Gear);
+            if (manual.Gear != want) { if (want > 0 && wheelRad > 2f) manual.MatchGear(wheelRad); else manual.Select(want, wheelRad); }   // N to D while rolling: the gear for this speed
+            float dmg = GameManager.I ? 1f - GameManager.I.damage / 220f : 1f;
+            manualAxleNm = manual.Step(dt, thr, 0f, wheelRad, brk, dmg * engineFactor);
+            Gear = manual.Shifting ? 0 : Mathf.Max(1, manual.Gear); pendingGear = Mathf.Max(1, manual.Gear);
+        }
+
+        /// <summary>Pulling away: true while the clutch does not yet carry the bus against the slope.</summary>
+        bool HoldForClutch(float thr, float dir) => manual != null && !Neutral && Engine == EngineState.Running
+            && manualAxleNm * dir < mass * 9.81f * Mathf.Max(0f, transform.forward.y * dir) * manualWheelRadius;
+
         void UpdateGear(float dt, float thr, float wheelRadSec)
         {
             if (shiftTimer > 0)
@@ -420,6 +459,8 @@ namespace BharatBus
             public Keyframe[] torqueCurve; public float idleRpm, maxRpm, engineBrakeNm;
             public float[] gearRatios; public float reverseRatio, finalDrive, shiftTime;
             public float retarderNm, brakeTorque, maxSpeedKmh;
+            /// <summary>Manual gearbox with a clutch; false = automatic with torque converter.</summary>
+            public bool manual;
             /// <summary>Peak of the torque curve (Nm).</summary>
             public float PeakNm { get { float m = 0; foreach (var k in torqueCurve) m = Mathf.Max(m, k.value); return m; } }
         }
@@ -429,7 +470,7 @@ namespace BharatBus
         {
             torqueCurve = torqueCurve.keys, idleRpm = idleRpm, maxRpm = maxRpm, engineBrakeNm = engineBrakeNm,
             gearRatios = (float[])gearRatios.Clone(), reverseRatio = reverseRatio, finalDrive = finalDrive, shiftTime = shiftTime,
-            retarderNm = retarderNm, brakeTorque = brakeTorque, maxSpeedKmh = maxSpeedKmh,
+            retarderNm = retarderNm, brakeTorque = brakeTorque, maxSpeedKmh = maxSpeedKmh, manual = manualGearbox,
         };
 
         /// <summary>Applies a powertrain (vehicle switch). The gearbox restarts in 1st.</summary>
@@ -438,6 +479,7 @@ namespace BharatBus
             torqueCurve = new AnimationCurve(p.torqueCurve); idleRpm = p.idleRpm; maxRpm = p.maxRpm; engineBrakeNm = p.engineBrakeNm;
             gearRatios = (float[])p.gearRatios.Clone(); reverseRatio = p.reverseRatio; finalDrive = p.finalDrive; shiftTime = p.shiftTime;
             retarderNm = p.retarderNm; brakeTorque = p.brakeTorque; maxSpeedKmh = p.maxSpeedKmh;
+            manualGearbox = p.manual; manual = null; manualAxleNm = 0f;
             Gear = 1; pendingGear = 1; shiftTimer = 0; shiftCooldown = 0;
             Rpm = Mathf.Clamp(Rpm, Engine == EngineState.Running ? idleRpm : 0f, maxRpm);
         }
@@ -527,6 +569,7 @@ namespace BharatBus
             rb.rotation = rot;
             transform.SetPositionAndRotation(rb.position, rot);
             SetReverse(false);
+            if (manual != null && !Neutral) manual.MatchGear(0f);
         }
     }
 }

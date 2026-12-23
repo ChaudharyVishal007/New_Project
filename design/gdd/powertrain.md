@@ -3,13 +3,15 @@
 Status: **APPROVED in scope 2026-12-17** by the user: **per-bus data** (no manual gearbox) and **brakes retuned to
 about 6.5 m/s²** for every bus, the HRTC bus included. All numbers are APPROXIMATION of each bus class (no
 manufacturer data is copied); they are tuning knobs checked by the tests below and in playtests.
+**Changed 2026-12-23** (real vehicle directive, 2026-12-22): the built-in Volvo 9600 now has its real drivetrain, a 6-speed
+manual with a clutch worked by the driving aid; figures and sources are in `Docs/VEHICLE_PHYSICS_CALIBRATION.md`.
 
 ## 1. Overview
 
 Each vehicle can carry its own engine (torque curve, idle and governed speed, exhaust brake), automatic gearbox
 (gear ratios, reverse, final drive, shift time), driveline retarder, service-brake torque and speed governor. The
-values come from an optional `powertrain` block in `vehicle.json`; without it a vehicle drives with the HRTC bus's
-powertrain, as before. The built-in Hill Midi and Hill Ordinary get smaller engines and five-speed gearboxes. The
+values come from an optional `powertrain` block in `vehicle.json`; without it a vehicle drives with the
+format's fixed standard powertrain (the HRTC bus's values before 2026-12-23). The built-in Hill Midi and Hill Ordinary get smaller engines and five-speed gearboxes. The
 service brakes of every bus are retuned so a full-pedal stop is about 6.5 m/s² instead of about 11 m/s².
 
 ## 2. Player Fantasy
@@ -20,9 +22,9 @@ feels like a loaded bus: firm, never an instant stop.
 
 ## 3. Detailed Rules
 
-1. `powertrain` is optional. Any field left out keeps the HRTC value.
+1. `powertrain` is optional. Any field left out takes the format's standard value (`PowertrainConfig.FormatDefaults`).
 2. Selecting a vehicle applies its powertrain to `BusController`; going back to the HRTC bus restores the HRTC values.
-3. The gearbox stays automatic (torque converter, lock-up from 2nd, kick-down): only its data changes. 4 to 8 forward ratios.
+3. Vehicle packages have an automatic gearbox only (the built-in Volvo has a manual, `ManualDriveline`) (torque converter, lock-up from 2nd, kick-down): only its data changes. 4 to 8 forward ratios.
 4. Brake wear (P5-03) scales the new brake torque the same way (`brakeFactor`).
 5. The garage details show the engine and gearbox of each vehicle (peak torque, gears, retarder yes/no).
 6. Invalid values refuse the package with a message, like every other `vehicle.json` field (mods are untrusted).
@@ -41,13 +43,14 @@ Top speed check: `v = maxRpm × 2π / 60 × r / (topRatio × finalDrive)` ≥ th
 
 | Bus | Mass | Engine (peak) | Gears | Final drive | Retarder | Power/mass |
 |-----|------|---------------|-------|-------------|----------|-----------|
-| HRTC Himsuta | 13.5 t | 1,400 Nm 1,200–1,600 rpm, 2,200 rpm max | 6 | 5.29 | 2,400 Nm | ≈ 19 kW/t (unchanged) |
+| Volvo 9600 (HRTC Himsuta) | 13.5 t | 1,200 Nm 1,200–1,600 rpm, 221 kW at 2,200 rpm | 6, manual | 3.70 | 3,430 Nm | ≈ 16 kW/t |
 | Hill Midi | 8.6 t | 640 Nm 1,200–1,800 rpm, 2,600 rpm max | 5 | 6.2 | none | ≈ 14 kW/t |
 | Hill Ordinary | 11.8 t | 820 Nm 1,200–1,600 rpm, 2,500 rpm max | 5 | 6.2 | none | ≈ 12 kW/t |
 
 ## 5. Edge Cases
 
-- A mod without `powertrain` drives exactly as before (HRTC powertrain).
+- A mod without `powertrain` drives as before: the old HRTC values are now the format's standard values.
+- Manual gearbox: a sudden stop opens the clutch, so the engine does not stall while the clutch aid is on.
 - Fewer than 4 or more than 8 gears, non-decreasing ratios, a torque curve with fewer than 3 points, rpm values not
   increasing, or values outside their range: the package is refused.
 - A gear change in progress when the vehicle is switched: the gearbox resets to 1st.

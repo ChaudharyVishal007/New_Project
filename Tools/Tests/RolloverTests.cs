@@ -22,10 +22,10 @@ public static class RolloverTests
             foreach (var id in new[] { ModSchema.BuiltInId }.Concat(ModRegistry.BuiltInProfiles))
             {
                 host.Select(id); await Sim(0.5f); string got = ""; bool ok = true;
-                foreach (float v in new[] { 30f, 50f, 70f })
+                foreach (float v in new[] { 30f, 50f, 70f, bus.maxSpeedKmh - 2f })   // the last one: this bus's own top speed
                 {
                     inp.mAccel = inp.mBrake = inp.mHandbrake = false; inp.mSteerSlider = 0f; bus.ResetTo(new Vector3(0, 1501.6f, -1200f), Quaternion.identity); if (bus.Engine != BusController.EngineState.Running) bus.StartEngine(); await Sim(1.5f);
-                    rb.linearVelocity = Vector3.forward * (v / 3.6f); await Sim(0.4f); float reached = bus.SpeedKmh, t0; float roll = 0, lat = 0; t0 = Time.time;
+                    rb.linearVelocity = Vector3.forward * (v / 3.6f); bus.Manual?.MatchGear(v / 3.6f / bus.axles[1].left.radius); await Sim(0.4f); rb.linearVelocity = bus.transform.forward * (v / 3.6f); await Sim(0.1f); float reached = bus.SpeedKmh, t0; float roll = 0, lat = 0; t0 = Time.time;
                     while (Time.time - t0 < 4f) { inp.mAccel = false; inp.mSteerSlider = 1f; float r = Mathf.Abs(Mathf.DeltaAngle(0, bus.transform.eulerAngles.z)); roll = Mathf.Max(roll, r); lat = Mathf.Max(lat, Mathf.Abs(bus.LocalAccel.x)); await Task.Yield(); }
                     inp.mSteerSlider = 0f; await Sim(1f); bool up = Vector3.Dot(bus.transform.up, Vector3.up) > 0.99f; ok &= up && roll < 8f && reached > v - 4f; got += $"{reached:0} km/h roll {roll:0.0}° lat {lat / 9.81f:0.00} g{(up ? "" : " OVER")}; ";
                 }

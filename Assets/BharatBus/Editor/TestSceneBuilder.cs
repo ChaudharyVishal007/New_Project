@@ -203,7 +203,7 @@ namespace BharatBus.EditorTools
                     wc.sidewaysFriction = side;
                 }
             rb.mass = bus.mass;
-            rb.linearDamping = 0.02f;
+            rb.linearDamping = 0f;   // air and rolling resistance are modelled in BusController
             rb.angularDamping = 0.6f;
         }
 

@@ -61,9 +61,9 @@ namespace BharatBus.EditorTools
             Undo.RecordObject(rb, "Tune rigidbody");
             rb.mass = bus.mass;
 #if UNITY_6000_0_OR_NEWER
-            rb.linearDamping = 0.02f; rb.angularDamping = 0.6f;
+            rb.linearDamping = 0f; rb.angularDamping = 0.6f;
 #else
-            rb.drag = 0.02f; rb.angularDrag = 0.6f;
+            rb.drag = 0f; rb.angularDrag = 0.6f;
 #endif
             Debug.Log($"Tuned {wheelCount} wheels for a {bus.mass:0} kg bus. Make sure CenterOfMass is ~0.9 m above the ground.");
         }

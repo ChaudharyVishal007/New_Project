@@ -112,6 +112,10 @@ namespace BharatBus
         /// <summary>True when the gear can carry the present load, with 2 % in hand: without this the box hunts on climbs.</summary>
         bool CanPull(int g, float wheelRad) => S.torque(RpmIn(g, wheelRad)) * Ratio(g) * S.efficiency > demand * 1.02f;
 
+        /// <summary>Pedal down on a climb this gear cannot hold, while the next one down puts more torque on the axle: a driver changes down at once.</summary>
+        bool Labours(float thr, float wheelRad) => thr > 0.8f && S.torque(Rpm) * Ratio(Gear) * S.efficiency < demand * 0.97f
+            && S.torque(RpmIn(Gear - 1, wheelRad)) * Ratio(Gear - 1) > S.torque(Rpm) * Ratio(Gear);
+
         /// <summary>The driving aid: pulls away on the clutch, opens it before a stall, and changes gear. Returns the throttle to use.</summary>
         float Aid(float dt, float thr, float wheelRad, float inRpm, float brake)
         {
@@ -130,12 +134,15 @@ namespace BharatBus
                 float need = RpmIn(Gear, wheelRad); return left < 0.6f && Rpm < need - 40f ? 0.5f : left < 0.35f ? thr * (1f - left / 0.35f) : 0f;     // blip to match speeds
             }
             if (Gear == 0) { Clutch = aidClutch = 0f; return thr; }
+            // The wheels stood still for a moment (locked under braking, a jolt) and the box went down for it: back to the gear for this speed.
+            // Without this the engine is far past its limit, no gear looks able to pull, and the box stays in 1st.
+            if (Gear > 0 && Gear < S.gears.Length && inRpm > S.maxRpm * 1.1f) { MatchGear(wheelRad); return thr; }
             if (Gear > 0 && cooldown <= 0f && Locked)
             {
                 float after = wheelRad - Math.Max(0f, demand) / S.massR2 * S.shiftTime;      // speed left when the change is done
                 float up = 1350f + 650f * thr, down = 850f + 150f * thr;
                 if (Gear < S.gears.Length && Rpm > up && RpmIn(Gear + 1, after) > down + 30f && CanPull(Gear + 1, after)) Select(Gear + 1, wheelRad);
-                else if (Gear > 1 && Rpm < down && RpmIn(Gear - 1, wheelRad) < S.maxRpm - 150f) Select(Gear - 1, wheelRad);
+                else if (Gear > 1 && (Rpm < down || Labours(thr, wheelRad)) && RpmIn(Gear - 1, wheelRad) < S.maxRpm - 150f) Select(Gear - 1, wheelRad);
             }
             else if (Gear > 1 && inRpm < S.idleRpm * 0.9f) { int g = Gear; while (g > 1 && RpmIn(g, wheelRad) < 900f) g--; Gear = target = g; Locked = false; aidClutch = 0f; }
             // pulling away: the clutch closes as far as the engine can carry, at a speed the throttle asks for

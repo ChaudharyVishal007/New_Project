@@ -23,5 +23,13 @@ static class T {
     s = new Sim(13500, 0); s.d.Select(1); s.Run(40,1); s.Run(1,0); float v0=s.v; s.Run(5,0); Check("engine drag slows the bus", s.v < v0 && s.d.Running, $"{v0*3.6:0.0} -> {s.Kmh:0.0} km/h in 5 s");
     s = new Sim(13500,0); s.d.Select(-1); s.Run(6,.4f); Check("reverse", s.Kmh < -3, $"{s.Kmh:0.0} km/h");
     s = new Sim(13500, 0); s.d.Select(1); s.Run(240,1); Check("top speed on the flat 120-126 km/h", s.Kmh > 120 && s.Kmh < 126, $"{s.Kmh:0.0} km/h, {s.d.Rpm:0} rpm, gear {s.d.Gear}");
+    s = new Sim(13500, 0); s.v = 118/3.6f; s.d.MatchGear(s.v/r); s.Run(.2f,1); s.d.Step(dt,1,0,0); s.Run(25,1); Check("driven wheels stop for one step at 118 km/h: back in top gear, no over-rev", s.d.Gear == 6 && s.Kmh > 115 && s.d.Rpm < 2300, $"{s.Kmh:0.0} km/h, gear {s.d.Gear}, {s.d.Rpm:0} rpm");
+    s = new Sim(13500, .06f); s.v = 69/3.6f; s.d.MatchGear(s.v/r); s.Run(.2f,1); s.d.Step(dt,1,0,0); s.Run(28,1); Check("same on a 6 % climb: keeps the climbing speed", s.Kmh > 63 && s.Kmh < 75, $"{s.Kmh:0.0} km/h, gear {s.d.Gear}, {s.d.Rpm:0} rpm");
+    foreach (var (gr, lo, hi) in new[]{(0f,115f,127f),(.06f,63f,75f),(.10f,41f,53f)}) foreach (int spin in new[]{3,8,15}) {   // in the air with still wheels, then the road spins them up
+      float v0k = gr == 0 ? 118f : gr < .08f ? 69f : 47f; s = new Sim(13500, gr); s.v = v0k/3.6f; s.d.MatchGear(s.v/r); for (int i=0;i<20;i++) s.d.Step(dt,1,0,0); for (int i=1;i<=spin;i++) s.d.Step(dt,1,0,s.v/r*i/spin);
+      s.Run(22,1); float a1=s.Kmh; s.Run(6,1); Check($"lands with still wheels, {gr*100:0} %, spin-up {spin*20} ms", s.Kmh > lo && s.Kmh < hi && Math.Abs(s.Kmh-a1) < 3, $"{a1:0.0} then {s.Kmh:0.0} km/h, gear {s.d.Gear}, {s.d.Rpm:0} rpm"); }
+    foreach (var (kg, gr, lo) in new[]{(13500f,.06f,64f),(13500f,.10f,43f),(18000f,.06f,51f),(18000f,.08f,40f)}) {      // full throttle from the flat into a climb, in top gear
+      s = new Sim(kg, 0); s.v = 72/3.6f; s.d.MatchGear(s.v/r); while (s.d.Gear < 6) { s.d.Select(s.d.Gear+1, s.v/r); s.Run(2,.3f); } s.v = 72/3.6f; s.grade = gr; s.Run(12,1); float k12=s.Kmh; int sh=s.shifts; s.Run(60,1); int more=s.shifts-sh; s.Run(30,1);
+      Check($"flat into {gr*100:0} % at {kg/1000:0.0} t: changes down in time", k12 > lo && s.Kmh > lo-2 && more <= 2, $"{k12:0.0} km/h after 12 s, {s.Kmh:0.0} steady in gear {s.d.Gear} at {s.d.Rpm:0} rpm, later shifts {more}"); }
     Console.WriteLine($"{pass} PASS, {fail} FAIL");
   } }

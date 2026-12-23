@@ -50,6 +50,12 @@ It is 0 now, for every bus, so all buses also roll further off the accelerator.
 Steady climbs with the automatic-shift aid: 13.5 t 6 % 68 km/h, 10 % 47 km/h; 18 t 6 % 55, 8 % 41, 10 % 34 km/h; no gear hunting.
 18 t starts on 13.5 degrees; the published 14.5 degrees is the exact limit of the derived first gear, with nothing in hand.
 
+**Faults found and fixed 2026-12-23 (Editor only).** The regression run failed the top-speed and climb checks:
+- Driven wheels that stood still for one 20 ms step at speed put the box in 1st, where it stayed at about 8,400 rpm. The aid now returns to the gear for the road speed when the engine would pass 110 % of its limit.
+- With the pedal down on a climb the box kept too high a gear until 1,000 rpm (6 % in 6th: 69 to 57 km/h in 15 s). It now changes down as soon as the gear cannot hold the climb and the next one down pulls harder.
+- `Tools/Drivetrain/run.sh`: 33 checks pass. In the game: Volvo drive 9/9, mod driving 19/19 (twice), full Kangra route PASS.
+- The mod coach's "brakes to a stop" check failed twice before the first fix and passed three times after it; the link was not traced.
+
 ### Top speed (user decision 2026-12-22: real top speeds, no 80 km/h governor)
 
 | Bus | Top speed | Basis |

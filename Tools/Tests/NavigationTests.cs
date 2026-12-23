@@ -92,14 +92,23 @@ public static class NavigationTests
 
     /// <summary>Marker sync: the bus marker must sit where the map draws the bus's world position.</summary>
     static float lastRot = float.NaN;
-    static void SampleMarker()
+    static float drawnErrPx = float.NaN;
+    /// <summary>
+    /// Runs just before the canvases are drawn, so bus and marker belong to the same frame. Read from Update, the marker is still the last
+    /// frame's: that measured how far the bus moved in one frame (2.50 px in a 300 ms frame at 3x time) and not a marker error (0.00 px).
+    /// </summary>
+    static void MeasureDrawnMarker()
     {
         var map = hud ? hud.Map : null;
         if (!map || !map.BusMarker || !map.WorldNode || !map.isActiveAndEnabled) return;
         var bp = bus.transform.position;
-        Vector3 drawn = map.WorldNode.TransformPoint(new Vector3(bp.x, bp.z, 0f));
-        float err = Vector2.Distance(drawn, map.BusMarker.position);            // overlay canvas: screen pixels
-        maxMarkerErrPx = Mathf.Max(maxMarkerErrPx, err); markerSamples++;
+        drawnErrPx = Vector2.Distance(map.WorldNode.TransformPoint(new Vector3(bp.x, bp.z, 0f)), map.BusMarker.position);      // overlay canvas: screen pixels
+    }
+    static void SampleMarker()
+    {
+        var map = hud ? hud.Map : null;
+        if (!map || !map.BusMarker || !map.WorldNode || !map.isActiveAndEnabled) return;
+        if (!float.IsNaN(drawnErrPx)) { maxMarkerErrPx = Mathf.Max(maxMarkerErrPx, drawnErrPx); markerSamples++; } drawnErrPx = float.NaN;
         float rot = map.WorldNode.parent.eulerAngles.z;
         if (!float.IsNaN(lastRot))
         {
@@ -128,6 +137,7 @@ public static class NavigationTests
         SaveData.Current.steeringMode = 2; inp.sliderActive = true;
         N.OnCue += (c, m) => cues.Add((c, m.type, N.S));
         var R = N.Route; float L = R.Length;
+        Canvas.willRenderCanvases += MeasureDrawnMarker;
         try
         {
             Time.timeScale = 1f;
@@ -297,13 +307,13 @@ public static class NavigationTests
             Check("GC: navigation allocations per frame", perFrame < 256f, $"{perFrame:0} B/frame attributable to navigation (on {navOn / Mathf.Max(1, framesOn)} B/f, off {navOff / Mathf.Max(1, framesOff)} B/f; strings only when a shown value changes)");
             Check("CPU (Editor): navigation cost", tickMs + hudMs + mapMs < 0.5, $"Tick {tickMs:0.000} ms (10 Hz), HUD {hudMs:0.000} ms (10 Hz), map {mapMs:0.000} ms/frame — Editor, not a phone");
             float minutes = markerSamples / 60f / 60f;
-            Check("UI: marker matches bus", maxMarkerErrPx < 2f, $"{markerSamples} driving frames: marker vs drawn bus position max {maxMarkerErrPx:0.00} px");
+            Check("UI: marker matches bus", markerSamples > 1000 && maxMarkerErrPx < 2f, $"{markerSamples} driving frames: marker vs drawn bus position max {maxMarkerErrPx:0.00} px");
             // jitter = rapid back-and-forth of the map; single reversals minutes apart are the bus's own steering corrections
             Check("UI: no map jitter", rapidOsc == 0, $"oscillations (2 reversals > 0.3° within 0.5 s): {rapidOsc}; single direction reversals: {oscillations} over {minutes:0.0} min of driving (largest single-frame turn {maxRotStepDeg:0.0}°, smoothing 0.25 s)");
             await StopBus();
         }
         catch (Exception e) { log.AppendLine("EXCEPTION " + e); fail++; }
-        finally { Time.timeScale = 1f; inp.mAccel = inp.mBrake = false; RestoreSave(); }
+        finally { Canvas.willRenderCanvases -= MeasureDrawnMarker; Time.timeScale = 1f; inp.mAccel = inp.mBrake = false; RestoreSave(); }
         return $"Navigation tests: {pass} PASS, {fail} FAIL\n" + log;
     }
 }

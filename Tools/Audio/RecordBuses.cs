@@ -30,6 +30,7 @@ public static class RecordBuses
         var pad = new GameObject("RecordPad"); pad.AddComponent<BoxCollider>().size = new Vector3(60, 1, 4000); pad.transform.position = new Vector3(0, 1500, 0);
         var report = new List<string>(); ch = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
         if (AudioSettings.speakerMode != AudioSpeakerMode.Mono && AudioSettings.speakerMode != AudioSpeakerMode.Stereo) return "NOT RUN: mono or stereo output expected";
+        var view = cam.GetComponentInChildren<Camera>() ?? Camera.main; int mask0 = view.cullingMask; view.cullingMask = 0; view.useOcclusionCulling = false;   // only the sound is wanted: draw nothing
         Time.captureFramerate = 50; AudioRenderer.Start();
         try
         {
@@ -50,7 +51,7 @@ public static class RecordBuses
                 Write(Path.Combine(folder, id + ".wav"));
             }
         }
-        finally { AudioRenderer.Stop(); Time.captureFramerate = 0; inp.mAccel = inp.mBrake = inp.mHandbrake = false; SaveData.Current.busVolume = vol0; cam.mode = mode0; host.Select(v0); bus.ResetTo(p0, q0); UnityEngine.Object.Destroy(pad); }
+        finally { AudioRenderer.Stop(); view.cullingMask = mask0; view.useOcclusionCulling = true; Time.captureFramerate = 0; inp.mAccel = inp.mBrake = inp.mHandbrake = false; SaveData.Current.busVolume = vol0; cam.mode = mode0; host.Select(v0); bus.ResetTo(p0, q0); UnityEngine.Object.Destroy(pad); }
         File.WriteAllLines(Path.Combine(folder, "levels.txt"), report); return $"{report.Count} recordings, 0 FAIL";
     }
 

@@ -1,6 +1,7 @@
 # Vehicle engine audio validation
 
 Editor results on the development Mac, 2026-12-23. No phone test. Behaviour is tested; realism needs a listener and is **not yet approved**.
+The first, synthesised engines were rejected by the user on 2026-12-23 and replaced by loops from real recordings (`VEHICLE_AUDIO_PROFILE_REGISTER.md`). The related suites below ran with the first set; the code did not change.
 
 | Check (`Tools/Tests/VehicleAudioTests.cs`) | Result |
 |---|---|

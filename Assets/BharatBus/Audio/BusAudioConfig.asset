@@ -29,48 +29,49 @@ MonoBehaviour:
   - name: volvo_d8k
     vehicleIds:
     - hrtc_himsuta
-    basis: Volvo D8K, inline 6, 7.7 l, rear engine (maker data). Sound SYNTHESISED.
+    basis: 'REAL recordings, CC0: Volvo B8R coach (same 7.7 l D8K engine family)
+      pulling through its gears; Volvo bus idling.'
     refRpm:
     - 600
-    - 950
-    - 1450
-    - 2050
+    - 1300
+    - 1550
+    - 1850
     load:
-    - {fileID: 8300000, guid: 3d9292a8f517743949566ac25e241d0c, type: 3}
-    - {fileID: 8300000, guid: e711814fe1da14d38bddd95abe623adb, type: 3}
-    - {fileID: 8300000, guid: 5a50ff24dc69d4c548654aa24483e16d, type: 3}
-    - {fileID: 8300000, guid: 43ce488c97eac4a6a8c0cd5d34f803fa, type: 3}
+    - {fileID: 8300000, guid: 58633fcf27a9d4ec997183fcfadb171f, type: 3}
+    - {fileID: 8300000, guid: e42047c69b05d486f9d325311234a82b, type: 3}
+    - {fileID: 8300000, guid: 6f4d577b8b11a4b98a48c0ded4d2d387, type: 3}
+    - {fileID: 8300000, guid: b62d9d5b894d945fea1dbe92c8ad67a4, type: 3}
     coast:
-    - {fileID: 8300000, guid: 77899fb3e449a44d397d93e75828ca59, type: 3}
-    - {fileID: 8300000, guid: 640e770576b5844c6968b35eafd60d0f, type: 3}
-    - {fileID: 8300000, guid: b8641514c67464d11bbad3222ce12e55, type: 3}
-    - {fileID: 8300000, guid: 217c1965470c641c788aa40f8e88bc38, type: 3}
-    start: {fileID: 8300000, guid: 8353937d1759b4ef899d0b1659a3c41e, type: 3}
+    - {fileID: 8300000, guid: 41f2888dd3b2d484cba773b299e8d138, type: 3}
+    - {fileID: 8300000, guid: 013851766b1c645a8ab38580d2ebb2e0, type: 3}
+    - {fileID: 8300000, guid: b03872834a43e4624821984d6f8c97c3, type: 3}
+    - {fileID: 8300000, guid: 855f791182ad34e179dd7d7ce2f6b7ad, type: 3}
+    start: {fileID: 8300000, guid: 48eb0fec0ec85438798f7e9e2bd9a389, type: 3}
     along: 0.06
     height: 1.1
     cabinGain: 0.6
-    cabinCutoffHz: 900
+    cabinCutoffHz: 1600
   - name: tata_697
     vehicleIds:
     - hill_ordinary
-    basis: Tata 5.7 l inline 6, front engine (dealer listings; exact version not
-      confirmed). Sound SYNTHESISED.
+    basis: 'REAL recordings, CC0: an old manual diesel bus pulling away; a coach
+      idling. Makes not stated: not a confirmed Tata.'
     refRpm:
     - 600
-    - 1050
-    - 1650
-    - 2350
+    - 1100
+    - 1500
+    - 1900
     load:
-    - {fileID: 8300000, guid: 2cbc8d498c252499fab4ae7d56243640, type: 3}
-    - {fileID: 8300000, guid: 13e067f1ce7ab439086f92b6e6ca5b73, type: 3}
-    - {fileID: 8300000, guid: 5e02a0997eaf24fc48aa726b91febccf, type: 3}
-    - {fileID: 8300000, guid: 9b02f9d3cd81d47a18233aaef4d60449, type: 3}
+    - {fileID: 8300000, guid: b02672831a6e14a41ab5053982214302, type: 3}
+    - {fileID: 8300000, guid: deb5474d4d749453cb665d5dcbe770d4, type: 3}
+    - {fileID: 8300000, guid: 9be0ba6213b5a47709cf47f49f851a6a, type: 3}
+    - {fileID: 8300000, guid: a0cf2ce4a21ba4ebf85881904ffe0c28, type: 3}
     coast:
-    - {fileID: 8300000, guid: c65455b829a53443cbed53ad3494672e, type: 3}
-    - {fileID: 8300000, guid: ea2f94a2babbe482d90068bd280c5663, type: 3}
-    - {fileID: 8300000, guid: fa57c21d951054dffb577c97a56ba789, type: 3}
-    - {fileID: 8300000, guid: eb9148219fbef471ca3b032c91d20c56, type: 3}
-    start: {fileID: 8300000, guid: b86ef2a2abe8f40c88205438e1473d84, type: 3}
+    - {fileID: 8300000, guid: 78b5f9f115bbf45299b0161794f2c2f7, type: 3}
+    - {fileID: 8300000, guid: af11280faac1b4bfaac987cbc05cc9a2, type: 3}
+    - {fileID: 8300000, guid: 1326546d654a442f3a9356f283177de6, type: 3}
+    - {fileID: 8300000, guid: 7fead256792ef4c56a3e31dc0aa7a295, type: 3}
+    start: {fileID: 8300000, guid: be03d0f2e6dc5462d8e5c68543d2f6b4, type: 3}
     along: 0.88
     height: 1.1
     cabinGain: 1
@@ -78,52 +79,52 @@ MonoBehaviour:
   - name: leyland_h6
     vehicleIds:
     - shimla_ordinary
-    basis: Ashok Leyland H series inline 6, front engine (maker page and listings).
-      Sound SYNTHESISED.
+    basis: 'REAL recordings, CC0: buses in India and Nepal. Makes not stated: not
+      a confirmed Leyland.'
     refRpm:
     - 600
-    - 1000
-    - 1550
-    - 2250
+    - 1100
+    - 1800
+    - 2150
     load:
-    - {fileID: 8300000, guid: cf18f87ad3f884b428e382a15ba18a4d, type: 3}
-    - {fileID: 8300000, guid: 75b857b1ebf904998add0be88bafcbd4, type: 3}
-    - {fileID: 8300000, guid: 6f458d9ca98eb403c998ce58902c98b0, type: 3}
-    - {fileID: 8300000, guid: c60db5e5595f04c059bbc0b79147262d, type: 3}
+    - {fileID: 8300000, guid: 41bf4665ea0404362a3ca4d0ad95c49f, type: 3}
+    - {fileID: 8300000, guid: 7c7d97843fa324cd78fc8218b484e545, type: 3}
+    - {fileID: 8300000, guid: bca7fb4a33a3945299099db92b27ab0b, type: 3}
+    - {fileID: 8300000, guid: b3835d88fadc3449392d996033dad387, type: 3}
     coast:
-    - {fileID: 8300000, guid: 7de5679770fdc4d77b95f142dcf24c7f, type: 3}
-    - {fileID: 8300000, guid: 73164cc9f134d451cb36d577b4668468, type: 3}
-    - {fileID: 8300000, guid: 18192660a997e4e04a7f8fb75cc1a39a, type: 3}
-    - {fileID: 8300000, guid: c2ffbc7a3b2b146a494374c87b4d0c9e, type: 3}
-    start: {fileID: 8300000, guid: 421e585a254614e3c916ec4800ef10c6, type: 3}
+    - {fileID: 8300000, guid: 6db826b5b3ac847469396e5730f7c65a, type: 3}
+    - {fileID: 8300000, guid: fbcc8255efdf547cd970b5cc6ee6eca0, type: 3}
+    - {fileID: 8300000, guid: 9b897f15b7e5046c4bc120327180ed1f, type: 3}
+    - {fileID: 8300000, guid: 6f2ee916e19524f6da9b3bdb81e5c6eb, type: 3}
+    start: {fileID: 8300000, guid: f8758de09151447d4bd322f6a988bc24, type: 3}
     along: 0.88
     height: 1.1
     cabinGain: 0.95
-    cabinCutoffHz: 2600
+    cabinCutoffHz: 3200
   - name: midi_4cyl
     vehicleIds: []
-    basis: 'Generic 4-cylinder turbo diesel (ESTIMATED): Hill Midi and any vehicle
-      without its own set. Sound SYNTHESISED.'
+    basis: 'REAL recordings, CC0: an old truck pulling away; a bus idling. Hill Midi
+      and any vehicle without its own set.'
     refRpm:
     - 650
-    - 1100
-    - 1700
-    - 2450
+    - 1300
+    - 1650
+    - 2100
     load:
-    - {fileID: 8300000, guid: b5171f437b53a4c14bd21303d857a2f6, type: 3}
-    - {fileID: 8300000, guid: 2f959b9bcafa04ec8adc2c2495c3b681, type: 3}
-    - {fileID: 8300000, guid: 2d53d8ee1158744a791ac44f1a00d296, type: 3}
-    - {fileID: 8300000, guid: e327aec67196749ed8a88d127269b5e0, type: 3}
+    - {fileID: 8300000, guid: 1c3bd26d8dfcb4f3c8fb685c9ca04d4c, type: 3}
+    - {fileID: 8300000, guid: 3f0de42fdab4c40d086982412b02b6c1, type: 3}
+    - {fileID: 8300000, guid: 2a44194da6ef745098f279d42e3695ee, type: 3}
+    - {fileID: 8300000, guid: a6f0be345e4f245278dc9f22a145953d, type: 3}
     coast:
-    - {fileID: 8300000, guid: e3cba8643af6941b9bcf7260f5277510, type: 3}
-    - {fileID: 8300000, guid: e1861292d04534c33b0d85cf4da629bb, type: 3}
-    - {fileID: 8300000, guid: 141fa171867bf40bd8d7adeae2bc089f, type: 3}
-    - {fileID: 8300000, guid: 8df411203d47e46a4ac73148535876c4, type: 3}
-    start: {fileID: 8300000, guid: d4a54d922d8864231a833a1e8bb215b0, type: 3}
+    - {fileID: 8300000, guid: 15245ee45ca1d4af58df873c3c948cdb, type: 3}
+    - {fileID: 8300000, guid: f143df36f8f41453599e41e97a0c1260, type: 3}
+    - {fileID: 8300000, guid: 82c5ec132dc6f4c238c77762e275efc4, type: 3}
+    - {fileID: 8300000, guid: a9ab5651ee3044b529e331831e3ac12d, type: 3}
+    start: {fileID: 8300000, guid: e773d7505d4e44903a7e5310cf57b00e, type: 3}
     along: 0.88
     height: 1.1
     cabinGain: 0.9
-    cabinCutoffHz: 2600
+    cabinCutoffHz: 3000
   pitchClamp: {x: 0.7, y: 1.35}
   engineVolume: 0.9
   loadVolume: {x: 0.55, y: 1}

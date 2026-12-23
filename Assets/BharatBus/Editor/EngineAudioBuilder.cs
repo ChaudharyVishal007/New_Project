@@ -7,15 +7,15 @@ namespace BharatBus.EditorTools
     /// <summary>Imports the engine sets made by Tools/Audio/synth_engines.py and writes the per-vehicle profiles into BusAudioConfig.</summary>
     public static class EngineAudioBuilder
     {
-        const string Dir = "Assets/BharatBus/Audio/Engines";
+        const string Dir = "Assets/BharatBus/Audio/Engines/Real";
 
         // sound set, reference speeds (as rendered), engine place, cabin sound, vehicles, basis
         static readonly (string set, int[] rpm, float along, float gain, float cut, string[] ids, string basis)[] Table =
         {
-            ("volvo_d8k", new[] { 600, 950, 1450, 2050 }, 0.06f, 0.60f, 900f, new[] { "hrtc_himsuta" }, "Volvo D8K, inline 6, 7.7 l, rear engine (maker data). Sound SYNTHESISED."),
-            ("tata_697", new[] { 600, 1050, 1650, 2350 }, 0.88f, 1.00f, 3200f, new[] { "hill_ordinary" }, "Tata 5.7 l inline 6, front engine (dealer listings; exact version not confirmed). Sound SYNTHESISED."),
-            ("leyland_h6", new[] { 600, 1000, 1550, 2250 }, 0.88f, 0.95f, 2600f, new[] { "shimla_ordinary" }, "Ashok Leyland H series inline 6, front engine (maker page and listings). Sound SYNTHESISED."),
-            ("midi_4cyl", new[] { 650, 1100, 1700, 2450 }, 0.88f, 0.90f, 2600f, new string[0], "Generic 4-cylinder turbo diesel (ESTIMATED): Hill Midi and any vehicle without its own set. Sound SYNTHESISED."),
+            ("volvo_d8k", new[] { 600, 1300, 1550, 1850 }, 0.06f, 0.60f, 1600f, new[] { "hrtc_himsuta" }, "REAL recordings, CC0: Volvo B8R coach (same 7.7 l D8K engine family) pulling through its gears; Volvo bus idling."),
+            ("tata_697", new[] { 600, 1100, 1500, 1900 }, 0.88f, 1.00f, 3200f, new[] { "hill_ordinary" }, "REAL recordings, CC0: an old manual diesel bus pulling away; a coach idling. Makes not stated: not a confirmed Tata."),
+            ("leyland_h6", new[] { 600, 1100, 1800, 2150 }, 0.88f, 0.95f, 3200f, new[] { "shimla_ordinary" }, "REAL recordings, CC0: buses in India and Nepal. Makes not stated: not a confirmed Leyland."),
+            ("midi_4cyl", new[] { 650, 1300, 1650, 2100 }, 0.88f, 0.90f, 3000f, new string[0], "REAL recordings, CC0: an old truck pulling away; a bus idling. Hill Midi and any vehicle without its own set."),
         };
 
         [MenuItem("Bharat Bus/Audio/Build Engine Profiles")]

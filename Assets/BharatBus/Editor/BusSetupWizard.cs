@@ -52,7 +52,8 @@ namespace BharatBus.EditorTools
                     fwd.extremumSlip = 0.4f; fwd.extremumValue = 1.1f; fwd.asymptoteSlip = 0.8f; fwd.asymptoteValue = 0.6f; fwd.stiffness = 1.6f;
                     wc.forwardFriction = fwd;
                     var side = wc.sidewaysFriction;
-                    side.extremumSlip = 0.25f; side.extremumValue = 1.0f; side.asymptoteSlip = 0.5f; side.asymptoteValue = 0.75f; side.stiffness = a.steering ? 1.8f : 2.2f;
+                    // heavy-tyre grip on dry road (ESTIMATED): it slides before the bus can tip; the slope at small slip, and so normal steering, is the same as before
+                    side.extremumSlip = a.steering ? 0.09f : 0.085f; side.extremumValue = 1.0f; side.asymptoteSlip = 0.4f; side.asymptoteValue = 0.88f; side.stiffness = a.steering ? 0.65f : 0.75f;
                     wc.sidewaysFriction = side;
                     EditorUtility.SetDirty(wc);
                 }

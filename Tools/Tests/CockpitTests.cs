@@ -67,7 +67,7 @@ public static class CockpitTests
 
             // 08 tachometer follows the engine RPM
             await Frames(20);
-            float want = ci.NeedleAngle(bus.Rpm / ci.rpmMax);
+            float want = ci.NeedleAngle(bus.Rpm / ci.rpmMax) * (ci.rpmSweepDeg > 0f ? ci.rpmSweepDeg / ci.sweepDeg : 1f);   // the 9600 dials have different sweeps
             Check("08 the tachometer needle shows the engine RPM", Mathf.Abs(ci.RpmNeedleDeg - want) < 4f, $"rpm {bus.Rpm:0}, needle {ci.RpmNeedleDeg:0.0}° vs {want:0.0}°");
 
             // 09 engine off: oil and charge lamps; restart: lamp check with needle sweep, then they go out

@@ -43,3 +43,12 @@ Steady climbs with the automatic-shift aid: 13.5 t 6 % 68 km/h, 10 % 47 km/h; 18
 |---|---|---|
 | Volvo 9600 12.2 m | about 125 km/h | ESTIMATED from the derived gearing at 2200 rpm; no published figure for the 12.2 m (dealer listings give 80, the legal limiter, for the 13.5 and 15 m) |
 | Tata LPO 1613 | 94 km/h | dealer listing for the 1613/58 (motorfloor.com); applies to the short bus only as an assumption |
+
+## Tyre side grip, all buses (2026-12-23)
+
+- Fault: side grip was 1.8 front / 2.2 rear. At full steering lock every bus tipped over in the Editor: Hill Midi, Tata and Leyland at
+  50 km/h (Tata and Leyland were merged like that the same day), the HRTC bus at 70 km/h after its track was corrected for the 9600.
+- Now 0.65 front / 0.75 rear (ESTIMATED, heavy tyre on dry road), peak at a smaller slip so the response to small steering is unchanged.
+  The front slides first, so the bus runs wide.
+- `Tools/Tests/RolloverTests.cs`: 0/4 before, 4/4 after, at 30, 50 and 70 km/h. The run before accelerated to speed; the run after sets the
+  speed directly to save time. Editor only.

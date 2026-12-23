@@ -399696,11 +399696,11 @@ WheelCollider:
     m_AsymptoteValue: 0.6
     m_Stiffness: 1.6
   m_SidewaysFriction:
-    m_ExtremumSlip: 0.25
+    m_ExtremumSlip: 0.085
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
-    m_AsymptoteValue: 0.75
-    m_Stiffness: 2.2
+    m_AsymptoteSlip: 0.4
+    m_AsymptoteValue: 0.88
+    m_Stiffness: 0.75
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -453998,11 +453998,11 @@ WheelCollider:
     m_AsymptoteValue: 0.6
     m_Stiffness: 1.6
   m_SidewaysFriction:
-    m_ExtremumSlip: 0.25
+    m_ExtremumSlip: 0.09
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
-    m_AsymptoteValue: 0.75
-    m_Stiffness: 1.8
+    m_AsymptoteSlip: 0.4
+    m_AsymptoteValue: 0.88
+    m_Stiffness: 0.65
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -549578,11 +549578,11 @@ WheelCollider:
     m_AsymptoteValue: 0.6
     m_Stiffness: 1.6
   m_SidewaysFriction:
-    m_ExtremumSlip: 0.25
+    m_ExtremumSlip: 0.085
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
-    m_AsymptoteValue: 0.75
-    m_Stiffness: 2.2
+    m_AsymptoteSlip: 0.4
+    m_AsymptoteValue: 0.88
+    m_Stiffness: 0.75
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -585318,11 +585318,11 @@ WheelCollider:
     m_AsymptoteValue: 0.6
     m_Stiffness: 1.6
   m_SidewaysFriction:
-    m_ExtremumSlip: 0.25
+    m_ExtremumSlip: 0.09
     m_ExtremumValue: 1
-    m_AsymptoteSlip: 0.5
-    m_AsymptoteValue: 0.75
-    m_Stiffness: 1.8
+    m_AsymptoteSlip: 0.4
+    m_AsymptoteValue: 0.88
+    m_Stiffness: 0.65
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

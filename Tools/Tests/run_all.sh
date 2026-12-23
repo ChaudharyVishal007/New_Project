@@ -143,6 +143,7 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "cockpit tests" Tools/Tests/CockpitTests.cs CockpitTests.Run
   play_suite "air brake tests" Tools/Tests/AirBrakeTests.cs AirBrakeTests.Run
   play_suite "gear tests" Tools/Tests/GearTests.cs GearTests.Run
+  play_suite "rollover tests" Tools/Tests/RolloverTests.cs RolloverTests.Run
   play_suite "lights and wipers tests" Tools/Tests/LightsWipersTests.cs LightsWipersTests.Run
   play_suite "horn tests" Tools/Tests/HornTests.cs HornTests.Run
   play_suite "mirror tests" Tools/Tests/MirrorTests.cs MirrorTests.Run

@@ -37,7 +37,7 @@ public static class WeatherCabinTests
         // baked wipers removed at import, nothing else
         var mesh = w.bodyMesh.GetComponent<MeshFilter>().sharedMesh;
         int bodyTris = mesh.GetSubMesh(0).indexCount / 3;   // works on non-readable meshes (P1-03)
-        Check("02 baked wipers removed from the body mesh", bodyTris == 30878 - 760, $"body submesh {bodyTris} tris (import 30878, wipers 760)");
+        Check("02 no baked wipers in the body mesh (the 9600 body is exported without them)", bodyTris == 36667, $"body submesh {bodyTris} tris (exported 36667)");
 
         Check("03 two wipers built", w.Wipers != null && w.Wipers.Length == 2 && w.Wipers.All(x => x), $"{w.Wipers?.Length}");
         BusWipers.CurrentMode = BusWipers.Mode.Auto; dnw.SetWeather(DayNightWeather.Weather.Clear, true);

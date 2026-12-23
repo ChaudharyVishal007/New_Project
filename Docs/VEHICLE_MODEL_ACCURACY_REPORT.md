@@ -4,7 +4,7 @@ Real vehicles only. Each entry separates what the maker publishes, what was meas
 
 ## 1. Volvo 9600 12.2 m 4x2 seater (HRTC Himsuta) — exterior master, 2026-12-22
 
-Status: Blender exterior built; **not in the game yet**. Interior and cockpit are built (below); LODs, bake and physics profile are still to do.
+Status: exterior, saloon and cockpit are **in the game** as the player's bus (2026-12-23, tested in the Editor only). The real engine, gearbox and top speed are still to do.
 Builder `Tools/Blender/build_volvo_9600.py`, master `Tools/Vehicles/blend/volvo_9600_12m.blend`,
 livery `Tools/Blender/hrtc_livery_9600_122.py`, renders `production/qa/evidence/volvo-9600-12m_2026-12-22/`.
 

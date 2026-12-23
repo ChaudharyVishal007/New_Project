@@ -208,8 +208,9 @@ namespace BharatBus.EditorTools
             bool variants = mqv && mqv.terrains != null && mqv.terrains.Length == Terrain.activeTerrains.Length && mqv.terrainLite != null && mqv.terrainLite.Length == mqv.terrains.Length;
             C("Terrain full/lite material variants wired for graphics profiles", variants ? $"{mqv.terrains.Length} terrains" : "no — run Bharat Bus > Graphics > Apply Graphics Foundation", variants);
             var busCam = Object.FindFirstObjectByType<BusCamera>();
-            bool glassOk = busCam && busCam.glassOutside && busCam.glassInside && busCam.glassOutside.GetFloat("_Cull") > 1.5f && busCam.windscreenOutside && busCam.windscreenOutside.GetFloat("_Cull") > 1.5f;
-            C("Bus glass single-sided outside + inner cabin glass", glassOk ? "yes" : "no", glassOk);
+            bool Pane(Material m) => m && m.shader && m.shader.name == "BharatBus/VehicleGlass";
+            bool glassOk = busCam && Pane(busCam.glassOutside) && Pane(busCam.windscreenOutside) && !busCam.glassInside;
+            C("Bus glass: VehicleGlass shader, both faces, no inside swap", glassOk ? "yes" : "no", glassOk);
             int probes = Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None).Count(p => p.mode == UnityEngine.Rendering.ReflectionProbeMode.Custom ? p.customBakedTexture : p.bakedTexture);
             C("Baked reflection probes at bus stations", probes, probes >= 2);
 

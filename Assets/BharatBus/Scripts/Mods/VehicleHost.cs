@@ -23,6 +23,8 @@ namespace BharatBus.Mods
         public CockpitInstruments cockpit;
         [Header("Templates for imported materials (from shipped materials, so their shader variants are in the build)")]
         public Material opaqueTemplate, transparentTemplate;
+        [Tooltip("Automotive glass for the panes of imported vehicles (BharatBus/VehicleGlass).")]
+        public Material glassTemplate;
         [Tooltip("Not used directly: referencing these materials keeps their URP Lit keyword variants (normal map, emission, cutout, transparent) in the Android build.")]
         public Material[] variantKeepers;
 
@@ -50,6 +52,12 @@ namespace BharatBus.Mods
         public BusController.Powertrain BuiltInPowertrain => builtIn?.powertrain;
 
         // ---- imported state
+        static readonly int DriverViewId = Shader.PropertyToID("_DriverView"); readonly List<Material> panes = new List<Material>(); bool driverView;
+        /// <summary>Glass of the imported vehicle, for tests.</summary>
+        public IReadOnlyList<Material> Panes => panes;
+        /// <summary>Tells an imported vehicle's glass that the driver looks out through it: panes modelled as thick boxes show their "outside" face to the driver too.</summary>
+        public void SetDriverView(bool on) { if (on == driverView) return; driverView = on; foreach (var p in panes) if (p) p.SetFloat(DriverViewId, on ? 1f : 0f); }
+
         GameObject importedRoot; GlbLoader.Result loaded; readonly List<GameObject> extraParts = new List<GameObject>();
 
         void Awake()
@@ -141,8 +149,9 @@ namespace BharatBus.Mods
                 GlbInspector.Inspect(glbBytes);   // installed files are re-checked: they may have been edited by hand
 
                 RestoreBuiltIn();   // always start from the exact built-in state
-                loaded = GlbLoader.Load(glbBytes, new GlbLoader.Templates { opaque = opaqueTemplate, transparent = transparentTemplate }, "Imported_" + vehicleId);
+                loaded = GlbLoader.Load(glbBytes, new GlbLoader.Templates { opaque = opaqueTemplate, transparent = transparentTemplate, glass = glassTemplate }, "Imported_" + vehicleId);
                 ApplyImported(cfg, loaded);
+                panes.Clear(); foreach (var o in loaded.owned) if (o is Material pm && pm.HasProperty(DriverViewId)) { pm.SetFloat(DriverViewId, driverView ? 1f : 0f); panes.Add(pm); }
                 Finish(vehicleId, pos, rot, keepPosition);
                 foreach (var w in loaded.warnings) Debug.LogWarning("[Mods] " + vehicleId + ": " + w);
                 return true;
@@ -303,7 +312,7 @@ namespace BharatBus.Mods
             if (loaded != null)
             {
                 foreach (var o in loaded.owned) if (o) Destroy(o);
-                loaded = null;
+                loaded = null; panes.Clear();
             }
         }
 

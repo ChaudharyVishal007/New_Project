@@ -15,7 +15,7 @@ namespace BharatBus.EditorTools
     ///   - terrain layers: constant smoothness (fixes the "frosted/snow" glossy ground) + PBR mask maps
     ///   - world Lit materials: metallic/smoothness + occlusion from the CC0 ARM textures already in the project
     ///   - building facades: normal map + gloss mask (glass reflects the sky, plaster stays matte)
-    ///   - bus glass: single-sided outside, separate no-reflection inner glass for the cabin view
+    ///   - bus glass: VehicleGlass profiles (one shader, both faces, reflections outside, clear from the cabin)
     ///   - post-processing re-grade toward neutral (less contrast/saturation, no exposure push)
     ///   - baked reflection probes at the two real bus stations
     /// Masks come from Tools/Art/make_pbr_masks.py.
@@ -183,54 +183,7 @@ namespace BharatBus.EditorTools
         }
 
         // ------------------------------------------------------------------ bus glass
-        static Material InnerGlass(Material outer, string name, float alpha)
-        {
-            string p = BusMats + name + ".mat";
-            var m = M(p);
-            if (!m) { m = new Material(outer); AssetDatabase.CreateAsset(m, p); }
-            else m.CopyPropertiesFromMaterial(outer);
-            var c = outer.GetColor("_BaseColor"); c.a = alpha;
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Cull", (float)CullMode.Front);              // faces seen from inside the cabin
-            m.SetFloat("_EnvironmentReflections", 0f); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            m.SetFloat("_SpecularHighlights", 0f); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            // Plain alpha blending. URP's default "Preserve Specular" (premultiplied, SrcBlend One) does not scale the
-            // lit colour by alpha, so a 6 % pane lit from behind still washed the whole cabin view out.
-            m.SetFloat("_BlendModePreserveSpecular", 0f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            m.renderQueue = outer.renderQueue;
-            EditorUtility.SetDirty(m);
-            return m;
-        }
-
-        static void BusGlass(StringBuilder log)
-        {
-            var glass = M(BusMats + "HRTC_Glass.mat");
-            var wind = M(BusMats + "HRTC_Windscreen.mat");
-            if (!glass || !wind) { log.AppendLine("Bus glass materials missing"); return; }
-            foreach (var m in new[] { glass, wind })
-            {
-                // Was double-sided: from inside the cabin the back faces kept outward normals, got full grazing
-                // Fresnel and mirrored the sky over the whole windscreen (the milky cabin view).
-                m.SetFloat("_Cull", (float)CullMode.Back);
-                m.SetFloat("_Smoothness", 0.94f);
-                EditorUtility.SetDirty(m);
-            }
-            glass.SetColor("_BaseColor", new Color(0.02f, 0.025f, 0.03f, 0.82f));   // B4: deep smoked coach side glass (outside view only)
-            wind.SetColor("_BaseColor", new Color(0.04f, 0.055f, 0.065f, 0.45f));   // B4.1: outside view only (inner windscreen keeps the cabin view clear)
-            var gIn = InnerGlass(glass, "HRTC_Glass_Inner", 0.42f);
-            var wIn = InnerGlass(wind, "HRTC_Windscreen_Inner", 0.06f);
-            var cam = Object.FindFirstObjectByType<BusCamera>();
-            if (cam)
-            {
-                cam.glassOutside = glass; cam.glassInside = gIn;
-                cam.windscreenOutside = wind; cam.windscreenInside = wIn;
-                EditorUtility.SetDirty(cam);
-            }
-            log.AppendLine("Bus glass: single-sided reflective outside; no-reflection inner glass swapped in for the cabin camera");
-        }
+        static void BusGlass(StringBuilder log) => log.AppendLine(VehicleGlass.Apply());
 
         // ------------------------------------------------------------------ atmosphere
         static void Atmosphere(StringBuilder log)

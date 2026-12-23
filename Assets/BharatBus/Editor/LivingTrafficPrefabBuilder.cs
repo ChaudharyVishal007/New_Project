@@ -87,8 +87,8 @@ namespace BharatBus.EditorTools
             var lampInd = LampMat("M_TrafficLamp_Indicator", new Color(0.75f, 0.42f, 0.06f));
             var layer = LayerMask.NameToLayer("Vehicles");
 
-            var glass = GlassMat("M_TrafficGlass", new Color(0.07f, 0.09f, 0.11f, 0.62f), 0.92f);
-            var lens = GlassMat("M_TrafficLens", new Color(0.85f, 0.9f, 0.95f, 0.10f), 0.96f);     // clear headlamp cover
+            var glass = VehicleGlass.Get("M_TrafficGlass");
+            var lens = VehicleGlass.Get("M_TrafficLens");     // clear headlamp cover
             foreach (var spec in Specs.Concat(PipelineSpecs()))
             {
                 if (onlySet != null && !onlySet.Contains(spec.name)) continue;
@@ -198,22 +198,6 @@ namespace BharatBus.EditorTools
             var m = AssetDatabase.LoadAssetAtPath<Material>(p);
             if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
             m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.4f); m.SetFloat("_Metallic", 0f);
-            m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
-        }
-
-        /// <summary>Shared transparent glazing for the pipeline vehicles (URP Lit, transparent, alpha blend).</summary>
-        static Material GlassMat(string name, Color c, float smooth)
-        {
-            string p = $"{TrafficPrefabBuilder.Dir}/Materials/{name}.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-            if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_AlphaClip", 0f); m.SetFloat("_ZWrite", 0f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.SetFloat("_BlendModePreserveSpecular", 1f); m.SetFloat("_SrcBlend", (float)BlendMode.One); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");   // reflections keep full strength
-            m.renderQueue = (int)RenderQueue.Transparent;
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", 0f);
             m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
         }
 

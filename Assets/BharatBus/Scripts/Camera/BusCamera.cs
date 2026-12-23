@@ -68,6 +68,7 @@ namespace BharatBus
         /// <summary>Swap bus glass between the outside (reflective) and cabin (inner, no reflection) materials.</summary>
         void UpdateGlass()
         {
+            if (Mods.VehicleHost.I) Mods.VehicleHost.I.SetDriverView(mode == Mode.Cabin);
             if (glassMode == mode || glassRenderers == null || !glassInside || !windscreenInside) return;
             glassMode = mode;
             bool inside = mode == Mode.Cabin;

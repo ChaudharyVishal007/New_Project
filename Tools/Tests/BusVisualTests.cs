@@ -2,6 +2,7 @@
 //   unity command script run --file Tools/Tests/BusVisualTests.cs --entry BusVisualTests.Run --timeout 300
 using System.Text;
 using System.Threading.Tasks;
+using System.Linq;
 using UnityEngine;
 using BharatBus;
 
@@ -180,6 +181,20 @@ public static class BusVisualTests
             foreach (var (l, r) in new[] { ("FL", "FR"), ("RL", "RR") })
                 if (ext.TryGetValue(l, out var a) && ext.TryGetValue(r, out var b)) mirrored &= Mathf.Abs(a.x + b.y) < 0.02f && Mathf.Abs(a.y + b.x) < 0.02f;
             Check("H1 every wheel stays inside the body width and mirrors its partner", inside && mirrored, sbw + $"body half-width {halfW - 0.02f:0.000}");
+        }
+        // glass directive 2026-12-23: panes are real glass on both faces and never look into an empty body
+        {
+            var bcam = Object.FindFirstObjectByType<BusCamera>(); var host = BharatBus.Mods.VehicleHost.I; var iv = bus.GetComponent<InteriorVisibility>();
+            bool Pane(Material m) => m && m.shader.name == "BharatBus/VehicleGlass";
+            var g = bcam.glassOutside; var w = bcam.windscreenOutside; bool used = bus.GetComponentsInChildren<Renderer>(true).Any(r => r.sharedMaterials.Contains(g)) && bus.GetComponentsInChildren<Renderer>(true).Any(r => r.sharedMaterials.Contains(w));
+            Check("G1 coach glass: tinted sides, clearer windscreen, clear for the driver", Pane(g) && Pane(w) && used && !bcam.glassInside && g.GetColor("_BaseColor").a >= 0.7f && w.GetColor("_BaseColor").a < 0.45f && w.GetFloat("_InsideOpacity") <= 0.06f && w.GetFloat("_ReflectInside") <= 0.2f,
+                  $"shader {(g ? g.shader.name : "-")}, side {(g ? g.GetColor("_BaseColor").a : 0):0.00}, windscreen {(w ? w.GetColor("_BaseColor").a : 0):0.00} / inside {(w ? w.GetFloat("_InsideOpacity") : 1):0.00}");
+            var far = iv ? iv.Far : null; int ft = far ? (int)far.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3 : 0; var m1 = bcam.mode; int k = 0; while (bcam.mode != BusCamera.Mode.Chase && k++ < 8) bcam.Next(); await Frames(3);
+            bool filled = far && far.enabled && far.gameObject.activeInHierarchy && !far.forceRenderingOff; k = 0; while (bcam.mode != BusCamera.Mode.Cabin && k++ < 8) bcam.Next(); await Frames(3); bool offInside = far && far.forceRenderingOff; k = 0; while (bcam.mode != m1 && k++ < 8) bcam.Next();
+            Check("G2 a light interior stands behind the glass in the chase view", filled && offInside && ft > 500 && ft < 9000, $"{ft} triangles, chase shown {filled}, cabin hidden {offInside}");
+            string v0 = host.ActiveId, got = ""; bool ok = true;
+            foreach (var id in BharatBus.Mods.ModRegistry.BuiltInProfiles) { host.Select(id); await Frames(3); ok &= host.Panes.Count > 0 && host.Panes.All(Pane); got += $"{id} {host.Panes.Count}; "; }
+            host.Select(v0); await Frames(3); Check("G3 every hill bus gets the automotive glass", ok, got);
         }
         // fleet audit H5: the cab interior is skipped only in the chase view while driving
         {

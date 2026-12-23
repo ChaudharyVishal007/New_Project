@@ -16,7 +16,14 @@ namespace BharatBus.Mods
     /// </summary>
     public sealed class GlbLoader
     {
-        public sealed class Templates { public Material opaque, transparent; }
+        public sealed class Templates { public Material opaque, transparent;
+            /// <summary>Automotive glass (BharatBus/VehicleGlass) for see-through panes; null = <see cref="transparent"/>.</summary>
+            public Material glass; }
+
+        /// <summary>A see-through, untextured, non-glowing material named as a window, screen or windscreen is a pane of glass.</summary>
+        static bool IsPane(string name, Dictionary<string, object> m, Dictionary<string, object> pbr) =>
+            (name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("screen", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("window", StringComparison.OrdinalIgnoreCase) >= 0)
+            && (pbr == null || !pbr.ContainsKey("baseColorTexture")) && !m.ContainsKey("normalTexture") && !m.ContainsKey("emissiveTexture");
         public sealed class Result
         {
             public GameObject root;
@@ -226,9 +233,19 @@ namespace BharatBus.Mods
             var m = (Dictionary<string, object>)materials[i];
             string alphaMode = m.TryGetValue("alphaMode", out var am) && am is string s ? s : "OPAQUE";
             bool blend = alphaMode == "BLEND";
-            var mat = new Material(blend ? tpl.transparent : tpl.opaque) { name = m.TryGetValue("name", out var nm) && nm is string ns ? ns : "material" + i };
-            res.owned.Add(mat);
             var pbr = m.TryGetValue("pbrMetallicRoughness", out var pv) ? pv as Dictionary<string, object> : null;
+            string matName = m.TryGetValue("name", out var nm) && nm is string ns ? ns : "material" + i;
+            if (blend && tpl.glass && IsPane(matName, m, pbr))
+            {
+                var c = pbr != null ? Vec(pbr, "baseColorFactor", 4, 1) : new[] { 0.02f, 0.025f, 0.03f, 0.6f }; bool wind = matName.IndexOf("screen", StringComparison.OrdinalIgnoreCase) >= 0;
+                var g = new Material(tpl.glass) { name = matName }; res.owned.Add(g); matCache[i] = g;
+                g.SetColor("_BaseColor", new Color(c[0], c[1], c[2], c[3])); g.SetFloat("_Smoothness", 1f - Mathf.Clamp01(pbr != null ? (float)D(pbr, "roughnessFactor", 1) : 0.05f));
+                bool thick = m.TryGetValue("doubleSided", out var tw) && tw is bool tb && tb;      // two-sided panes are usually boxes: light passes two faces
+                g.SetFloat("_InsideOpacity", wind ? 0.05f : thick ? 0.05f : Mathf.Min(0.35f, c[3] * 0.45f)); g.SetFloat("_CabinShade", wind ? 0.55f : 0.35f);      // a windscreen stays clear for the driver
+                return g;
+            }
+            var mat = new Material(blend ? tpl.transparent : tpl.opaque) { name = matName };
+            res.owned.Add(mat);
             var bc = pbr != null ? Vec(pbr, "baseColorFactor", 4, 1) : new[] { 1f, 1f, 1f, 1f };
             mat.SetColor("_BaseColor", new Color(bc[0], bc[1], bc[2], bc[3]));
             mat.SetTexture("_BaseMap", pbr != null ? Tex(pbr, "baseColorTexture", false) : null);

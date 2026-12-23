@@ -3,15 +3,17 @@ using UnityEngine;
 namespace BharatBus
 {
     /// <summary>
-    /// Fleet audit H5: the cab and cabin interior (~85 k triangles: Interior_Cabin, Interior_Cockpit, SteeringWheel) is not
-    /// drawn in the chase view while driving, where it cannot be made out through the tinted windows from 15 m behind
-    /// (before/after captures identical; Editor: −5.8 % triangles on Low, −3.4 % on High). Every other view keeps it: the
-    /// cabin and door views, the orbit view, the garage showroom and the title orbit (the side windows show the seats).
+    /// The detailed cab and saloon (~85 k triangles) are drawn only where they can be made out: the cabin, door and near orbit views, the garage
+    /// showroom and the title. In the chase view and from further away the light interior "Saloon_Far" (InteriorShellBuilder) takes their place,
+    /// so the windows never look into an empty body (defect found 2026-12-23: H5 had simply switched the interior off).
     /// Uses Renderer.forceRenderingOff, so LODs, shadows and colliders are untouched. Built-in coach only.
     /// </summary>
     public class InteriorVisibility : MonoBehaviour
     {
-        Renderer[] interior; BusCamera busCam; bool hidden;
+        const float FarDistance = 18f;
+        Renderer[] interior; Renderer far; BusCamera busCam; Camera view; bool hidden;
+        /// <summary>For tests: the light interior, null when it has not been built.</summary>
+        public Renderer Far => far;
         /// <summary>For tests: true while the interior is skipped.</summary>
         public bool Hidden => hidden;
         public int Count => interior != null ? interior.Length : 0;
@@ -20,20 +22,23 @@ namespace BharatBus
         {
             var list = new System.Collections.Generic.List<Renderer>();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
-                if (r.name.StartsWith("Interior_") || r.name == "SteeringWheel") list.Add(r);
+                if (r.name.StartsWith("Interior_") || r.name == "SteeringWheel") list.Add(r); else if (r.name == "Saloon_Far") far = r;
             interior = list.ToArray();
-            busCam = FindFirstObjectByType<BusCamera>();
+            busCam = FindFirstObjectByType<BusCamera>(); if (busCam) view = busCam.GetComponent<Camera>();
+            if (far) far.forceRenderingOff = true;
         }
 
         void LateUpdate()
         {
-            // chase view while driving only: the title and the showroom disable BusCamera and drive the camera themselves
-            bool hide = busCam && busCam.isActiveAndEnabled && busCam.mode == BusCamera.Mode.Chase;
+            // while driving only: the title and the showroom disable BusCamera and drive the camera themselves
+            bool hide = busCam && busCam.isActiveAndEnabled && (busCam.mode == BusCamera.Mode.Chase
+                || (busCam.mode != BusCamera.Mode.Cabin && view && (view.transform.position - transform.position).sqrMagnitude > FarDistance * FarDistance));
             if (hide == hidden) return;
             hidden = hide;
             foreach (var r in interior) if (r) r.forceRenderingOff = hide;
+            if (far) far.forceRenderingOff = !hide;
         }
 
-        void OnDisable() { if (hidden && interior != null) foreach (var r in interior) if (r) r.forceRenderingOff = false; hidden = false; }
+        void OnDisable() { if (hidden && interior != null) foreach (var r in interior) if (r) r.forceRenderingOff = false; if (far) far.forceRenderingOff = true; hidden = false; }
     }
 }

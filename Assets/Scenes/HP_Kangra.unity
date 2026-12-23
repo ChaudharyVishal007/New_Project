@@ -87956,6 +87956,7 @@ MonoBehaviour:
   cockpit: {fileID: 243967813}
   opaqueTemplate: {fileID: 2100000, guid: 8c3cdb768fca24a15ab84f885cf9f94e, type: 2}
   transparentTemplate: {fileID: 2100000, guid: d315788bfb008449193fb64164fe36c1, type: 2}
+  glassTemplate: {fileID: 2100000, guid: 3777e953e139245a08cf576679843459, type: 2}
   variantKeepers:
   - {fileID: 2100000, guid: 8c3cdb768fca24a15ab84f885cf9f94e, type: 2}
   - {fileID: 2100000, guid: d315788bfb008449193fb64164fe36c1, type: 2}
@@ -112243,9 +112244,9 @@ MonoBehaviour:
   headMaxTilt: 1.2
   headFrequency: 2.2
   glassOutside: {fileID: 2100000, guid: bee2f4df6e4b24a869f2c0ba7d5f88f1, type: 2}
-  glassInside: {fileID: 2100000, guid: 7eae79ec5e27f4447a7a9fd5bcab714a, type: 2}
+  glassInside: {fileID: 0}
   windscreenOutside: {fileID: 2100000, guid: 1ee135f75734541a581b40dd369638e7, type: 2}
-  windscreenInside: {fileID: 2100000, guid: 03ccf255c2b6f4085a0a885ad9f0492e, type: 2}
+  windscreenInside: {fileID: 0}
 --- !u!114 &321335511
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -285466,6 +285467,92 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 169bf4b078b23483b8f04c0985826aba, type: 2}
+--- !u!1 &852403729
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 852403730}
+  - component: {fileID: 852403732}
+  - component: {fileID: 852403731}
+  m_Layer: 0
+  m_Name: Saloon_Far
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &852403730
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852403729}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1509796577}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &852403731
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852403729}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 02b15590a50c04eb5a3a568f9059f2bb, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &852403732
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852403729}
+  m_Mesh: {fileID: 4300000, guid: ef6b91e8cde374844968a99b63519877, type: 2}
 --- !u!1 &852503081
 GameObject:
   m_ObjectHideFlags: 0
@@ -332244,6 +332331,7 @@ LODGroup:
     - renderer: {fileID: 1581798596}
     - renderer: {fileID: 1581798601}
     - renderer: {fileID: 1581798600}
+    - renderer: {fileID: 852403731}
   - screenRelativeHeight: 0.08
     fadeTransitionWidth: 0
     renderers:
@@ -332258,6 +332346,7 @@ LODGroup:
     - renderer: {fileID: 1045203164}
     - renderer: {fileID: 470950571}
     - renderer: {fileID: 1509796584}
+    - renderer: {fileID: 852403731}
   - screenRelativeHeight: 0.012
     fadeTransitionWidth: 0
     renderers:
@@ -504705,6 +504794,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 10dbccd2eb0444a15a98d5637b7fb3f5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 852403730}
     - targetCorrespondingSourceObject: {fileID: 8104094058864249189, guid: 10dbccd2eb0444a15a98d5637b7fb3f5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 67737692}

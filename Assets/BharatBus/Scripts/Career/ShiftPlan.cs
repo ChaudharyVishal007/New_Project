@@ -26,6 +26,9 @@ namespace BharatBus
         /// <summary>Career level that unlocks this shift (design/gdd/career.md §3.3).</summary>
         public int requiredLevel = 1;
 
+        /// <summary>A duty that is not about rain or mist: the weather changes by itself on the way (<see cref="AutoWeather"/>).</summary>
+        public bool ChangingWeather => weather == DayNightWeather.Weather.Clear;
+
         public bool Night => hour < 6f || hour >= 19f;
 
         /// <summary>The plan for the drive being loaded. Never null.</summary>

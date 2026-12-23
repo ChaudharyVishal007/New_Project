@@ -93,14 +93,14 @@ namespace BharatBus
             float h = dnw ? dnw.hour : 12f;
             float day = Mathf.Clamp01(Mathf.InverseLerp(5.8f, 7.0f, h)) * Mathf.Clamp01(Mathf.InverseLerp(19.6f, 18.4f, h));
             bool raining = dnw && dnw.weather == DayNightWeather.Weather.Rain;
-            float rainDamp = raining ? 0.35f : 1f;
+            float rainDamp = raining ? Mathf.Lerp(1f, 0.35f, dnw.RainIntensity) : 1f;
             float altitude = Mathf.InverseLerp(400f, 1300f, listener.y);              // world y ~ metres above the DEM minimum
             float traffic = TrafficSpawner.Current == TrafficSpawner.Density.Off ? 0f : TrafficSpawner.Current == TrafficSpawner.Density.Light ? 0.5f : 1f;
 
             sInsects.volume = bedVolume * 0.7f * level * (1f - day) * rainDamp;
             sWind.volume = bedVolume * level * (0.35f + 0.65f * altitude);
             sTraffic.volume = bedVolume * 0.6f * level * traffic;
-            sRain.volume = 0.6f * level;
+            sRain.volume = 0.6f * level * (raining ? Mathf.Lerp(0.15f, 1f, dnw.RainIntensity) : 1f);
 
             // bazaar at the nearest stop or station
             BusStop best = null; float bd = bazaarRange * bazaarRange;

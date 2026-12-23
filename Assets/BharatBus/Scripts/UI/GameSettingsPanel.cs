@@ -167,11 +167,6 @@ namespace BharatBus
                 timeIndex = Wrap(timeIndex + d, Times.Length);
                 DayNightWeather.I?.SetHour(Times[timeIndex].hour);
             });
-            Add(Category.Gameplay, "Weather", () => DayNightWeather.I ? Weather(DayNightWeather.I.weather) : "—", d =>
-            {
-                var w = DayNightWeather.I; if (!w) return;
-                w.SetWeather((DayNightWeather.Weather)Wrap((int)w.weather + d, 3));
-            });
             Add(Category.Gameplay, "Wipers", () => BusWipers.ModeNames[(int)BusWipers.CurrentMode], d => BusWipers.CycleMode(d));   // session only (not saved)
             Add(Category.Gameplay, "Traffic", () => TrafficSpawner.DensityNames[(int)TrafficSpawner.Current],
                 d => TrafficSpawner.SetDensity((TrafficSpawner.Density)Wrap((int)TrafficSpawner.Current + d, 3)));      // session only (not saved)
@@ -210,7 +205,6 @@ namespace BharatBus
 
         static int StepIndex(float v) { int best = 0; for (int i = 1; i < UiScale.Steps.Length; i++) if (Mathf.Abs(UiScale.Steps[i] - v) < Mathf.Abs(UiScale.Steps[best] - v)) best = i; return best; }
 
-        static string Weather(DayNightWeather.Weather w) => w == DayNightWeather.Weather.Rain ? "Monsoon rain" : w == DayNightWeather.Weather.Mist ? "Valley mist" : "Clear";
         static int Wrap(int v, int n) => ((v % n) + n) % n;
         static int Nearest(float hour)
         {

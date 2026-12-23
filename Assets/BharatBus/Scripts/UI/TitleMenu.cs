@@ -148,7 +148,7 @@ namespace BharatBus
             dutyVehicleLine.text = mod != null ? $"{mod.length:0.0} m{(mod.seats > 0 ? $" · {mod.seats} seats" : "")}" : "12.2 m · 6-speed manual";
             var route = RoutePath.Main; int stops = FindObjectsByType<BusStop>(FindObjectsSortMode.None).Length;
             dutyRoute.text = route ? $"{route.Length / 1000f:0.0} km · {stops} stops" : "—";
-            dutyWeather.text = $"{WeatherName(plan.weather)} · {TimeName(plan.hour)}";
+            dutyWeather.text = $"{(plan.ChangingWeather ? "Changing weather" : WeatherName(plan.weather))} · {TimeName(plan.hour)}";
             dutyTitle.text = plan.title;
         }
 

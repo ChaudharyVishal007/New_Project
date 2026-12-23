@@ -117,7 +117,7 @@ namespace BharatBus
             return best;
         }
         static string WeatherName(DayNightWeather.Weather w) => w == DayNightWeather.Weather.Rain ? "Rain" : w == DayNightWeather.Weather.Mist ? "Mist" : "Clear";
-        static string Conditions(ShiftPlan p) => $"{WeatherName(p.weather)} · {TimeName(p.hour)}{(p.peakCrowds ? " · peak crowds" : "")}";
+        static string Conditions(ShiftPlan p) => $"{(p.ChangingWeather ? "Changing weather" : WeatherName(p.weather))} · {TimeName(p.hour)}{(p.peakCrowds ? " · peak crowds" : "")}";
 
         void ShowSelected(int level)
         {
@@ -128,7 +128,7 @@ namespace BharatBus
             endLabel.text = $"{(rev ? "Start" : "End")} · {routeEnd}  ·  {elevEnd}";
             float climb = rev ? hEnd - hStart : hStart - hEnd;
             elevText.text = float.IsNaN(climb) ? "Elevation: —" : rev ? $"Climb {Mathf.Abs(climb):N0} m" : $"Descent {Mathf.Abs(climb):N0} m";
-            weatherText.text = WeatherName(p.weather); timeText.text = TimeName(p.hour); crowdText.text = p.peakCrowds ? "Peak crowds (×1.5)" : "Normal crowds";
+            weatherText.text = p.ChangingWeather ? "Changes by itself" : WeatherName(p.weather); timeText.text = TimeName(p.hour); crowdText.text = p.peakCrowds ? "Peak crowds (×1.5)" : "Normal crowds";
             levelText.text = CareerTab ? $"Level {p.requiredLevel}" : "Open in free drive"; levelText.color = locked ? t.danger : t.text;
             // direction: the profile reads in the order it is driven; the green dot is where the duty starts
             if (profile.Count > 1)

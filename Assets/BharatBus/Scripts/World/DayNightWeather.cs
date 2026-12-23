@@ -14,7 +14,7 @@ namespace BharatBus
     /// hour, with Rain and Mist applied as modifiers. Fog is exponential and is the aerial perspective of the valley.
     /// Everything is parameters on existing systems: no extra render passes. The sky material and the wet road
     /// materials are runtime copies or restored on exit, so play sessions never change project assets.
-    /// Public API unchanged: hour, weather, IsNight, SetHour, CycleWeather, ToggleDayNight.
+    /// The weather changes by itself (<see cref="AutoWeather"/>); SetWeather fixes it, DriftTo changes it slowly.
     /// </summary>
     public class DayNightWeather : MonoBehaviour
     {
@@ -93,7 +93,7 @@ namespace BharatBus
             var em = rainParticles.emission; var main = rainParticles.main;
             if (rainRate < 0f) { rainRate = em.rateOverTime.constant; rainMax = main.maxParticles; }
             float k = p == MobileQuality.Profile.Low ? 0.35f : p == MobileQuality.Profile.Medium ? 0.7f : 1f;
-            em.rateOverTime = rainRate * k; main.maxParticles = Mathf.Max(50, (int)(rainMax * k));
+            em.rateOverTime = rainRate * k * Mathf.Max(0.12f, RainIntensity); main.maxParticles = Mathf.Max(50, (int)(rainMax * k));
         }
 
         void Start()
@@ -102,7 +102,13 @@ namespace BharatBus
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             if (!daySkybox) daySkybox = RenderSettings.skybox;
-            if (daySkybox) { skyInstance = new Material(daySkybox) { name = daySkybox.name + " (runtime)" }; }
+            if (daySkybox) 
+            {
+                skyInstance = new Material(daySkybox) { name = daySkybox.name + " (runtime)" };
+                var cloudy = Resources.Load<Shader>("Weather/WeatherSky");   // same sky, plus a cloud cover for rain and mist
+                if (cloudy && cloudy.isSupported && daySkybox.shader.name == "Skybox/Panoramic") skyInstance.shader = cloudy;
+            }
+            if (sun) sunShadow = sun.shadowStrength;
             foreach (var v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
                 if (v.isGlobal && v.sharedProfile) { volume = v; v.profile.TryGet(out colorAdj); v.profile.TryGet(out whiteBal); break; }   // v.profile = runtime copy
             baseColorId = Shader.PropertyToID("_BaseColor");
@@ -122,10 +128,8 @@ namespace BharatBus
                     wetGlossMean[i] = w ? MeanAlpha(w, 0.75f) : 1f;
                 }
             }
-            wet = weather == Weather.Rain ? 1f : 0f;
-            ApplyWet();
-            ScaleRain(MobileQuality.Current);
-            Apply(true);
+            Snap(weather, true);
+            if (!GetComponent<AutoWeather>()) gameObject.AddComponent<AutoWeather>();
         }
 
         void OnDestroy()
@@ -137,19 +141,61 @@ namespace BharatBus
             if (skyInstance) Destroy(skyInstance);
         }
 
-        public void CycleWeather()
+        /// <summary>True while the weather is fixed (a rain or mist duty, or a test): <see cref="AutoWeather"/> leaves it alone.</summary>
+        public bool Held { get; private set; }
+        /// <summary>The weather being drifted to; equals <see cref="weather"/> once the change has passed its middle.</summary>
+        public Weather Target { get; private set; }
+        /// <summary>How much of the rain and mist look is in (0..1).</summary>
+        public float RainShare => rainShare;
+        public float MistShare => mistShare;
+        /// <summary>How hard it rains now (0..1): starts light, builds up, thins out before it stops.</summary>
+        public float RainIntensity => weather == Weather.Rain ? Mathf.Lerp(0.12f, 1f, Mathf.InverseLerp(0.5f, 1f, rainShare)) : 0f;
+        static readonly int OvercastId = Shader.PropertyToID("_Overcast");
+        float sunShadow = 1f, rainShare, mistShare, driftTime = 75f, envShare;
+
+        /// <summary>Key R on a keyboard: brings the next weather in within 15 s. The automatic weather carries on afterwards.</summary>
+        public void CycleWeather() => DriftTo((Weather)(((int)Target + 1) % 3), 15f);
+
+        /// <summary>Fixes the weather at once and holds it (rain and mist duties, tests).</summary>
+        public void SetWeather(Weather w, bool instantWetness = false) { Held = true; Snap(w, instantWetness); }
+
+        /// <summary>Hands the weather back to <see cref="AutoWeather"/>.</summary>
+        public void ReleaseWeather() => Held = false;
+
+        /// <summary>The weather a drive begins with: at once, without holding it.</summary>
+        public void StartWith(Weather w) => Snap(w, true);
+
+        /// <summary>Slow change: the sky and the air change first, the rain starts or ends in the middle.</summary>
+        public void DriftTo(Weather w, float seconds) { Target = w; driftTime = Mathf.Max(0.1f, seconds); }
+
+        void Snap(Weather w, bool instantWetness)
         {
-            weather = (Weather)(((int)weather + 1) % 3);
-            GameManager.I?.Message(weather == Weather.Rain ? "Monsoon rain — roads are slippery" :
-                                   weather == Weather.Mist ? "Valley mist — drive slowly" : "Clear skies", MsgKind.Info);
+            weather = Target = w; rainShare = w == Weather.Rain ? 1f : 0f; mistShare = w == Weather.Mist ? 1f : 0f;
+            if (instantWetness) { wet = w == Weather.Rain ? 1f : 0f; ApplyWet(); }
+            envShare = rainShare + mistShare;
+            ScaleRain(MobileQuality.Current);
             Apply(true);
         }
 
-        public void SetWeather(Weather w, bool instantWetness = false)
+        /// <summary>One step of a slow change; nothing to do (and no cost) when the target weather is fully in.</summary>
+        void Drift()
         {
-            weather = w;
-            if (instantWetness) { wet = w == Weather.Rain ? 1f : 0f; ApplyWet(); }
-            Apply(true);
+            float wantRain = Target == Weather.Rain ? 1f : 0f, wantMist = Target == Weather.Mist ? 1f : 0f;
+            if (rainShare == wantRain && mistShare == wantMist) return;
+            float step = Time.deltaTime / driftTime; if (step <= 0f) return;
+            rainShare = Mathf.MoveTowards(rainShare, wantRain, step); mistShare = Mathf.MoveTowards(mistShare, wantMist, step);
+            var now = rainShare >= 0.5f ? Weather.Rain : mistShare >= 0.5f ? Weather.Mist : Weather.Clear;
+            bool changed = now != weather;
+            if (changed)
+            {
+                var was = weather; weather = now;
+                GameManager.I?.Message(now == Weather.Rain ? "It has started to rain" : now == Weather.Mist ? "Mist is settling in the valley" :
+                                       was == Weather.Rain ? "The rain has stopped" : "The mist is lifting", MsgKind.Info);
+            }
+            ScaleRain(MobileQuality.Current);
+            bool env = Mathf.Abs(rainShare + mistShare - envShare) >= 0.1f || (rainShare == wantRain && mistShare == wantMist);   // sky lighting in ten small steps
+            if (env) envShare = rainShare + mistShare;
+            Apply(env || changed, changed);
         }
 
         public void ToggleDayNight() { hour = IsNight ? 9f : 20.5f; Apply(true); }
@@ -164,6 +210,7 @@ namespace BharatBus
                 bool env = Mathf.Abs(Mathf.DeltaAngle(hour * 15f, lastFullHour * 15f)) > 7.5f;   // refresh sky lighting every ~30 game minutes
                 Apply(env);
             }
+            Drift();
             float wantWet = weather == Weather.Rain ? 1f : 0f;
             if (!Mathf.Approximately(wet, wantWet))
             {
@@ -258,30 +305,17 @@ namespace BharatBus
             };
         }
 
-        void Apply(bool full)
+        /// <param name="full">also refresh the sky lighting, rain and night lights</param>
+        /// <param name="lamps">also set the automatic headlamps (not on every step of a slow change: the player may have changed them)</param>
+        void Apply(bool full, bool lamps = true)
         {
             bool night = IsNight;
             if (looks == null || looks.Length < 2) { ApplyLegacy(full); return; }
             var L = Evaluate(hour);
 
-            // ---- weather modifiers (rain: grey, dim, dense; mist: bright, very dense, soft sun)
-            if (weather == Weather.Rain)
-            {
-                float lum = L.fog.grayscale;
-                L.fog = Color.Lerp(L.fog, rainFog * Mathf.Max(0.15f, lum / Mathf.Max(0.01f, rainFog.grayscale)), 0.7f);
-                L.fogDensity = Mathf.Max(L.fogDensity * 5f, rainFogDensity * 0.25f);
-                L.sunIntensity *= 0.3f; L.skyExposure *= 0.55f; L.skyTint = Color.Lerp(L.skyTint, new Color(0.42f, 0.44f, 0.47f), 0.6f);
-                L.ambientSky = Desat(L.ambientSky, 0.6f) * 0.8f; L.ambientEquator = Desat(L.ambientEquator, 0.6f) * 0.8f;
-                L.reflection *= 0.8f; L.postExposure -= 0.15f;
-            }
-            else if (weather == Weather.Mist)
-            {
-                float lum = L.fog.grayscale;
-                L.fog = Color.Lerp(L.fog, mistFog * Mathf.Max(0.12f, lum / Mathf.Max(0.01f, mistFog.grayscale)), 0.75f);
-                L.fogDensity = Mathf.Max(L.fogDensity * 12f, mistFogDensity * 0.2f);
-                L.sunIntensity *= 0.5f; L.skyExposure *= 0.75f; L.skyTint = Color.Lerp(L.skyTint, new Color(0.5f, 0.5f, 0.5f), 0.5f);
-                L.ambientSky = Desat(L.ambientSky, 0.5f); L.ambientEquator = Desat(L.ambientEquator, 0.5f);
-            }
+            // ---- weather modifiers, blended by how far each weather has come in (rain: grey, dim, dense; mist: bright, very dense, soft sun)
+            if (rainShare > 0f) L = Blend(L, Rainy(L), rainShare);
+            if (mistShare > 0f) L = Blend(L, Misty(L), mistShare);
 
             // ---- sun (east -> south -> west) or moon
             if (sun)
@@ -300,6 +334,7 @@ namespace BharatBus
                     sun.shadows = LightShadows.Soft;
                 }
                 sun.color = L.sun; sun.intensity = L.sunIntensity;
+                sun.shadowStrength = sunShadow * (1f - 0.85f * rainShare) * (1f - 0.6f * mistShare);   // no hard shadows under cloud
             }
 
             // ---- ambient, reflections, fog
@@ -321,6 +356,7 @@ namespace BharatBus
             {
                 skyInstance.SetFloat("_Exposure", L.skyExposure);
                 skyInstance.SetColor("_Tint", L.skyTint);
+                if (skyInstance.HasProperty(OvercastId)) skyInstance.SetFloat(OvercastId, Mathf.Clamp01(rainShare * 1.6f + mistShare * 0.85f));   // the clouds close before the rain starts
                 RenderSettings.skybox = night && nightSkybox ? nightSkybox : skyInstance;
             }
 
@@ -343,9 +379,41 @@ namespace BharatBus
                     if (weather != Weather.Rain) rainAudio.Stop();
                 }
                 foreach (var g in enableAtNight) if (g) g.SetActive(night);
-                if (autoHeadlights && busLights) busLights.SetHeadlights(night || weather != Weather.Clear || hour > sunset - 0.4f);
+                if (lamps && autoHeadlights && busLights) busLights.SetHeadlights(night || weather != Weather.Clear || hour > sunset - 0.4f);
             }
         }
+
+        Look Rainy(Look L)
+        {
+            float lum = L.fog.grayscale;
+            L.fog = Color.Lerp(L.fog, rainFog * Mathf.Max(0.15f, lum / Mathf.Max(0.01f, rainFog.grayscale)), 0.7f);
+            L.fogDensity = Mathf.Max(L.fogDensity * 5f, rainFogDensity * 0.25f);
+            L.sunIntensity *= 0.3f; L.skyExposure *= 0.7f; L.skyTint = Color.Lerp(L.skyTint, new Color(0.42f, 0.44f, 0.47f), 0.6f);
+            L.ambientSky = Desat(L.ambientSky, 0.6f) * 0.8f; L.ambientEquator = Desat(L.ambientEquator, 0.6f) * 0.8f;
+            L.reflection *= 0.8f; L.postExposure -= 0.15f;
+            return L;
+        }
+
+        Look Misty(Look L)
+        {
+            float lum = L.fog.grayscale;
+            L.fog = Color.Lerp(L.fog, mistFog * Mathf.Max(0.12f, lum / Mathf.Max(0.01f, mistFog.grayscale)), 0.75f);
+            L.fogDensity = Mathf.Max(L.fogDensity * 12f, mistFogDensity * 0.2f);
+            L.sunIntensity *= 0.5f; L.skyExposure *= 0.75f; L.skyTint = Color.Lerp(L.skyTint, new Color(0.5f, 0.5f, 0.5f), 0.5f);
+            L.ambientSky = Desat(L.ambientSky, 0.5f); L.ambientEquator = Desat(L.ambientEquator, 0.5f);
+            return L;
+        }
+
+        static Look Blend(Look a, Look b, float t) => t >= 1f ? b : new Look
+        {
+            name = a.name, hour = a.hour,
+            sun = Color.Lerp(a.sun, b.sun, t), sunIntensity = Mathf.Lerp(a.sunIntensity, b.sunIntensity, t),
+            ambientSky = Color.Lerp(a.ambientSky, b.ambientSky, t), ambientEquator = Color.Lerp(a.ambientEquator, b.ambientEquator, t), ambientGround = Color.Lerp(a.ambientGround, b.ambientGround, t),
+            fog = Color.Lerp(a.fog, b.fog, t), fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, t),
+            skyExposure = Mathf.Lerp(a.skyExposure, b.skyExposure, t), skyTint = Color.Lerp(a.skyTint, b.skyTint, t),
+            reflection = Mathf.Lerp(a.reflection, b.reflection, t), postExposure = Mathf.Lerp(a.postExposure, b.postExposure, t),
+            temperature = Mathf.Lerp(a.temperature, b.temperature, t),
+        };
 
         static Color Desat(Color c, float k) { float g = c.grayscale; return Color.Lerp(c, new Color(g, g, g, c.a), k); }
 

@@ -267,6 +267,8 @@ namespace BharatBus
         {
             // lateral motion toward the lane wanted (1.4 m/s), the counted lane flips at the half-way point
             float want = laneTarget;
+            // still in the overtaking lane and somebody is in the slot at home: hold this lane until it is free
+            if (Passing == PassState.Back && lane != homeLane && !HomeSlotFree(route, HardGap + 1.5f)) want = -homeLane;
             laneNow = Mathf.MoveTowards(laneNow, want, 1.4f * dt);
             lane = Mathf.Abs(laneNow - (-homeLane)) < Mathf.Abs(laneNow - homeLane) ? -homeLane : homeLane;
             var pm = RouteTracker.Player;
@@ -294,7 +296,7 @@ namespace BharatBus
                     float targetLen = passTarget ? passTarget.length : 12f;
                     float ahead = (s - targetS) * dir;   // + = we are ahead of the vehicle being passed
                     if (Passing == PassState.Out && Mathf.Abs(laneNow - (-homeLane)) < 0.3f) Passing = PassState.Alongside;
-                    if ((!passTarget && !passBus) || ahead > (length + targetLen) * 0.5f + 8f + Speed * 0.6f)
+                    if ((!passTarget && !passBus) || (ahead > (length + targetLen) * 0.5f + 8f + Speed * 0.6f && HomeSlotFree(route, 5f)))
                     {
                         Passing = PassState.Back; if (lights) lights.Indicator = -1;   // back to the left
                     }
@@ -308,6 +310,15 @@ namespace BharatBus
                     if (Mathf.Abs(laneNow - homeLane) < 0.05f) { Passing = PassState.None; passTarget = null; passBus = false; blockedT = 0f; aborting = false; if (lights) lights.Indicator = 0; }
                     break;
             }
+        }
+
+        /// <summary>Nobody going our way is beside us in the home lane, or closer than <paramref name="margin"/> metres bumper to bumper.</summary>
+        bool HomeSlotFree(RoutePath route, float margin)
+        {
+            foreach (var o in All)
+                if (o != this && o.isActiveAndEnabled && o.dir == dir && Mathf.Abs(o.laneNow - homeLane) < 1.6f
+                    && Mathf.Abs(route.Delta(o.s, s)) < (length + o.length) * 0.5f + margin) return false;
+            return true;
         }
 
         /// <summary>The whole pass fits: the road ahead is straight enough, and no oncoming vehicle (or the bus coming the
@@ -331,7 +342,13 @@ namespace BharatBus
             {
                 if (o == this || !o.isActiveAndEnabled) continue;
                 if (o.dir == dir && o.Passing != PassState.None && Mathf.Abs(Ahead(route, o.s)) < look) return false;   // one at a time
-                if (o.dir == dir) continue;
+                if (o.dir == dir)
+                {
+                    // room to pull in: nobody else close in front of the vehicle being passed
+                    float beyond = Ahead(route, o.s) - gap;
+                    if (beyond > 0.5f && beyond < 1e6f && Mathf.Abs(o.laneNow - homeLane) < 1.6f && beyond < (leadLen + o.length) * 0.5f + length + 20f) return false;
+                    continue;
+                }
                 float d = Ahead(route, o.s);
                 if (d < float.MaxValue && d < look + o.Speed * t + 50f) return false;
             }

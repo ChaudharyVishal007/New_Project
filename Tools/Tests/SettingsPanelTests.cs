@@ -30,7 +30,7 @@ public static class SettingsPanelTests
         Check("02 open shows the panel and pauses", p.IsOpen && GameManager.I.Paused, $"open {p.IsOpen}, paused {GameManager.I.Paused}");
         // UI stage 4: five categories; every earlier row is still there, plus the graphics overrides, audio levels and map rows
         var must = new[] { "Graphics quality", "Render scale", "Shadow distance", "Anti-aliasing", "Bloom", "Ambient occlusion (SSAO)", "Vegetation density", "Frame-rate limit (phones)",
-                           "Master volume", "Bus and engine", "Environment", "Interface sounds", "Steering", "Touch buttons", "Time of day", "Weather", "Wipers", "Traffic",
+                           "Master volume", "Bus and engine", "Environment", "Interface sounds", "Steering", "Touch buttons", "Time of day", "Wipers", "Traffic",
                            "Navigation voice", "Minimap", "Map orientation", "Text size", "Reduced motion" };
         var missing = must.Where(m => RowIndex(p, m) < 0).ToList();
         bool everyCat = System.Enum.GetValues(typeof(GameSettingsPanel.Category)).Cast<GameSettingsPanel.Category>().All(c => p.Rows.Any(r => r.category == c));
@@ -49,8 +49,8 @@ public static class SettingsPanelTests
             p.Step(t, +1);
             var tt = GameSettingsPanel.Times[System.Array.FindIndex(GameSettingsPanel.Times, x => x.name == p.Rows[t].value())];
             Check("06 time row sets DayNightWeather.hour", Mathf.Abs(dnw.hour - tt.hour) < 0.01f && p.Rows[t].value() != before, $"{before} → {p.Rows[t].value()}, hour {dnw.hour:0.0}");
-            int w = RowIndex(p, "Weather"); var w0 = dnw.weather; p.Step(w, +1);
-            Check("07 weather row changes weather", dnw.weather != w0, $"{w0} → {dnw.weather}");
+            int w = RowIndex(p, "Weather");
+            Check("07 no weather setting: the weather is automatic (user decision 2026-12-23)", w < 0, w < 0 ? "no Weather row" : $"row {w}");
         }
         else Check("06/07 time and weather", false, "no DayNightWeather in the scene");
 

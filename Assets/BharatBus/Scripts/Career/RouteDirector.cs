@@ -59,7 +59,9 @@ namespace BharatBus
         {
             var plan = ShiftPlan.Current;
             var dnw = DayNightWeather.I ? DayNightWeather.I : FindFirstObjectByType<DayNightWeather>();
-            if (dnw && plan.id != "fwd_day") { dnw.SetWeather(plan.weather, true); dnw.SetHour(plan.hour); }
+            if (!dnw) return;
+            if (!plan.ChangingWeather) dnw.SetWeather(plan.weather, true);   // a rain or mist duty keeps its weather (its XP depends on it)
+            if (plan.id != "fwd_day") dnw.SetHour(plan.hour);
         }
 
         void ApplyReverse()

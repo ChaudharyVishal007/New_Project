@@ -46,8 +46,8 @@ fresh_play() {
   $U command editor.playmode start >/dev/null 2>&1
   wait_state playing 90 || { log "NOT RUN: editor did not enter Play Mode"; return 1; }
   sleep 12   # scene start-up (terrain, navigation data, quality profile)
-  # suites stay deterministic: traffic off (TrafficTests turns it on itself); automatic gear selection on, because they drive with the pedals only (GearTests covers manual); the engine started, in the game the player does that (EngineStartTests)
-  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.BusController.OverrideGearAssist(true); BharatBus.BusController.StartEngineOnLoad(true); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.StartEngine(); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.Select(BharatBus.BusController.Selector.D); return 1;' --timeout 120 >/dev/null 2>&1
+  # suites stay deterministic: clear weather held (AutoWeatherTests hands it back); traffic off (TrafficTests turns it on itself); automatic gear selection on, because they drive with the pedals only (GearTests covers manual); the engine started, in the game the player does that (EngineStartTests)
+  $U command script eval 'BharatBus.TitleMenu.Dismiss(); BharatBus.DayNightWeather.I?.SetWeather(BharatBus.DayNightWeather.Weather.Clear, true); BharatBus.BusController.OverrideGearAssist(true); BharatBus.BusController.StartEngineOnLoad(true); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.StartEngine(); BharatBus.TrafficSpawner.SetDensity(BharatBus.TrafficSpawner.Density.Off); UnityEngine.Object.FindFirstObjectByType<BharatBus.BusController>()?.Select(BharatBus.BusController.Selector.D); return 1;' --timeout 120 >/dev/null 2>&1
   sleep 8   # P6-01: the title held the scene paused until now; let the engine start-up and ambience settle
   [[ $(editor_state) == playing ]]
 }
@@ -102,6 +102,7 @@ if [[ $mode == --only ]]; then
 elif [[ $mode == --traffic ]]; then
   play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
   play_suite "living traffic tests" Tools/Tests/LivingTrafficTests.cs LivingTrafficTests.Run
+  play_suite "traffic merge tests" Tools/Tests/TrafficMergeTests.cs TrafficMergeTests.Run
   play_suite "traffic lamp tests" Tools/Tests/TrafficLampTests.cs TrafficLampTests.Run
   play_suite "traffic rider tests" Tools/Tests/TrafficRiderTests.cs TrafficRiderTests.Run
   fresh_play && $U command script run --file Tools/Graphics/VehiclePerfAB.cs --entry VehiclePerfAB.Run --args '["Hatchback2","HatchSmallA"]' --timeout 200 2>&1 | grep -E "EDITOR|batches|NOT RUN|rror"
@@ -114,6 +115,7 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "navigation audio tests" Tools/Tests/NavAudioTests.cs NavAudioTests.Run
   play_suite "settings panel tests" Tools/Tests/SettingsPanelTests.cs SettingsPanelTests.Run '[""]'
   play_suite "weather cabin tests" Tools/Tests/WeatherCabinTests.cs WeatherCabinTests.Run '[""]'
+  play_suite "automatic weather tests" Tools/Tests/AutoWeatherTests.cs AutoWeatherTests.Run
   play_suite "vegetation tests" Tools/Tests/VegetationTests.cs VegetationTests.Run
   play_suite "traffic tests" Tools/Tests/TrafficTests.cs TrafficTests.Run
   play_suite "people tests" Tools/Tests/PeopleTests.cs PeopleTests.Run '[""]'
@@ -132,6 +134,7 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "menu tests" Tools/Tests/MenuTests.cs MenuTests.Run
   play_suite "accessibility tests" Tools/Tests/AccessibilityTests.cs AccessibilityTests.Run
   play_suite "living traffic tests" Tools/Tests/LivingTrafficTests.cs LivingTrafficTests.Run
+  play_suite "traffic merge tests" Tools/Tests/TrafficMergeTests.cs TrafficMergeTests.Run
   play_suite "traffic lamp tests" Tools/Tests/TrafficLampTests.cs TrafficLampTests.Run
   play_suite "traffic rider tests" Tools/Tests/TrafficRiderTests.cs TrafficRiderTests.Run
   play_suite "ui kit tests" Tools/Tests/UiKitTests.cs UiKitTests.Run

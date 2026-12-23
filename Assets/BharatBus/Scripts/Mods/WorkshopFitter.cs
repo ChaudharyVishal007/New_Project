@@ -45,7 +45,7 @@ namespace BharatBus.Mods
             if (!had) r.fitted.Add(id);
             SaveData.Save(); Rebuild();
         }
-        public void RemoveAll() { Record.fitted.Clear(); SaveData.Save(); Rebuild(); }
+        public void RemoveAll() { Record.fitted.Clear(); Record.horn = ""; SaveData.Save(); Rebuild(); if (WorkshopColours.I) WorkshopColours.I.Reset(); }
 
         void Clear()
         {
@@ -62,7 +62,8 @@ namespace BharatBus.Mods
             foreach (var id in Record.fitted)
                 switch (id)
                 {
-                    case "Wheel_AlloyTen": case "Wheel_AlloyBlack": case "Wheel_ChromeCap": Wheels(id); break;
+                    case "Wheel_AlloyTen": case "Wheel_AlloyBlack": case "Wheel_ChromeCap": Wheels(id, false); break;
+                    case "Tyre_Letters": case "Tyre_RingWhite": case "Tyre_RingRed": case "Tyre_RingYellow": Wheels(id, true); break;
                     case "Lamp_FogYellow": case "Lamp_FogWhite": foreach (var s in new[] { -1f, 1f }) Front(id, "fog", s * mt.fog.x, mt.fog.y, mt.fog.y + 0.1f); break;
                     case "Lamp_RoofBar": Put(id, "bar", new Vector3(0, mt.barFixedY ? mt.bar.y : sf.RoofY(0.42f, mt.bar.z), mt.bar.z)); break;
                     case "Lamp_Marker": foreach (var x in mt.markerX) Put(id, "marker", new Vector3(x, sf.RoofY(x, mt.markerZ) - 0.004f, mt.markerZ), Slope(x, mt.markerZ)); break;
@@ -130,14 +131,15 @@ namespace BharatBus.Mods
             var m = new Material(src); owned.Add(m); lamps.Add(new Lamp { group = group, m = m, lit = src.GetColor(BaseColor), unlit = !m.HasProperty(Emission) || name.StartsWith("Led") }); return m;
         }
 
-        void Wheels(string id)
+        /// <param name="tyre">side-wall paint, modelled at its true distance from the wheel centre; covers stand on the rim</param>
+        void Wheels(string id, bool tyre)
         {
             var mesh = MeshOf(id, out var mats); if (!mesh) return;
             foreach (var ax in bus.axles) foreach (var (w, left) in new[] { (ax.leftMesh, true), (ax.rightMesh, false) })
             {
                 if (!w) continue;
                 var g = new GameObject("Workshop_" + id, typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(w, false); g.layer = gameObject.layer; made.Add(g);
-                g.transform.localPosition = new Vector3((left ? -1f : 1f) * (ax.steering ? 0.138f : 0.126f), 0, 0); g.transform.localRotation = Quaternion.Euler(0, left ? 0 : 180, 0);      // the part faces -X as imported
+                g.transform.localPosition = new Vector3((left ? -1f : 1f) * ((tyre ? 0f : ax.steering ? 0.138f : 0.126f) + mt.wheelOut), 0, 0); g.transform.localRotation = Quaternion.Euler(0, left ? 0 : 180, 0);      // the part faces -X as imported
                 g.GetComponent<MeshFilter>().sharedMesh = mesh; var r = g.GetComponent<MeshRenderer>(); r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }

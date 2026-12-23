@@ -39,7 +39,7 @@ namespace BharatBus
         }
 
         // garage workshop: parts fitted per vehicle. Added field: older saves load with no records = standard buses.
-        [System.Serializable] public class VehicleParts { public string vehicleId; public List<string> fitted = new List<string>(); public int ledColour, ledMode = 1; public float ledBrightness = 0.7f; }
+        [System.Serializable] public class VehicleParts { public string vehicleId; public List<string> fitted = new List<string>(); public int ledColour, ledMode = 1; public float ledBrightness = 0.7f; public string paint = "", seat = "", horn = ""; }
         public List<VehicleParts> parts = new List<VehicleParts>();
 
         /// <summary>The workshop record of a vehicle, created (standard bus) when missing.</summary>
@@ -124,6 +124,7 @@ namespace BharatBus
             foreach (var c in parts)
             {
                 if (c.fitted == null) c.fitted = new List<string>();
+                c.paint ??= ""; c.seat ??= ""; c.horn ??= "";
                 c.ledColour = Mathf.Max(0, c.ledColour); c.ledMode = Mathf.Clamp(c.ledMode, 0, 2);
                 c.ledBrightness = float.IsNaN(c.ledBrightness) ? 0.7f : Mathf.Clamp01(c.ledBrightness);
             }

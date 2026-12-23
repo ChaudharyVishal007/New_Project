@@ -47,7 +47,16 @@ namespace BharatBus
         {
             Reload();
             Apply(SaveData.Current.selectedLivery);
+            if (Mods.WorkshopColours.I) Mods.WorkshopColours.I.Apply();      // a workshop colour that is not one of the baked paints
         }
+
+        string customName;
+        /// <summary>The factory body atlas.</summary>
+        public Texture FactoryAtlas { get { if (slots.Count == 0) FindSlots(); return factory ? factory.GetTexture(textureProperty) : null; } }
+        /// <summary>Puts a texture made by the garage workshop on the body (it is destroyed when replaced). The saved paint index stays.</summary>
+        public void ApplyCustom(Texture2D tex, string paintName) { if (!tex) return; if (slots.Count == 0) FindSlots(); SetTexture(tex, false); customName = paintName; }
+        /// <summary>Back to the saved paint if a workshop colour is on (another bus is being driven: frees its texture).</summary>
+        public void DropCustom() { if (customName != null) Apply(SaveData.Current.selectedLivery); }
 
         void FindSlots()
         {
@@ -84,7 +93,7 @@ namespace BharatBus
             if (i <= PaintSchemes.BuiltIn.Length) return PaintSchemes.BuiltIn[i - 1].name;
             return Path.GetFileNameWithoutExtension(userFiles[i - 1 - PaintSchemes.BuiltIn.Length]);
         }
-        public string CurrentName => NameOf(Current);
+        public string CurrentName => customName ?? NameOf(Current);
 
         /// <summary>Paints the bus with paint <paramref name="index"/> and saves the choice. A player file that cannot be used leaves
         /// the factory paint, sets <see cref="LastError"/> and returns false.</summary>
@@ -92,7 +101,7 @@ namespace BharatBus
         {
             if (slots.Count == 0) FindSlots();
             if (index < 0 || index >= Count) index = 0;
-            LastError = null;
+            LastError = null; customName = null;
             Texture2D tex = null; bool fromRes = false;
             if (index >= 1 && index <= PaintSchemes.BuiltIn.Length)
             {

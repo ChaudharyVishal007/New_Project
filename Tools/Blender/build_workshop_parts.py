@@ -71,6 +71,28 @@ lathe([(.322, -.012), (.324, .008), (.312, .024), (.296, .020), (.286, .006), (.
 for i in range(10): a = 2 * math.pi * i / 10; lathe([(.017, 0), (.017, .020), (.012, .034), (.006, .058), (0, .062)], CHR, 14, mw=Matrix.Translation((.028, .182 * math.cos(a), .182 * math.sin(a))))
 for i in range(20): a = 2 * math.pi * (i + .5) / 20; lathe([(.011, 0), (.009, .004), (0, .005)], BLK, 10, mw=Matrix.Translation((.0125, .240 * math.cos(a), .240 * math.sin(a))))
 lathe([(.300, .0215), (.306, .0245), (.311, .0215)], RED, 64); done("Wheel_ChromeCap")
+# ---------------------------------------------------------------- tyre side walls: paint lying on the tyre (its outline was measured in the game, the same tyre on every bus)
+TW, TY = mat("TyreWhite", (.82, .82, .78), 0, .6), mat("TyreYellow", (.90, .62, .04), 0, .6)
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/BharatBus/Fonts/BarlowCondensed-Bold.ttf")      # the game's own UI font (OFL)
+WALL = [(.355, .147), (.38, .149), (.40, .150), (.42, .151), (.44, .149), (.46, .144), (.48, .138)]
+def wall(r): return next(xa + (xb - xa) * (r - ra) / (rb - ra) for (ra, xa), (rb, xb) in zip(WALL, WALL[1:]) if r <= rb)
+def outward(o):
+    for f in o.data.polygons:
+        if f.normal.x < 0: f.flip()
+def band(r0, r1, m): outward(lathe([(r0 + (r1 - r0) * i / 3, wall(r0 + (r1 - r0) * i / 3) + .004) for i in range(4)], m, 72))
+def letters(text, r0, height, centre, m):
+    cu = bpy.data.curves.new("t", "FONT"); cu.body = text; cu.font = bpy.data.fonts.load(FONT); cu.space_character = 1.3; cu.align_x = "CENTER"; cu.resolution_u = 2
+    o = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    top = max(v.co.y for v in me.vertices); k = height / top; bm = bmesh.new(); bm.from_mesh(me)
+    for v in bm.verts: r = r0 + v.co.y * k; a = centre + v.co.x * k / (r0 + height / 2); v.co = (wall(r) + .004, r * math.sin(a), r * math.cos(a))
+    outward(add(bm, m, smooth=False))
+band(.400, .428, TW); done("Tyre_RingWhite")
+band(.400, .428, RED); done("Tyre_RingRed")
+band(.384, .396, TW); band(.402, .430, TY); done("Tyre_RingYellow")
+for c in (0, math.pi): letters("HIMACHAL", .390, .056, c, TW)
+for c in (math.pi / 2, -math.pi / 2): [outward(lathe([(.009, 0), (0, 0)], TW, 12, mw=Matrix.Translation((wall(.419) + .004, .419 * math.sin(c + d), .419 * math.cos(c + d))))) for d in (-.11, 0, .11)]
+done("Tyre_Letters")
 # ---------------------------------------------------------------- lamps. Body parts look along -Y
 def lamp(x, z, r, lens, y=0, bar=True):
     mw = Matrix.Translation((x, y, z)); lathe([(0, -.075), (r * .55, -.070), (r * .92, -.035), (r, 0), (r * 1.06, .012), (r * 1.02, .020), (r * .93, .018)], CHR, 28, "-Y", mw); lathe([(r * .94, .012), (r * .7, .022), (r * .35, .027), (0, .028)], lens, 28, "-Y", mw)
@@ -130,9 +152,12 @@ sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = T
 def area(loc, e, size): l = bpy.data.lights.new("a", "AREA"); l.energy = e; l.size = size; o = bpy.data.objects.new("a", l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 area((-2, -3, 3.5), 260, 2); area((3, -2, 1), 90, 1.5); area((0, 2.5, 3), 120, 2)
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); cam.data.type = "ORTHO"; sc.collection.objects.link(cam); sc.camera = cam
+tyre = lathe([(.30, .100), (.33, .134)] + WALL + [(.50, .122), (.515, .09), (.52, .03)], BLK, 72); cur.clear()          # shown under the tyre paint in its picture only
 for n, o in parts.items():
     for q in parts.values(): q.hide_render = q is not o
-    d = Vector((-3, -1.3, .8)) * -1 if n.startswith("Wheel") else Vector((-1.0, -3, .9)); d = Vector((3, -1.3, .8)) if n.startswith("Wheel") else d
-    c = sum((o.matrix_world @ Vector(b) for b in o.bound_box), Vector()) / 8; cam.location = c + d; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); bpy.context.view_layer.update()
-    inv = cam.matrix_world.inverted(); q = [inv @ (o.matrix_world @ Vector(b)) for b in o.bound_box]; cam.data.ortho_scale = max(max(v.x for v in q) - min(v.x for v in q), max(v.y for v in q) - min(v.y for v in q)) * 1.08
+    b_of = tyre if n.startswith("Tyre") else o
+    d = Vector((-3, -1.3, .8)) * -1 if n.startswith(("Wheel", "Tyre")) else Vector((-1.0, -3, .9)); d = Vector((3, -1.3, .8)) if n.startswith(("Wheel", "Tyre")) else d
+    c = sum((o.matrix_world @ Vector(b) for b in b_of.bound_box), Vector()) / 8; cam.location = c + d; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); bpy.context.view_layer.update()
+    inv = cam.matrix_world.inverted(); q = [inv @ (o.matrix_world @ Vector(b)) for b in b_of.bound_box]; cam.data.ortho_scale = max(max(v.x for v in q) - min(v.x for v in q), max(v.y for v in q) - min(v.y for v in q)) * 1.08
+    tyre.hide_render = not n.startswith("Tyre")
     sc.render.filepath = f"{OUT}/thumbs/{n}.png"; bpy.ops.render.render(write_still=True)

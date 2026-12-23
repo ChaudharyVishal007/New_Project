@@ -20,7 +20,7 @@ namespace BharatBus.Mods
         static UiTheme Th => UiTheme.Current;
         WorkshopFitter Fit => WorkshopFitter.I;
         const float PanelW = 520f;
-        static readonly string[] TabPicture = { "Wheel_AlloyTen", "Lamp_FogYellow", "Led_Side", "St_Trishul", "Decor_Garland" };
+        static readonly string[] TabPicture = { "Wheel_AlloyTen", "Lamp_FogYellow", "Led_Side", "St_Trishul", "Decor_Garland", null, null, null };
 
         public void Open(VehicleHost host, ShowroomCamera camera, string busName, Action onClosed)
         {
@@ -66,19 +66,20 @@ namespace BharatBus.Mods
 
             // top: picture tabs
             var top = UiKit.Shape(safe, "Tabs", new Color(t.graphite.r, t.graphite.g, t.graphite.b, 0.90f), t.radiusSheet); top.raycastTarget = true; var tr = top.rectTransform;
-            tr.anchorMin = tr.anchorMax = new Vector2(1, 1); tr.pivot = new Vector2(1, 1); tr.anchoredPosition = new Vector2(-32, -32); int n = WorkshopCatalogue.CategoryNames.Length; tr.sizeDelta = new Vector2(n * 148 + (n - 1) * 8 + 24, 144);
+            tr.anchorMin = tr.anchorMax = new Vector2(1, 1); tr.pivot = new Vector2(1, 1); tr.anchoredPosition = new Vector2(-32, -32); int n = WorkshopCatalogue.CategoryNames.Length;
+            Canvas.ForceUpdateCanvases(); float tabW = Mathf.Clamp((((RectTransform)safe).rect.width - PanelW - 32 * 3 - 24 - (n - 1) * 8) / n, t.touch, 148); tr.sizeDelta = new Vector2(n * tabW + (n - 1) * 8 + 24, 144);
             UiKit.Row(tr, 8, new RectOffset(12, 12, 12, 12));
             for (int i = 0; i < n; i++)
             {
-                int k = i; var b = UiKit.Shape(top.transform, "Tab_" + WorkshopCatalogue.CategoryNames[i], t.slate, t.radiusCard); b.raycastTarget = true; UiKit.Size(b, 148, 120); tabs.Add(b);
+                int k = i; var b = UiKit.Shape(top.transform, "Tab_" + WorkshopCatalogue.CategoryNames[i], t.slate, t.radiusCard); b.raycastTarget = true; UiKit.Size(b, tabW, 120); tabs.Add(b);
                 b.gameObject.AddComponent<Button>().onClick.AddListener(() => Show((WorkshopCatalogue.Category)k)); b.gameObject.AddComponent<UiPress>();
-                UiKit.Fill(Picture(b.transform, TabPicture[i]).rectTransform, 12, 36, 12, 8);
+                if (TabPicture[i] != null) UiKit.Fill(Picture(b.transform, TabPicture[i]).rectTransform, 12, 36, 12, 8); else TabSwatches(b.transform, (WorkshopCatalogue.Category)i);
                 var l = UiKit.Label(b.transform, WorkshopCatalogue.CategoryNames[i], TextStyle.Label, t.text, TextAnchor.LowerCenter); UiKit.Fill(l.rectTransform, 4, 8, 4, 84);
             }
 
             // bottom right: LED controls (LED tab only), take everything off, done
             var foot = UiKit.Rect(safe, "Foot"); foot.anchorMin = foot.anchorMax = new Vector2(1, 0); foot.pivot = new Vector2(1, 0); foot.anchoredPosition = new Vector2(-32, 32); foot.sizeDelta = new Vector2(480, t.touch); UiKit.Row(foot, 12);
-            var off = UiKit.Button(foot, "Take all off", ButtonVariant.Secondary, () => { Fit.RemoveAll(); Show(Tab, false); }, "WorkshopClear"); UiKit.Size(off, 220, t.touch);
+            var off = UiKit.Button(foot, "Take all off", ButtonVariant.Secondary, () => { Fit.RemoveAll(); BusSound?.HearHorn("", 0f); Show(Tab, false); }, "WorkshopClear"); UiKit.Size(off, 220, t.touch);
             var done = UiKit.Button(foot, "Done", ButtonVariant.Primary, Close, "WorkshopDone"); UiKit.Size(done, 248, t.touch);
             var led = UiKit.Shape(safe, "Led", new Color(t.graphite.r, t.graphite.g, t.graphite.b, 0.94f), t.radiusSheet); led.raycastTarget = true; ledRow = led.rectTransform;
             ledRow.anchorMin = ledRow.anchorMax = new Vector2(1, 0); ledRow.pivot = new Vector2(1, 0); ledRow.anchoredPosition = new Vector2(-32, 32 + t.touch + 16); ledRow.sizeDelta = new Vector2(1000, 224);
@@ -128,6 +129,8 @@ namespace BharatBus.Mods
                 case WorkshopCatalogue.Category.Wheels: View(new Vector3(0.6f, 0.9f, 0.6f), -104, 6, m.length * 1.0f); break;
                 case WorkshopCatalogue.Category.Lamps: View(new Vector3(0, 1.8f, f - 1.2f), 200, 8, 7.5f); break;
                 case WorkshopCatalogue.Category.Led: View(new Vector3(0, 0.2f, 0.9f), 220, 10, m.length * 1.15f); break;
+                case WorkshopCatalogue.Category.Paint: case WorkshopCatalogue.Category.Horn: View(new Vector3(0, 1.3f, 0.6f), 218, 8, m.length * 1.12f); break;
+                case WorkshopCatalogue.Category.Seats: View(new Vector3(0, VehicleHost.I.IsBuiltIn ? 2.35f : 2.05f, -m.length * 0.12f), 180, 7, m.length * 0.24f); break;      // standing in the aisle, looking back
                 case WorkshopCatalogue.Category.Stickers: View(new Vector3(0, 1.6f, 0), 232, 6, m.length * 1.05f); break;
                 default: View(new Vector3(0, 1.3f, f - 0.8f), 186, 4, 5.5f); break;
             }
@@ -141,6 +144,10 @@ namespace BharatBus.Mods
             for (int i = 0; i < pins.Count; i++) { bool mine = pinTabs[i] == c; pins[i].r.GetComponent<CanvasGroup>().alpha = mine ? 1f : 0.45f; }
             title.text = WorkshopCatalogue.CategoryNames[(int)c]; count.text = $"{subtitle} · {Fit.Record.fitted.Count} fitted · all free"; ledRow.gameObject.SetActive(c == WorkshopCatalogue.Category.Led); MarkLed();
             foreach (Transform o in list) { o.gameObject.SetActive(false); Destroy(o.gameObject); }
+            var cl = WorkshopColours.I; string busId = VehicleHost.I.ActiveId;
+            if (c == WorkshopCatalogue.Category.Paint && cl) foreach (var s in cl.PaintsHere()) Choice(s.name, s.swatch, null, cl.PaintNow == s.id, "On the bus", () => cl.SetPaint(s.id));
+            if (c == WorkshopCatalogue.Category.Seats && cl) foreach (var s in WorkshopColours.Seats) Choice(s.name, s.id == "" && busId == ModSchema.BuiltInId ? new Color(.20f, .20f, .22f) : s.swatch, null, Fit.Record.seat == s.id, "On the seats", () => cl.SetSeat(s.id));
+            if (c == WorkshopCatalogue.Category.Horn) foreach (var h in WorkshopCatalogue.Horns) Choice(h.name, null, h.note, Fit.Record.horn == h.id, "Fitted", () => { Fit.Record.horn = h.id; SaveData.Save(); BusSound?.HearHorn(h.id); }, () => BusSound?.HearHorn(h.id));
             foreach (var it in WorkshopCatalogue.Items)
             {
                 if (it.category != c) continue; bool on = Fit.IsFitted(it.id); string id = it.id;
@@ -151,6 +158,28 @@ namespace BharatBus.Mods
                 var n = UiKit.Label(card.transform, it.name, TextStyle.H3, t.text, TextAnchor.LowerLeft); UiKit.Fill(n.rectTransform, 140, 60, 12, 12);
                 var d = UiKit.Label(card.transform, on ? "Fitted · tap to take off" : it.note, TextStyle.Label, on ? t.accent : t.text2, TextAnchor.UpperLeft); UiKit.Fill(d.rectTransform, 140, 12, 12, 68);
             }
+        }
+        BusAudioManager BusSound => VehicleHost.I ? VehicleHost.I.GetComponent<BusAudioManager>() : null;
+
+        /// <summary>A card for one of several choices: a colour, or a horn with its own "Hear" button.</summary>
+        void Choice(string name, Color? swatch, string note, bool on, string onText, Action pick, Action hear = null)
+        {
+            var t = Th; var card = UiKit.Shape(list, "Choice_" + name, on ? Color.Lerp(t.slate, t.accent, 0.22f) : t.slate, t.radiusCard); card.raycastTarget = true; UiKit.Size(card, -1, 112);
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => { pick(); Show(Tab, false); }); card.gameObject.AddComponent<UiPress>();
+            if (on) UiKit.Fill(UiKit.Shape(card.transform, "Chosen", t.accent, t.radiusCard, 2).rectTransform);
+            float left = 24;
+            if (swatch.HasValue) { var d = UiKit.Shape(card.transform, "Swatch", swatch.Value, t.radiusControl).rectTransform; d.anchorMin = d.anchorMax = d.pivot = new Vector2(0, 0.5f); d.anchoredPosition = new Vector2(16, 0); d.sizeDelta = new Vector2(100, 80); left = 136; }
+            float right = hear != null ? t.touch + 40 : 12; bool two = on || note != null;
+            var n = UiKit.Label(card.transform, name, TextStyle.H3, t.text, two ? TextAnchor.LowerLeft : TextAnchor.MiddleLeft); UiKit.Fill(n.rectTransform, left, two ? 54 : 12, right, 12);
+            if (two) { var l = UiKit.Label(card.transform, on ? onText : note, TextStyle.Label, on ? t.accent : t.text2, TextAnchor.UpperLeft); UiKit.Fill(l.rectTransform, left, 10, right, 62); }
+            if (hear != null) { var b = UiKit.Button(card.transform, "Hear", ButtonVariant.Secondary, () => hear(), "Hear_" + name); var r = (RectTransform)b.transform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(1, 0.5f); r.anchoredPosition = new Vector2(-12, 0); r.sizeDelta = new Vector2(t.touch + 20, t.touch); }
+        }
+
+        static void TabSwatches(Transform tab, WorkshopCatalogue.Category c)
+        {
+            if (c == WorkshopCatalogue.Category.Horn) { for (int i = 0; i < 4; i++) Bar(i, 12, 16 + i * 14, Th.accent, 4); return; }      // sound getting louder
+            var l = c == WorkshopCatalogue.Category.Paint ? WorkshopColours.Paints : WorkshopColours.Seats; for (int i = 0; i < 4; i++) Bar(i, 18, 56, l[i + 1].swatch, 7);
+            void Bar(int i, float w, float h, Color col, int rad) { var r = UiKit.Shape(tab, "Bar", col, rad).rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f); r.anchoredPosition = new Vector2((i - 1.5f) * 22, 14); r.sizeDelta = new Vector2(w, h); }
         }
         void MarkLed() { for (int i = 0; i < swatches.Count; i++) if (swatches[i]) swatches[i].color = i == Fit.Record.ledColour ? Color.Lerp(Th.slate, Th.accent, 0.45f) : Th.slate; }
 

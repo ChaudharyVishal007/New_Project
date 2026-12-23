@@ -6,8 +6,8 @@ namespace BharatBus.Mods
     /// <summary>What the garage workshop offers and where it goes on each bus. All parts are our own models and artwork, all free.</summary>
     public static class WorkshopCatalogue
     {
-        public enum Category { Wheels, Lamps, Led, Stickers, Decoration }
-        public static readonly string[] CategoryNames = { "Wheels", "Lamps", "LED lights", "Stickers", "Decoration" };
+        public enum Category { Wheels, Lamps, Led, Stickers, Decoration, Paint, Seats, Horn }
+        public static readonly string[] CategoryNames = { "Wheels", "Lamps", "LED lights", "Stickers", "Decoration", "Paint", "Seats", "Horn" };
 
         /// <summary>One part. Parts that share a slot replace each other.</summary>
         public class Item { public string id, name, note, slot, thumb; public Category category; }
@@ -18,6 +18,10 @@ namespace BharatBus.Mods
             I(Category.Wheels, "Wheel_AlloyTen", "wheel", "Ten-spoke alloy", "Brushed metal look"),
             I(Category.Wheels, "Wheel_AlloyBlack", "wheel", "Black split-spoke alloy", "Gloss black, six pairs"),
             I(Category.Wheels, "Wheel_ChromeCap", "wheel", "Chrome wheel cap", "Nut covers and a red ring"),
+            I(Category.Wheels, "Tyre_Letters", "tyre", "White tyre letters", "HIMACHAL on the side wall"),
+            I(Category.Wheels, "Tyre_RingWhite", "tyre", "White tyre ring", "Painted side wall"),
+            I(Category.Wheels, "Tyre_RingRed", "tyre", "Red tyre ring", "Painted side wall"),
+            I(Category.Wheels, "Tyre_RingYellow", "tyre", "Yellow and white rings", "Painted side wall"),
             I(Category.Lamps, "Lamp_FogYellow", "fog", "Yellow fog lamps", "Light up with the fog switch"),
             I(Category.Lamps, "Lamp_FogWhite", "fog", "White driving lamps", "Light up with the fog switch"),
             I(Category.Lamps, "Lamp_RoofBar", "bar", "Roof light bar", "Lights up with high beam"),
@@ -41,6 +45,14 @@ namespace BharatBus.Mods
             I(Category.Decoration, "Decor_DashTrishul", "dash", "Dashboard trident", "Brass, seen from the driver's seat"),
         };
         public static Item Find(string id) { foreach (var i in Items) if (i.id == id) return i; return null; }
+
+        /// <summary>Steering-wheel horns a bus can have (Resources/Workshop/Horns). All are cut from one real recording of a truck air horn
+        /// (Freesound 174819, CC0; Tools/Audio/build_workshop_horns.py): the deep one lowered in pitch, the other two made from it. Empty id = the bus's own.</summary>
+        public static readonly (string id, string name, string note)[] Horns =
+        {
+            ("", "Factory horn", "The horn the bus came with"), ("Horn_WsDeep", "Deep air horn", "Low and long, a real truck horn"),
+            ("Horn_WsTwoTone", "Two-tone horn", "Two notes together"), ("Horn_WsMusical", "Musical pressure horn", "Six notes, again and again"),
+        };
 
         public static readonly (string name, Color c)[] LedColours =
         {
@@ -67,6 +79,7 @@ namespace BharatBus.Mods
             public Vector3 sideZYH, hillsZYL;                // trident: z, y, height; hill line: z, y, length
             public Vector3 omXYS, wordXYW;
             public float ledSideY; public Vector2 ledSideZ; public Vector3 ledFront, ledRear;      // frames: half width, bottom, top
+            public float wheelOut;                           // how much further out the wheels sit than on the other buses
             public float half, length;                       // body half width, length
         }
         static readonly float[] FiveAcross = { -0.8f, -0.4f, 0f, 0.4f, 0.8f };
@@ -78,7 +91,7 @@ namespace BharatBus.Mods
                 sideZYH = new Vector3(-2.95f, 1.30f, 0.75f), hillsZYL = new Vector3(0.5f, 0.82f, 2.8f), omXYS = new Vector3(0.68f, 1.24f, 0.40f), wordXYW = new Vector3(0.15f, 1.70f, 1.1f), ledSideY = 0.53f, ledSideZ = new Vector2(-3.7f, 3.5f), ledFront = new Vector3(1.10f, 1.50f, 2.68f), ledRear = new Vector3(1.0f, 1.85f, 2.53f) },
             ["shimla_ordinary"] = new Mounts { half = 1.25f, length = 8.0f, bandY = 2.56f, bandW = 2.1f, fog = new Vector3(0.62f, 0.74f), guardY = 0.42f, garlandY = 1.66f, bar = new Vector3(0, 0, 3.25f), markerX = FiveAcross, markerZ = 3.55f, beacon = new Vector2(0.80f, 2.7f),
                 sideZYH = new Vector3(-2.95f, 1.35f, 0.75f), hillsZYL = new Vector3(0.45f, 0.80f, 2.4f), omXYS = new Vector3(0, 1.18f, 0.42f), wordXYW = new Vector3(0.15f, 1.58f, 1.05f), ledSideY = 0.53f, ledSideZ = new Vector2(-3.8f, 3.6f), ledFront = new Vector3(1.10f, 1.75f, 2.70f), ledRear = new Vector3(1.03f, 1.75f, 2.68f) },
-            ["hill_midi"] = new Mounts { half = 1.23f, length = 9.0f, bandY = 2.53f, bandW = 2.1f, fog = new Vector3(0.5f, 0.65f), guardY = 0.37f, garlandY = 1.42f, bar = new Vector3(0, 0, 3.9f), markerX = FiveAcross, markerZ = 4.2f, beacon = new Vector2(0.75f, 3.3f),
+            ["hill_midi"] = new Mounts { wheelOut = 0.066f, half = 1.23f, length = 9.0f, bandY = 2.53f, bandW = 2.1f, fog = new Vector3(0.5f, 0.65f), guardY = 0.37f, garlandY = 1.42f, bar = new Vector3(0, 0, 3.9f), markerX = FiveAcross, markerZ = 4.2f, beacon = new Vector2(0.75f, 3.3f),
                 sideZYH = new Vector3(-3.55f, 1.25f, 0.75f), hillsZYL = new Vector3(0.3f, 0.98f, 3.0f), omXYS = new Vector3(0, 1.22f, 0.42f), wordXYW = new Vector3(0, 1.66f, 1.2f), ledSideY = 0.69f, ledSideZ = new Vector2(-4.3f, 4.2f), ledFront = new Vector3(1.10f, 1.50f, 2.66f), ledRear = new Vector3(1.0f, 1.85f, 2.74f) },
         };
     }

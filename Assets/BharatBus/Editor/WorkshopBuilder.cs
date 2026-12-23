@@ -28,6 +28,7 @@ namespace BharatBus.EditorTools
             }
             void See(Material m, bool add) { m.SetFloat("_Surface", 1); m.SetFloat("_Blend", add ? 2 : 0); m.SetFloat("_ZWrite", 0); m.SetFloat("_SrcBlend", 5); m.SetFloat("_DstBlend", add ? 1 : 10); m.SetFloat("_SrcBlendAlpha", 1); m.SetFloat("_DstBlendAlpha", add ? 1 : 10); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = add ? 3010 : 3100; if (m.HasProperty("_BlendModePreserveSpecular")) m.SetFloat("_BlendModePreserveSpecular", 0); m.DisableKeyword("_ALPHAPREMULTIPLY_ON"); m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); }
             M("W_Chrome", lit, new Color(.80f, .81f, .83f), 1, .92f); M("W_Alloy", lit, new Color(.60f, .62f, .64f), 1, .72f); M("W_Black", lit, new Color(.015f, .015f, .017f), 0, .80f); M("W_Matte", lit, new Color(.03f, .03f, .032f), 0, .25f);
+            M("W_TyreWhite", lit, new Color(.80f, .80f, .76f), 0, .35f); M("W_TyreYellow", lit, new Color(.88f, .60f, .05f), 0, .35f);
             M("W_Amber", lit, new Color(1f, .36f, .03f), 0, .9f, true); M("W_White", lit, new Color(.92f, .94f, .96f), 0, .92f, true); M("W_Yellow", lit, new Color(1f, .74f, .10f), 0, .9f, true); M("W_Red", lit, new Color(.72f, .03f, .03f), 0, .5f);
             M("W_Marigold", lit, new Color(1f, .38f, .02f), 0, .15f); M("W_MarigoldYellow", lit, new Color(1f, .68f, .05f), 0, .15f); M("W_Leaf", lit, new Color(.06f, .28f, .05f), 0, .4f); M("W_Lemon", lit, new Color(.92f, .82f, .10f), 0, .6f); M("W_Brass", lit, new Color(.92f, .64f, .22f), 1, .78f); M("W_Thread", lit, new Color(.03f, .03f, .03f), 0, .1f);
             foreach (var (f, max) in new[] { ("stickers.png", 2048), ("glow.png", 256) })
@@ -43,6 +44,10 @@ namespace BharatBus.EditorTools
                 var mats = names[mf.name].Select(n => AssetDatabase.LoadAssetAtPath<Material>($"{Res}/Materials/{n}.mat")).ToArray(); if (mats.Length != mf.sharedMesh.subMeshCount || mats.Any(x => !x)) throw new System.Exception(mf.name + ": materials do not match the mesh");
                 var g = new GameObject(mf.name, typeof(MeshFilter), typeof(MeshRenderer)); g.GetComponent<MeshFilter>().sharedMesh = mf.sharedMesh; g.GetComponent<MeshRenderer>().sharedMaterials = mats; PrefabUtility.SaveAsPrefabAsset(g, $"{Res}/{mf.name}.prefab"); Object.DestroyImmediate(g); made++;
                 sb.Append($"{mf.name} rot{mf.transform.localEulerAngles} sc{mf.transform.localScale.x:0.##} min{mf.sharedMesh.bounds.min:0.00} max{mf.sharedMesh.bounds.max:0.00}\n");
+            }
+            foreach (var p in Directory.GetFiles(Res + "/Horns", "*.wav"))
+            {
+                var ai = (AudioImporter)AssetImporter.GetAtPath(p); ai.forceToMono = true; var st2 = ai.defaultSampleSettings; st2.loadType = AudioClipLoadType.CompressedInMemory; st2.compressionFormat = AudioCompressionFormat.ADPCM; st2.preloadAudioData = true; ai.defaultSampleSettings = st2; ai.SaveAndReimport();
             }
             foreach (var p in Directory.GetFiles(Res + "/Thumbs", "*.png"))
             {

@@ -77,6 +77,7 @@ namespace BharatBus.Mods
             Capture();
             if (!GetComponent<BusCondition>()) gameObject.AddComponent<BusCondition>();   // P5-03 wear and damage per vehicle
             if (!GetComponent<WorkshopFitter>()) gameObject.AddComponent<WorkshopFitter>();   // the player's own parts per vehicle
+            if (!GetComponent<WorkshopColours>()) gameObject.AddComponent<WorkshopColours>();   // paint and seat covers per vehicle
             var sw = System.Diagnostics.Stopwatch.StartNew(); string rep = ModRegistry.EnsureBuiltIns();   // P5-02: shipped vehicles
             Debug.Log($"[ModPerf] built-in vehicles: {rep} ({sw.ElapsedMilliseconds} ms)");
             RestoreSavedSelection();
@@ -177,8 +178,21 @@ namespace BharatBus.Mods
         {
             ActiveId = id;
             SaveData.Current.selectedVehicleId = id; SaveData.Save();
-            if (keepPosition) bus.ResetTo(pos, rot);
+            if (keepPosition) { bus.ResetTo(pos, rot); if (Time.timeScale == 0f) Settle(); }
             OnVehicleChanged?.Invoke(id);
+        }
+
+        /// <summary>The garage pauses the game, so a bus put in the bay would hang where ResetTo drops it from (0.5 m up, and higher with every
+        /// change). This lets the springs take the weight at once: 1.2 s of physics with the wheels held. Traffic is kinematic and does not move.</summary>
+        void Settle()
+        {
+            var mode = Physics.simulationMode; var held = new List<(WheelCollider w, float brake, float motor)>();
+            foreach (var a in bus.axles) foreach (var w in new[] { a.left, a.right }) if (w) { held.Add((w, w.brakeTorque, w.motorTorque)); w.motorTorque = 0f; w.brakeTorque = 20000f; }
+            Physics.simulationMode = SimulationMode.Script;
+            try { Physics.SyncTransforms(); for (int i = 0; i < 60; i++) Physics.Simulate(0.02f); }
+            finally { Physics.simulationMode = mode; }
+            foreach (var (w, brake, motor) in held) { w.brakeTorque = brake; w.motorTorque = motor; }
+            rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; transform.SetPositionAndRotation(rb.position, rb.rotation);
         }
 
         void ApplyImported(VehicleConfig c, GlbLoader.Result model)
@@ -314,7 +328,7 @@ namespace BharatBus.Mods
         {
             foreach (var g in extraParts) if (g) Destroy(g);
             extraParts.Clear();
-            if (importedRoot) { importedRoot.SetActive(false); Destroy(importedRoot); importedRoot = null; }
+            if (importedRoot) { importedRoot.SetActive(false); importedRoot.transform.SetParent(null, false); Destroy(importedRoot); importedRoot = null; }
             if (loaded != null)
             {
                 foreach (var o in loaded.owned) if (o) Destroy(o);

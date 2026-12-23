@@ -228,9 +228,25 @@ namespace BharatBus
         void HornDown()
         {
             // the wheel horn's sound follows the profile setting (changed only while silent, never mid-blast)
-            if (!wheel.active) { var c = WheelHorn == HornProfile.Electric && config.hornElectric ? config.hornElectric : config.horn; if (horn.clip != c) horn.clip = c; }
+            if (!wheel.active) { var c = HornOf(host ? SaveData.Current.PartsOf(host.ActiveId).horn : ""); if (horn.clip != c) horn.clip = c; }
             Press(wheel, hornScareRadius);
         }
+        /// <summary>The clip of a workshop horn; the bus's own (per the horn profile setting) for an empty or unknown id.</summary>
+        AudioClip HornOf(string id)
+        {
+            var c = string.IsNullOrEmpty(id) ? null : Resources.Load<AudioClip>("Workshop/Horns/" + id);
+            return c ? c : WheelHorn == HornProfile.Electric && config.hornElectric ? config.hornElectric : config.horn;
+        }
+        AudioSource sample; float sampleEnd;
+        /// <summary>Plays a horn once for the garage: to the player only, no traffic, people or animals react, and also while the game is paused.</summary>
+        public void HearHorn(string id, float seconds = 1.45f)
+        {
+            if (!sample) { sample = Source(gameObject, null, true, 0f, 1f, 500f); sample.ignoreListenerPause = true; sample.priority = 0; }
+            sample.Stop(); sample.clip = HornOf(id); sample.volume = 0.6f * Bus; sample.Play(); sampleEnd = Time.unscaledTime + seconds;
+        }
+        /// <summary>True while a garage sample is sounding (tests).</summary>
+        public bool Hearing => sample && sample.isPlaying;
+        void StepSample() { if (sample && sample.isPlaying) { float left = sampleEnd - Time.unscaledTime; if (left <= 0f) sample.Stop(); else sample.volume = 0.6f * Bus * Mathf.Clamp01(left / 0.12f); } }
         void HornUp() => wheel.down = false;
         void AirHornDown()
         {
@@ -265,6 +281,7 @@ namespace BharatBus
 
         void Update()
         {
+            StepSample();
             if (!bus || Engine == null) return;
             float dt = Time.deltaTime;
             CameraMode = cam ? cam.mode : BusCamera.Mode.Chase;

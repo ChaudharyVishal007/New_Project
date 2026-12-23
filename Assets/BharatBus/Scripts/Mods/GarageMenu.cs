@@ -119,6 +119,7 @@ namespace BharatBus.Mods
         {
             if (!paint) return;
             int target = ((paint.Current + dir) % paint.Count + paint.Count) % paint.Count; string n = paint.NameOf(target);
+            SaveData.Current.PartsOf(ModSchema.BuiltInId).paint = "";      // this row replaces a workshop colour
             bool ok = paint.Apply(target);
             SetStatus(ok ? $"Paint: {paint.CurrentName}" : $"Paint '{n}' not used: {paint.LastError}. Factory paint is on.", !ok);
             ShowPaint();

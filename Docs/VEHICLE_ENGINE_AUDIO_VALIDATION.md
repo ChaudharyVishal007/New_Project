@@ -1,6 +1,6 @@
 # Vehicle engine audio validation
 
-Editor results on the development Mac, 2026-12-23. No phone test. Behaviour is tested; realism needs a listener and is **not yet approved**.
+Editor results on the development Mac, 2026-12-23. No phone test. Behaviour is tested. **The user listened to the in-game recordings and approved the engine sounds on 2026-12-23.**
 The first, synthesised engines were rejected by the user on 2026-12-23 and replaced by loops from real recordings (`VEHICLE_AUDIO_PROFILE_REGISTER.md`). The related suites below ran with the first set; the code did not change.
 
 | Check (`Tools/Tests/VehicleAudioTests.cs`) | Result |
@@ -17,4 +17,4 @@ The first run failed for the Tata and Leyland because the test held the foot bra
 
 **Recordings of the game's own output:** `Tools/Audio/RecordBuses.cs` drives each bus on a flat pad through start, idle, full throttle, coasting and braking, outside and from the driver's seat.
 
-**Open:** listening approval; CPU cost of 8 engine loops on a phone; the ignition key and air build-up sounds per vehicle.
+**Open:** CPU cost of 8 engine loops on a phone; the ignition key and air build-up sounds per vehicle.

@@ -27,22 +27,24 @@ public static class AmbienceTests
         if (!Application.isPlaying) return "NOT RUN: needs Play Mode";
         lines.Clear(); pass = fail = 0; Application.runInBackground = true;
         var am = Object.FindFirstObjectByType<AmbienceManager>(); var dnw = DayNightWeather.I; var cam = Object.FindFirstObjectByType<BusCamera>();
-        Check("01 ambience manager with all clips", am && am.birds && am.insects && am.wind && am.trafficFar && am.rain && am.bazaar && am.engine && am.hornCar && am.hornTruck && am.hornBike, am ? "ok" : "missing");
+        Check("01 ambience manager with all clips", am && am.insects && am.wind && am.trafficFar && am.rain && am.bazaar && am.engine && am.hornCar && am.hornTruck && am.hornBike, am ? "ok" : "missing");
         if (!am || !dnw) return Summary();
         float hour0 = dnw.hour; var w0 = dnw.weather; var m0 = cam ? cam.mode : BusCamera.Mode.Chase; var d0 = TrafficSpawner.Current;
         await Frames(5);
-        var birds = Src(am, "Birds"); var insects = Src(am, "Insects"); var rain = Src(am, "Rain"); var bazaar = Src(am, "Bazaar"); var traffic = Src(am, "TrafficFar");
+        var insects = Src(am, "Insects"); var rain = Src(am, "Rain"); var bazaar = Src(am, "Bazaar"); var traffic = Src(am, "TrafficFar"); var wind = Src(am, "Wind");
 
         dnw.SetWeather(DayNightWeather.Weather.Clear, true); dnw.SetHour(10f); await Frames(10);
-        float bDay = birds.volume, iDay = insects.volume;
+        float iDay = insects.volume;
         dnw.SetHour(22f); await Frames(10);
-        float bNight = birds.volume, iNight = insects.volume;
-        Check("02 birds by day, insects at night", bDay > 0.1f && bNight < 0.02f && iNight > 0.1f && iDay < 0.02f, $"birds {bDay:0.00}/{bNight:0.00}, insects {iDay:0.00}/{iNight:0.00} (day/night)");
+        float iNight = insects.volume;
+        Check("02 insects at night only", iNight > 0.1f && iDay < 0.02f, $"insects {iDay:0.00}/{iNight:0.00} (day/night)");
+        var chirps = Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(s => s.clip && s.clip.name.ToLowerInvariant().Contains("bird")).ToArray();
+        Check("02b no bird sounds anywhere (user decision 2026-12-23)", chirps.Length == 0, chirps.Length == 0 ? "none" : string.Join(", ", chirps.Select(s => s.name)));
 
         dnw.SetHour(10f); dnw.SetWeather(DayNightWeather.Weather.Rain, true); await Frames(10);
-        bool rainOn = rain.isPlaying && rain.volume > 0.2f; float bRain = birds.volume;
+        bool rainOn = rain.isPlaying && rain.volume > 0.2f;
         dnw.SetWeather(DayNightWeather.Weather.Clear, true); await Frames(10);
-        Check("03 rain bed plays in rain (and damps the birds), stops after", rainOn && !rain.isPlaying && bRain < bDay * 0.5f, $"rain playing {rainOn}, after clear {rain.isPlaying}; birds in rain {bRain:0.00}");
+        Check("03 rain bed plays in rain, stops after", rainOn && !rain.isPlaying, $"rain playing {rainOn}, after clear {rain.isPlaying}");
 
         Check("04 bazaar murmur at the starting bus stand", bazaar.isPlaying && bazaar.volume > 0.2f, $"volume {bazaar.volume:0.00} at {bazaar.transform.position}");
 
@@ -56,10 +58,10 @@ public static class AmbienceTests
 
         if (cam)
         {
-            for (int i = 0; i < 4 && cam.mode != BusCamera.Mode.Chase; i++) cam.Next(); await Frames(30); float outside = birds.volume;
+            for (int i = 0; i < 4 && cam.mode != BusCamera.Mode.Chase; i++) cam.Next(); await Frames(30); float outside = wind.volume;
             for (int i = 0; i < 4 && cam.mode != BusCamera.Mode.Cabin; i++) cam.Next(); await Frames(60);
-            float inside = birds.volume, cutoff = birds.GetComponent<AudioLowPassFilter>().cutoffFrequency;
-            Check("07 the cabin muffles outside ambience", inside < outside * 0.7f && cutoff < 4000f, $"birds {outside:0.00} -> {inside:0.00}, low-pass {cutoff:0} Hz");
+            float inside = wind.volume, cutoff = wind.GetComponent<AudioLowPassFilter>().cutoffFrequency;
+            Check("07 the cabin muffles outside ambience", inside < outside * 0.7f && cutoff < 4000f, $"wind {outside:0.00} -> {inside:0.00}, low-pass {cutoff:0} Hz");
             for (int i = 0; i < 4 && cam.mode != m0; i++) cam.Next();
         }
 

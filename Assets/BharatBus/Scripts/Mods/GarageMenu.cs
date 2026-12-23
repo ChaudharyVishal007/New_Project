@@ -74,7 +74,7 @@ namespace BharatBus.Mods
 
         public void Close()
         {
-            CloseService();
+            CloseService(); if (workshop && workshop.IsOpen) workshop.Close();
             if (showroom) showroom.End();
             panel.SetActive(false);
             HideHud(false);
@@ -90,6 +90,18 @@ namespace BharatBus.Mods
             SetStatus(ok ? $"Now driving: {NameOf(selectedId)}" : $"Could not load: {host.LastError}. The HRTC bus is back.", !ok);
             Refresh();
         }
+
+        /// <summary>The workshop of the selected bus. Another bus is put in the bay first; a running workshop is unaffected.</summary>
+        public void OpenWorkshop()
+        {
+            if (host.ActiveId != selectedId) { Drive(); if (host.ActiveId != selectedId) return; }
+            if (!workshop) workshop = gameObject.AddComponent<WorkshopMenu>();
+            workshop.Open(host, showroom, NameOf(selectedId), () => { canvas.enabled = true; if (showroom) { showroom.SetView(ShowroomCamera.View.FrontQuarter); viewTabs?.Select(0, false); } Refresh(); });
+            if (workshop.IsOpen) canvas.enabled = false; else SetStatus("The workshop works on the built-in buses only.", true);
+        }
+        WorkshopMenu workshop;
+        /// <summary>The workshop screen once opened (tests).</summary>
+        public WorkshopMenu Workshop => workshop;
 
         void BuiltIn() { selectedId = ModSchema.BuiltInId; Drive(); }
 
@@ -417,6 +429,8 @@ namespace BharatBus.Mods
             var spacer = UiKit.Rect(col, "Spacer"); UiKit.Size(spacer, -1, 0, -1, 1);
             status = UiKit.Label(col, "", TextStyle.Label, t.accent);
             var row1 = UiKit.Rect(col, "Actions"); UiKit.Row(row1, 10, null, TextAnchor.MiddleLeft, true); UiKit.Size(row1, -1, 72);
+            var row0 = UiKit.Rect(col, "Workshop row"); UiKit.Row(row0, 10, null, TextAnchor.MiddleLeft, true); UiKit.Size(row0, -1, t.touch); row0.SetSiblingIndex(row1.GetSiblingIndex());
+            var ws = UiKit.Button(row0, "Workshop: change this bus", ButtonVariant.Primary, OpenWorkshop, "Workshop"); UiKit.Size(ws, -1, t.touch, 1);
             var svc = UiKit.Button(row1, "Service…", ButtonVariant.Secondary, OpenService, "Service"); UiKit.Size(svc, -1, 72, 1);
             var imp = UiKit.Button(row1, "Import file…", ButtonVariant.Secondary, PickFile, "Import file…"); UiKit.Size(imp, -1, 72, 1);
             var res = UiKit.Button(row1, "Rescan", ButtonVariant.Secondary, Rescan, "Rescan folder"); UiKit.Size(res, -1, 72, 1);

@@ -38,6 +38,18 @@ namespace BharatBus
             var n = new VehicleCondition { vehicleId = vehicleId }; conditions.Add(n); return n;
         }
 
+        // garage workshop: parts fitted per vehicle. Added field: older saves load with no records = standard buses.
+        [System.Serializable] public class VehicleParts { public string vehicleId; public List<string> fitted = new List<string>(); public int ledColour, ledMode = 1; public float ledBrightness = 0.7f; }
+        public List<VehicleParts> parts = new List<VehicleParts>();
+
+        /// <summary>The workshop record of a vehicle, created (standard bus) when missing.</summary>
+        public VehicleParts PartsOf(string vehicleId)
+        {
+            if (parts == null) parts = new List<VehicleParts>();
+            foreach (var c in parts) if (c.vehicleId == vehicleId) return c;
+            var n = new VehicleParts { vehicleId = vehicleId }; parts.Add(n); return n;
+        }
+
         // settings
         public int graphicsQuality = -1;      // graphics profile 0 Low, 1 Medium, 2 High, 3 Ultra; -1 = auto
         /// <summary>UI stage 4: individual graphics overrides on top of the profile (added field: older saves load with
@@ -107,6 +119,14 @@ namespace BharatBus
             if (achievements == null) achievements = new List<string>();
             if (unlockedLocations == null) unlockedLocations = new List<string>();
             if (conditions == null) conditions = new List<VehicleCondition>();
+            if (parts == null) parts = new List<VehicleParts>();
+            parts.RemoveAll(c => c == null || string.IsNullOrEmpty(c.vehicleId));
+            foreach (var c in parts)
+            {
+                if (c.fitted == null) c.fitted = new List<string>();
+                c.ledColour = Mathf.Max(0, c.ledColour); c.ledMode = Mathf.Clamp(c.ledMode, 0, 2);
+                c.ledBrightness = float.IsNaN(c.ledBrightness) ? 0.7f : Mathf.Clamp01(c.ledBrightness);
+            }
             conditions.RemoveAll(c => c == null || string.IsNullOrEmpty(c.vehicleId));
             foreach (var c in conditions)
             {

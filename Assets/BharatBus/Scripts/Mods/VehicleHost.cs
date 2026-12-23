@@ -76,6 +76,7 @@ namespace BharatBus.Mods
         {
             Capture();
             if (!GetComponent<BusCondition>()) gameObject.AddComponent<BusCondition>();   // P5-03 wear and damage per vehicle
+            if (!GetComponent<WorkshopFitter>()) gameObject.AddComponent<WorkshopFitter>();   // the player's own parts per vehicle
             var sw = System.Diagnostics.Stopwatch.StartNew(); string rep = ModRegistry.EnsureBuiltIns();   // P5-02: shipped vehicles
             Debug.Log($"[ModPerf] built-in vehicles: {rep} ({sw.ElapsedMilliseconds} ms)");
             RestoreSavedSelection();

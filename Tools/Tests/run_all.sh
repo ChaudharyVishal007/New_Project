@@ -142,6 +142,7 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "HUD tests" Tools/Tests/HudTests.cs HudTests.Run
   play_suite "cockpit tests" Tools/Tests/CockpitTests.cs CockpitTests.Run
   play_suite "air brake tests" Tools/Tests/AirBrakeTests.cs AirBrakeTests.Run
+  play_suite "workshop tests" Tools/Tests/WorkshopTests.cs WorkshopTests.Run
   play_suite "garage cockpit tests" Tools/Tests/GarageCockpitTests.cs GarageCockpitTests.Run
   play_suite "engine start tests" Tools/Tests/EngineStartTests.cs EngineStartTests.Run
   play_suite "gear tests" Tools/Tests/GearTests.cs GearTests.Run

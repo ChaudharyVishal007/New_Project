@@ -1,0 +1,13 @@
+Wheel_AlloyTen W_Alloy W_Black W_Chrome
+Wheel_AlloyBlack W_Black W_Matte W_Chrome
+Wheel_ChromeCap W_Chrome W_Black W_Red
+Lamp_FogYellow W_Chrome W_Yellow W_Matte
+Lamp_FogWhite W_Chrome W_White W_Matte
+Lamp_Marker W_Chrome W_Amber
+Lamp_Beacon W_Matte W_Amber W_Chrome
+Lamp_RoofBar W_Black W_Chrome W_White W_Matte
+Guard_Chrome W_Chrome
+Decor_Garland W_Marigold W_MarigoldYellow W_Leaf
+Decor_NazarBattu W_Thread W_Lemon W_Red W_Leaf
+Decor_Paranda W_Thread W_Brass W_Red W_Marigold
+Decor_DashTrishul W_Brass W_Red

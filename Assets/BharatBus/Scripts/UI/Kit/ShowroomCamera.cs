@@ -25,6 +25,15 @@ namespace BharatBus.UI
         Transform bus; Camera cam; BusCamera busCam; bool busCamWasEnabled; BusCamera.Mode modeBefore;
         float yaw, pitch = 8f, dist = 17f, yawGoal, pitchGoal = 8f, distGoal = 17f;
         Vector3 smoothPos; bool snap;
+        static readonly Vector3 Centre = new Vector3(0f, 1.7f, 0f);
+        Vector3 pivotLocal = Centre, pivotGoal = Centre; float nearest;
+
+        /// <summary>Workshop: looks at one place on the bus (vehicle frame) from close by. SetView returns to the whole bus.</summary>
+        public void Focus(Vector3 local, float yawDeg, float pitchDeg, float distance)
+        {
+            if (Current == View.Cockpit) SetView(View.FrontQuarter);
+            pivotGoal = local; yawGoal = yawDeg; pitchGoal = pitchDeg; distGoal = distance; nearest = Mathf.Min(minDistance, distance * 0.6f);
+        }
 
         void Awake() { I = this; }
         void OnDestroy() { if (I == this) I = null; }
@@ -50,7 +59,7 @@ namespace BharatBus.UI
 
         public void SetView(View v, bool instant = false)
         {
-            Current = v;
+            Current = v; pivotGoal = Centre; nearest = minDistance;
             if (!Active) return;
             if (v == View.Cockpit)
             {
@@ -68,7 +77,7 @@ namespace BharatBus.UI
             // garage is usually opened, the platform canopy (no collider, so the obstacle check cannot see it) is on the left
             yawGoal = v == View.FrontQuarter ? 145f : v == View.Side ? -90f : 0f;
             pitchGoal = 8f; distGoal = v == View.Side ? 19f : 16f;
-            if (instant || UiTheme.ReducedMotion) { yaw = yawGoal; pitch = pitchGoal; dist = distGoal; snap = true; }
+            if (instant || UiTheme.ReducedMotion) { yaw = yawGoal; pitch = pitchGoal; dist = distGoal; pivotLocal = pivotGoal; snap = true; }
         }
 
         IEnumerator DisableNextFrame() { yield return null; if (Active && Current != View.Cockpit && busCam) busCam.enabled = false; }
@@ -84,22 +93,22 @@ namespace BharatBus.UI
         public void Zoom(float amount)
         {
             if (!Active || Current == View.Cockpit) return;
-            distGoal = Mathf.Clamp(distGoal * (1f - amount), minDistance, maxDistance);
+            distGoal = Mathf.Clamp(distGoal * (1f - amount), nearest, maxDistance);
         }
 
         void LateUpdate()
         {
             if (!Active || !bus || !cam || Current == View.Cockpit) return;
             float dt = Time.unscaledDeltaTime, k = UiTheme.ReducedMotion ? 1f : 1f - Mathf.Exp(-8f * dt);
-            yaw = Mathf.LerpAngle(yaw, yawGoal, k); pitch = Mathf.Lerp(pitch, pitchGoal, k); dist = Mathf.Lerp(dist, distGoal, k);
+            yaw = Mathf.LerpAngle(yaw, yawGoal, k); pitch = Mathf.Lerp(pitch, pitchGoal, k); dist = Mathf.Lerp(dist, distGoal, k); pivotLocal = Vector3.Lerp(pivotLocal, pivotGoal, k);
 
             Vector3 fwd = Vector3.ProjectOnPlane(bus.forward, Vector3.up).normalized;
-            Vector3 pivot = bus.position + Vector3.up * 1.7f;
+            Vector3 pivot = pivotLocal == Centre ? bus.position + Vector3.up * 1.7f : bus.TransformPoint(pivotLocal);
             Vector3 dir = Quaternion.AngleAxis(yaw, Vector3.up) * -fwd;                      // yaw 90 = the left (door) side
             dir = Quaternion.AngleAxis(-pitch, Vector3.Cross(Vector3.up, dir)) * dir;   // positive pitch = camera above the bus
             Vector3 want = pivot + dir * dist;
             if (Physics.SphereCast(pivot, 0.5f, dir, out var hit, dist, ~0, QueryTriggerInteraction.Ignore))   // every layer (roofs, poles); the bus is skipped as the cast starts inside it
-                want = pivot + dir * Mathf.Max(minDistance * 0.6f, hit.distance - 0.4f);
+                want = pivot + dir * Mathf.Max(nearest * 0.6f, hit.distance - 0.4f);
             smoothPos = snap ? want : Vector3.Lerp(smoothPos, want, k); snap = false;
             var look = Quaternion.LookRotation(pivot - smoothPos, Vector3.up);
             // shift the bus into the free part of the screen (the info panel covers the right)

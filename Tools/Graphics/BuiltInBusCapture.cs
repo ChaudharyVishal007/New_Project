@@ -22,7 +22,7 @@ public static class BuiltInBusCapture
         dnw.SetWeather(DayNightWeather.Weather.Clear, true); dnw.SetHour(10.5f);
         var go = new GameObject("BusCam"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.enabled = false; cam.fieldOfView = 50f;
         int n = 0;
-        foreach (var id in new[] { ModSchema.BuiltInId, "hill_midi", "hill_ordinary" })
+        foreach (var id in new[] { ModSchema.BuiltInId, "hill_midi", "hill_ordinary", "shimla_ordinary" })
         {
             host.Select(id);
             RoutePath.Main.Sample(routeS, -1.5f, out var p, out var f); f.y = 0; f.Normalize();

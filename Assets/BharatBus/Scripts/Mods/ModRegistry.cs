@@ -160,7 +160,7 @@ namespace BharatBus.Mods
         }
 
         /// <summary>Vehicles shipped with the game as Resources/BuiltInVehicles/&lt;id&gt;.bytes (.vehiclemod packages), installed by <see cref="EnsureBuiltIns"/>.</summary>
-        public static readonly string[] BuiltInProfiles = { "hill_midi", "hill_ordinary" };
+        public static readonly string[] BuiltInProfiles = { "hill_midi", "hill_ordinary", "shimla_ordinary" };
         public static bool IsBuiltInProfile(string id) => Array.IndexOf(BuiltInProfiles, id) >= 0;
         static bool installingBuiltIn;
 

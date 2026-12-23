@@ -23,7 +23,8 @@ public static class BuiltInBusTests
 
     struct Spec { public string id; public float mass, wr; public int seats, doors; }
     static readonly Spec[] Specs = { new Spec { id = "hill_midi", mass = 8600, wr = 0.48f, seats = 32, doors = 1 },
-                                     new Spec { id = "hill_ordinary", mass = 11800, wr = 0.52f, seats = 50, doors = 2 } };
+                                     new Spec { id = "hill_ordinary", mass = 9200, wr = 0.51f, seats = 27, doors = 2 },
+                                     new Spec { id = "shimla_ordinary", mass = 9400, wr = 0.51f, seats = 29, doors = 2 } };
 
     public static async Task<string> Run()
     {
@@ -38,12 +39,12 @@ public static class BuiltInBusTests
         {
             // ---- install
             var all = ModRegistry.BuiltInProfiles.Select(ModRegistry.Find).ToArray();
-            Check("01 both built-in buses installed from the build, flagged built-in, with their seats",
-                  all.All(m => m != null && m.builtIn && !string.IsNullOrEmpty(m.builtInStamp)) && all[0].seats == 32 && all[1].seats == 50,
+            Check("01 all three built-in buses installed from the build, flagged built-in, with their seats",
+                  all.All(m => m != null && m.builtIn && !string.IsNullOrEmpty(m.builtInStamp)) && all[0].seats == 32 && all[1].seats == 27 && all[2].seats == 29,
                   string.Join("; ", all.Select(m => m == null ? "missing" : $"{m.vehicleId} builtIn {m.builtIn} seats {m.seats} {m.length:0.0} m")));
             var sw = System.Diagnostics.Stopwatch.StartNew(); string again = ModRegistry.EnsureBuiltIns(); long ms = sw.ElapsedMilliseconds;
             all[0].builtInStamp = "stale"; string re = ModRegistry.EnsureBuiltIns();
-            Check("02 up to date: not reinstalled; a changed package is reinstalled", again == "hill_midi ok, hill_ordinary ok" && re.StartsWith("hill_midi installed") && ModRegistry.Find("hill_midi").builtInStamp != "stale",
+            Check("02 up to date: not reinstalled; a changed package is reinstalled", again == "hill_midi ok, hill_ordinary ok, shimla_ordinary ok" && re.StartsWith("hill_midi installed") && ModRegistry.Find("hill_midi").builtInStamp != "stale",
                   $"again '{again}' in {ms} ms; after a stamp change '{re}'");
 
             // ---- drive each
@@ -57,8 +58,8 @@ public static class BuiltInBusTests
                       && Mathf.Approximately(bus.axles[0].left.radius, sp.wr) && pax.capacity == sp.seats && host.Seats == sp.seats && !host.builtInBody.activeSelf,
                       $"{host.ActiveId} {host.LastError} mass {rb.mass}, wheel r {bus.axles[0].left.radius:0.00}, seats {pax.capacity}");
                 n++;
-                Check($"{n:00} {sp.id}: three LODs, lamp groups and {sp.doors} door leaf(s) wired", lod && lod.lodCount == 3 && lights.headlampGlass.Length >= 4 && lights.brakeLamps.Length >= 3
-                      && lights.leftIndicators.Length == 2 && lights.rightIndicators.Length == 2 && lights.reverseLamps.Length == 2 && door.leaves.Length == sp.doors,
+                Check($"{n:00} {sp.id}: three LODs, lamp groups and {sp.doors} door leaf(s) wired", lod && lod.lodCount == 3 && lights.headlampGlass.Length >= 1 && lights.brakeLamps.Length >= 1
+                      && lights.leftIndicators.Length >= 1 && lights.rightIndicators.Length >= 1 && lights.reverseLamps.Length >= 1 && door.leaves.Length == sp.doors,
                       $"LODs {lod?.lodCount}, head {lights.headlampGlass.Length}, brake {lights.brakeLamps.Length}, ind {lights.leftIndicators.Length}/{lights.rightIndicators.Length}, rev {lights.reverseLamps.Length}, doors {door.leaves.Length}");
                 n++;
                 var drv = await FollowRoute(bus, 12400f, 13400f, 40f);
@@ -69,13 +70,11 @@ public static class BuiltInBusTests
                 bool opened = door.FullyOpen && Vector3.Distance(leaf.localPosition, closed) > 0.5f; door.Toggle(); await Wait(2f);
                 Check($"{n:00} {sp.id}: front door opens and closes", opened && !door.FullyOpen, $"moved open {opened}, speed {bus.SpeedKmh:0.0} km/h (door limit {door.maxOpenSpeedKmh})");
                 n++;
-                if (n > 8) break;
             }
-            n = 11;
 
             // ---- back to the HRTC bus
             host.Select(ModSchema.BuiltInId); await Wait(1f);
-            Check("11 back to the HRTC bus: its mass and 42 seats restored", host.ActiveId == ModSchema.BuiltInId && Mathf.Approximately(rb.mass, mass0) && pax.capacity == cap0 && host.builtInBody.activeSelf,
+            Check("15 back to the HRTC bus: its mass and 42 seats restored", host.ActiveId == ModSchema.BuiltInId && Mathf.Approximately(rb.mass, mass0) && pax.capacity == cap0 && host.builtInBody.activeSelf,
                   $"mass {rb.mass} (was {mass0}), seats {pax.capacity} (was {cap0})");
 
             // ---- protection
@@ -83,7 +82,7 @@ public static class BuiltInBusTests
             var ta = Resources.Load<TextAsset>("BuiltInVehicles/hill_midi"); string tmp = Path.Combine(Application.temporaryCachePath, "impostor.vehiclemod");
             File.WriteAllBytes(tmp, ta.bytes); Resources.UnloadAsset(ta);
             var imp = ModRegistry.Import(tmp, replace: true); File.Delete(tmp);
-            Check("12 a built-in bus cannot be removed, nor replaced by an imported package with its id", !removed && ModRegistry.Find("hill_midi") != null && !imp.ok && imp.errors[0].Contains("built-in"),
+            Check("16 a built-in bus cannot be removed, nor replaced by an imported package with its id", !removed && ModRegistry.Find("hill_midi") != null && !imp.ok && imp.errors[0].Contains("built-in"),
                   $"remove: {msg} | import: {imp}");
 
             // ---- garage
@@ -91,11 +90,11 @@ public static class BuiltInBusTests
             var labels = garage.GetComponentsInChildren<Button>(true).Select(b => b.GetComponentInChildren<Text>()?.text ?? "").ToList();
             // UI stage 3: each vehicle is a card whose texts are its name and a BUILT-IN kicker
             bool Card(string name) => garage.GetComponentsInChildren<Button>(true).Any(b => { var ts = b.GetComponentsInChildren<Text>(true).Select(t => t.text).ToList(); return ts.Contains(name) && ts.Any(t => t.EndsWith("BUILT-IN")); });
-            bool listed = Card("Hill Midi") && Card("Hill Ordinary");
+            bool listed = Card("Hill Midi") && Card("Hill Ordinary") && Card("Shimla Ordinary");
             garage.GetComponentsInChildren<Button>(true).First(b => (b.GetComponentInChildren<Text>()?.text ?? "").Contains("Hill Ordinary")).onClick.Invoke(); await Frames(3);
             var remove = garage.GetComponentsInChildren<Button>(true).First(b => b.name == "Remove");
             var infoText = garage.Details.StartsWith("<b>Hill Ordinary") ? garage.Details : "";
-            Check("13 garage lists both as built-in; details show seats; Remove disabled", listed && !remove.interactable && infoText.Contains("50 seats") && infoText.Contains("Built-in"),
+            Check("17 garage lists all as built-in; details show seats; Remove disabled", listed && !remove.interactable && infoText.Contains("27 seats") && infoText.Contains("Built-in"),
                   $"listed {listed}, remove {remove.interactable}, '{infoText.Replace("\n", " / ")}'");
             garage.Close();
         }

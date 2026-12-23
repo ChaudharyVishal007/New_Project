@@ -113,8 +113,20 @@ Not modelled: maker name and badge (plain parts mark the places). Hindi letterin
 
 ### Ashok Leyland cockpit and saloon (2026-12-22, Blender only)
 
-**Status:** exterior and interior approved by the user on 2026-12-22; game package built (Tools/Vehicles/packages), not installed in the game yet.
+**Status:** exterior and interior approved by the user on 2026-12-22; in the game as Shimla Ordinary since 2026-12-23.
 - From photos of other HRTC ordinary buses: seats, black rack tubes, metal ceiling with ribs, green window posts, steel poles, green metal boxes, steel front rail, route board, sun strip read backwards from inside.
 - **Estimated:** the whole dashboard (no usable photo of a Leyland dashboard was found), dial scales, engine box, floor heights, 29 passenger seats. The game's real physics limits, not the dial scale, will set the speed.
 - Outside ray check (`check_shell_poke.py`): 0 of 475,668 rays reach an interior part (292 at first; causes: front platform inside the wheel arches, then a 15 mm slit behind the arch lip).
 - Game package: 123,797 triangles, 31 draws, 14,452 and 12,697 triangles at distance (before wheels, doors and lamps), 3.1 MB. Torque and power are one dealer site's listing for the 160 hp Cheetah (550 Nm, 158 hp); that site does not list a 4,200 mm wheelbase. **Estimated:** gear ratios, final drive, 87 km/h top speed, 9,400 kg mass.
+
+## In the game: Tata 1613 (Hill Ordinary) and Ashok Leyland (Shimla Ordinary), 2026-12-23
+
+Editor on an M1 Mac, not a phone. Pictures: `production/qa/evidence/hill-buses-in-game_2026-12-23/`.
+
+- Built-in bus 17/17, powertrain 9/9, showroom 8/8, menu 15/15, passenger 7/7, paint 14/14, condition 15/15, lights and wipers 7/7,
+  mod driving 19/19; console errors 0. The built-in bus suite was repeated after the wheel fix below, the others were not.
+- Tyre to road: every wheel 1.4 to 1.7 cm into the surface on all four buses, so no bus floats. The contact shadow is weak on all of them.
+- Scene from one pose: main HRTC bus 4,935,100 triangles and 1,981 batches; Tata 5,088,518 and 1,983; Leyland 5,113,371 and 1,972.
+- Fault found in the game and fixed: far wheels were open at the back; a closed brake drum was added in `export_hill_bus.py`.
+- Known limits: pedals, gear lever and needles do not move (vehicle format v1); the driver's view cuts off the lower half of the dials;
+  the Tata destination board is blank; the Leyland carrier boards are grey, not white.

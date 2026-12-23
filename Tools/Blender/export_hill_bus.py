@@ -55,8 +55,17 @@ sfar = join(sfar, "StripsFar") if sfar else None; sfar and setattr(sfar, "hide_r
 smart([cockpit, *parts.values()], .002); smart([shell], .002, (0, 0, 1, .6)); [s.data.uv_layers.new(name="UVMap") for s in {s.data.name: s for s in seats_}.values() if not s.data.uv_layers]; sd = list({s.data.name: s for s in seats_}.values()); smart(sd, .003, (0, .61, 1, .39))
 opaque = [body, *doors_.values(), *lamps_.values()]
 wh = {}
+def drum(parts):
+    """Closed brake drum on the inner side, so nobody looks through the wheel from under the bus."""
+    lo = min((o.matrix_world @ Vector(c)).x for o in parts for c in o.bound_box); n = 28; prof = [(lo + .035, .0), (lo + .035, .17), (lo + .055, .20), (lo + .075, .315), (lo + .13, .315)]; v, f = [(prof[0][0], 0, WR)], []
+    for x, r in prof[1:]: v += [(x, r * math.cos(2 * math.pi * k / n), WR + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    for k in range(n):
+        f.append((0, 1 + (k + 1) % n, 1 + k)); f += [(1 + j * n + k, 1 + j * n + (k + 1) % n, 1 + (j + 1) * n + (k + 1) % n, 1 + (j + 1) * n + k) for j in range(len(prof) - 2)]
+    me = bpy.data.meshes.new("Drum"); me.from_pydata(v, [], f); me.materials.append(bpy.data.materials["Frame"]); o = bpy.data.objects.new("Drum", me); SC.collection.objects.link(o)
+    if me.polygons[0].normal.x > 0: me.flip_normals()
+    me.uv_layers.new(name=parts[0].data.uv_layers.active.name if parts[0].data.uv_layers.active else "UVMap"); return o
 for nm, rear in (("WF", False), ("WR", True)):
-    b4 = set(SC.objects); wheel(0, 0, 1, rear); bpy.context.view_layer.update(); nw = [o for o in SC.objects if o not in b4]; [freeze(o) for o in nw]; w_ = join(nw, nm); w_.data.transform(Matrix.Translation((0, 0, -WR))); wh[nm] = w_
+    b4 = set(SC.objects); wheel(0, 0, 1, rear); bpy.context.view_layer.update(); nw = [o for o in SC.objects if o not in b4]; nw.append(drum(nw)); [freeze(o) for o in nw]; w_ = join(nw, nm); w_.data.transform(Matrix.Translation((0, 0, -WR))); wh[nm] = w_
 smart(list(wh.values()), .004)
 ONLY = opt("--only", "Body,Cockpit,Cabin,Wheel").split(",")
 for n, a in (("Body", (opaque, "T_Body", TEX, .6, 24)), ("Cockpit", ([cockpit, *parts.values()], "T_Cockpit", 1024, .25, 32, .35)), ("Cabin", ([shell] + sd, "T_Cabin", 1024, .35, 32, .35)), ("Wheel", (list(wh.values()), "T_Wheel", 512, .3, 32))):

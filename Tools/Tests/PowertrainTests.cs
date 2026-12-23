@@ -21,7 +21,7 @@ public static class PowertrainTests
     static async Task Wait(float s) { float t = Time.time + s; while (Time.time < t) await Task.Yield(); }
     static async Task Frame() { int f = Time.frameCount; while (Time.frameCount == f) await Task.Yield(); }
     const string Key = "bharatbus_save_v1", BackupKey = "bharatbus_save_v1_backup";
-    static readonly string[] Buses = { ModSchema.BuiltInId, "hill_midi", "hill_ordinary" };
+    static readonly string[] Buses = { ModSchema.BuiltInId, "hill_midi", "hill_ordinary", "shimla_ordinary" };
 
     const string GoodPt = @"{""engine"": {""torqueCurve"": [[650, 330], [1200, 600], [1800, 600], [2600, 430], [2750, 0]], ""idleRpm"": 650, ""maxRpm"": 2600, ""engineBrakeNm"": 300},
         ""gearbox"": {""type"": ""automatic"", ""ratios"": [3.49, 1.86, 1.41, 1.0, 0.75], ""reverseRatio"": 3.8, ""finalDrive"": 6.8, ""shiftTime"": 0.4},
@@ -77,13 +77,14 @@ public static class PowertrainTests
 
             // ---- built-in buses
             var got = new Dictionary<string, BusController.Powertrain>();
-            foreach (var id in new[] { "hill_midi", "hill_ordinary", ModSchema.BuiltInId }) { host.Select(id); await Wait(0.5f); got[id] = bus.GetPowertrain(); }
-            var m = got["hill_midi"]; var o = got["hill_ordinary"]; var h = got[ModSchema.BuiltInId];
+            foreach (var id in new[] { "hill_midi", "hill_ordinary", "shimla_ordinary", ModSchema.BuiltInId }) { host.Select(id); await Wait(0.5f); got[id] = bus.GetPowertrain(); }
+            var m = got["hill_midi"]; var o = got["hill_ordinary"]; var l = got["shimla_ordinary"]; var h = got[ModSchema.BuiltInId];
             Check("03 each built-in bus gets its powertrain; the HRTC bus gets its own back",
                   Mathf.Approximately(m.PeakNm, 640) && m.gearRatios.Length == 5 && Mathf.Approximately(m.finalDrive, 6.2f) && m.retarderNm == 0
-                  && Mathf.Approximately(o.PeakNm, 820) && o.gearRatios.Length == 5 && Mathf.Approximately(o.finalDrive, 6.2f) && o.retarderNm == 0
+                  && Mathf.Approximately(o.PeakNm, 410) && o.gearRatios.Length == 5 && Mathf.Approximately(o.finalDrive, 5.11f) && Mathf.Approximately(o.maxSpeedKmh, 94f)
+                  && Mathf.Approximately(l.PeakNm, 550) && l.gearRatios.Length == 5 && Mathf.Approximately(l.maxSpeedKmh, 87f) && l.retarderNm == 0 && o.retarderNm == 0
                   && Mathf.Approximately(h.PeakNm, hrtc.PeakNm) && h.gearRatios.Length == 6 && h.finalDrive == hrtc.finalDrive && h.retarderNm == hrtc.retarderNm && h.brakeTorque == hrtc.brakeTorque,
-                  $"midi {Sum(m)}; ordinary {Sum(o)}; HRTC {Sum(h)}");
+                  $"midi {Sum(m)}; ordinary {Sum(o)}; Leyland {Sum(l)}; HRTC {Sum(h)}");
 
             // ---- a mod without powertrain (temporary mod folder; the real one is untouched)
             Directory.CreateDirectory(tmp); ModRegistry.SetRootForTests(Path.Combine(tmp, "Mods"));

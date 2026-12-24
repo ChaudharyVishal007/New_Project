@@ -49,3 +49,6 @@ __pycache__/
 /production/references/vehicles/**
 !/production/references/vehicles/**/
 !/production/references/vehicles/catalogue.csv
+
+# Study photos of real places: private, never shipped
+production/references/places/

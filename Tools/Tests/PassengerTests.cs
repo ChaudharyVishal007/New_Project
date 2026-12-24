@@ -27,7 +27,7 @@ public static class PassengerTests
         lines.Clear(); pass = fail = 0; Application.runInBackground = true;
         var bus = Object.FindFirstObjectByType<BusController>(); var pm = bus ? bus.GetComponent<PassengerManager>() : null; var door = bus ? bus.GetComponent<BusDoor>() : null;
         var gm = GameManager.I;
-        Check("01 passenger system on the bus", pm && pm.doorPoint && door && gm && BusStop.All.All(s => s.passengerPrefabs != null && s.passengerPrefabs.Length == 4),
+        Check("01 passenger system on the bus", pm && pm.doorPoint && door && gm && BusStop.All.All(s => s.passengerPrefabs != null && s.passengerPrefabs.Length == 12),
               pm ? $"capacity {pm.capacity}, {BusStop.All.Count} stops with prefabs" : "PassengerManager missing");
         if (!pm || !door || !gm) return Summary();
         int money0 = SaveData.Current.money;

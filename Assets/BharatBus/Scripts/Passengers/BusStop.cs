@@ -69,12 +69,38 @@ namespace BharatBus
             for (int i = 0; i < All.Count; i++) All[i].Index = i;
         }
 
+        /// <summary>
+        /// The waiting people notice the player's bus coming: heads turn first, then they face it, and one to three hold out
+        /// an arm until it slows down for them. If it drives past, they watch it go and settle again.
+        /// </summary>
+        void ReactToBus(PassengerManager pm, float dist, float dt)
+        {
+            if (waiting.Count == 0) return;
+            var bus = pm.transform; var to = transform.position - bus.position; bool coming = Vector3.Dot(bus.forward, to) > 0f;
+            float speed = pm.GetComponent<BusController>().SpeedKmh; int hailing = 0;
+            foreach (var w in waiting)
+            {
+                if (!w || !w.figure || w.Walking) continue;
+                if (!w.mood.set) w.mood = new WaitingMood { set = true, noticeAt = Random.Range(65f, 95f), delay = Random.Range(0.1f, 1.4f), style = Random.value < 0.7f ? 0 : 1, hails = Random.value < 0.6f, restFacing = w.transform.rotation };
+                bool sees = dist < w.mood.noticeAt && (coming || dist < 45f);
+                w.mood.seen = sees ? w.mood.seen + dt : 0f; bool reacts = sees && w.mood.seen > w.mood.delay;
+                if (reacts) w.figure.LookAt(bus.position + Vector3.up * 2f + bus.forward * 4f); else w.figure.LookAhead();
+                bool wantHail = reacts && coming && !served && speed > 9f && dist > 9f && dist < 75f && (w.mood.hails || hailing == 0) && hailing < 3;
+                if (wantHail) hailing++;
+                w.figure.Hail(wantHail, w.mood.style);
+                var face = w.mood.restFacing;
+                if (reacts && w.mood.seen > w.mood.delay + 0.5f && coming) { var d = bus.position - w.transform.position; d.y = 0f; if (d.sqrMagnitude > 1f) face = Quaternion.Slerp(w.mood.restFacing, Quaternion.LookRotation(d), 0.65f); }
+                w.transform.rotation = Quaternion.RotateTowards(w.transform.rotation, face, 95f * dt);
+            }
+        }
+
         void Update()
         {
             if (served) everServed = true;
             var pm = PassengerManager.Player;
             if (!pm) return;
             float dist = Vector3.Distance(pm.transform.position, transform.position);
+            if (dist < 130f) ReactToBus(pm, dist, Time.deltaTime);
             if (dist > 300f) served = false;
             if (dist > 350f && waiting.Count < maxWaiting)
             {
@@ -94,7 +120,9 @@ namespace BharatBus
             {
                 p = waitingArea ? waitingArea.TransformPoint(new Vector3(Random.Range(-0.45f, 0.45f), 0, Random.Range(-0.45f, 0.45f))) : transform.position;
                 if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f, 1, QueryTriggerInteraction.Ignore)) p = hit.point;
-                ok = StandCrowd.ClearOfRoute(p, margin);
+                // stand on the shelter floor, not through it, and never inside its wall, a post or a building
+                if (Physics.Raycast(p + Vector3.up * 1.7f, Vector3.down, out hit, 2f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
+                ok = StandCrowd.ClearOfRoute(p, margin) && FreeSpace(p);
             }
             if (!ok) return;
             Vector3 face = Random.insideUnitSphere; face.y = 0;
@@ -103,10 +131,18 @@ namespace BharatBus
                 int h = -1; float s = RoutePath.Main.Project(p, ref h, out _, out _); RoutePath.Main.Sample(s, 0f, out var rp, out _);
                 var d = rp - p; d.y = 0; if (d.sqrMagnitude > 0.01f) face = Quaternion.Euler(0, Random.Range(-35f, 35f), 0) * d.normalized;
             }
-            var prefab = passengerPrefabs[Random.Range(0, passengerPrefabs.Length)];
+            // somebody who is not already waiting here, as long as there is one: no twins at a stop
+            int pick = Random.Range(0, passengerPrefabs.Length);
+            for (int k = 0; k < passengerPrefabs.Length && AlreadyHere(passengerPrefabs[pick]); k++) pick = (pick + 1) % passengerPrefabs.Length;
+            var prefab = passengerPrefabs[pick];
             var pas = Instantiate(prefab, p, Quaternion.LookRotation(face.sqrMagnitude > 0.01f ? face : Vector3.forward), transform);
-            waiting.Add(pas);
+            pas.source = prefab; waiting.Add(pas);
         }
+
+        bool AlreadyHere(Passenger prefab) { foreach (var w in waiting) if (w && w.source == prefab) return true; return false; }
+
+        /// <summary>Room for a standing person: nothing solid from knee to head height.</summary>
+        public static bool FreeSpace(Vector3 p) => !Physics.CheckCapsule(p + Vector3.up * 0.6f, p + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore);
 
         public bool Contains(Vector3 worldPos)
         {

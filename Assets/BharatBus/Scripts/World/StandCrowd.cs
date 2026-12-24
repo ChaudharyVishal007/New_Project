@@ -135,7 +135,7 @@ namespace BharatBus
             if (w.t >= 1f || w.t <= 0f) { w.t = Mathf.Clamp01(w.t); w.toB = !w.toB; w.pause = 1.5f + Random.value * 3f; }
             var from = w.toB ? w.a : w.b; var to = w.toB ? w.b : w.a;
             w.fig.transform.position = Vector3.Lerp(w.a, w.b, w.t);
-            var dir = to - from; dir.y = 0; if (dir.sqrMagnitude > 0.01f) w.fig.transform.rotation = Quaternion.LookRotation(dir);
+            var dir = to - from; dir.y = 0; if (dir.sqrMagnitude > 0.01f) w.fig.transform.rotation = Quaternion.RotateTowards(w.fig.transform.rotation, Quaternion.LookRotation(dir), 200f * dt);
             w.fig.Tick(w.speed, dt);
         }
 

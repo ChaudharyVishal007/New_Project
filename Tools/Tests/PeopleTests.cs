@@ -19,7 +19,7 @@ public static class PeopleTests
         if (!Application.isPlaying) return "NOT RUN: needs Play Mode";
         lines.Clear(); pass = fail = 0; Application.runInBackground = true;
         var crowd = Object.FindFirstObjectByType<StandCrowd>();
-        Check("01 crowd in the scene", crowd && crowd.prefabs.Length == 4 && crowd.prefabs.All(p => p && p.legL && p.armR), crowd ? $"{crowd.prefabs.Length} prefabs" : "missing");
+        Check("01 crowd in the scene", crowd && crowd.prefabs.Length == 12 && crowd.prefabs.All(p => p && p.legL && p.armR && p.kneeL && p.elbowR && p.head), crowd ? $"{crowd.prefabs.Length} prefabs" : "missing");
         if (!crowd) return Summary();
         await Seconds(1.5f);
         var people = crowd.GetComponentsInChildren<PersonFigure>(false);
@@ -52,6 +52,8 @@ public static class PeopleTests
         int nearStart = crowd.GetComponentsInChildren<PersonFigure>(false).Count(p => startStand && (p.transform.position - startStand.transform.position).magnitude < 30f);
         Check("06 far stands are emptied (pooled)", nearStart == 0, $"{nearStart} active at a stand {(startStand ? (startStand.transform.position - mid).magnitude : 0):0} m away");
 
+        await Reactions(bus, route);
+
         if (!string.IsNullOrEmpty(captureDir))
         {
             Directory.CreateDirectory(captureDir);
@@ -77,6 +79,55 @@ public static class PeopleTests
             }
         }
         return Summary();
+    }
+
+    /// <summary>Waiting people notice the bus, look at it, hold out an arm, and lower it when it stops; roadside walkers keep off the road.</summary>
+    static async Task Reactions(BusController bus, RoutePath route)
+    {
+        var pm = bus.GetComponent<PassengerManager>(); var rb = bus.GetComponent<Rigidbody>();
+        var st = BusStop.All.Where(s => s.stopType == StopType.BusStop && s.Index > 1 && s.Index < BusStop.All.Count - 2).OrderBy(s => Mathf.Abs(s.Index - BusStop.All.Count / 2)).First();
+        foreach (var w in st.waiting.ToList()) if (w) Object.Destroy(w.gameObject); st.waiting.Clear(); st.served = false;
+        for (int i = 0; i < 4; i++) st.SpawnWaiting();
+        // hold the bus on the road 50 m before the stop, "moving" at about 20 km/h: replaced each frame so only the approach is tested
+        async Task Hold(float before, float kmh, float seconds, System.Action each)
+        {
+            float t = Time.time + seconds, s0 = st.RouteS - before;
+            while (Time.time < t)
+            {
+                route.Sample(s0, -1.6f, out var p, out var f); f.y = 0; f.Normalize();
+                if (kmh <= 0f || Vector3.Distance(rb.position, p) > 6f) bus.ResetTo(p + Vector3.up * 0.3f, Quaternion.LookRotation(f));
+                rb.linearVelocity = f * (kmh / 3.6f); await Frames(1); each?.Invoke();
+            }
+        }
+        await Hold(200f, 0f, 1f, null);
+        Check("07 nobody waves while the bus is far away", st.waiting.All(w => w.figure.HailAmount < 0.01f), $"{st.waiting.Count} waiting, bus 200 m before the stop");
+        int maxHail = 0; float bestErr = 180f;
+        await Hold(48f, 20f, 5f, () =>
+        {
+            maxHail = Mathf.Max(maxHail, st.waiting.Count(w => w && w.figure.HailAmount > 0.8f));
+            foreach (var w in st.waiting) { var d = w.transform.InverseTransformPoint(bus.transform.position + Vector3.up * 2f + bus.transform.forward * 4f); float want = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; bestErr = Mathf.Min(bestErr, Mathf.Abs(Mathf.DeltaAngle(want, w.figure.HeadYaw))); }
+        });
+        Check("08 one to three people wave the coming bus down", maxHail >= 1 && maxHail <= 3, $"{maxHail} arms out");
+        Check("09 waiting people turn to look at the bus", bestErr < 12f, $"closest head {bestErr:0}° off the bus");
+        await Hold(12f, 0f, 2.5f, null);
+        Check("10 arms go down when the bus has stopped", st.waiting.All(w => !w || w.figure.HailAmount < 0.05f), $"highest {st.waiting.Where(w => w).Select(w => w.figure.HailAmount).DefaultIfEmpty(0f).Max():0.00}");
+
+        int stuck = 0, all = 0; string who = "";
+        foreach (var s in BusStop.All) foreach (var w in s.waiting) if (w && !w.Walking) { all++; if (Physics.OverlapCapsule(w.transform.position + Vector3.up * 0.6f, w.transform.position + Vector3.up * 1.5f, 0.28f, ~0, QueryTriggerInteraction.Ignore).Any(c => !c.attachedRigidbody)) { stuck++; if (who.Length < 80) who += $"{w.name}@{s.RouteS:0} "; } }
+        Check("12 nobody stands inside a shelter wall, post or building", all > 20 && stuck == 0, $"{stuck} of {all} {who}");
+
+        int twins = BusStop.All.Sum(s => s.waiting.Count(w => w) <= 12 ? s.waiting.Where(w => w).GroupBy(w => w.source).Sum(g => g.Count() - 1) : 0);
+        Check("13 no twins at a stop", twins == 0, $"{twins} repeated");
+        var floors = Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Where(b => b.name == "ShelterFloor").ToList(); int through = 0, onFloor = 0;
+        foreach (var s in BusStop.All) foreach (var w in s.waiting) if (w && !w.Walking) foreach (var b in floors) { var l = b.transform.InverseTransformPoint(w.transform.position); if (Mathf.Abs(l.x) < b.size.x / 2f && Mathf.Abs(l.z) < b.size.z / 2f && Mathf.Abs(l.y) < 1f) { onFloor++; if (Mathf.Abs(l.y - 0.05f) > 0.03f) through++; } }
+        Check("14 people in a shelter stand on its floor", floors.Count > 0 && through == 0, $"{floors.Count} shelters, {onFloor} people on them, {through} sunk in");
+
+        var rw = Object.FindFirstObjectByType<RoadsideWalkers>(); float end = Time.time + 25f;
+        while (rw && Time.time < end && rw.Active < 2) await Frames(10);
+        var walkers = rw ? rw.GetComponentsInChildren<PersonFigure>(false).Where(p => !p.GetComponentInParent<StandCrowd>() || p.transform.parent == rw.transform).ToList() : new List<PersonFigure>();
+        await Seconds(2f); int bad = 0;
+        foreach (var p in walkers.Where(p => p.gameObject.activeInHierarchy)) { int h = -1; float s = route.Project(p.transform.position, ref h, out _, out float dist); var info = route.RoadAt(s); if (dist < (info != null && info.widthM > 1f ? info.widthM : 6.4f) * 0.5f + 0.5f) bad++; }
+        Check("11 people walk along the roadside, off the carriageway", rw && rw.Active >= 1 && bad == 0, rw ? $"{rw.Active} walking, {bad} on the road" : "RoadsideWalkers missing");
     }
 
     static string Summary() => $"People tests: {pass} PASS, {fail} FAIL\n" + string.Join("\n", lines);

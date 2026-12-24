@@ -22,6 +22,8 @@ Keep this file and that class in sync.
 | `broadleaf_cluster.png`, broadleaf tree mesh, tree impostor atlas (P1-07) | Procedural, project-owned (`Tools/Art/make_broadleaf_texture.py`, `ForestSpecies.cs`); the impostor atlas is rendered from the project's own tree meshes | Project | — |
 | `road_wear_v2.png`, parapet cells of `road_props_atlas.png` (P1-06) | Procedural, project-owned (`Tools/Art/make_road_wear.py`, `Tools/Art/patch_parapet_cells.py`) | Project | — |
 | `asphalt_02_mask_wet_2k.png`, `gravel_mask_wet_2k.png` (P1-05) | Derived from the PBR masks above by `Tools/Art/make_wet_masks.py` (alpha raised where the height channel is low) | CC0 1.0 | None required. |
+| `asphalt_clean_*` (2026-12-24) | Derived from asphalt_02 by `Tools/Art/make_clean_asphalt.py` (cracked columns covered) | CC0 1.0 | None required |
+| `road_decals*.png`, `road_paint_worn.png`, `road_wear_gloss.png`, `Resources/Effects/smoke_puffs.png` (2026-12-24) | Own work, Blender and `Tools/Art/make_road_decals.py` | Project-owned | None required |
 | `windscreen_drops.png`, wiper meshes, `WindscreenRain.shader` (P1-05) | Procedural, project-owned (`Tools/Art/make_windscreen_drops.py`, `BusWipers.cs`) | Project | — |
 | `T_GravelGrey.png`, `T_GrassGreen.png` (P1-04) | Derived from the Poly Haven CC0 `gravel` and `leafy_grass` diffuse textures by `TerrainSplatPainter` (desaturate/lift, colour scale) | CC0 1.0 | None required. |
 | PBR mask maps (`*_mask_2k.png`) | Derived from the Poly Haven CC0 ARM textures above by `Tools/Art/make_pbr_masks.py` (channel repacking only) | CC0 1.0 | None required. |

@@ -114,6 +114,7 @@ if [[ $mode != --smoke && $mode != --traffic && $mode != --only ]]; then
   play_suite "navigation tests" Tools/Tests/NavigationTests.cs NavigationTests.Run '[3]'
   play_suite "navigation audio tests" Tools/Tests/NavAudioTests.cs NavAudioTests.Run
   play_suite "settings panel tests" Tools/Tests/SettingsPanelTests.cs SettingsPanelTests.Run '[""]'
+  play_suite "road wear tests" Tools/Tests/RoadWearTests.cs RoadWearTests.Run
   play_suite "weather cabin tests" Tools/Tests/WeatherCabinTests.cs WeatherCabinTests.Run '[""]'
   play_suite "automatic weather tests" Tools/Tests/AutoWeatherTests.cs AutoWeatherTests.Run
   play_suite "vegetation tests" Tools/Tests/VegetationTests.cs VegetationTests.Run

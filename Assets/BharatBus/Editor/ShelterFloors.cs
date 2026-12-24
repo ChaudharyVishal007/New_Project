@@ -41,6 +41,9 @@ namespace BharatBus.EditorTools
                 f.AddComponent<BoxCollider>().size = new Vector3(xh - xl + 0.1f, 0.1f, zh - zl + 0.1f); 
                 // the bench: 0.45 m in front of the back wall, on the side away from the road (RoadDressing.BusStopFurniture)
                 var bn = new GameObject("ShelterBench") { layer = f.layer }; bn.transform.SetParent(tr, false); bn.transform.SetPositionAndRotation(f.transform.position - f.transform.right * 0.45f + Vector3.up * 0.27f, f.transform.rotation); bn.AddComponent<BoxCollider>().size = new Vector3(0.4f, 0.44f, Mathf.Min(3.2f, zh - zl));
+                // a slab under a station's paved yard is buried: people stand on the yard there, so it gets no floor
+                int buried = 0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (Physics.RaycastAll(f.transform.TransformPoint(new Vector3(i * (xh - xl) * 0.4f, 3f, j * (zh - zl) * 0.4f)), Vector3.down, 3f, 1, QueryTriggerInteraction.Ignore).Any(h => h.point.y > top + 0.03f)) buried++;
+                if (buried >= 5) { Object.DestroyImmediate(f); log.Append($"{st.sequence} {st.stopName}: slab buried under the paving, no floor; "); EditorUtility.SetDirty(st); continue; }
                 made++; EditorUtility.SetDirty(st); log.Append($"{st.sequence} {st.stopName}: {xh - xl:0.0} x {zh - zl:0.0} m; ");
             }
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene()); EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());

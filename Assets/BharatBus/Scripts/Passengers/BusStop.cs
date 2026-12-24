@@ -119,10 +119,8 @@ namespace BharatBus
             for (int i = 0; i < 10 && !ok; i++)
             {
                 p = waitingArea ? waitingArea.TransformPoint(new Vector3(Random.Range(-0.45f, 0.45f), 0, Random.Range(-0.45f, 0.45f))) : transform.position;
-                if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f, 1, QueryTriggerInteraction.Ignore)) p = hit.point;
-                // stand on the shelter floor, not through it, and never inside its wall, a post or a building
-                if (Physics.Raycast(p + Vector3.up * 1.7f, Vector3.down, out hit, 2f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
-                ok = StandCrowd.ClearOfRoute(p, margin) && FreeSpace(p);
+                bool footing = Footing(p, out p);
+                ok = footing && StandCrowd.ClearOfRoute(p, margin) && FreeSpace(p);
             }
             if (!ok) return;
             Vector3 face = Random.insideUnitSphere; face.y = 0;
@@ -140,6 +138,19 @@ namespace BharatBus
         }
 
         bool AlreadyHere(Passenger prefab) { foreach (var w in waiting) if (w && w.source == prefab) return true; return false; }
+
+        /// <summary>Where feet would rest at this spot: the ground, or the shelter floor above it. False on top of something
+        /// that stands on or through a shelter floor, such as its bench.</summary>
+        public static bool Footing(Vector3 from, out Vector3 p)
+        {
+            p = from;
+            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f, 1, QueryTriggerInteraction.Ignore)) p = hit.point;
+            // stand on the shelter floor, not through it, and never inside its wall, a post or a building
+            if (Physics.Raycast(p + Vector3.up * 1.7f, Vector3.down, out hit, 2f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
+            foreach (var under in Physics.RaycastAll(p + Vector3.up * 0.1f, Vector3.down, 0.9f, ~0, QueryTriggerInteraction.Ignore))
+                if (under.collider.name == "ShelterBench" || (under.collider.name == "ShelterFloor" && under.point.y < p.y - 0.03f)) return false;
+            return true;
+        }
 
         /// <summary>Room for a standing person: nothing solid from knee to head height.</summary>
         public static bool FreeSpace(Vector3 p) => !Physics.CheckCapsule(p + Vector3.up * 0.6f, p + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore);

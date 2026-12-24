@@ -122,6 +122,14 @@ public static class PeopleTests
         foreach (var s in BusStop.All) foreach (var w in s.waiting) if (w && !w.Walking) foreach (var b in floors) { var l = b.transform.InverseTransformPoint(w.transform.position); if (Mathf.Abs(l.x) < b.size.x / 2f && Mathf.Abs(l.z) < b.size.z / 2f && Mathf.Abs(l.y) < 1f) { onFloor++; if (Mathf.Abs(l.y - 0.05f) > 0.03f) through++; } }
         Check("14 people in a shelter stand on its floor", floors.Count > 0 && through == 0, $"{floors.Count} shelters, {onFloor} people on them, {through} sunk in");
 
+        int spots = 0, off = 0;
+        foreach (var b in floors) for (int i = -10; i <= 10; i++) for (int j = -20; j <= 20; j++)
+        {
+            if (!BusStop.Footing(b.transform.TransformPoint(new Vector3(b.size.x * 0.048f * i, 0f, b.size.z * 0.024f * j)), out var spot) || !BusStop.FreeSpace(spot)) continue;
+            spots++; if (Mathf.Abs(b.transform.InverseTransformPoint(spot).y - 0.05f) > 0.03f) off++;
+        }
+        Check("15 every standing spot in a shelter is on its floor, not on the bench", spots > 100 && off == 0, $"{off} of {spots} spots off the floor");
+
         var rw = Object.FindFirstObjectByType<RoadsideWalkers>(); float end = Time.time + 25f;
         while (rw && Time.time < end && rw.Active < 2) await Frames(10);
         var walkers = rw ? rw.GetComponentsInChildren<PersonFigure>(false).Where(p => !p.GetComponentInParent<StandCrowd>() || p.transform.parent == rw.transform).ToList() : new List<PersonFigure>();

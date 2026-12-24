@@ -24,12 +24,12 @@ Map: `production/qa/evidence/kangra-district_2026-12-24/coverage_map.png`. Numbe
 | Data | Game box | Rest of the district |
 |---|---|---|
 | Roads, place names, bus stations | yes | yes (12 OSM tiles) |
-| Temples, rivers, railways, schools, land use, peaks | yes (`MapData/kangra.osm`) | **not downloaded** |
-| Heights | yes | only tile N32 E76; N31 E75, N31 E76, N32 E75, N32 E77 missing |
+| Temples, rivers, railways, schools, land use, peaks | yes (`MapData/kangra.osm`) | yes, downloaded 2026-12-24 (24 OSM tiles, `MapData/district/places/`) |
+| Heights | yes | yes, all 5 tiles (4 downloaded 2026-12-24, `MapData/district/dem/`) |
 | Building outlines (Microsoft) | yes | quadkey 123103322 only; the rest not checked |
 
-585 named features were found inside the boundary, 366 of them in the game box. The low count elsewhere reflects
-our download, not the real district.
+2,021 named features were found inside the boundary, 366 of them in the game box. OSM is incomplete in villages, so
+this is a minimum, not the real total. The downloaded files are not committed; `fetch_district_data.py` fetches them again.
 
 ## Proposed expansion order (from the brief)
 

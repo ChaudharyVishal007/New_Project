@@ -73,6 +73,7 @@ res=$(grep -m1 "^result:" /tmp/bbs_jh_run.txt | cut -c9-); ran=$((ran+1))
 if [[ $res == *" 0 FAIL"* ]]; then log "PASS     junction height tests (Edit Mode): $res"; else log "FAIL     junction height tests: ${res:-not run}"; grep "FAIL " /tmp/bbs_jh_run.txt | head; fail=$((fail+1)); fi
 
 suite "vehicle pipeline tests (Edit Mode)" Tools/Tests/VehiclePipelineTests.cs VehiclePipelineTests.Run
+suite "ground draw tests (Edit Mode)" Tools/Tests/GroundDrawTests.cs GroundDrawTests.Run
 fi
 
 # Save guard: suites that complete a trip are scored by TripRecorder and saved (P4-03). Snapshot the Editor's real save

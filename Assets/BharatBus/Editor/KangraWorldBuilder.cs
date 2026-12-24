@@ -347,7 +347,7 @@ namespace BharatBus.EditorTools
             go.name = name;
             go.transform.position = new Vector3(X(w), yOffset, Z(s));
             var t = go.GetComponent<Terrain>();
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit"));
+            var mat = new Material(Shader.Find("BharatBus/Terrain Lit Precise"))   /* full-precision heights: see Shaders/Terrain */;
             mat.EnableKeyword("_NORMALMAP");
             AssetDatabase.CreateAsset(mat, $"{Gen}/M_{name}.mat");
             t.materialTemplate = mat;

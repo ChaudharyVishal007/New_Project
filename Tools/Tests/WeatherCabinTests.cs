@@ -44,6 +44,13 @@ public static class WeatherCabinTests
         await Seconds(w.period + 0.2f);
         Check("04 Auto + clear: parked", !w.Sweeping && w.AngleDegrees < 0.01f, $"angle {w.AngleDegrees:0.0}°");
 
+        // rain that comes and goes while the game is paused must not leave the wipers "sweeping" for ever
+        float ts = Time.timeScale; Time.timeScale = 0f;
+        dnw.SetWeather(DayNightWeather.Weather.Rain, true); await Frames(4);
+        dnw.SetWeather(DayNightWeather.Weather.Clear, true); await Frames(4);
+        Time.timeScale = ts > 0f ? ts : 1f; await Seconds(w.period + 0.3f);
+        Check("04b rain only while paused: wipers parked afterwards", !w.Sweeping && w.AngleDegrees < 0.01f, $"sweeping {w.Sweeping}, angle {w.AngleDegrees:0.0}°");
+
         dnw.SetWeather(DayNightWeather.Weather.Rain, true);
         float maxA = 0f, maxGap = -1f, minGap = 1f;
         Vector3 tipLocal = new Vector3(0.92f, 0f, 0f);

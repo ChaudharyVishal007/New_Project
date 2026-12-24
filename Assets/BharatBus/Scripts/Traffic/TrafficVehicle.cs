@@ -166,6 +166,7 @@ namespace BharatBus
             float minGap = (length + leadLen) * 0.5f + 4f;
             UpdatePass(route, gap, lead, leadLen, leadV, byBus, target, dt);
             if (Passing == PassState.Out || Passing == PassState.Alongside) target = Mathf.Max(target, Mathf.Min(cruise * 1.15f, route.SpeedLimitAt(s, 999f) / 3.6f + 2.5f));
+            target = Mathf.Min(target, MergeSpeed(route));
             // an aborted pass drops back: slower than the vehicle it tried to pass until it is back in lane behind it
             if (Passing == PassState.Back && aborting) target = Mathf.Min(target, Mathf.Max(0f, (passTarget ? passTarget.Speed : lead) - 3f));
             if (gap < minGap) target = 0f;
@@ -310,6 +311,34 @@ namespace BharatBus
                     if (Mathf.Abs(laneNow - homeLane) < 0.05f) { Passing = PassState.None; passTarget = null; passBus = false; blockedT = 0f; aborting = false; if (lights) lights.Indicator = 0; }
                     break;
             }
+        }
+
+        /// <summary>
+        /// Speed limit (m/s) that opens a gap for an overtaker with somebody beside it in its home lane. Whoever is behind eases
+        /// off: the neighbour lets the overtaker in, or the overtaker drops in behind a neighbour that is ahead. Without this
+        /// two equally fast vehicles stayed side by side and the overtaker never left the oncoming lane.
+        /// </summary>
+        float MergeSpeed(RoutePath route)
+        {
+            float limit = float.MaxValue; bool merging = Merging(route);
+            foreach (var o in All)
+            {
+                if (o == this || !o.isActiveAndEnabled || o.dir != dir) continue;
+                float ahead = route.Delta(o.s, s) * dir, half = (length + o.length) * 0.5f;      // + = the other one is ahead
+                if (Mathf.Abs(ahead) > half + 6f) continue;
+                bool iGiveWay = o.Merging(route) && !merging && Mathf.Abs(o.homeLane - laneNow) < 1.6f && ahead > -half * 0.5f;
+                bool iDropIn = merging && Mathf.Abs(o.laneNow - homeLane) < 1.6f && ahead > half * 0.5f;
+                if (iGiveWay || iDropIn) limit = Mathf.Min(limit, Mathf.Max(1.5f, o.Speed - 2.5f));
+            }
+            return limit;
+        }
+
+        /// <summary>Past the vehicle it overtook, still in the overtaking lane, wanting to come back.</summary>
+        bool Merging(RoutePath route)
+        {
+            if (aborting || homeLane == 0f || lane == homeLane || (Passing != PassState.Alongside && Passing != PassState.Back)) return false;
+            if (Passing == PassState.Back || !passTarget) return Passing == PassState.Back;
+            return route.Delta(s, passTarget.s) * dir > (length + passTarget.length) * 0.5f + 8f + Speed * 0.6f;
         }
 
         /// <summary>Nobody going our way is beside us in the home lane, or closer than <paramref name="margin"/> metres bumper to bumper.</summary>

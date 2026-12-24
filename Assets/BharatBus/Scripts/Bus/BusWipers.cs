@@ -167,6 +167,7 @@ namespace BharatBus
                 if (parkNow) { Phase = 0f; Sweeping = false; stoppedAt = Time.time; if (CurrentMode == Mode.Intermittent) pauseUntil = Time.time + intermittentPause; }   // finish the stroke, park (intermittent: pause)
                 else { Phase = Mathf.Repeat(next, 1f); Sweeping = true; }
             }
+            else Sweeping = false;      // rain that came and went while paused leaves Phase at 0 with nothing to finish
             Pose();
             UpdateFilm();
         }
